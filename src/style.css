@@ -1075,8 +1075,9 @@ button.small {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 8px;
-  max-height: 40%;
+  /* oben unter der Waffenleiste, damit Feuer, Schild und Ausweichen frei bleiben */
+  top: calc(var(--safe-t) + 140px);
+  max-height: 30%;
   overflow: auto;
   margin: 0;
   padding: 8px;

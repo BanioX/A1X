@@ -48,12 +48,27 @@ import { initPlatform } from './platform';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 // Fehler sichtbar machen: auf dem Handy gibt es keine Konsole
+// Antippen schliesst die Meldung; jede Meldung erscheint nur einmal.
 const err = $('err');
+const seen = new Set<string>();
 const showErr = (m: string) => {
+  if (seen.has(m) || seen.size > 8) return;
+  seen.add(m);
   err.hidden = false;
   err.textContent += m + '\n';
 };
-window.addEventListener('error', (e) => showErr(`${e.message} (${e.filename?.split('/').pop()}:${e.lineno})`));
+err.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  err.hidden = true;
+  err.textContent = '';
+});
+window.addEventListener('error', (e) => {
+  // „Script error.“ ohne Datei kommt von fremden Skripten (Browser-Erweiterung, In-App-Browser), nicht vom Spiel
+  if (!e.filename || e.message === 'Script error.') return;
+  const at = `${e.filename.split('/').pop()}:${e.lineno}:${e.colno}`;
+  const stack = e.error instanceof Error && e.error.stack ? '\n' + e.error.stack.split('\n').slice(0, 4).join('\n') : '';
+  showErr(`${e.message} (${at})${stack}`);
+});
 window.addEventListener('unhandledrejection', (e) => showErr(`Promise: ${String(e.reason)}`));
 
 initPlatform();

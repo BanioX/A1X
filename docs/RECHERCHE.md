@@ -16,6 +16,7 @@ Kurzfassung der Recherche vom 7.12.2026. Die vollständigen Berichte mit allen Q
 | awesome-gamedev-agent-skills, `game-feel` | Rückmeldung in Stufen: kleiner Treffer ohne Hit-Stop, mittlerer 0,04 bis 0,06 s, grosser 0,1 bis 0,15 s | `game.ts` (`hitStop`) |
 | awesome-gamedev-agent-skills, `roguelike` | Lauf-Zustand und Profil trennen, Wahl alle paar Minuten, Meta-Fortschritt eher als neue Optionen | Lauf-Module, Werkstatt, Tageslauf |
 | Karpathy, „LLM Wiki“ | `docs/index.md` als Katalog, `docs/log.md` nur anhängen, Rohquellen unverändert in `docs/quellen/` | `docs/` |
+| XBlaster (Bigpoint) | Hangar-Schleife, 3 Mech-Klassen mit eigenen Waffen, Kisten aufschiessen; Konter-System und Arena vorgeschlagen | `docs/VORBILD-XBLASTER.md` |
 | Vampire Survivors, Hades, Slay the Spire | PowerUp-Laden, Curse/Heat als Übertaktung, Tageslauf mit festem Seed, Freischalten über Ziele | Werkstatt, Übertaktung, Tageslauf, Aufträge |
 
 ## Was bewusst nicht übernommen wurde

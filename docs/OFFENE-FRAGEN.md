@@ -39,6 +39,22 @@ Empfehlung: Das klärst du mit einer Steuerberatung, bevor du das Steamworks-Kon
 **F11 Nächster Mech.** Welcher Mech aus `ROADMAP.md` kommt als Erster ins Grundspiel?
 Empfehlung: Phasenrahmen. Er spielt sich am deutlichsten anders als die drei bisherigen Mechs.
 
+## Runde 1b: XBlaster
+
+Hintergrund in `VORBILD-XBLASTER.md`.
+
+**F12 Konter-System.** Jeder Mech bekommt eine Waffe, die eine Gegnerklasse besonders trifft (+50 % Schaden), wie die Bonuswaffe in XBlaster. Beispiele: Tesla-Bogen gegen Drohnen, Granatwerfer gegen Panzerung, EMP-Puls gegen Schilde.
+Empfehlung: ja, als Nächstes bauen. Grund: Es ist klein und macht die Wahl des Mechs je nach Raum-Lage wichtiger.
+
+**F13 Beutewaffe.** Tresore und Bosse geben manchmal eine schwere Waffe für den laufenden Raum, mit begrenzter Munition.
+Empfehlung: ja.
+
+**F14 Raum-Aufträge.** Etwa jeder vierte Raum hat ein Ziel statt „alle Gegner zerstören“: Generator sprengen, Kern bergen oder 60 s überleben.
+Empfehlung: ja, aber erst nach F12 und F13.
+
+**F15 Arena gegen Spieler.** PvP wie in XBlaster kommt erst nach Koop, mit Konten und mit angeglichener Ausrüstung in der Arena.
+Empfehlung: ja. Grund: PvP braucht Server und Moderation, und mit ungleicher Ausrüstung gewinnt, wer am meisten gefarmt hat.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

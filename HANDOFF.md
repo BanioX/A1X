@@ -2,7 +2,7 @@
 
 Mobiler Mech-Shooter im Stil von DBX, mit Mechs, Androiden und Cyborgs statt Rittern. Es gibt kein Ende: Man spielt, um zu farmen und stärker zu werden.
 
-Die Mechanik ist an alte Browser-Mech-Shooter wie XBlaster (Bigpoint) angelehnt: Man wählt einen Mech, kauft Munition und Ausrüstung und rüstet auf. Namen, Grafik und Texte werden nicht übernommen.
+Die grösste Inspiration ist XBlaster (Bigpoint, 2006 bis 2014): Man wählt einen Mech, schiesst Kisten auf, kauft Munition und Ausrüstung und rüstet auf. Übernommen werden Mechaniken, nicht Namen, Grafik oder Texte. Was übernommen ist und was fehlt: `docs/VORBILD-XBLASTER.md`.
 
 ## 1. Technik: von DBX übernehmen
 

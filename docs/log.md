@@ -28,3 +28,7 @@ Nur für den Admin. Spezial statt Schild: Pfütze 3 s (Stufe bis 9 s), Radius 22
 ## [2026-12-07] entscheidung | Design-Sprache „Industrie-Cockpit“
 
 Eine Akzentfarbe (Cyan), feste Datenfarben (Credits gelb, Fragmente violett, Gefahr rot), abgeschrägte Ecken, Orbitron für Titel, Monospace für Zahlen, SVG-Icons statt Emojis.
+
+## [2026-12-07] recherche | XBlaster als grösstes Vorbild
+
+XBlaster (Bigpoint, 2006 bis 2014): 3 Mech-Klassen mit Spezial- und Konterwaffe, Kisten in der Arena, Hangar mit Waffen und Aufrüstung, PvP in Echtzeit. A1X hat die Hangar- und Kisten-Schleife schon. Es fehlen Konter-System, Beutewaffen, Raum-Aufträge und später die Arena. Details in `VORBILD-XBLASTER.md`, Entscheidungen in `OFFENE-FRAGEN.md` F12 bis F15.

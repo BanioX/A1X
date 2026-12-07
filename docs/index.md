@@ -10,6 +10,7 @@ Jede Seite mit einer Zeile Inhalt. Neue Seiten hier eintragen, Entscheidungen in
 | `MONETARISIERUNG.md` | Fair wie Vampire Survivors: Regeln, Produkte, Plattformen, was schon im Code steht |
 | `ROADMAP.md` | Phasen PWA, Steam, Handy, Konten, Mehrspieler; neue Mechs |
 | `OFFENE-FRAGEN.md` | Entscheidungen für dich, jede mit Empfehlung |
+| `VORBILD-XBLASTER.md` | Was A1X von XBlaster übernimmt, was fehlt, was bewusst anders wird |
 | `RECHERCHE.md` | Welche Skills, Repos und Pipelines geprüft und was übernommen wurde |
 | `log.md` | Datierte Entscheidungen und Balance-Änderungen |
 | `quellen/` | Rohberichte der Recherche mit allen Quellen, werden nicht verändert |

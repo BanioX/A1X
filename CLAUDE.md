@@ -30,3 +30,8 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 - `npm run dev`, oder nach `npm run build` mit `npx vite preview`.
 - Im Hangar unter „Einsatz“: „Test: direkt in Raum“ startet in jedem Raum (jeder 5. ist ein Boss).
 - Im Browser: `window.a1x.game` und `window.a1x.save`.
+
+## Veröffentlichung
+
+- Seite: Artifact `0b6f08a8-e010-47a8-8c5b-22edfe079fe7`, aus `dist/` veröffentlicht (index.html, assets, Icons, Manifest, sw.js; ohne .map).
+- Neue Version: Build, dann alle Dateien aus `dist/` mit `publish_files` und der aktuellen Version als base_version; alte Asset-Namen über `remove` entfernen.

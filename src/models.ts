@@ -1,0 +1,508 @@
+// Modelle für Sprite Stacking: jedes Objekt ist ein Stapel Pixelschichten aus einem Voxel-Rezept.
+// Ein Pixel trägt kein Farbe, sondern Material (Rot-Kanal) und Helligkeit (Grün-Kanal).
+// Rezepte schauen nach +x (vorne), y ist seitlich, z ist oben.
+import type { FoeKind } from './foes';
+import type { MechId } from './arsenal';
+
+export type RGB = [number, number, number];
+
+/** Schrägansicht: Bodenebene gestaucht (Q), Höhe je Schicht (Z) */
+export const Q = 0.55;
+export const Z = 0.85;
+
+/** em: leuchtet selbst (0..1) */
+export interface Mat {
+  c: RGB;
+  g: string;
+  p: number;
+  em: number;
+}
+
+export interface Model {
+  w: number;
+  d: number;
+  h: number;
+  L: (HTMLCanvasElement | null)[];
+}
+
+const hex = (s: string): RGB => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+
+export const M = {
+  STEEL: 1,
+  GUN: 2,
+  DARK: 3,
+  CHROME: 4,
+  RED: 5,
+  CYAN: 6,
+  GREEN: 7,
+  VIOLET: 8,
+  ORANGE: 9,
+  HAZARD: 10,
+  RUST: 11,
+  RUBBER: 12,
+  BLUE: 13,
+  BLUEDARK: 14,
+  WHITE: 15,
+  GLASS: 16,
+  ACID: 17,
+  COPPER: 18,
+  CABLE: 19,
+  SCRAP: 20,
+  MIST: 21,
+  FLAME: 22,
+  CONCRETE: 23,
+  REDPAINT: 24,
+  OLIVE: 25,
+  FLOOR: 30,
+  CLIFF: 31,
+  WALLTOP: 32,
+  STEP: 33,
+} as const;
+
+export const MATS: Mat[] = [];
+function def(id: number, color: string, em = 0): void {
+  MATS[id] = { c: hex(color), g: '#', p: 0, em };
+}
+def(M.STEEL, '#8a93a6');
+def(M.GUN, '#4a505e');
+def(M.DARK, '#262a34');
+def(M.CHROME, '#cfd6e2');
+def(M.RED, '#ff3a30', 1);
+def(M.CYAN, '#5fe8ff', 1);
+def(M.GREEN, '#6aff7a', 1);
+def(M.VIOLET, '#c070ff', 1);
+def(M.ORANGE, '#ff9a30', 1);
+def(M.HAZARD, '#e8b020');
+def(M.RUST, '#8d5a3a');
+def(M.RUBBER, '#1c1c22');
+def(M.BLUE, '#3f73e6');
+def(M.BLUEDARK, '#24407e');
+def(M.WHITE, '#dfe4ea');
+def(M.GLASS, '#7fd4ff', 0.4);
+def(M.ACID, '#7aff5a', 0.8);
+def(M.COPPER, '#b8743a');
+def(M.CABLE, '#30343e');
+def(M.SCRAP, '#6a5a4a');
+def(M.MIST, '#8aa2bc', 0.15);
+def(M.FLAME, '#ffae42', 1);
+def(M.CONCRETE, '#7a766e');
+def(M.REDPAINT, '#8e2a2a');
+def(M.OLIVE, '#5a6040');
+def(M.FLOOR, '#7c8088');
+def(M.CLIFF, '#4c5058');
+def(M.WALLTOP, '#3a3e48');
+def(M.STEP, '#9aa0aa');
+
+export function hsh(x: number, y: number, z: number): number {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1442695041)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+type Voxel = (x: number, y: number, z: number) => number;
+
+export function mk(w: number, d: number, h: number, f: Voxel): Model {
+  const F: Voxel = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= w || y >= d || z >= h ? 0 : f(x, y, z));
+  const L: (HTMLCanvasElement | null)[] = [];
+  for (let z = 0; z < h; z++) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = d;
+    const g = c.getContext('2d')!;
+    const im = g.createImageData(w, d);
+    let any = false;
+    for (let y = 0; y < d; y++)
+      for (let x = 0; x < w; x++) {
+        const m = F(x, y, z);
+        if (!m) continue;
+        any = true;
+        let k = 0.74 + (0.26 * z) / Math.max(1, h - 1);
+        if (!F(x, y, z + 1)) k *= 1.14;
+        if (!F(x - 1, y, z) || !F(x + 1, y, z) || !F(x, y - 1, z) || !F(x, y + 1, z)) k *= 0.82;
+        const i = (y * w + x) * 4;
+        im.data[i] = m;
+        im.data[i + 1] = Math.max(0, Math.min(255, ((k - 0.55) / 0.65) * 255));
+        im.data[i + 2] = 255;
+        im.data[i + 3] = 255;
+      }
+    g.putImageData(im, 0, 0);
+    L.push(any ? c : null);
+  }
+  return { w, d, h, L };
+}
+
+/** Richtungen je drehbarem Modell, beim Bauen vorgedreht */
+export const DIRS = 16;
+
+function rot(w: number, d: number, h: number, f: Voxel): Model[] {
+  const S = Math.ceil(Math.hypot(w, d)),
+    out: Model[] = [];
+  for (let k = 0; k < DIRS; k++) {
+    const a = (k / DIRS) * Math.PI * 2,
+      c = Math.cos(a),
+      sn = Math.sin(a);
+    out.push(
+      mk(S, S, h, (x, y, z) => {
+        const u = x + 0.5 - S / 2,
+          v = y + 0.5 - S / 2;
+        const lx = Math.floor(c * u + sn * v + w / 2),
+          ly = Math.floor(-sn * u + c * v + d / 2);
+        return lx < 0 || ly < 0 || lx >= w || ly >= d ? 0 : f(lx, ly, z);
+      }),
+    );
+  }
+  return out;
+}
+
+/** Modell zur Blickrichtung a (Bogenmass) */
+export function dir(ms: Model[], a: number): Model {
+  const k = Math.round((a / (Math.PI * 2)) * DIRS);
+  return ms[((k % DIRS) + DIRS) % DIRS]!;
+}
+
+function grow(k: number, f: Voxel): Voxel {
+  return (x, y, z) => f(Math.floor(x / k), Math.floor(y / k), Math.floor(z / k));
+}
+
+const box = (x: number, y: number, z: number, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
+
+// ---------- Spieler-Mechs ----------
+/** Android: zwei Beine, Armkanone rechts, Visier. Farben je Rolle (Spieler, Soldat, Wächter). */
+const androidVox =
+  (step: number, paint: number, accent: number, eye: number, gun = true, shield = false): Voxel =>
+  (x, y, z) => {
+    const lx = 5 + step * 2,
+      rx = 5 - step * 2;
+    if (z <= 1 && ((y >= 2 && y <= 3 && x >= lx - 1 && x <= lx + 2) || (y >= 6 && y <= 7 && x >= rx - 1 && x <= rx + 2))) return M.DARK;
+    if (z >= 2 && z <= 8 && ((y >= 2 && y <= 3 && Math.abs(x - lx) <= 0.5 + (z === 5 ? 0.6 : 0)) || (y >= 6 && y <= 7 && Math.abs(x - rx) <= 0.5 + (z === 5 ? 0.6 : 0)))) return z === 5 ? M.CHROME : M.GUN;
+    if (box(x, y, z, 4, 7, 2, 7, 8, 9)) return M.GUN;
+    if (box(x, y, z, 3, 8, 2, 7, 10, 17)) {
+      if (x === 8 && y >= 4 && y <= 5 && z >= 13 && z <= 14) return eye;
+      if (z === 12 && (x === 3 || x === 8)) return accent;
+      return paint;
+    }
+    if (box(x, y, z, 4, 7, 0, 9, 16, 17)) return M.STEEL;
+    if (box(x, y, z, 5, 6, 0, 1, 9, 15)) return M.GUN;
+    if (gun && box(x, y, z, 4, 11, 8, 9, 11, 14)) return x === 11 ? eye : M.DARK;
+    if (!gun && box(x, y, z, 5, 7, 8, 9, 9, 15)) return M.GUN;
+    if (shield && box(x, y, z, 10, 10, 0, 9, 4, 18)) return M.GLASS;
+    if (box(x, y, z, 4, 7, 3, 6, 18, 22)) return x === 7 && z === 20 ? eye : M.STEEL;
+    if (x === 4 && y === 3 && z === 23) return accent;
+    return 0;
+  };
+
+/** Radpanzer: vier Räder, Wanne, Turm mit Kanone */
+const roverVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    for (const wx of [2.5, 12.5])
+      for (const [y0, y1] of [
+        [0, 1],
+        [10, 11],
+      ] as const)
+        if (y >= y0 && y <= y1) {
+          const r = Math.hypot(x - wx, z - 2.5);
+          if (r <= 2.6) return r < 1 ? M.CHROME : (Math.round(Math.atan2(z - 2.5, x - wx) * 2 + step * 1.3) & 1 ? M.RUBBER : M.DARK);
+        }
+    if (box(x, y, z, 0, 15, 2, 9, 3, 7)) {
+      if (x === 15 && z === 5) return y % 3 === 0 ? M.HAZARD : M.DARK;
+      if (x === 15 && z === 6 && (y === 3 || y === 8)) return M.CYAN;
+      return z === 7 ? M.BLUE : M.BLUEDARK;
+    }
+    if (box(x, y, z, 4, 10, 3, 8, 8, 12)) return z === 12 && x === 6 && y === 5 ? M.CYAN : M.BLUE;
+    if (box(x, y, z, 10, 16, 5, 6, 10, 11)) return x === 16 ? M.CYAN : M.DARK;
+    return 0;
+  };
+
+/** Schwebe-Mech: Magnetkufen, ovaler Rumpf, Glaskuppel, zwei Kanonen */
+const hoverVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    const cx = 6.5,
+      cy = 5.5;
+    if (z <= 1) return Math.abs(Math.hypot((x - cx) / 6, (y - cy) / 5) - 0.75) < 0.16 ? ((x + y + step) % 3 ? M.CYAN : M.GLASS) : 0;
+    if (z >= 3 && z <= 12) {
+      const e = ((x - cx) / 6.5) ** 2 + ((y - cy) / 5) ** 2 + ((z - 7.5) / 5.5) ** 2;
+      if (e <= 1) return z === 7 ? M.CHROME : z < 6 ? M.BLUEDARK : M.BLUE;
+    }
+    if (z >= 12 && z <= 15 && Math.hypot(x - cx, y - cy, (z - 12) * 1.3) <= 3.4) return M.GLASS;
+    if (box(x, y, z, 7, 13, 0, 1, 7, 8) || box(x, y, z, 7, 13, 10, 11, 7, 8)) return x === 13 ? M.CYAN : M.DARK;
+    if (box(x, y, z, 0, 1, 4, 7, 9, 13)) return M.GUN;
+    return 0;
+  };
+
+// ---------- Gegner ----------
+const droneVox =
+  (eye: number, R: number): Voxel =>
+  (x, y, z) => {
+    const c = R - 0.5,
+      r = Math.hypot(x - c, y - c);
+    if (z >= 1 && z <= 3 && r <= R * 0.55) return z === 2 && x > c + R * 0.3 && Math.abs(y - c) < 1 ? eye : M.GUN;
+    if (z === 0 && r <= R * 0.3) return eye;
+    if (z === 3 && Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 0.8 && r <= R) return M.STEEL;
+    if (z === 4 && r > R * 0.75 && r <= R && (Math.abs(x - c) < 1.5 || Math.abs(y - c) < 1.5 || Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 1)) return M.CHROME;
+    return 0;
+  };
+
+const spiderVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    if (box(x, y, z, 4, 9, 4, 9, 3, 6)) return z === 5 && x === 9 && (y === 5 || y === 8) ? M.RED : M.GUN;
+    for (const [sx, sy] of [
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ] as const) {
+      const ph = (sx * sy > 0 ? step : -step) * 1.2;
+      for (let t = 0; t <= 1; t += 0.12) {
+        const lx = 6.5 + sx * (2 + t * 5) + ph,
+          ly = 6.5 + sy * (2 + t * 5),
+          lz = t < 0.5 ? 4 + t * 3 : 5.5 - (t - 0.5) * 11;
+        if (Math.abs(x - lx) < 0.7 && Math.abs(y - ly) < 0.7 && Math.abs(z - lz) < 0.9) return M.DARK;
+      }
+    }
+    return 0;
+  };
+
+const tankVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    if ((y <= 2 || y >= 9) && x >= 0 && x <= 13 && z <= 3) return (x + step * 2) % 3 === 0 ? M.DARK : M.RUBBER;
+    if (box(x, y, z, 1, 12, 2, 9, 3, 5)) return M.OLIVE;
+    if (box(x, y, z, 3, 9, 3, 8, 6, 8)) return z === 8 && x === 9 ? M.RED : M.OLIVE;
+    // Raketenbehälter links und rechts am Turm
+    if (box(x, y, z, 4, 8, 0, 2, 7, 10) || box(x, y, z, 4, 8, 9, 11, 7, 10)) return x === 8 && (z === 8 || z === 9) ? M.HAZARD : M.GUN;
+    return 0;
+  };
+
+const sapperVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    const r = Math.hypot(x - 3.5, y - 3.5, z - 3.5);
+    if (r <= 3.4) return z >= 6 ? M.ORANGE : Math.abs(x - 3.5 + step) < 0.6 ? M.HAZARD : M.GUN;
+    if (z === 7 && x === 3 && y === 3) return M.RED;
+    return 0;
+  };
+
+const turretVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 5, y - 5);
+  if (z <= 3 && r <= 4.6) return z === 3 ? M.HAZARD : M.CONCRETE;
+  if (z >= 4 && z <= 9 && r <= 3) return z === 7 && x > 6 ? M.GREEN : M.GUN;
+  if (box(x, y, z, 5, 11, 4, 6, 7, 8)) return x === 11 ? M.GREEN : M.DARK;
+  return 0;
+};
+
+const crateVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 9, 0, 7, 0, 7)) return 0;
+  const edge = (x === 0 || x === 9 ? 1 : 0) + (y === 0 || y === 7 ? 1 : 0) + (z === 0 || z === 7 ? 1 : 0);
+  if (edge >= 2) return M.STEEL;
+  if (z === 4 && (x === 9 || y === 7)) return M.ORANGE;
+  return (x + z) % 4 < 2 ? M.HAZARD : M.DARK;
+};
+
+/** Koloss: Riesen-Android aus dem Kern, rote Risse, Antennen statt Hörner. Blickt nach Süden (y gross = vorne). */
+const colossusVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const cx = 17.5,
+      ax = Math.abs(x - cx),
+      fy = y - 7;
+    if (z < 4) return ((x - cx) / 17) ** 2 + ((y - 8) / 8) ** 2 + hsh(x, y, z) * 0.5 < 1.1 - z * 0.15 ? M.MIST : 0;
+    if (z < 20) {
+      const w = 7 + (20 - z) * 0.25;
+      if (ax < w && Math.abs(fy) < 5) return (ax + z) % 5 === 0 ? M.STEEL : M.GUN;
+    }
+    if (z >= 18 && z < 44) {
+      const w = 6 + (z - 18) * 0.22;
+      if (ax < w && Math.abs(fy) < 5) {
+        if (fy >= 3) {
+          if (z >= 36 && z <= 40 && Math.abs(ax - (z - 34) * 1.4) < 1.1) return M.RED;
+          if (z >= 30 && z <= 40 && ax < 0.8) return M.RED;
+          if (z >= 22 && z <= 29 && ax <= 3 - Math.abs(z - 25.5) * 0.8) return M.RED;
+        }
+        return z % 6 === 0 || ax > w - 1.2 ? M.STEEL : M.DARK;
+      }
+    }
+    const sx = 13;
+    if (z >= 38 && z < 47 && Math.abs(ax - sx) < 5.5 - (z - 38) * 0.3 && Math.abs(fy) < 6) return z % 3 === 0 ? M.HAZARD : M.GUN;
+    const armBot = up ? 30 : 6;
+    if (z >= armBot && z < 40 && Math.abs(ax - (sx + 1)) < 3.4 && Math.abs(fy - (up ? -2 : 1)) < 3.4) return z % 7 === 0 ? M.STEEL : M.GUN;
+    if (up && z >= 40 && z < 56 && Math.abs(ax - (sx + 1)) < 3 && Math.abs(fy + 2) < 3) return z > 52 ? M.RED : M.GUN;
+    if (!up && z >= 4 && z < 8 && Math.abs(ax - (sx + 1)) < 4 && fy > 1 && fy < 7 && (x + z) % 2 === 0) return M.CHROME;
+    if (z >= 44 && z < 54 && ax < 4.5 && Math.abs(fy - 1) < 4) {
+      if (fy >= 4 && z >= 48 && z <= 49 && ax < 3.5) return M.RED;
+      return M.GUN;
+    }
+    // Antennen
+    if (z >= 50 && z < 70 && Math.abs(ax - 3.5 - (z - 50) * 0.25) < 0.9 && Math.abs(fy - 1) < 0.9) return z > 66 ? M.RED : M.STEEL;
+    return 0;
+  };
+
+// ---------- Deko ----------
+const pipeVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(y - 2.5, z - 6);
+  if (r <= 2.4 && x <= 15) return x % 5 === 0 ? M.CHROME : M.COPPER;
+  if ((x === 2 || x === 13) && box(x, y, z, 0, 15, 1, 4, 0, 4)) return M.GUN;
+  return 0;
+};
+const barrelVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 3.5, y - 3.5);
+  if (r > 3.4 || z > 8) return 0;
+  if (z === 8) return r < 2 ? M.ACID : M.GUN;
+  return z === 2 || z === 6 ? M.HAZARD : M.OLIVE;
+};
+const scrapVox: Voxel = (x, y, z) => {
+  const v = ((x - 6) / 6) ** 2 + ((y - 5) / 5) ** 2 + (z / 6) ** 2 + (hsh(x, y, z) - 0.5) * 0.9;
+  if (v > 1) return 0;
+  const q = hsh(x + 3, y, z);
+  return q > 0.8 ? M.RUST : q > 0.6 ? M.STEEL : q > 0.55 ? M.COPPER : M.SCRAP;
+};
+const consoleVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 5, 0, 11, 0, 8)) return 0;
+  if (z >= 6 && x > 6 - (z - 5)) return 0;
+  if (x === 5 - Math.max(0, z - 6) && z >= 5) return (y + z) % 3 === 0 ? M.GREEN : M.CYAN;
+  return M.GUN;
+};
+const vatVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 4.5, y - 4.5);
+  if (r > 4.4 || z > 16) return 0;
+  if (z <= 1 || z >= 15) return M.STEEL;
+  if (r > 3.8) return (x + y) % 4 === 0 ? M.STEEL : M.GLASS;
+  return z > 12 ? 0 : M.ACID;
+};
+const serverVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 5, 0, 9, 0, 20)) return 0;
+  if (x === 5 && z % 3 === 1 && y > 0 && y < 9) return hsh(y, z, 3) > 0.6 ? M.CYAN : hsh(y, z, 4) > 0.8 ? M.RED : M.GREEN;
+  return z === 20 ? M.STEEL : M.DARK;
+};
+const generatorVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 5.5, y - 5.5);
+  if (z <= 2 && box(x, y, z, 0, 11, 0, 11, 0, 2)) return z === 2 ? M.HAZARD : M.GUN;
+  if (z > 2 && z <= 12 && r <= 3.5) return z % 3 === 0 ? M.CHROME : M.ORANGE;
+  if (z > 2 && z <= 12 && r <= 5 && (Math.abs(x - 5.5) < 0.6 || Math.abs(y - 5.5) < 0.6)) return M.GUN;
+  if (z === 13 && r <= 4) return M.STEEL;
+  return 0;
+};
+const lampVox: Voxel = (x, y, z) => {
+  if (x === 1 && y === 1 && z < 16) return M.GUN;
+  if (z >= 16 && z <= 17 && box(x, y, z, 0, 2, 0, 2, 16, 17)) return z === 16 ? M.ORANGE : M.GUN;
+  return 0;
+};
+const wreckVox: Voxel = (x, y, z) => {
+  // umgestürzter Mech: Rumpf auf der Seite, ein Bein in der Luft
+  if (box(x, y, z, 2, 11, 2, 9, 0, 4)) return hsh(x, y, z) > 0.75 ? M.RUST : M.GUN;
+  if (box(x, y, z, 11, 15, 4, 7, 0, 3)) return M.STEEL;
+  if (box(x, y, z, 0, 2, 4, 5, 2, 8)) return M.DARK;
+  if (x === 13 && y === 5 && z === 3) return M.RED;
+  return 0;
+};
+const tireVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 4, y - 4);
+  if (z > 3 || r > 4) return 0;
+  return r > 2 ? M.RUBBER : 0;
+};
+const columnVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 7, 0, 7, 0, 30)) return 0;
+  if (z <= 2 || z >= 28) return M.GUN;
+  if (x === 0 || x === 7 || y === 0 || y === 7) return z % 6 < 3 && (x === 7 || y === 7) ? M.HAZARD : M.STEEL;
+  return M.DARK;
+};
+
+/** Schleuse: Rahmen mit Warnstreifen, Licht oben */
+const gateVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 27, 0, 7, 0, 31)) return 0;
+  if (x >= 4 && x <= 23 && z < 26) return 0;
+  if (z >= 27 && z <= 28 && x >= 11 && x <= 16 && y === 7) return M.ORANGE;
+  if ((x < 4 || x > 23) && y === 7 && z % 6 < 3) return M.HAZARD;
+  return M.GUN;
+};
+const doorVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 19, 0, 2, 0, 25)) return 0;
+  if (y === 2 && z % 6 === 0) return M.STEEL;
+  if (y === 2 && Math.abs(x - 9.5) < 1 && z > 8 && z < 16) return M.RED;
+  return M.DARK;
+};
+
+export interface FoeModels {
+  walk: Model[][];
+  up: Model[];
+}
+
+export interface Models {
+  mech: Record<MechId, Model[][]>;
+  foe: Record<FoeKind, FoeModels>;
+  gate: Model;
+  bars: Model;
+  potion: Model;
+  pipe: Model[];
+  barrel: Model;
+  scrap: Model[];
+  console: Model[];
+  vat: Model;
+  server: Model[];
+  generator: Model;
+  lamp: Model;
+  wreck: Model[];
+  tire: Model;
+  column: Model;
+  crate: Model[];
+}
+
+/** Laufbilder (3 Schritte) und Ausholbild, je in allen Richtungen */
+function set(w: number, d: number, h: number, f: (step: number, up: boolean) => Voxel): FoeModels {
+  return { walk: [-1, 0, 1].map((s) => rot(w, d, h, f(s, false))), up: rot(w, d, h, f(0, true)) };
+}
+const still = (m: Model): FoeModels => {
+  const all = new Array<Model>(DIRS).fill(m);
+  return { walk: [all, all, all], up: all };
+};
+
+export function buildModels(): Models {
+  const B = 1.4;
+  return {
+    mech: {
+      android: [-1, 0, 1].map((s) => rot(12, 10, 24, androidVox(s, M.BLUE, M.CYAN, M.CYAN))),
+      rover: [-1, 0, 1].map((s) => rot(17, 12, 13, roverVox(s))),
+      hover: [-1, 0, 1].map((s) => rot(14, 12, 16, hoverVox(s))),
+    },
+    foe: {
+      soldier: set(12, 10, 24, (s) => androidVox(s, M.REDPAINT, M.RED, M.RED)),
+      guard: set(12, 10, 24, (s) => androidVox(s, M.WHITE, M.CYAN, M.CYAN, true, true)),
+      heavy: set(Math.ceil(12 * B), Math.ceil(10 * B), Math.ceil(24 * B), (s) => grow(B, androidVox(s, M.GUN, M.HAZARD, M.RED, false))),
+      drone: set(10, 10, 5, () => droneVox(M.RED, 5)),
+      sdrone: set(12, 12, 5, () => droneVox(M.VIOLET, 6)),
+      spider: set(13, 13, 8, (s) => spiderVox(s)),
+      tank: set(14, 12, 11, (s) => tankVox(s)),
+      sapper: set(8, 8, 8, (s) => sapperVox(s)),
+      turret: set(12, 10, 10, () => turretVox),
+      sniper: set(12, 10, 24, (s) => androidVox(s, M.OLIVE, M.HAZARD, M.GREEN)),
+      medic: set(10, 10, 5, () => droneVox(M.GREEN, 5)),
+      crate: still(mk(10, 8, 8, crateVox)),
+      queen: set(39, 39, 24, (s) => grow(3, spiderVox(s))),
+      siege: set(42, 36, 33, (s) => grow(3, tankVox(s))),
+      titan: (() => {
+        const T = 1.5;
+        const w = mk(54, 24, 105, grow(T, colossusVox(false))),
+          u = mk(54, 24, 105, grow(T, colossusVox(true)));
+        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
+        return { walk: [all(w), all(w), all(w)], up: all(u) };
+      })(),
+    },
+    gate: mk(28, 8, 32, gateVox),
+    bars: mk(20, 3, 26, doorVox),
+    potion: mk(6, 5, 6, (x, y, z) => (box(x, y, z, 0, 5, 0, 4, 0, 4) ? ((x === 2 || x === 3) && z >= 1 && z <= 3) || (z === 2 && x >= 1 && x <= 4) ? M.GREEN : M.WHITE : 0)),
+    pipe: rot(16, 5, 9, pipeVox),
+    barrel: mk(8, 8, 9, barrelVox),
+    scrap: rot(12, 10, 6, scrapVox),
+    console: rot(6, 12, 9, consoleVox),
+    vat: mk(9, 9, 17, vatVox),
+    server: rot(6, 10, 21, serverVox),
+    generator: mk(12, 12, 14, generatorVox),
+    lamp: mk(3, 3, 18, lampVox),
+    wreck: rot(16, 10, 9, wreckVox),
+    tire: mk(9, 9, 4, tireVox),
+    column: mk(8, 8, 31, columnVox),
+    crate: rot(10, 8, 8, crateVox),
+  };
+}

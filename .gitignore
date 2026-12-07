@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+25d_room_pipeline_starter_kit-v2.zip
+generated_rooms/
+__pycache__/
+*.pyc

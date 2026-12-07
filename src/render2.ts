@@ -1,0 +1,594 @@
+// Farbiger Sprite-Stacking-Renderer. Gleiche Modelle, gleicher Stapel-Puffer wie ASCII,
+// aber jedes Pufferpixel wird ein farbiges Pixel statt eines Zeichens.
+// k = Pufferpixel je Welteinheit: 1 = grobe Pixel-Art, 3 = feines Voxel-HD.
+import type { Game, Sprite } from './game';
+import { MATS, Q, Z, hsh, type RGB } from './models';
+import { C, type Terrain } from './terrain';
+import { AFFIXES } from './foes';
+
+export class PixelRenderer {
+  private ctx: CanvasRenderingContext2D;
+  private buf = document.createElement('canvas');
+  private bx: CanvasRenderingContext2D;
+  private out = document.createElement('canvas');
+  private ox: CanvasRenderingContext2D;
+  private img!: ImageData;
+  cols = 1;
+  rows = 1;
+  ms = [0, 0, 0, 0];
+  /** Oberkante des Boss-Balkens in CSS-Pixeln (unter der Waffenleiste), 0 = Standard */
+  bossTop = 0;
+
+
+  /** CSS-Pixel je Pufferpixel */
+  private px = 1;
+  private dpr = 1;
+  private e = 0;
+  private f = 0;
+  private baked: { t: Terrain; k: number; m: number; rows: { cv: HTMLCanvasElement; y0: number }[] } | null = null;
+
+  constructor(
+    private cv: HTMLCanvasElement,
+    private k: number,
+  ) {
+    this.ctx = cv.getContext('2d')!;
+    this.bx = this.buf.getContext('2d', { willReadFrequently: true })!;
+    this.ox = this.out.getContext('2d')!;
+  }
+
+  fit(): void {
+    const r = this.cv.getBoundingClientRect();
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.cv.width = Math.max(1, Math.round(r.width * this.dpr));
+    this.cv.height = Math.max(1, Math.round(r.height * this.dpr));
+    // CSS-Pixel je Welteinheit: hochkant ~110 Einheiten breit sichtbar
+    const unit = Math.min(r.width / 110, r.height / 80);
+    this.px = unit / this.k;
+    this.cols = this.buf.width = this.out.width = Math.ceil(r.width / this.px);
+    this.rows = this.buf.height = this.out.height = Math.ceil(r.height / this.px);
+    this.img = this.ox.createImageData(this.cols, this.rows);
+  }
+
+  /** Bildschirm (CSS-Pixel) zu Welt, auf Höhe z */
+  toWorld(cx: number, cy: number, z: number): { x: number; y: number } {
+    const r = this.cv.getBoundingClientRect();
+    const bx = (cx - r.left) / this.px,
+      by = (cy - r.top) / this.px;
+    return { x: (bx - this.e) / this.k, y: (by - this.f + z * this.k * Z) / (this.k * Q) };
+  }
+
+  /** Welt zu Pufferkoordinaten */
+  private proj(x: number, y: number, z: number): [number, number] {
+    return [this.k * x + this.e, this.k * Q * y + this.f - z * this.k * Z];
+  }
+
+  private stack(s: Sprite): void {
+    const { m } = s,
+      k = this.k;
+    const wD = Math.max(1, Math.round(m.w * k)),
+      hD = Math.max(1, Math.round(m.d * k * Q));
+    const x0 = Math.round(k * s.x + this.e - wD / 2),
+      yb = k * Q * s.y + this.f - hD / 2;
+    for (let i = 0; i < m.h; i++) {
+      const l = m.L[i];
+      if (!l || s.z + i < 0) continue;
+      // HD: jede Schicht so dick wie ihr Abstand, damit keine Lücken entstehen
+      const y = Math.round(yb - (s.z + i) * k * Z);
+      const fill = Math.max(1, Math.ceil(k * Z));
+      for (let t = 0; t < fill; t++) this.bx.drawImage(l, x0, y - t, wD, hD);
+    }
+  }
+
+  draw(g: Game): void {
+    const t0 = performance.now();
+    const { cols, rows, k, bx } = this,
+      room = g.room;
+    this.e = cols / 2 - k * g.cam.x + (g.shake > 0 ? (Math.random() - 0.5) * 3 * k : 0);
+    this.f = rows * 0.56 - k * Q * g.cam.y;
+    const e = this.e,
+      f = this.f,
+      d = k * Q;
+    bx.setTransform(1, 0, 0, 1, 0, 0);
+    bx.clearRect(0, 0, cols, rows);
+    bx.imageSmoothingEnabled = false;
+    const spr = g.sprites();
+    const T = g.terr;
+    if (T) {
+      if (!this.baked || this.baked.t !== T || this.baked.k !== k || this.baked.m !== g.th.mats[0]) this.baked = { t: T, k, m: g.th.mats[0], rows: T.bake(k, g.th.mats) };
+      const rows = this.baked.rows;
+      spr.sort((p, q) => p.y - q.y);
+      let si = 0;
+      const ex = Math.round(e),
+        fy = Math.round(f);
+      const one = (s: (typeof spr)[number]) => {
+        if (s.sh) {
+          // Schatten dunkelt nur die Helligkeit (Grün) darunter ab
+          bx.globalCompositeOperation = 'multiply';
+          bx.fillStyle = 'rgb(255,120,255)';
+          bx.beginPath();
+          bx.ellipse(k * (s.x + 1.5) + e, d * (s.y + 1.5) + f - (s.g ?? 0) * k * Z, s.sh * k, s.sh * 0.8 * d, 0, 0, 7);
+          bx.fill();
+          bx.globalCompositeOperation = 'source-over';
+        }
+        this.stack(s);
+      };
+      for (let r = 0; r < T.rows; r++) {
+        const R = rows[r];
+        if (R) bx.drawImage(R.cv, ex, fy + R.y0);
+        const lim = (r + 1) * C;
+        while (si < spr.length && spr[si]!.y < lim) one(spr[si++]!);
+      }
+      while (si < spr.length) one(spr[si++]!);
+    } else {
+    bx.setTransform(k, 0, 0, d, e, f);
+    bx.fillStyle = 'rgb(0,0,120)';
+    for (const s of spr)
+      if (s.sh) {
+        bx.beginPath();
+        bx.ellipse(s.x + 1.5, s.y + 1.5, s.sh, s.sh * 0.8, 0, 0, 7);
+        bx.fill();
+      }
+    bx.setTransform(1, 0, 0, 1, 0, 0);
+    spr.sort((p, q) => p.y - q.y);
+    }
+    const dark: [number, number, number, number][] = [];
+    for (const s of spr) {
+      if (!T) this.stack(s);
+      if (s.tint !== undefined && s.tint < 1) {
+        const wD = s.m.w * k;
+        dark.push([k * s.x + e - wD, k * Q * s.y + f - (s.m.h + s.z) * k * Z - wD, wD * 2, (s.m.h + s.z) * k * Z + wD * 2]);
+      }
+    }
+    const px = bx.getImageData(0, 0, cols, rows).data;
+    const t1 = performance.now();
+
+    const lights = g.lights().map((l) => ({ ...l, y: l.y - (g.gz(l.x, l.y) * Z) / Q, r2: l.r * l.r }));
+    // Dark Fantasy: Grundlicht stark gedämpft, Licht kommt von Fackeln und dem Helden
+    // Grundlicht gedämpft, Licht kommt von Lampen, Schüssen und dem Mech; Stromausfall fast dunkel
+    const amb = room.amb.map((v) => v * (g.dark ? 0.15 : 0.7)) as RGB,
+      o = this.img.data,
+      halle = false;
+    const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
+    // Figuren (B 255) bekommen auch gegen Gelände (B 200) einen Umriss
+    const obj = (n: number) => px[n * 4 + 2]! === 255 && px[n * 4 + 3]! > 200;
+    for (let j = 0; j < rows; j++) {
+      const wy = (j + 0.5 - f) / d;
+      for (let i = 0; i < cols; i++) {
+        const n = j * cols + i,
+          p = n * 4;
+        const wx = (i + 0.5 - e) / k;
+        let lr = amb[0],
+          lg = amb[1],
+          lb = amb[2];
+        for (const L of lights) {
+          const dx = wx - L.x,
+            dy = wy - L.y,
+            dd = dx * dx + dy * dy;
+          if (dd < L.r2) {
+            let fall = 1 - Math.sqrt(dd) / L.r;
+            fall *= fall * L.i;
+            lr += L.c[0] * fall;
+            lg += L.c[1] * fall;
+            lb += L.c[2] * fall;
+          }
+        }
+        let r = 0,
+          gg = 0,
+          b = 0;
+        if (solid(n)) {
+          const m = MATS[px[p]!];
+          if (m) {
+            const sh = px[p + 1]! / 255;
+            // Umriss: Kante zu Leere wird dunkler, das macht Figuren lesbar
+            const edge = px[p + 2] === 255 ? !obj(n - 1) || !obj(n + 1) || !obj(n - cols) || !obj(n + cols) : !solid(n - 1) || !solid(n + 1) || !solid(n - cols) || !solid(n + cols);
+            const ek = edge ? 0.5 : 1;
+            if (m.em) {
+              const kk = 0.85 + 0.3 * sh;
+              r = m.c[0] * kk + 50 * m.em;
+              gg = m.c[1] * kk + 50 * m.em;
+              b = m.c[2] * kk + 50 * m.em;
+            } else {
+              const kk = (0.35 + sh * 0.65) * ek;
+              const nz = 0.92 + hsh(i, j, 3) * 0.14;
+              r = m.c[0] * kk * (0.55 + lr) * nz;
+              gg = m.c[1] * kk * (0.55 + lg) * nz;
+              b = m.c[2] * kk * (0.55 + lb) * nz;
+            }
+            for (const [x, y, w, h] of dark)
+              if (i >= x && i < x + w && j >= y && j < y + h) {
+                r *= 0.25;
+                gg *= 0.27;
+                b *= 0.5;
+                break;
+              }
+          }
+        } else {
+          let base: RGB;
+          if (T) {
+            // Abgrund: fast schwarz, ein Hauch kalter Nebel
+            const q = hsh(i >> 1, j >> 1, 7);
+            const fo = g.th.fog;
+            const gl = g.th.glow;
+            if (gl) {
+              // Säure oder Kernglut leuchtet selbst, wabert langsam
+              const w = 0.55 + 0.25 * Math.sin(wx * 0.4 + wy * 0.3 + g.time * 2) + q * 0.15;
+              o[p] = gl[0] * w;
+              o[p + 1] = gl[1] * w;
+              o[p + 2] = gl[2] * w;
+              o[p + 3] = 255;
+              continue;
+            }
+            base = [fo[0] * (0.6 + q * 0.6), fo[1] * (0.6 + q * 0.6), fo[2] * (0.6 + q * 0.6)];
+          } else if (wx < 0 || wx > room.w || wy < 0 || wy > room.h) {
+            base = hsh(Math.floor(wx), Math.floor(wy), 3) > 0.97 ? [60, 66, 90] : [8, 9, 14];
+          } else if (!halle) {
+            const tx = Math.floor(wx / 14),
+              ty = Math.floor(wy / 10),
+              gx = wx - tx * 14,
+              gy = wy - ty * 10;
+            const q = hsh(Math.floor(wx * 2), Math.floor(wy * 2), 5);
+            if (gx < 0.7 || gy < 0.6) base = q > 0.8 ? [58, 72, 44] : [30, 26, 26];
+            else {
+              // Steinplatten: graubraun, jede Platte etwas anders, feine Körnung
+              const tone = 0.8 + hsh(tx, ty, 9) * 0.3 + (q - 0.5) * 0.12;
+              base = [104 * tone, 96 * tone, 88 * tone];
+            }
+          } else {
+            const cx = Math.abs(wx - room.w / 2);
+            // Läufer: dunkles Karmesin mit Silberborte
+            if (cx < 15) base = cx > 13.5 ? [170, 172, 180] : (Math.floor(wy / 6) & 1 ? [110, 26, 32] : [96, 22, 28]);
+            else {
+              const chk = (Math.floor(wx / 16) + Math.floor(wy / 16)) & 1;
+              base = chk ? [88, 82, 78] : [66, 61, 58];
+            }
+          }
+          const shadow = px[p + 2]! >= 60 && px[p + 3]! > 60 ? 0.5 : 1;
+          r = base[0] * lr * 1.3 * shadow;
+          gg = base[1] * lg * 1.3 * shadow;
+          b = base[2] * lb * 1.3 * shadow;
+        }
+        o[p] = r > 255 ? 255 : r;
+        o[p + 1] = gg > 255 ? 255 : gg;
+        o[p + 2] = b > 255 ? 255 : b;
+        o[p + 3] = 255;
+      }
+    }
+    this.ox.putImageData(this.img, 0, 0);
+    const t2 = performance.now();
+
+    // Ausgabe: Puffer hochskalieren, Effekte darüber in Bildschirmkoordinaten
+    const ctx = this.ctx,
+      S = this.px * this.dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.out, 0, 0, cols * S, rows * S);
+    this.effects(g, S);
+    const t3 = performance.now();
+    const a = 0.1;
+    this.ms = [this.ms[0]! + (t1 - t0 - this.ms[0]!) * a, this.ms[1]! + (t2 - t1 - this.ms[1]!) * a, this.ms[2]! + (t3 - t2 - this.ms[2]!) * a, 0];
+  }
+
+  private effects(g: Game, S: number): void {
+    const ctx = this.ctx,
+      K = this.k * S;
+    const P = (x: number, y: number, z: number): [number, number] => {
+      const [a, b] = this.proj(x, y, z + g.gz(x, y));
+      return [a * S, b * S];
+    };
+    /** absolute Höhe (Geschosse) */
+    const PA = (x: number, y: number, z: number): [number, number] => {
+      const [a, b] = this.proj(x, y, z);
+      return [a * S, b * S];
+    };
+    const col = (c: RGB, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
+    const lw = 2 * this.dpr;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const glow = (c: RGB, blur: number) => {
+      ctx.shadowColor = col(c);
+      ctx.shadowBlur = blur * this.dpr;
+    };
+    const ell = (x: number, y: number, r: number) => {
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * K, r * K * Q, 0, 0, 7);
+    };
+    // Flächen am Boden
+    for (const z of g.zones) {
+      const [x, y] = P(z.x, z.y, 0);
+      const al = Math.min(1, z.t) * (0.18 + 0.06 * Math.sin(g.time * 6 + z.x));
+      ctx.fillStyle = col(z.c, al);
+      ell(x, y, z.r);
+      ctx.fill();
+      ctx.strokeStyle = col(z.c, al * 2);
+      ctx.lineWidth = lw * 0.6;
+      ctx.stroke();
+    }
+    // Warnungen: Kreis oder Linie, wird dichter bis zum Einschlag
+    for (const w of g.tele) {
+      const q = 1 - w.t / w.max,
+        al = 0.35 + 0.5 * q * (0.6 + 0.4 * Math.sin(g.time * 30));
+      ctx.strokeStyle = col(w.c, al);
+      ctx.fillStyle = col(w.c, 0.06 + q * 0.16);
+      ctx.lineWidth = lw * (1 + q);
+      if (w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge') {
+        const dx = w.tx - w.x,
+          dy = w.ty - w.y,
+          L = Math.hypot(dx, dy) || 1,
+          ext = w.kind === 'snipe' ? 200 : w.kind === 'charge' ? 0 : 60;
+        const z0 = w.kind === 'snipe' ? 14 : w.kind === 'charge' ? 2 : 70;
+        const [x0, y0] = P(w.x, w.y, z0);
+        const [x1, y1] = P(w.x + (dx / L) * (L + ext), w.y + (dy / L) * (L + ext), 2);
+        if (w.kind === 'snipe') {
+          ctx.lineWidth = lw * 0.6;
+          ctx.strokeStyle = col(w.c, 0.4 + 0.5 * q);
+        }
+        if (w.kind === 'charge') ctx.lineWidth = w.r * K * 2 * Q;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      } else {
+        const [x, y] = P(w.x, w.y, 0);
+        ell(x, y, w.r);
+        ctx.fill();
+        ctx.stroke();
+        ell(x, y, w.r * q);
+        ctx.stroke();
+        if (w.kind === 'strike') {
+          ctx.beginPath();
+          ctx.moveTo(x - w.r * K * 0.4, y);
+          ctx.lineTo(x + w.r * K * 0.4, y);
+          ctx.moveTo(x, y - w.r * K * 0.3);
+          ctx.lineTo(x, y + w.r * K * 0.3);
+          ctx.stroke();
+        }
+      }
+    }
+    // Ringe: Schockwelle, EMP, Explosionen
+    for (const r of g.rings) {
+      const q = 1 - r.t / r.life;
+      const [x, y] = P(r.x, r.y, 2);
+      ctx.strokeStyle = col(r.c, (1 - q) * 0.9);
+      ctx.lineWidth = lw * (2 - q);
+      glow(r.c, 10);
+      ell(x, y, r.r * (0.3 + 0.7 * q));
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    // Minen
+    for (const m of g.mines) {
+      const [x, y] = m.stick ? P(m.x, m.y, m.stick.def.ht) : P(m.x, m.y, 1);
+      const on = m.arm <= 0 && Math.floor(g.time * 6) % 2 === 0;
+      ctx.fillStyle = '#2a3040';
+      ctx.beginPath();
+      ctx.arc(x, y, 1.6 * K, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = on ? '#7fd4ff' : '#ff5a40';
+      ctx.fillRect(x - lw / 2, y - lw / 2, lw, lw);
+    }
+    // Beute
+    for (const p of g.pickups) {
+      if (p.kind === 'repair') continue;
+      const c = g.pickColor(p.kind);
+      const [x, y] = P(p.x, p.y, 4 + Math.sin(g.time * 4 + p.x) * 1.5);
+      if (p.t < 4 && Math.floor(p.t * 6) % 2) continue;
+      glow(c, 12);
+      ctx.fillStyle = col(c);
+      ctx.beginPath();
+      ctx.moveTo(x, y - 2.6 * K);
+      ctx.lineTo(x + 1.8 * K, y);
+      ctx.lineTo(x, y + 2.6 * K);
+      ctx.lineTo(x - 1.8 * K, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    // Hiebe der Säge und der Gegner
+    for (const s of g.slashes) {
+      const p = 1 - s.t / s.life,
+        arc = s.arc ?? 1.1;
+      ctx.strokeStyle = col(s.c, 0.4 + (s.t / s.life) * 0.6);
+      ctx.lineWidth = lw * 1.5;
+      glow(s.c, 8);
+      ctx.beginPath();
+      for (let t = -arc; t <= -arc + 2 * arc * Math.min(1, p * 1.6); t += 0.1) {
+        const [x, y] = P(s.x + Math.cos(s.a + t) * s.r, s.y + Math.sin(s.a + t) * s.r, 11);
+        if (t === -arc) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    // Strahlen und Blitze: absolute Höhen
+    for (const bo of g.bolts) {
+      const fade = bo.t / bo.life;
+      glow(bo.c, 16);
+      for (const [w, al] of [
+        [lw * (bo.w ?? 1) * 3, 0.3 * fade],
+        [lw * (bo.w ?? 1), fade],
+      ] as const) {
+        ctx.strokeStyle = col(bo.pts.length > 2 ? bo.c : [Math.min(255, bo.c[0] + 60), Math.min(255, bo.c[1] + 60), Math.min(255, bo.c[2] + 60)], al);
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        bo.pts.forEach((pt, i) => {
+          const [x, y] = PA(pt[0], pt[1], pt[2]);
+          if (i) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+    ctx.shadowBlur = 0;
+    // Zielhilfe
+    const h = g.hero,
+      A = g.aimPt;
+    if (A && g.phase === 'play') {
+      if (A.foe && !A.foe.dead) {
+        const f = A.foe;
+        const [x, y] = P(f.x, f.y, f.def.ht * 0.6 + (f.def.float ?? 0));
+        const rr = (f.def.r + 3) * K,
+          t = rr * 0.4;
+        ctx.strokeStyle = 'rgba(255,90,70,0.9)';
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (const [sx, sy] of [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ] as const) {
+          ctx.moveTo(x + sx * rr, y + sy * rr - sy * t);
+          ctx.lineTo(x + sx * rr, y + sy * rr);
+          ctx.lineTo(x + sx * rr - sx * t, y + sy * rr);
+        }
+        ctx.stroke();
+      } else {
+        const [x, y] = P(A.x, A.y, 0);
+        ctx.strokeStyle = 'rgba(120,220,255,0.7)';
+        ctx.lineWidth = lw * 0.8;
+        ell(x, y, 4);
+        ctx.stroke();
+      }
+    }
+    // Schild um den Mech
+    if (h.shield > 0 && g.phase === 'play') {
+      const [x, y] = PA(h.x, h.y, g.hz + 9);
+      const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
+      ctx.strokeStyle = `rgba(120,220,255,${0.8 * fl})`;
+      ctx.fillStyle = `rgba(70,170,255,${0.14 * fl})`;
+      ctx.lineWidth = lw;
+      glow([90, 200, 255], 14);
+      ctx.beginPath();
+      ctx.ellipse(x, y, 13 * K, 13 * K * 0.85, 0, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    // Klingen
+    for (const [bx, by, bz] of g.bladePos()) {
+      const [x, y] = PA(bx, by, bz);
+      ctx.strokeStyle = 'rgba(230,240,255,0.95)';
+      ctx.lineWidth = lw * 1.4;
+      glow([200, 230, 255], 10);
+      const a = g.time * 20;
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(a) * 2.5 * K, y - Math.sin(a) * 2.5 * K * 0.6);
+      ctx.lineTo(x + Math.cos(a) * 2.5 * K, y + Math.sin(a) * 2.5 * K * 0.6);
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    // Barrieren der Elite
+    for (const f of g.foes) {
+      if (f.dead || f.bar <= 0) continue;
+      const [x, y] = P(f.x, f.y, f.def.ht * 0.6 + (f.def.float ?? 0));
+      ctx.strokeStyle = `rgba(110,190,255,${0.3 + 0.5 * (f.bar / f.barMax)})`;
+      ctx.lineWidth = lw * 0.8;
+      ctx.beginPath();
+      ctx.ellipse(x, y, (f.def.r + 4) * K, (f.def.r + 4) * K * 0.9, 0, 0, 7);
+      ctx.stroke();
+    }
+    // Geschosse
+    for (const p of g.projs) {
+      const [x, y] = PA(p.x, p.y, p.z);
+      const sz = (p.sz ?? 1) * K;
+      if (p.kind === 'bolt' || p.kind === 'gat' || p.kind === 'pellet' || p.kind === 'e' || p.kind === 'blade') {
+        const tl = p.kind === 'gat' ? 0.05 : p.kind === 'pellet' ? 0.025 : 0.035;
+        const [x1, y1] = PA(p.x - p.vx * tl, p.y - p.vy * tl, p.z);
+        glow(p.c, p.kind === 'pellet' ? 4 : 10);
+        ctx.strokeStyle = col(p.c);
+        ctx.lineWidth = p.kind === 'pellet' ? lw * 0.8 : p.kind === 'e' ? lw * 1.6 : lw * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        if (p.kind === 'e') {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(x - lw * 0.4, y - lw * 0.4, lw * 0.8, lw * 0.8);
+        }
+      } else if (p.kind === 'rocket' || p.kind === 'erocket') {
+        glow([255, 150, 60], 12);
+        ctx.fillStyle = p.kind === 'erocket' ? '#ff7a50' : '#ffd27a';
+        ctx.fillRect(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
+      } else if (p.kind === 'drone') {
+        glow(p.c, 8);
+        ctx.fillStyle = col(p.c);
+        ctx.fillRect(x - sz, y - sz * 0.5, sz * 2, sz);
+      } else {
+        glow(p.c, 14);
+        ctx.fillStyle = col(p.c);
+        ctx.beginPath();
+        ctx.arc(x, y, (p.kind === 'orb' ? 1.4 : 1.2) * sz, 0, 7);
+        ctx.fill();
+      }
+    }
+    ctx.shadowBlur = 0;
+    // Partikel
+    for (const p of g.parts) {
+      const [x, y] = P(p.x, p.y, p.z);
+      ctx.fillStyle = col(p.c, Math.min(1, p.t * 2));
+      const sz = 2.5 * this.dpr;
+      ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    // Leben beschädigter Gegner, Namen der Elite
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const f of g.foes) {
+      if (f.dead || f.hp >= f.max || f.def.ai === 'boss' || f.elite.length) continue;
+      if (f.def.loot && f.hp >= f.max) continue;
+      const [x, y] = P(f.x, f.y, f.def.top + (f.def.float ?? 0) + 2);
+      const w = 10 * K;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(x - w / 2 - 1, y - 2, w + 2, 4);
+      ctx.fillStyle = f.def.loot ? '#ffc040' : '#ff5040';
+      ctx.fillRect(x - w / 2, y - 1, (w * Math.max(0, f.hp)) / f.max, 2);
+    }
+    ctx.font = `700 ${Math.round(9 * this.dpr)}px "JetBrains Mono", monospace`;
+    for (const l of g.labels()) {
+      const [x, y] = P(l.x, l.y, l.z + 4);
+      const w = 14 * K;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(x - w / 2 - 1, y + 5 * this.dpr, w + 2, 4);
+      ctx.fillStyle = col(l.c);
+      ctx.fillRect(x - w / 2, y + 6 * this.dpr, w * Math.max(0, l.hp), 2);
+      ctx.lineWidth = 3 * this.dpr;
+      ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+      ctx.strokeText(l.s, x, y);
+      ctx.fillText(l.s, x, y);
+    }
+    // Lebensbalken des Bosses
+    const bo = g.boss();
+    if (bo) {
+      const W = ctx.canvas.width,
+        bw = W * 0.7,
+        bx0 = (W - bw) / 2,
+        by0 = Math.max(ctx.canvas.height * 0.15, (this.bossTop + 26) * this.dpr),
+        bh = 7 * this.dpr;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(bx0 - 2, by0 - 2, bw + 4, bh + 4);
+      ctx.fillStyle = '#e8402c';
+      ctx.fillRect(bx0, by0, (bw * Math.max(0, bo.hp)) / bo.max, bh);
+      if (bo.bar > 0) {
+        ctx.fillStyle = '#6fb6ff';
+        ctx.fillRect(bx0, by0 + bh - 2 * this.dpr, (bw * bo.bar) / bo.max, 2 * this.dpr);
+      }
+      ctx.font = `700 ${Math.round(11 * this.dpr)}px Orbitron, "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#ffd0c0';
+      ctx.fillText(g.room.name.toUpperCase() + (bo.elite.length ? ` · ${bo.elite.map((a) => AFFIXES[a].name.toUpperCase()).join(' ')}` : ''), W / 2, by0 - 9 * this.dpr);
+    }
+    // Warnzeichen und Zahlen
+    ctx.font = `700 ${Math.round(12 * this.dpr)}px "JetBrains Mono", monospace`;
+    ctx.lineWidth = 3 * this.dpr;
+    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+    for (const w of g.windups()) {
+      const [x, y] = P(w.x, w.y, w.z);
+      ctx.fillStyle = '#ff7850';
+      ctx.strokeText('!', x, y);
+      ctx.fillText('!', x, y);
+    }
+    for (const t of g.texts) {
+      const [x, y] = P(t.x, t.y, t.z);
+      ctx.fillStyle = col(t.c, Math.min(1, t.t * 3));
+      ctx.strokeText(t.s, x, y);
+      ctx.fillText(t.s, x, y);
+    }
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="A1X" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <title>A1X</title>
+  </head>
+  <body>
+    <div id="game">
+      <canvas id="cv"></canvas>
+      <div id="vig"></div>
+
+      <div id="hud">
+        <div class="left">
+          <div class="room"><b id="roomName"></b><span id="path"></span></div>
+          <div class="bars">
+            <div class="bar life" aria-label="Leben"><i id="life"></i><em id="lifeN"></em></div>
+            <div class="bar shield" aria-label="Schild"><i id="shieldBar"></i></div>
+            <div class="bar heat" id="heatWrap" aria-label="Hitze"><i id="heat"></i></div>
+          </div>
+        </div>
+        <div class="cash">
+          <span id="cr"></span>
+          <span id="fr"></span>
+        </div>
+      </div>
+      <div id="wbar"></div>
+      <div id="boosts"></div>
+      <div id="msg"></div>
+      <div id="dead">MECH ZERSTÖRT</div>
+
+      <div id="joyzone"></div>
+      <div id="joy"><div id="knob"></div></div>
+
+      <div id="btns">
+        <button id="bShield" aria-label="Schild"><span>🛡️</span><b id="shieldCd"></b></button>
+        <button id="bDash" aria-label="Ausweichen"><span>💨</span></button>
+        <button id="bFire" aria-label="Feuern"><span id="fireIc"></span></button>
+      </div>
+
+      <div id="hangar" hidden>
+        <div class="hwrap">
+          <header>
+            <h1>A1X</h1>
+            <div class="wallet"><span id="hCr"></span><span id="hFr"></span><span id="hLv"></span></div>
+          </header>
+          <nav id="tabs">
+            <button data-tab="run">Einsatz</button>
+            <button data-tab="mech">Mechs</button>
+            <button data-tab="wpn">Waffen</button>
+            <button data-tab="skill">Skills</button>
+          </nav>
+          <section id="hBody"></section>
+          <footer><button id="go">EINSATZ STARTEN</button></footer>
+        </div>
+      </div>
+
+      <button id="dbgBtn" aria-label="Debug-Anzeige"></button>
+      <div id="dbg" hidden></div>
+      <pre id="err" hidden></pre>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

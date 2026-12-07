@@ -1,0 +1,272 @@
+// Raum-Generator: baut aus einem Startwert Räume mit Ebenen, Treppen, Abgründen, Deko, Gegnern und Kisten.
+// Jeder Raum wird geprüft: Start, Schleuse und alle Gegner müssen zu Fuss erreichbar sein.
+// Räume entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Raum ist ein Boss-Raum.
+import type { FoeKind } from './foes';
+import type { Prop, RoomDef } from './rooms';
+import { C, Terrain } from './terrain';
+import { THEMES } from './themes';
+
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+
+/** Gegner-Vorrat wächst mit der Tiefe */
+function pool(i: number): FoeKind[] {
+  const p: FoeKind[] = ['soldier', 'soldier', 'drone', 'spider'];
+  if (i > 2) p.push('turret', 'sapper');
+  if (i > 6) p.push('guard', 'sdrone', 'sniper');
+  if (i > 10) p.push('tank', 'heavy', 'medic');
+  if (i > 20) p.push('tank', 'heavy', 'guard', 'sdrone', 'sniper');
+  return p;
+}
+
+/** Lage des Raums: verändert Gegner, Licht und Beute */
+export type Anomaly = 'none' | 'dark' | 'elite' | 'swarm' | 'loot' | 'overload' | 'reinforce';
+export const ANOMALY: Record<Anomaly, { name: string; info: string }> = {
+  none: { name: '', info: '' },
+  dark: { name: 'Stromausfall', info: 'kaum Licht, +30 % Credits' },
+  elite: { name: 'Elite-Trupp', info: 'viele Elite-Gegner, mehr Fragmente' },
+  swarm: { name: 'Schwarm', info: 'viele schwache Gegner' },
+  loot: { name: 'Lager', info: 'viele Kisten' },
+  overload: { name: 'Überladung', info: 'Gegner schneller, +40 % Credits' },
+  reinforce: { name: 'Nachschub', info: 'eine zweite Welle kommt durch die Schleuse' },
+};
+const ANOMS: Anomaly[] = ['dark', 'elite', 'swarm', 'loot', 'overload', 'reinforce'];
+
+const NORMAL = THEMES.filter((t) => t.id !== 'kern');
+
+function build(idx: number, seed: number, run: number): RoomDef | null {
+  const R = rng(seed);
+  // ab Raum 3 bekommt etwa jeder zweite Raum eine Lage
+  const anomaly: Anomaly = idx >= 2 && R() < 0.5 ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
+  const ri = (a: number, b: number) => a + Math.floor(R() * (b - a + 1));
+  const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
+  // Themen wechseln je Abschnitt (5 Räume bis zum Boss)
+  const TH = NORMAL[(Math.floor(idx / 5) + run) % NORMAL.length]!;
+  const cols = ri(22, 30),
+    rows = ri(18, 24);
+  const base = pick([1, 1, 5, 3]);
+  const g: number[][] = [];
+  for (let r = 0; r < rows; r++) g.push(new Array<number>(cols).fill(r === 0 || r === rows - 1 ? -1 : base));
+  for (let r = 0; r < rows; r++) g[r]![0] = g[r]![cols - 1] = -1;
+  const inner = (c: number, r: number) => c > 0 && c < cols - 1 && r > 0 && r < rows - 1;
+  // Plateaus und Senken mit je einer Treppe
+  const nRect = ri(1, 4);
+  for (let k = 0; k < nRect; k++) {
+    const w = ri(4, 10),
+      h = ri(3, 7);
+    const x = ri(1, cols - 1 - w),
+      y = ri(1, rows - 4 - h);
+    const up = base <= 1 ? true : base >= 5 ? false : R() < 0.5;
+    const L = Math.max(0, Math.min(9, base + (up ? 4 : -4)));
+    if (L === base) continue;
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) g[r]![c] = L;
+    // Treppe: 3 Zellen von der Kante weg, 2-3 breit
+    const side = ri(0, 3),
+      sw = ri(2, 3);
+    const dir = L > base ? -1 : 1;
+    for (let s = 1; s <= 3; s++) {
+      const lv = L + dir * s;
+      for (let q = 0; q < sw; q++) {
+        let c = 0,
+          r = 0;
+        if (side === 0) [c, r] = [x + Math.floor(w / 2) - 1 + q, y + h - 1 + s];
+        else if (side === 1) [c, r] = [x + Math.floor(w / 2) - 1 + q, y - s];
+        else if (side === 2) [c, r] = [x - s, y + Math.floor(h / 2) - 1 + q];
+        else [c, r] = [x + w - 1 + s, y + Math.floor(h / 2) - 1 + q];
+        if (inner(c, r)) g[r]![c] = lv;
+      }
+    }
+  }
+  // Abgründe
+  const nPit = ri(0, 3);
+  for (let k = 0; k < nPit; k++) {
+    const w = ri(2, 4),
+      h = ri(2, 3);
+    const x = ri(2, cols - 2 - w),
+      y = ri(3, rows - 5 - h);
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) g[r]![c] = -2;
+  }
+  // Start unten in der Mitte, sicherer Boden
+  const sc = Math.floor(cols / 2);
+  for (let r = rows - 3; r < rows - 1; r++) for (let c = sc - 2; c <= sc + 2; c++) g[r]![c] = g[rows - 2]![sc]! >= 0 ? g[rows - 2]![sc]! : base;
+  const gc = sc;
+  if (g[1]![gc]! < 0) g[1]![gc] = base;
+  g[0]![gc] = g[1]![gc]!;
+  const map = g.map((row) => row.map((v) => (v === -1 ? '#' : v === -2 ? '~' : String(v))).join(''));
+  const T = new Terrain(map);
+  const start = { x: sc * C + C / 2, y: (rows - 2) * C + 4 };
+  T.field(start.x, start.y);
+  const reach = (c: number, r: number) => T.dist[r * cols + c]! < Infinity;
+  if (!reach(gc, 1)) return null;
+  // Flache, erreichbare Zellen für Deko und Wächter
+  const free: [number, number][] = [];
+  for (let r = 2; r < rows - 3; r++)
+    for (let c = 2; c < cols - 2; c++) {
+      if (!reach(c, r)) continue;
+      const v = g[r]![c]!;
+      if ([g[r - 1]![c], g[r + 1]![c], g[r]![c - 1], g[r]![c + 1]].every((o) => o === v)) free.push([c, r]);
+    }
+  if (free.length < 20) return null;
+  const used = new Set<number>();
+  const take = (): [number, number] => {
+    for (let k = 0; k < 40; k++) {
+      const [c, r] = pick(free);
+      if (!used.has(r * cols + c)) {
+        used.add(r * cols + c);
+        return [c * C + C / 2, r * C + C / 2];
+      }
+    }
+    const [c, r] = pick(free);
+    return [c * C + C / 2, r * C + C / 2];
+  };
+  const W = cols * C;
+  const props: Prop[] = [];
+  for (let x = 24; x < W - 16; x += ri(30, 46)) if (Math.abs(x - (gc * C + 4)) > 18) props.push({ m: 'lamp', x, y: 3, light: true });
+  const nDeco = ri(10, 16);
+  for (let k = 0; k < nDeco; k++) {
+    const [m, r, light] = pick(TH.deco);
+    const [x, y] = take();
+    props.push({ m, x, y, a: R() * 6, ...(r ? { r } : {}), ...(light ? { light: true } : {}) });
+  }
+  // Gegner: Schützen und Türme bevorzugt hoch
+  let n = Math.min(12, 3 + Math.floor(idx / 4) + ri(0, 2));
+  if (anomaly === 'swarm') n = Math.min(18, Math.round(n * 1.7));
+  const P: FoeKind[] = anomaly === 'swarm' ? ['drone', 'drone', 'spider', 'spider', 'sapper'] : pool(idx);
+  const guards: RoomDef['guards'] = [];
+  for (let k = 0; k < n; k++) {
+    const kind = pick(P);
+    let best = take();
+    if (kind === 'soldier' || kind === 'turret' || kind === 'tank' || kind === 'sniper')
+      for (let t = 0; t < 4; t++) {
+        const o = take();
+        if (T.z(o[0], o[1]) > T.z(best[0], best[1])) best = o;
+      }
+    if (Math.hypot(best[0] - start.x, best[1] - start.y) < 45) best = take();
+    guards.push({ kind, x: best[0], y: best[1] });
+  }
+  // Kisten zum Aufschiessen
+  for (let k = ri(2, 4) + (anomaly === 'loot' ? 5 : 0); k > 0; k--) {
+    const [x, y] = take();
+    guards.push({ kind: 'crate', x, y });
+  }
+  const dk = 0.85 + R() * 0.3;
+  return {
+    id: `r${idx}`,
+    name: `${pick(TH.places)} ${pick(TH.of)}`,
+    task: guards.some((g) => g.kind === 'tank')
+      ? 'Raketenpanzer: achte auf die roten Warnkreise.'
+      : guards.some((g) => g.kind === 'sniper')
+        ? 'Scharfschütze: die rote Linie zeigt, wohin er zielt.'
+        : nPit && R() < 0.5
+          ? 'Gegner, die taumeln, kannst du in den Schacht stossen.'
+          : pick(['Zerstöre alle Einheiten. Dann öffnet sich die Schleuse.', 'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.']),
+    theme: TH.id,
+    w: 0,
+    h: 0,
+    gateX: gc * C + C / 2,
+    start,
+    amb: [TH.amb[0] * dk, TH.amb[1] * dk, TH.amb[2] * dk],
+    hmap: map,
+    props,
+    guards,
+    anomaly,
+    wave: anomaly === 'reinforce' ? pool(idx + 4) : undefined,
+  };
+}
+
+/** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, dann von vorn (stärker) */
+export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege'];
+export const bossKind = (idx: number): FoeKind => BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!;
+
+/** Boss-Arena. Koloss: Schacht in der Mitte, er steigt daraus empor. Andere: offene Halle mit Podesten und Schächten am Rand. */
+function bossRoom(idx: number): RoomDef {
+  const kind = bossKind(idx);
+  const cols = 26,
+    rows = 22;
+  const map: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    let row = '';
+    for (let c = 0; c < cols; c++) {
+      if (r === 0) row += c === 12 ? '5' : '#';
+      else if (r === rows - 1 || c === 0 || c === cols - 1) row += '#';
+      else if (kind === 'titan') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 13 ? '5' : '~';
+      else {
+        const pod = (c >= 4 && c <= 6 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16))) || (c >= 19 && c <= 21 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16)));
+        const pit = (c === 1 || c === cols - 2) && r >= 8 && r <= 13;
+        row += pit ? '~' : pod ? '6' : '5';
+      }
+    }
+    map.push(row);
+  }
+  const n = Math.round((idx + 1) / 5);
+  const names: Record<string, string> = { titan: 'Koloss', queen: 'Spinnenkönigin', siege: 'Belagerer' };
+  const tasks: Record<string, string> = {
+    titan: 'Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.',
+    queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
+    siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
+  };
+  const props: RoomDef['props'] =
+    kind === 'titan'
+      ? [
+          { m: 'generator', x: 28, y: 116, r: 6, light: true },
+          { m: 'generator', x: 180, y: 116, r: 6, light: true },
+          { m: 'column', x: 60, y: 162, r: 5 },
+          { m: 'column', x: 148, y: 162, r: 5 },
+          { m: 'scrap', x: 90, y: 128, a: 1 },
+        ]
+      : [
+          { m: 'column', x: 44, y: 48, r: 5 },
+          { m: 'column', x: 164, y: 48, r: 5 },
+          { m: 'column', x: 44, y: 124, r: 5 },
+          { m: 'column', x: 164, y: 124, r: 5 },
+          { m: 'generator', x: 104, y: 98, r: 6, light: true },
+          { m: 'scrap', x: 70, y: 150, a: 1, r: 5 },
+          { m: 'barrel', x: 140, y: 30, r: 4 },
+        ];
+  props.push({ m: 'lamp', x: 40, y: 3, light: true }, { m: 'lamp', x: 168, y: 3, light: true });
+  return {
+    id: `boss${idx}`,
+    name: `${names[kind]} ${n}`,
+    task: tasks[kind]!,
+    theme: 'kern',
+    boss: true,
+    w: 0,
+    h: 0,
+    gateX: 12 * C + C / 2,
+    start: { x: 104, y: 150 },
+    amb: [0.3, 0.14, 0.14],
+    hmap: map,
+    props,
+    guards: [
+      { kind, x: 104, y: kind === 'titan' ? 50 : 56 },
+      { kind: 'crate', x: 14, y: 160 },
+      { kind: 'crate', x: 194, y: 160 },
+    ],
+    anomaly: 'none',
+  };
+}
+
+const cache = new Map<string, RoomDef>();
+
+/** Raum mit Index i (ab 0) für einen Lauf mit Startwert seed; jeder 5. ist ein Boss-Raum */
+export function roomAt(i: number, seed: number): RoomDef {
+  const key = `${seed}:${i}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  let r: RoomDef | null = null;
+  if ((i + 1) % 5 === 0) r = bossRoom(i);
+  for (let t = 0; t < 60 && !r; t++) r = build(i, seed + i * 977 + t * 31, Math.abs(seed) % NORMAL.length);
+  if (!r) r = bossRoom(i);
+  if (cache.size > 200) cache.clear();
+  cache.set(key, r);
+  return r;
+}

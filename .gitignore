@@ -7,3 +7,4 @@ generated_rooms/
 __pycache__/
 *.pyc
 playtest/
+.cf/

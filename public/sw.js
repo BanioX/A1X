@@ -1,6 +1,6 @@
 // Offline-Cache: Seite zuerst aus dem Netz, alles andere zuerst aus dem Cache.
 // Bei jeder neuen Version die Nummer erhöhen.
-const CACHE = 'a1x-v2';
+const CACHE = 'a1x-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {

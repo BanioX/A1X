@@ -311,11 +311,19 @@ requestAnimationFrame(loop);
 
 // ---------- Offline-fähig als App ----------
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker.register('./sw.js').then(async () => {
-    const reg = await navigator.serviceWorker.ready;
-    const urls = performance.getEntriesByType('resource').map((r) => r.name);
-    reg.active?.postMessage({ type: 'cache', urls: [location.href, ...urls] });
-  });
+  // In eingebetteten Ansichten sind Service Worker gesperrt: dann ohne Offline-Cache weiter
+  try {
+    void navigator.serviceWorker
+      .register('./sw.js')
+      .then(async () => {
+        const reg = await navigator.serviceWorker.ready;
+        const urls = performance.getEntriesByType('resource').map((r) => r.name);
+        reg.active?.postMessage({ type: 'cache', urls: [location.href, ...urls] });
+      })
+      .catch(() => undefined);
+  } catch {
+    /* nicht erlaubt */
+  }
 }
 
 // Testen im Browser: window.a1x

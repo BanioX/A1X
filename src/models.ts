@@ -133,7 +133,8 @@ export function mk(w: number, d: number, h: number, f: Voxel): Model {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = d;
-    const g = c.getContext('2d')!;
+    // willReadFrequently: Ebene bleibt im Arbeitsspeicher, sonst liest Safari sie bei jedem drawImage von der Grafikkarte zurück
+    const g = c.getContext('2d', { willReadFrequently: true })!;
     const im = g.createImageData(w, d);
     let any = false;
     for (let y = 0; y < d; y++)

@@ -548,11 +548,37 @@ openHangar(false);
 const dbg = $('dbg');
 $('dbgBtn').addEventListener('click', () => (dbg.hidden = !dbg.hidden));
 let frames = 0,
-  fpsT = 0;
+  fpsT = 0,
+  slow = 0,
+  perfSent = false,
+  playT = 0;
+
+// Langsames Gerät: Auflösung des Pixel-Puffers stufenweise senken (2 → 1,75 → 1,5 → 1,25)
+function adapt(fps: number): void {
+  if (!hangar.hidden) return;
+  slow = fps < 45 ? slow + 1 : 0;
+  if (slow >= 2 && renderer.scale > 1.3) {
+    renderer.setScale(renderer.scale - 0.25);
+    slow = 0;
+  }
+}
+
+// Einmal je Aufruf: Leistung an den eigenen Worker melden (nur auf workers.dev)
+function reportPerf(fps: number): void {
+  if (perfSent || location.hostname.indexOf('workers.dev') < 0 || !navigator.sendBeacon) return;
+  perfSent = true;
+  const body = { k: 'perf', fps, scale: renderer.scale, buf: `${renderer.cols}x${renderer.rows}`, dpr: devicePixelRatio, ms: renderer.ms.map((v) => +v.toFixed(1)), room: game.room?.id, ua: navigator.userAgent, w: innerWidth, h: innerHeight };
+  try {
+    navigator.sendBeacon('./log', JSON.stringify(body));
+  } catch {
+    /* egal */
+  }
+}
 
 let last = performance.now();
 function loop(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const real = (now - last) / 1000;
+  const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
   game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, slot: -1, cycle: 0, mx: 0, my: 0 });
@@ -562,9 +588,13 @@ function loop(now: number): void {
   }
   hud();
   frames++;
-  fpsT += dt;
+  fpsT += real;
+  if (hangar.hidden) playT += real;
   if (fpsT >= 1) {
-    if (!dbg.hidden) dbg.textContent = `${frames} fps · ${renderer.cols}×${renderer.rows} · ${game.room?.id}\nms ${renderer.ms.map((v) => v.toFixed(1)).join(' / ')}\nGegner ${game.foes.filter((f) => !f.dead).length} · Geschosse ${game.projs.length}`;
+    const fps = Math.round(frames / fpsT);
+    adapt(fps);
+    if (playT > 12) reportPerf(fps);
+    if (!dbg.hidden) dbg.textContent = `${fps} fps · ${renderer.cols}×${renderer.rows} · k ${renderer.scale} · ${game.room?.id}\nms ${renderer.ms.map((v) => v.toFixed(1)).join(' / ')}\nGegner ${game.foes.filter((f) => !f.dead).length} · Geschosse ${game.projs.length}`;
     frames = 0;
     fpsT = 0;
   }

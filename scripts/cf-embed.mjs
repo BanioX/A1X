@@ -83,6 +83,8 @@ writeFileSync(
       workers_dev: true,
       // KV-Speicher für Fehlermeldungen; ID aus der Umgebung (A1X_LOG_KV), sonst ohne
       ...(process.env.A1X_LOG_KV ? { kv_namespaces: [{ binding: 'LOG', id: process.env.A1X_LOG_KV }] } : {}),
+      // eigene Adresse, z. B. a1x.example.com (Zone muss im selben Cloudflare-Konto liegen)
+      ...(process.env.A1X_DOMAIN ? { routes: [{ pattern: process.env.A1X_DOMAIN, custom_domain: true }] } : {}),
     },
     null,
     2,

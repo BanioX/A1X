@@ -2,7 +2,7 @@
 // aber jedes Pufferpixel wird ein farbiges Pixel statt eines Zeichens.
 // k = Pufferpixel je Welteinheit: 1 = grobe Pixel-Art, 3 = feines Voxel-HD.
 import type { Game, Sprite } from './game';
-import { MATS, Q, Z, hsh, type RGB } from './models';
+import { MATS, Q, Z, hsh, type Model, type RGB } from './models';
 import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 
@@ -13,6 +13,12 @@ export class PixelRenderer {
   private out = document.createElement('canvas');
   private ox: CanvasRenderingContext2D;
   private img!: ImageData;
+  /** Lichtkarte in halber Auflösung (je 2×2 Pufferpixel eine Zelle) */
+  private lr = new Float32Array(0);
+  private lg = new Float32Array(0);
+  private lb = new Float32Array(0);
+  /** Fertig gestapelte Modelle je Auflösung: ein drawImage statt eines je Schicht */
+  private stacks = new WeakMap<Model, { k: number; cv: HTMLCanvasElement; top: number }>();
   cols = 1;
   rows = 1;
   ms = [0, 0, 0, 0];
@@ -34,6 +40,15 @@ export class PixelRenderer {
     this.ctx = cv.getContext('2d')!;
     this.bx = this.buf.getContext('2d', { willReadFrequently: true })!;
     this.ox = this.out.getContext('2d')!;
+  }
+
+  /** Pufferpixel je Welteinheit: kleiner = gröbere Pixel, schneller */
+  get scale(): number {
+    return this.k;
+  }
+  setScale(k: number): void {
+    this.k = k;
+    this.fit();
   }
 
   fit(): void {
@@ -69,6 +84,16 @@ export class PixelRenderer {
       hD = Math.max(1, Math.round(m.d * k * Q));
     const x0 = Math.round(k * s.x + this.e - wD / 2),
       yb = k * Q * s.y + this.f - hD / 2;
+    if (s.z >= 0) {
+      let c = this.stacks.get(m);
+      if (!c || c.k !== k) {
+        c = this.bake(m, k, wD, hD);
+        this.stacks.set(m, c);
+      }
+      this.bx.drawImage(c.cv, x0, Math.round(yb - s.z * k * Z) - c.top);
+      return;
+    }
+    // unter dem Boden (Sturz in den Schacht): Schichten einzeln, untere fallen weg
     for (let i = 0; i < m.h; i++) {
       const l = m.L[i];
       if (!l || s.z + i < 0) continue;
@@ -77,6 +102,24 @@ export class PixelRenderer {
       const fill = Math.max(1, Math.ceil(k * Z));
       for (let t = 0; t < fill; t++) this.bx.drawImage(l, x0, y - t, wD, hD);
     }
+  }
+
+  /** Alle Schichten eines Modells einmal in ein Bild stapeln */
+  private bake(m: Model, k: number, wD: number, hD: number): { k: number; cv: HTMLCanvasElement; top: number } {
+    const fill = Math.max(1, Math.ceil(k * Z));
+    const top = Math.ceil((m.h - 1) * k * Z) + fill;
+    const cv = document.createElement('canvas');
+    cv.width = wD;
+    cv.height = hD + top;
+    const g = cv.getContext('2d', { willReadFrequently: true })!;
+    g.imageSmoothingEnabled = false;
+    for (let i = 0; i < m.h; i++) {
+      const l = m.L[i];
+      if (!l) continue;
+      const y = top + Math.round(-i * k * Z);
+      for (let t = 0; t < fill; t++) g.drawImage(l, 0, y - t, wD, hD);
+    }
+    return { k, cv, top };
   }
 
   draw(g: Game): void {
@@ -142,36 +185,72 @@ export class PixelRenderer {
     const px = bx.getImageData(0, 0, cols, rows).data;
     const t1 = performance.now();
 
-    const lights = g.lights().map((l) => ({ ...l, y: l.y - (g.gz(l.x, l.y) * Z) / Q, r2: l.r * l.r }));
-    // Dark Fantasy: Grundlicht stark gedämpft, Licht kommt von Fackeln und dem Helden
     // Grundlicht gedämpft, Licht kommt von Lampen, Schüssen und dem Mech; Stromausfall fast dunkel
     const amb = room.amb.map((v) => v * (g.dark ? 0.15 : 0.7)) as RGB,
       o = this.img.data,
       halle = false;
+    // Lichtkarte: halbe Auflösung, jedes Licht nur in seinem Rahmen. Spart drei Viertel der Rechnung
+    // und jede Schleife über alle Lichter je Pixel.
+    const LW = (cols + 1) >> 1,
+      LH = (rows + 1) >> 1;
+    if (this.lr.length !== LW * LH) {
+      this.lr = new Float32Array(LW * LH);
+      this.lg = new Float32Array(LW * LH);
+      this.lb = new Float32Array(LW * LH);
+    }
+    const LR = this.lr,
+      LG = this.lg,
+      LB = this.lb;
+    LR.fill(amb[0]);
+    LG.fill(amb[1]);
+    LB.fill(amb[2]);
+    for (const L of g.lights()) {
+      const ly = L.y - (g.gz(L.x, L.y) * Z) / Q,
+        rr = L.r,
+        r2 = rr * rr,
+        inv = 1 / rr;
+      // Zellmitte (2c + 1) in Weltkoordinaten: x = (2c + 1 - e) / k, y = (2c + 1 - f) / d
+      const c0 = Math.max(0, Math.floor(((L.x - rr) * k + e - 1) / 2)),
+        c1 = Math.min(LW - 1, Math.ceil(((L.x + rr) * k + e - 1) / 2)),
+        r0 = Math.max(0, Math.floor(((ly - rr) * d + f - 1) / 2)),
+        r1 = Math.min(LH - 1, Math.ceil(((ly + rr) * d + f - 1) / 2));
+      if (c0 > c1 || r0 > r1) continue;
+      const cr = L.c[0] * L.i,
+        cg = L.c[1] * L.i,
+        cb = L.c[2] * L.i;
+      for (let cj = r0; cj <= r1; cj++) {
+        const dy = (2 * cj + 1 - f) / d - ly,
+          dy2 = dy * dy;
+        if (dy2 >= r2) continue;
+        let q = cj * LW + c0;
+        for (let ci = c0; ci <= c1; ci++, q++) {
+          const dx = (2 * ci + 1 - e) / k - L.x,
+            dd = dx * dx + dy2;
+          if (dd < r2) {
+            let fall = 1 - Math.sqrt(dd) * inv;
+            fall *= fall;
+            LR[q] += cr * fall;
+            LG[q] += cg * fall;
+            LB[q] += cb * fall;
+          }
+        }
+      }
+    }
+    const nd = dark.length;
     const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
     // Figuren (B 255) bekommen auch gegen Gelände (B 200) einen Umriss
     const obj = (n: number) => px[n * 4 + 2]! === 255 && px[n * 4 + 3]! > 200;
     for (let j = 0; j < rows; j++) {
-      const wy = (j + 0.5 - f) / d;
+      const wy = (j + 0.5 - f) / d,
+        lrow = (j >> 1) * LW;
       for (let i = 0; i < cols; i++) {
         const n = j * cols + i,
           p = n * 4;
         const wx = (i + 0.5 - e) / k;
-        let lr = amb[0],
-          lg = amb[1],
-          lb = amb[2];
-        for (const L of lights) {
-          const dx = wx - L.x,
-            dy = wy - L.y,
-            dd = dx * dx + dy * dy;
-          if (dd < L.r2) {
-            let fall = 1 - Math.sqrt(dd) / L.r;
-            fall *= fall * L.i;
-            lr += L.c[0] * fall;
-            lg += L.c[1] * fall;
-            lb += L.c[2] * fall;
-          }
-        }
+        const li = lrow + (i >> 1),
+          lr = LR[li]!,
+          lg = LG[li]!,
+          lb = LB[li]!;
         let r = 0,
           gg = 0,
           b = 0;
@@ -194,16 +273,19 @@ export class PixelRenderer {
               gg = m.c[1] * kk * (0.55 + lg) * nz;
               b = m.c[2] * kk * (0.55 + lb) * nz;
             }
-            for (const [x, y, w, h] of dark)
-              if (i >= x && i < x + w && j >= y && j < y + h) {
+            for (let di = 0; di < nd; di++) {
+              const D = dark[di]!;
+              if (i >= D[0] && i < D[0] + D[2] && j >= D[1] && j < D[1] + D[3]) {
                 r *= 0.25;
                 gg *= 0.27;
                 b *= 0.5;
                 break;
               }
+            }
           }
         } else {
-          let base: RGB;
+          // Grundfarbe als drei Zahlen, ohne neues Array je Pixel
+          let b0: number, b1: number, b2: number;
           if (T) {
             // Abgrund: fast schwarz, ein Hauch kalter Nebel
             const q = hsh(i >> 1, j >> 1, 7);
@@ -218,34 +300,53 @@ export class PixelRenderer {
               o[p + 3] = 255;
               continue;
             }
-            base = [fo[0] * (0.6 + q * 0.6), fo[1] * (0.6 + q * 0.6), fo[2] * (0.6 + q * 0.6)];
+            const fq = 0.6 + q * 0.6;
+            b0 = fo[0] * fq;
+            b1 = fo[1] * fq;
+            b2 = fo[2] * fq;
           } else if (wx < 0 || wx > room.w || wy < 0 || wy > room.h) {
-            base = hsh(Math.floor(wx), Math.floor(wy), 3) > 0.97 ? [60, 66, 90] : [8, 9, 14];
+            const star = hsh(Math.floor(wx), Math.floor(wy), 3) > 0.97;
+            b0 = star ? 60 : 8;
+            b1 = star ? 66 : 9;
+            b2 = star ? 90 : 14;
           } else if (!halle) {
             const tx = Math.floor(wx / 14),
               ty = Math.floor(wy / 10),
               gx = wx - tx * 14,
               gy = wy - ty * 10;
             const q = hsh(Math.floor(wx * 2), Math.floor(wy * 2), 5);
-            if (gx < 0.7 || gy < 0.6) base = q > 0.8 ? [58, 72, 44] : [30, 26, 26];
-            else {
+            if (gx < 0.7 || gy < 0.6) {
+              const moss = q > 0.8;
+              b0 = moss ? 58 : 30;
+              b1 = moss ? 72 : 26;
+              b2 = moss ? 44 : 26;
+            } else {
               // Steinplatten: graubraun, jede Platte etwas anders, feine Körnung
               const tone = 0.8 + hsh(tx, ty, 9) * 0.3 + (q - 0.5) * 0.12;
-              base = [104 * tone, 96 * tone, 88 * tone];
+              b0 = 104 * tone;
+              b1 = 96 * tone;
+              b2 = 88 * tone;
             }
           } else {
             const cx = Math.abs(wx - room.w / 2);
             // Läufer: dunkles Karmesin mit Silberborte
-            if (cx < 15) base = cx > 13.5 ? [170, 172, 180] : (Math.floor(wy / 6) & 1 ? [110, 26, 32] : [96, 22, 28]);
-            else {
+            if (cx < 15) {
+              const silver = cx > 13.5,
+                odd = Math.floor(wy / 6) & 1;
+              b0 = silver ? 170 : odd ? 110 : 96;
+              b1 = silver ? 172 : odd ? 26 : 22;
+              b2 = silver ? 180 : odd ? 32 : 28;
+            } else {
               const chk = (Math.floor(wx / 16) + Math.floor(wy / 16)) & 1;
-              base = chk ? [88, 82, 78] : [66, 61, 58];
+              b0 = chk ? 88 : 66;
+              b1 = chk ? 82 : 61;
+              b2 = chk ? 78 : 58;
             }
           }
           const shadow = px[p + 2]! >= 60 && px[p + 3]! > 60 ? 0.5 : 1;
-          r = base[0] * lr * 1.3 * shadow;
-          gg = base[1] * lg * 1.3 * shadow;
-          b = base[2] * lb * 1.3 * shadow;
+          r = b0 * lr * 1.3 * shadow;
+          gg = b1 * lg * 1.3 * shadow;
+          b = b2 * lb * 1.3 * shadow;
         }
         o[p] = r > 255 ? 255 : r;
         o[p + 1] = gg > 255 ? 255 : gg;

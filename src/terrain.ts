@@ -241,7 +241,7 @@ export class Terrain {
       const cv = document.createElement('canvas');
       cv.width = W;
       cv.height = H;
-      const cx = cv.getContext('2d')!,
+      const cx = cv.getContext('2d', { willReadFrequently: true })!,
         img = cx.createImageData(W, H),
         d = img.data;
       const put = (px: number, py: number, mat: number, g: number) => {

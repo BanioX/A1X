@@ -51,18 +51,20 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
   // Themen wechseln je Abschnitt (5 Räume bis zum Boss)
   const TH = NORMAL[(Math.floor(idx / 5) + run) % NORMAL.length]!;
-  const cols = ri(22, 30),
-    rows = ri(18, 24);
+  // grosse Hallen: etwa doppelt so viel Fläche wie früher
+  const cols = ri(30, 40),
+    rows = ri(26, 34);
+  const areaK = Math.min(1.6, Math.max(1, (cols * rows) / 620));
   const base = pick([1, 1, 5, 3]);
   const g: number[][] = [];
   for (let r = 0; r < rows; r++) g.push(new Array<number>(cols).fill(r === 0 || r === rows - 1 ? -1 : base));
   for (let r = 0; r < rows; r++) g[r]![0] = g[r]![cols - 1] = -1;
   const inner = (c: number, r: number) => c > 0 && c < cols - 1 && r > 0 && r < rows - 1;
   // Plateaus und Senken mit je einer Treppe
-  const nRect = ri(1, 4);
+  const nRect = ri(2, 6);
   for (let k = 0; k < nRect; k++) {
-    const w = ri(4, 10),
-      h = ri(3, 7);
+    const w = ri(4, 12),
+      h = ri(3, 8);
     const x = ri(1, cols - 1 - w),
       y = ri(1, rows - 4 - h);
     const up = base <= 1 ? true : base >= 5 ? false : R() < 0.5;
@@ -87,7 +89,7 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
     }
   }
   // Abgründe
-  const nPit = ri(0, 3);
+  const nPit = ri(1, 5);
   for (let k = 0; k < nPit; k++) {
     const w = ri(2, 4),
       h = ri(2, 3);
@@ -98,8 +100,10 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
   // Start unten in der Mitte, sicherer Boden
   const sc = Math.floor(cols / 2);
   for (let r = rows - 3; r < rows - 1; r++) for (let c = sc - 2; c <= sc + 2; c++) g[r]![c] = g[rows - 2]![sc]! >= 0 ? g[rows - 2]![sc]! : base;
-  const gc = sc;
+  // Schleuse irgendwo in der oberen Wand
+  const gc = ri(4, cols - 5);
   if (g[1]![gc]! < 0) g[1]![gc] = base;
+  if (g[2]![gc]! < 0) g[2]![gc] = g[1]![gc]!;
   g[0]![gc] = g[1]![gc]!;
   const map = g.map((row) => row.map((v) => (v === -1 ? '#' : v === -2 ? '~' : String(v))).join(''));
   const T = new Terrain(map);
@@ -131,15 +135,15 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
   const W = cols * C;
   const props: Prop[] = [];
   for (let x = 24; x < W - 16; x += ri(30, 46)) if (Math.abs(x - (gc * C + 4)) > 18) props.push({ m: 'lamp', x, y: 3, light: true });
-  const nDeco = ri(10, 16);
+  const nDeco = Math.round(ri(10, 16) * areaK);
   for (let k = 0; k < nDeco; k++) {
     const [m, r, light] = pick(TH.deco);
     const [x, y] = take();
     props.push({ m, x, y, a: R() * 6, ...(r ? { r } : {}), ...(light ? { light: true } : {}) });
   }
   // Gegner: Schützen und Türme bevorzugt hoch
-  let n = Math.min(12, 3 + Math.floor(idx / 4) + ri(0, 2));
-  if (anomaly === 'swarm') n = Math.min(18, Math.round(n * 1.7));
+  let n = Math.min(18, Math.round((3 + Math.floor(idx / 4) + ri(0, 2)) * areaK));
+  if (anomaly === 'swarm') n = Math.min(26, Math.round(n * 1.7));
   const P: FoeKind[] = anomaly === 'swarm' ? ['drone', 'drone', 'spider', 'spider', 'sapper'] : pool(idx);
   const guards: RoomDef['guards'] = [];
   for (let k = 0; k < n; k++) {
@@ -154,7 +158,7 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
     guards.push({ kind, x: best[0], y: best[1] });
   }
   // Kisten zum Aufschiessen
-  for (let k = ri(2, 4) + (anomaly === 'loot' ? 5 : 0); k > 0; k--) {
+  for (let k = ri(3, 5) + (anomaly === 'loot' ? 6 : 0); k > 0; k--) {
     const [x, y] = take();
     guards.push({ kind: 'crate', x, y });
   }

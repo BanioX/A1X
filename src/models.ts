@@ -53,6 +53,15 @@ export const M = {
   CONCRETE: 23,
   REDPAINT: 24,
   OLIVE: 25,
+  /** Spieler-Lack: Haupt, dunkel, Leuchten (paints.ts tauscht die Farben) */
+  P1: 26,
+  P2: 27,
+  P3: 28,
+  /** Flüssigmetall: hell, mittel, dunkel */
+  LIQ: 34,
+  LIQ2: 35,
+  LIQ3: 36,
+  GOLD: 37,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -88,6 +97,13 @@ def(M.FLAME, '#ffae42', 1);
 def(M.CONCRETE, '#7a766e');
 def(M.REDPAINT, '#8e2a2a');
 def(M.OLIVE, '#5a6040');
+def(M.P1, '#3f73e6');
+def(M.P2, '#24407e');
+def(M.P3, '#5fe8ff', 1);
+def(M.LIQ, '#e6eef8', 0.18);
+def(M.LIQ2, '#a8b6c8', 0.05);
+def(M.LIQ3, '#5e6a7c');
+def(M.GOLD, '#e8b830', 0.15);
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -206,11 +222,11 @@ const roverVox =
         }
     if (box(x, y, z, 0, 15, 2, 9, 3, 7)) {
       if (x === 15 && z === 5) return y % 3 === 0 ? M.HAZARD : M.DARK;
-      if (x === 15 && z === 6 && (y === 3 || y === 8)) return M.CYAN;
-      return z === 7 ? M.BLUE : M.BLUEDARK;
+      if (x === 15 && z === 6 && (y === 3 || y === 8)) return M.P3;
+      return z === 7 ? M.P1 : M.P2;
     }
-    if (box(x, y, z, 4, 10, 3, 8, 8, 12)) return z === 12 && x === 6 && y === 5 ? M.CYAN : M.BLUE;
-    if (box(x, y, z, 10, 16, 5, 6, 10, 11)) return x === 16 ? M.CYAN : M.DARK;
+    if (box(x, y, z, 4, 10, 3, 8, 8, 12)) return z === 12 && x === 6 && y === 5 ? M.P3 : M.P1;
+    if (box(x, y, z, 10, 16, 5, 6, 10, 11)) return x === 16 ? M.P3 : M.DARK;
     return 0;
   };
 
@@ -220,16 +236,63 @@ const hoverVox =
   (x, y, z) => {
     const cx = 6.5,
       cy = 5.5;
-    if (z <= 1) return Math.abs(Math.hypot((x - cx) / 6, (y - cy) / 5) - 0.75) < 0.16 ? ((x + y + step) % 3 ? M.CYAN : M.GLASS) : 0;
+    if (z <= 1) return Math.abs(Math.hypot((x - cx) / 6, (y - cy) / 5) - 0.75) < 0.16 ? ((x + y + step) % 3 ? M.P3 : M.GLASS) : 0;
     if (z >= 3 && z <= 12) {
       const e = ((x - cx) / 6.5) ** 2 + ((y - cy) / 5) ** 2 + ((z - 7.5) / 5.5) ** 2;
-      if (e <= 1) return z === 7 ? M.CHROME : z < 6 ? M.BLUEDARK : M.BLUE;
+      if (e <= 1) return z === 7 ? M.CHROME : z < 6 ? M.P2 : M.P1;
     }
     if (z >= 12 && z <= 15 && Math.hypot(x - cx, y - cy, (z - 12) * 1.3) <= 3.4) return M.GLASS;
-    if (box(x, y, z, 7, 13, 0, 1, 7, 8) || box(x, y, z, 7, 13, 10, 11, 7, 8)) return x === 13 ? M.CYAN : M.DARK;
+    if (box(x, y, z, 7, 13, 0, 1, 7, 8) || box(x, y, z, 7, 13, 10, 11, 7, 8)) return x === 13 ? M.P3 : M.DARK;
     if (box(x, y, z, 0, 1, 4, 7, 9, 13)) return M.GUN;
     return 0;
   };
+
+/** Flüssigmetall-Mech: schlank, glatt, ohne Nähte. Glanz wandert in Bändern über die Oberfläche. */
+const liquidVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    const sheen = (base: number) => {
+      const q = (x * 0.9 + z * 0.55 + y * 0.3) % 6;
+      return q < 1.1 ? M.LIQ : q < 3.6 ? M.LIQ2 : base;
+    };
+    const lx = 5 + step * 2,
+      rx = 5 - step * 2;
+    // Füsse laufen in die Pfütze aus
+    if (z === 0 && ((y >= 1 && y <= 4 && x >= lx - 2 && x <= lx + 2) || (y >= 5 && y <= 8 && x >= rx - 2 && x <= rx + 2))) return M.LIQ2;
+    if (z >= 1 && z <= 9 && ((y >= 2 && y <= 3 && Math.abs(x - lx) <= 0.6) || (y >= 6 && y <= 7 && Math.abs(x - rx) <= 0.6))) return sheen(M.LIQ3);
+    // Rumpf: unten schmal, oben breit
+    if (z >= 10 && z <= 18) {
+      const w = 1.6 + (z - 10) * 0.22;
+      if (Math.abs(y - 4.5) <= w && x >= 4 && x <= 7) return sheen(M.LIQ3);
+    }
+    // Arme: rechts eine Klinge, links glatt
+    if (z >= 11 && z <= 17 && y >= 0 && y <= 1 && x >= 5 && x <= 6) return sheen(M.LIQ3);
+    if (z >= 12 && z <= 14 && y >= 8 && y <= 9 && x >= 5 && x <= 12 - Math.abs(z - 13)) return x > 9 ? M.LIQ : sheen(M.LIQ2);
+    // Kopf: glatt, oval
+    if (z >= 19 && z <= 24 && ((x - 5.5) / 1.8) ** 2 + ((y - 4.5) / 1.6) ** 2 + ((z - 21.5) / 3) ** 2 <= 1) return sheen(M.LIQ2);
+    return 0;
+  };
+
+/** Eisendorn: steigt aus dem Boden */
+const spikeVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 1.5, y - 1.5),
+    w = 1.7 * (1 - z / 16);
+  if (r > w) return 0;
+  return z > 12 ? M.LIQ : (x + z) % 3 === 0 ? M.LIQ : M.LIQ2;
+};
+
+/** Pfütze aus Flüssigmetall, flach, mit wanderndem Glanz */
+function puddle(R: number, ph: number): Model {
+  const S = R * 2;
+  return mk(S, S, 2, (x, y, z) => {
+    const u = (x + 0.5 - R) / R,
+      v = (y + 0.5 - R) / R,
+      e = u * u + v * v + (hsh(x >> 2, y >> 2, 3) - 0.5) * 0.12;
+    if (e > 1 || (z === 1 && e > 0.55)) return 0;
+    const q = (x * 0.7 + y * 0.45 + ph * 2.2) % 9;
+    return q < 1.2 ? M.LIQ : q < 4 ? M.LIQ2 : M.LIQ3;
+  });
+}
 
 // ---------- Gegner ----------
 const droneVox =
@@ -291,6 +354,24 @@ const turretVox: Voxel = (x, y, z) => {
   if (z >= 4 && z <= 9 && r <= 3) return z === 7 && x > 6 ? M.GREEN : M.GUN;
   if (box(x, y, z, 5, 11, 4, 6, 7, 8)) return x === 11 ? M.GREEN : M.DARK;
   return 0;
+};
+
+/** Verstärkte Kiste: Stahl mit blauen Bändern */
+const crate2Vox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 10, 0, 8, 0, 8)) return 0;
+  const edge = (x === 0 || x === 10 ? 1 : 0) + (y === 0 || y === 8 ? 1 : 0) + (z === 0 || z === 8 ? 1 : 0);
+  if (edge >= 2) return M.CHROME;
+  if (x === 5 || z === 4) return M.BLUE;
+  return M.GUN;
+};
+/** Tresor: Gold, Rad in der Front, leuchtendes Schloss */
+const vaultVox: Voxel = (x, y, z) => {
+  if (!box(x, y, z, 0, 13, 0, 11, 0, 11)) return 0;
+  const edge = (x === 0 || x === 13 ? 1 : 0) + (y === 0 || y === 11 ? 1 : 0) + (z === 0 || z === 11 ? 1 : 0);
+  if (edge >= 2) return M.GOLD;
+  if (y === 11 && Math.abs(Math.hypot(x - 6.5, z - 5.5) - 3) < 0.7) return M.CHROME;
+  if (y === 11 && Math.hypot(x - 6.5, z - 5.5) < 1.2) return M.ORANGE;
+  return (x + z) % 5 === 0 ? M.GOLD : M.HAZARD;
 };
 
 const crateVox: Voxel = (x, y, z) => {
@@ -431,6 +512,9 @@ export interface FoeModels {
 
 export interface Models {
   mech: Record<MechId, Model[][]>;
+  spike: Model;
+  /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
+  puddle: Model[][];
   foe: Record<FoeKind, FoeModels>;
   gate: Model;
   bars: Model;
@@ -462,7 +546,8 @@ export function buildModels(): Models {
   const B = 1.4;
   return {
     mech: {
-      android: [-1, 0, 1].map((s) => rot(12, 10, 24, androidVox(s, M.BLUE, M.CYAN, M.CYAN))),
+      android: [-1, 0, 1].map((s) => rot(12, 10, 24, androidVox(s, M.P1, M.P3, M.P3))),
+      liquid: [-1, 0, 1].map((s) => rot(12, 10, 26, liquidVox(s))),
       rover: [-1, 0, 1].map((s) => rot(17, 12, 13, roverVox(s))),
       hover: [-1, 0, 1].map((s) => rot(14, 12, 16, hoverVox(s))),
     },
@@ -479,6 +564,8 @@ export function buildModels(): Models {
       sniper: set(12, 10, 24, (s) => androidVox(s, M.OLIVE, M.HAZARD, M.GREEN)),
       medic: set(10, 10, 5, () => droneVox(M.GREEN, 5)),
       crate: still(mk(10, 8, 8, crateVox)),
+      crate2: still(mk(11, 9, 9, crate2Vox)),
+      vault: still(mk(14, 12, 12, vaultVox)),
       queen: set(39, 39, 24, (s) => grow(3, spiderVox(s))),
       siege: set(42, 36, 33, (s) => grow(3, tankVox(s))),
       titan: (() => {
@@ -489,6 +576,8 @@ export function buildModels(): Models {
         return { walk: [all(w), all(w), all(w)], up: all(u) };
       })(),
     },
+    spike: mk(4, 4, 16, spikeVox),
+    puddle: [22, 26, 30, 34].map((R) => [0, 1, 2].map((ph) => puddle(R, ph))),
     gate: mk(28, 8, 32, gateVox),
     bars: mk(20, 3, 26, doorVox),
     potion: mk(6, 5, 6, (x, y, z) => (box(x, y, z, 0, 5, 0, 4, 0, 4) ? ((x === 2 || x === 3) && z >= 1 && z <= 3) || (z === 2 && x >= 1 && x <= 4) ? M.GREEN : M.WHITE : 0)),

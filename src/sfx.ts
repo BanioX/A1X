@@ -1,6 +1,7 @@
 // Kleine Klänge, im Code erzeugt. Startet erst nach der ersten Berührung.
 let ac: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
+let lastTick = 0;
 
 export function initAudio(): void {
   try {
@@ -97,6 +98,23 @@ export const sfx = {
   hiss: () => burst(0.6, 4000, 0.5, 0.2, 'highpass'),
   swarm: () => tone(700, 0.3, 0.06, 'square', 1.6),
   click: () => tone(1500, 0.04, 0.06, 'square'),
+  /** Credit-Chip eingesammelt: kurz und leise, damit viele nicht nerven */
+  tick: () => {
+    const now = performance.now();
+    if (now - lastTick < 45) return;
+    lastTick = now;
+    tone(1900 + Math.random() * 300, 0.05, 0.035, 'triangle', 1.2);
+  },
+  /** Pfütze: Metall wird flüssig */
+  melt: () => {
+    tone(220, 0.5, 0.15, 'sine', 0.4);
+    burst(0.5, 900, 1.5, 0.15, 'lowpass');
+  },
+  /** Eisendornen brechen aus */
+  spikes: () => {
+    burst(0.3, 2600, 0.7, 0.35, 'highpass');
+    tone(160, 0.3, 0.25, 'square', 0.5);
+  },
   alarm: () => {
     tone(600, 0.25, 0.1, 'square', 0.7);
     setTimeout(() => tone(600, 0.25, 0.1, 'square', 0.7), 300);

@@ -1,0 +1,47 @@
+# Offene Fragen
+
+Nach dem Grilling-Muster von Matt Pocock: Hier stehen nur Entscheidungen, die du treffen musst. Fakten sucht der Agent selbst. Jede Frage hat eine Empfehlung, und ein „ja“ nimmt sie an. Fragen, die von einer anderen Frage abhängen, kommen erst in der nächsten Runde.
+
+Antworte zum Beispiel so: „1 ja, 2 ja, 3 nein: 4,99 $ …“
+
+## Runde 1
+
+**F1 Name.** „A1X“ ist ein Arbeitstitel. Vor der Steam-Seite braucht es einen Namen, der frei ist (Marke, Domain, Steam-Suche).
+Empfehlung: Ich mache 10 Vorschläge mit Markenprüfung, du wählst bis Ende Dezember.
+
+**F2 Preis.** 5,99 $ mit 15 % Launch-Rabatt (nicht 4,99 $).
+Empfehlung: ja.
+
+**F3 Termin.** Das Next Fest im Juni 2027 ist das Ziel, der Release im Juli oder August 2027.
+Empfehlung: ja.
+
+**F4 Desktop-Technik.** Electron mit `steamworks-ffi-node`, nicht Tauri.
+Empfehlung: ja. Grund: Das Steam-Overlay und die Leistung auf dem Steam Deck gehen mit Tauri nicht zuverlässig.
+
+**F5 Bildformat.** Auf PC und Steam Deck wird Querformat das Hauptlayout. Auf dem Handy bleiben beide Formate.
+Empfehlung: ja.
+
+**F6 Handy-Modell.** Gratis bis Raum 15, dann ein Einmalkauf, ohne Werbung.
+Empfehlung: ja. Die Alternative wäre Premium für 2,99 bis 4,99 $ ohne Demo.
+
+**F7 Admin-Mech im Release.** Der Flüssigmetall-Mech bleibt nur für dich. Im Steam-Build wird er per Build-Schalter ganz ausgebaut, bis es Konten gibt.
+Empfehlung: ja. Grund: Ohne Server kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Der Code schützt nur vor zufälligem Finden.
+
+**F8 Werkstatt erstattbar.** Alle Werkstatt-Stufen lassen sich jederzeit zu 100 % zurückgeben, wie die PowerUps in Vampire Survivors.
+Empfehlung: ja.
+
+**F9 Musik.** Eigene Musik oder Auftragsmusik mit vollen Rechten. Ein Soundtrack ist Teil des Unterstützer-Pakets.
+Empfehlung: ja, Auftragsmusik. Die Alternative sind lizenzfreie Pakete, aber dann lässt sich kein Soundtrack verkaufen.
+
+**F10 Verkäufer.** Wer verkauft: du als Privatperson oder eine Firma? Das betrifft Steuern, das Impressum und die Google-Play-Regeln für Privatkonten (12 Tester, 14 Tage).
+Empfehlung: Das klärst du mit einer Steuerberatung, bevor du das Steamworks-Konto anlegst.
+
+**F11 Nächster Mech.** Welcher Mech aus `ROADMAP.md` kommt als Erster ins Grundspiel?
+Empfehlung: Phasenrahmen. Er spielt sich am deutlichsten anders als die drei bisherigen Mechs.
+
+## Runde 2 (hängt von Runde 1 ab)
+
+- Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.
+- Nach F4: Electron-Prototyp mit App-ID 480 (Spacewar).
+- Nach F7: Umsetzung des Build-Schalters (`VITE_EDITION=steam`).
+- Nach F11: Waffen und Spezial des neuen Mechs im Detail.

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#05070a" />
+    <meta name="theme-color" content="#07090d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,9 +12,9 @@
     <link rel="icon" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
     <title>A1X</title>
-    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst einen von drei Kampfrobotern durch endlose Räume, sammelst Credits und Fragmente und rüstest 15 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, farbigem Plasma, Elite-Gegnern und einem Boss alle fünf Räume. Ähnlich einem Roguelite oder Arcade-Shooter mit Hangar zum Aufrüsten." />
+    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst Kampfroboter durch endlose Räume, sammelst Credits und Fragmente, wählst nach jedem Raum ein Modul und rüstest 18 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, Minimap, Kisten-Stufen, Elite-Gegnern und einem Boss alle fünf Räume. Roguelite mit Hangar, Werkstatt, Aufträgen und Tageslauf." />
   </head>
   <body>
     <div id="game">
@@ -36,30 +36,43 @@
         </div>
       </div>
       <div id="wbar"></div>
+      <canvas id="mm" aria-label="Karte"></canvas>
+      <div id="left"></div>
       <div id="boosts"></div>
       <div id="msg"></div>
-      <div id="dead">MECH ZERSTÖRT</div>
+      <div id="dead"><b>MECH ZERSTÖRT</b><small>Beute gesichert</small></div>
 
       <div id="joyzone"></div>
       <div id="joy"><div id="knob"></div></div>
 
       <div id="btns">
-        <button id="bShield" aria-label="Schild"><span>🛡️</span><b id="shieldCd"></b></button>
-        <button id="bDash" aria-label="Ausweichen"><span>💨</span></button>
+        <button id="bShield" aria-label="Schild"><span id="shieldIc"></span><b id="shieldCd"></b></button>
+        <button id="bDash" aria-label="Ausweichen"><span id="dashIc"></span></button>
         <button id="bFire" aria-label="Feuern"><span id="fireIc"></span></button>
+      </div>
+
+      <div id="pick" hidden>
+        <div class="pwrap">
+          <h2>MODUL WÄHLEN</h2>
+          <p id="pickWhy"></p>
+          <div id="pickOpts"></div>
+          <button id="pickRe" class="ghost"></button>
+        </div>
       </div>
 
       <div id="hangar" hidden>
         <div class="hwrap">
           <header>
-            <h1>A1X</h1>
+            <h1 id="logo">A1X</h1>
             <div class="wallet"><span id="hCr"></span><span id="hFr"></span><span id="hLv"></span></div>
           </header>
           <nav id="tabs">
-            <button data-tab="run">Einsatz</button>
-            <button data-tab="mech">Mechs</button>
-            <button data-tab="wpn">Waffen</button>
-            <button data-tab="skill">Skills</button>
+            <button data-tab="run"><span data-ic="play"></span>Einsatz</button>
+            <button data-tab="mech"><span data-ic="mech"></span>Mechs</button>
+            <button data-tab="wpn"><span data-ic="gun"></span>Waffen</button>
+            <button data-tab="shop"><span data-ic="gear"></span>Werkstatt</button>
+            <button data-tab="skill"><span data-ic="pilot"></span>Pilot</button>
+            <button data-tab="quest"><span data-ic="star"></span>Aufträge</button>
           </nav>
           <section id="hBody"></section>
           <footer><button id="go">EINSATZ STARTEN</button></footer>

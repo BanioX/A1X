@@ -1,5 +1,9 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, MAX_LVL, MECHS, SKILLS, WEAPONS, ammoPrice, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { PAINTS } from './paints';
+import { QUESTS, type Quest, type StatId } from './quests';
+import { has } from './store';
+import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 
 export interface Save {
   credits: number;
@@ -22,7 +26,30 @@ export interface Save {
   /** höchster besiegter Boss-Raum (Raumnummer ab 1) */
   bossBest: number;
   best: number;
+  /** Version des Speicherstands, für spätere Umzüge (Cloud, Konto) */
+  v: number;
+  /** Werkstatt-Stufen */
+  up: Partial<Record<UpId, number>>;
+  /** gewählte und höchste freie Übertaktung */
+  oc: number;
+  ocMax: number;
+  /** Zähler für Aufträge */
+  stats: Record<StatId, number>;
+  /** abgeholte Aufträge */
+  quests: string[];
+  /** gewählte Lackierung */
+  paint: string;
+  /** Admin: Sonder-Mech und Testwerkzeuge */
+  admin: boolean;
+  /** Pfütze des Flüssigmetall-Mechs */
+  pool: { dur: number; rad: number; spike: number };
+  /** Tageslauf: Datum und bester Raum */
+  daily: { d: string; best: number };
+  /** Elite ohne Fragment in Folge (Garantie) */
+  pity: number;
 }
+
+export const SAVE_V = 2;
 
 const KEY = 'a1x-save-v1';
 
@@ -41,13 +68,39 @@ function fresh(): Save {
     aug: {},
     bossBest: 0,
     best: 0,
+    v: SAVE_V,
+    up: {},
+    oc: 0,
+    ocMax: 0,
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0 },
+    quests: [],
+    paint: 'werk',
+    admin: false,
+    pool: { dur: 0, rad: 0, spike: 0 },
+    daily: { d: '', best: 0 },
+    pity: 0,
+  };
+}
+
+/** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
+function migrate(o: Partial<Save>): Save {
+  const f = fresh();
+  return {
+    ...f,
+    ...o,
+    skills: { ...f.skills, ...o.skills },
+    stats: { ...f.stats, ...o.stats },
+    pool: { ...f.pool, ...o.pool },
+    daily: { ...f.daily, ...o.daily },
+    up: { ...o.up },
+    v: SAVE_V,
   };
 }
 
 export const save: Save = (() => {
   try {
     const s = localStorage.getItem(KEY);
-    return s ? { ...fresh(), ...(JSON.parse(s) as Partial<Save>) } : fresh();
+    return s ? migrate(JSON.parse(s) as Partial<Save>) : fresh();
   } catch {
     return fresh();
   }
@@ -104,10 +157,12 @@ export function buyAmmo(id: WeaponId): boolean {
     p = ammoPrice(w);
   if (wl(id) < 1 || !w.pack || save.credits < p) return false;
   save.credits -= p;
-  save.ammo[id] = (save.ammo[id] ?? 0) + w.pack;
+  save.ammo[id] = (save.ammo[id] ?? 0) + packSize(id);
   store();
   return true;
 }
+/** Schuss je Munitionspaket, mit Munitionsfabrik */
+export const packSize = (id: WeaponId): number => Math.round(WEAPONS[id].pack * (1 + 0.1 * (save.up.ammo ?? 0)));
 /** Augment 1 (A) oder 2 (B): kaufen mit Fragmenten oder, wenn schon da, einsetzen */
 export function setAug(id: WeaponId, k: 1 | 2): boolean {
   if (wl(id) < MAX_LVL) return false;
@@ -127,6 +182,7 @@ export function buyMech(id: MechId): boolean {
     store();
     return true;
   }
+  if (MECHS[id].admin && !save.admin) return false;
   // erster Mech ist geschenkt
   const price = save.mechs.length ? MECHS[id].price : 0;
   if (save.credits < price) return false;
@@ -142,6 +198,121 @@ export function skillUp(id: SkillId): boolean {
   store();
   return true;
 }
+// ---------- Werkstatt ----------
+export const upl = (id: UpId): number => save.up[id] ?? 0;
+export function buyUp(id: UpId): boolean {
+  const l = upl(id),
+    p = upPrice(id, l);
+  if (l >= UPGRADES[id].max || save.credits < p) return false;
+  save.credits -= p;
+  save.up[id] = l + 1;
+  store();
+  return true;
+}
+
+// ---------- Pfütze (Flüssigmetall) ----------
+const POOL_MAX = { dur: POOL.durMax, rad: POOL.radMax, spike: POOL.spikeMax };
+export function buyPool(k: 'dur' | 'rad' | 'spike'): boolean {
+  const l = save.pool[k],
+    p = POOL.price(k, l);
+  if (l >= POOL_MAX[k] || save.credits < p) return false;
+  save.credits -= p;
+  save.pool[k] = l + 1;
+  store();
+  return true;
+}
+export const poolMax = (k: 'dur' | 'rad' | 'spike'): number => POOL_MAX[k];
+
+// ---------- Übertaktung ----------
+export function setOc(n: number): void {
+  save.oc = Math.max(0, Math.min(save.ocMax, n));
+  store();
+}
+/** Boss besiegt: Übertaktung freischalten, Auftragszähler */
+export function bossBeaten(): void {
+  if (save.oc === save.ocMax && save.ocMax < OC_MAX) save.ocMax++;
+  save.stats.ocBoss = Math.max(save.stats.ocBoss, save.oc);
+}
+
+// ---------- Aufträge und Lackierungen ----------
+export function statOf(id: StatId): number {
+  if (id === 'mechs') return save.mechs.filter((m) => !MECHS[m].admin).length;
+  if (id === 'best') return Math.max(save.stats.best, save.best);
+  return save.stats[id];
+}
+export const questDone = (q: Quest): boolean => statOf(q.stat) >= q.need;
+export const questOpen = (): Quest[] => QUESTS.filter((q) => questDone(q) && !save.quests.includes(q.id));
+export function claim(id: string): boolean {
+  const q = QUESTS.find((x) => x.id === id);
+  if (!q || !questDone(q) || save.quests.includes(id)) return false;
+  save.quests.push(id);
+  save.credits += q.reward.cr ?? 0;
+  save.frags += q.reward.frags ?? 0;
+  store();
+  return true;
+}
+export function paintOwned(id: string): boolean {
+  const p = PAINTS.find((x) => x.id === id);
+  if (!p) return false;
+  if (save.admin) return true;
+  if ('free' in p.from) return true;
+  if ('quest' in p.from) return save.quests.includes(p.from.quest);
+  return has(`paint:${p.id}`);
+}
+export function setPaint(id: string): boolean {
+  if (!paintOwned(id)) return false;
+  save.paint = id;
+  store();
+  return true;
+}
+
+// ---------- Admin ----------
+/** Prüft den Admin-Code (nur ein Hash steht im Code). Echte Rechte kommen später über das Konto. */
+export async function adminUnlock(code: string): Promise<boolean> {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.trim().toUpperCase()));
+    const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== ADMIN_HASH) return false;
+  } catch {
+    return false;
+  }
+  save.admin = true;
+  if (!save.mechs.includes('liquid')) save.mechs.push('liquid');
+  store();
+  return true;
+}
+const ADMIN_HASH = '1c5a8eb77ecaf95a2d758a3a9d391b4de3af036e26416531a6db7f45fe83c998';
+/** Admin-Werkzeug: alles freischalten und füllen */
+export function adminFill(): void {
+  save.credits += 50000;
+  save.frags += 60;
+  for (const m of Object.keys(MECHS) as MechId[]) if (!save.mechs.includes(m)) save.mechs.push(m);
+  for (const w of Object.keys(WEAPONS) as WeaponId[]) {
+    save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
+    if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
+  }
+  store();
+}
+
+// ---------- Speicherstand als Code (Umzug zwischen Geräten, bis es Konten gibt) ----------
+export function exportSave(): string {
+  const j = JSON.stringify(save);
+  return 'A1X' + btoa(unescape(encodeURIComponent(j)));
+}
+export function importSave(code: string): boolean {
+  try {
+    const t = code.trim();
+    if (!t.startsWith('A1X')) return false;
+    const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(3))))) as Partial<Save>;
+    if (typeof o.credits !== 'number' || !Array.isArray(o.mechs)) return false;
+    Object.assign(save, migrate(o));
+    store();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Testen: alles zurücksetzen */
 export function wipe(): void {
   Object.assign(save, fresh());

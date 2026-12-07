@@ -1,13 +1,49 @@
 import './style.css';
-import { Game, PICK_NAME } from './game';
+import { Game, PICK_NAME, today } from './game';
 import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
-import { AUG_COST, EXT_LVL, FORMS, MAX_LVL, MECHS, SKILLS, WEAPONS, ammoPrice, formOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
-import { augOf, buyAmmo, buyMech, buyWeapon, pilot, save, setAug, skillUp, spFree, upgrade, wipe, wl } from './meta';
+import { MiniMap } from './minimap';
+import { AUG_COST, EXT_LVL, FORMS, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, formOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import {
+  adminFill,
+  adminUnlock,
+  augOf,
+  buyAmmo,
+  buyMech,
+  buyPool,
+  buyUp,
+  buyWeapon,
+  claim,
+  exportSave,
+  importSave,
+  packSize,
+  paintOwned,
+  pilot,
+  poolMax,
+  questDone,
+  questOpen,
+  save,
+  setAug,
+  setOc,
+  setPaint,
+  skillUp,
+  spFree,
+  statOf,
+  upgrade,
+  upl,
+  wipe,
+  wl,
+} from './meta';
 import { ANOMALY, bossKind } from './gen';
 import { FOES } from './foes';
+import { MODS, RARITY, type ModId } from './mods';
+import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
+import { QUESTS } from './quests';
+import { PAINTS, applyPaint } from './paints';
+import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
+import { initPlatform } from './platform';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -20,12 +56,18 @@ const showErr = (m: string) => {
 window.addEventListener('error', (e) => showErr(`${e.message} (${e.filename?.split('/').pop()}:${e.lineno})`));
 window.addEventListener('unhandledrejection', (e) => showErr(`Promise: ${String(e.reason)}`));
 
+initPlatform();
+applyPaint(save.paint);
 const game = new Game(buildModels());
 const cv = $<HTMLCanvasElement>('cv');
 const renderer = new PixelRenderer(cv, 2);
 renderer.fit();
 new ResizeObserver(() => renderer.fit()).observe(cv);
 const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash') });
+const mini = new MiniMap($<HTMLCanvasElement>('mm'));
+
+document.querySelectorAll<HTMLElement>('[data-ic]').forEach((el) => (el.innerHTML = icon(el.dataset.ic as IconId)));
+$('dashIc').innerHTML = icon('dash');
 
 // ---------- Waffenleiste: 9 Slots in einer Linie ----------
 const wbar = $('wbar');
@@ -53,38 +95,51 @@ function set(id: string, v: string, prop: 'text' | 'width' | 'html' = 'text'): v
   else if (prop === 'html') $(id).innerHTML = v;
   else $(id).style.width = v;
 }
-const fmt = (n: number) => (n >= 10000 ? `${(n / 1000).toFixed(1)}k` : String(Math.floor(n)));
+const fmt = (n: number) => (n >= 100000 ? `${Math.floor(n / 1000)}k` : n >= 10000 ? `${(n / 1000).toFixed(1)}k` : String(Math.floor(n)));
+const CR = icon('credit', 'cr'),
+  FR = icon('frag', 'fr');
 
 function hud(): void {
   const h = game.hero,
     r = game.room;
   if (!r) return;
-  set('roomName', r.boss ? r.name : `Raum ${game.roomIndex + 1}`);
+  set('roomName', r.boss ? r.name.toUpperCase() : `RAUM ${game.roomIndex + 1}`);
   const an = ANOMALY[r.anomaly];
-  set('path', r.boss ? `Raum ${game.roomIndex + 1} · Boss` : an.name ? `${an.name}` : r.name);
+  set('path', r.boss ? 'Boss' : an.name ? an.name : r.name);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
-  const shMax = game.mech.shield + 0.3 * save.skills.shield;
-  const shCd = Math.max(4, 12 - 0.6 * save.skills.shield) + shMax;
-  set('shieldBar', `${h.shield > 0 ? (h.shield / shMax) * 100 : 100 - (h.shieldCD / shCd) * 100}%`, 'width');
-  $('shieldBar').classList.toggle('on', h.shield > 0);
-  $('bShield').classList.toggle('cd', h.shield <= 0 && h.shieldCD > 0);
-  set('shieldCd', h.shield <= 0 && h.shieldCD > 0 ? String(Math.ceil(h.shieldCD)) : '');
+  // Schild oder Pfütze: Balken und Knopf zeigen Dauer und Abklingzeit
+  const pool = game.mech.special === 'pool';
+  if (pool) {
+    const P = game.pool;
+    set('shieldBar', `${P ? (P.t / P.max) * 100 : 100 - (game.poolCD / POOL.cd) * 100}%`, 'width');
+    $('shieldBar').classList.toggle('on', !!P);
+    $('bShield').classList.toggle('cd', !P && game.poolCD > 0);
+    set('shieldCd', !P && game.poolCD > 0 ? String(Math.ceil(game.poolCD)) : '');
+  } else {
+    const shMax = game.mech.shield + 0.3 * save.skills.shield;
+    const shCd = Math.max(4, 12 - 0.6 * save.skills.shield) + shMax;
+    set('shieldBar', `${h.shield > 0 ? (h.shield / shMax) * 100 : 100 - (h.shieldCD / shCd) * 100}%`, 'width');
+    $('shieldBar').classList.toggle('on', h.shield > 0);
+    $('bShield').classList.toggle('cd', h.shield <= 0 && h.shieldCD > 0);
+    set('shieldCd', h.shield <= 0 && h.shieldCD > 0 ? String(Math.ceil(h.shieldCD)) : '');
+  }
+  set('shieldIc', icon(pool ? 'pool' : 'shield'), 'html');
   const id = game.weapon();
   $('heatWrap').hidden = id !== 'gatling';
   set('heat', `${game.heat * 100}%`, 'width');
   $('heat').classList.toggle('over', game.overheat);
-  set('cr', `${fmt(save.credits)} ¢`);
-  set('fr', `${save.frags} ◆`);
-  set('fireIc', WEAPONS[id].icon);
+  set('cr', `${fmt(save.credits)}${CR}`, 'html');
+  set('fr', `${save.frags}${FR}`, 'html');
+  set('fireIc', icon(id), 'html');
   for (let i = 0; i < 9; i++) {
-    const w = game.slots[i],
+    const w = game.slots[i]!,
       L = wl(w),
-      b = wbtn[i];
-    const key = `${w}|${L}|${augOf(w)}|${game.ammo(w)}|${i === game.cur}|${game.cds[i] > 0}`;
+      b = wbtn[i]!;
+    const key = `${w}|${L}|${augOf(w)}|${game.ammo(w)}|${i === game.cur}`;
     if (b.dataset.k === key) continue;
     b.dataset.k = key;
-    b.querySelector('i')!.textContent = L ? WEAPONS[w].icon : '🔒';
+    b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
     b.querySelector('small')!.textContent = L ? String(L) : '';
     const am = game.ammo(w);
     b.querySelector('em')!.textContent = L && am !== Infinity ? String(am) : '';
@@ -95,24 +150,64 @@ function hud(): void {
   if (h.turbo > 0) st.push(`${PICK_NAME.turbo} ${Math.ceil(h.turbo)} s`);
   if (h.slow > 0) st.push('Verlangsamt');
   if (h.burn > 0) st.push('Säure');
+  if (game.pool) st.push(`Pfütze ${game.pool.t.toFixed(1)} s`);
   set('boosts', st.join('  ·  '));
+  // Restliche Gegner: hilft, die letzten zu finden
+  const left = game.foes.filter((f) => !f.dead && !f.def.loot).length;
+  set('left', game.gateOpen ? 'SCHLEUSE OFFEN' : left ? `${left} FEIND${left === 1 ? '' : 'E'}` : '');
+  $('left').classList.toggle('open', game.gateOpen);
   set('msg', game.msg.text);
-  $('msg').classList.toggle('on', game.msg.t > 0);
+  $('msg').classList.toggle('on', game.msg.t > 0 && !game.pick);
   $('dead').classList.toggle('on', game.phase === 'dead');
+  pickUI();
   if (game.phase === 'debrief' && hangar.hidden) openHangar(true);
 }
+
+// ---------- Modul-Wahl ----------
+const pickEl = $('pick');
+let pickKey = '';
+function pickUI(): void {
+  const p = game.pick;
+  pickEl.hidden = !p || game.phase !== 'play';
+  if (!p) {
+    pickKey = '';
+    return;
+  }
+  const key = p.opts.join() + game.rerolls;
+  if (key === pickKey) return;
+  pickKey = key;
+  input.reset();
+  set('pickWhy', p.why);
+  $('pickOpts').innerHTML = p.opts
+    .map((id) => {
+      const m = MODS[id],
+        lv = game.mk(id);
+      return `<button class="mod r${m.rare}" data-mod="${id}"><small>${RARITY[m.rare]}${lv ? ` · Stufe ${lv} → ${lv + 1}` : ''}</small><b>${m.name}</b><span>${m.info}</span></button>`;
+    })
+    .join('');
+  const re = $<HTMLButtonElement>('pickRe');
+  re.hidden = game.rerolls < 1;
+  re.innerHTML = `${icon('reroll')} Neu würfeln (${game.rerolls})`;
+}
+$('pickOpts').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mod]');
+  if (b) game.choose(b.dataset.mod as ModId);
+});
+$('pickRe').addEventListener('click', () => game.reroll());
 
 // ---------- Hangar ----------
 const hangar = $('hangar'),
   hBody = $('hBody');
-let tab: 'run' | 'mech' | 'wpn' | 'skill' = 'run';
+type Tab = 'run' | 'mech' | 'wpn' | 'shop' | 'skill' | 'quest';
+let tab: Tab = 'run';
 let startAt = 0;
 let lastRun: typeof game.run | null = null;
 let testRoom = 0;
+let daily = false;
 
 function openHangar(after: boolean): void {
   if (after) {
-    lastRun = { ...game.run };
+    lastRun = { ...game.run, mods: { ...game.run.mods } };
     tab = 'run';
   }
   input.reset();
@@ -128,7 +223,8 @@ function startRun(): void {
   input.reset();
   hangar.hidden = true;
   $('game').classList.remove('hangar');
-  game.startRun(testRoom > 0 ? testRoom - 1 : startAt);
+  game.startRun(testRoom > 0 ? testRoom - 1 : startAt, daily);
+  daily = false;
   requestAnimationFrame(placeBoss);
   try {
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -140,73 +236,159 @@ $('go').addEventListener('click', startRun);
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) =>
   b.addEventListener('click', () => {
     if (!save.mechs.length) return;
-    tab = b.dataset.tab as typeof tab;
+    tab = b.dataset.tab as Tab;
     sfx.click();
     renderHangar();
   }),
 );
 
+// Admin: 7× auf das Logo tippen, dann Code eingeben. Oder Adresse mit #admin=CODE öffnen.
+let logoN = 0,
+  logoT = 0;
+$('logo').addEventListener('click', () => {
+  const now = performance.now();
+  logoN = now - logoT < 900 ? logoN + 1 : 1;
+  logoT = now;
+  if (logoN < 7) return;
+  logoN = 0;
+  const code = prompt('Admin-Code');
+  if (code) void tryAdmin(code);
+});
+async function tryAdmin(code: string): Promise<void> {
+  const ok = await adminUnlock(code);
+  if (ok) {
+    sfx.chime();
+    tab = 'mech';
+    renderHangar();
+  } else sfx.click();
+}
+const hashAdmin = /admin=([^&]+)/.exec(location.hash);
+if (hashAdmin) {
+  void tryAdmin(decodeURIComponent(hashAdmin[1]!));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 function renderHangar(): void {
   const p = pilot();
-  set('hCr', `${fmt(save.credits)} ¢`);
-  set('hFr', `${save.frags} ◆`);
+  set('hCr', `${fmt(save.credits)}${CR}`, 'html');
+  set('hFr', `${save.frags}${FR}`, 'html');
   set('hLv', `Pilot ${p.lvl}${spFree() > 0 ? ` · ${spFree()} SP` : ''}`);
+  const open = questOpen().length;
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.tab === tab);
+    b.classList.toggle('dot', (b.dataset.tab === 'quest' && open > 0) || (b.dataset.tab === 'skill' && spFree() > 0));
     b.disabled = !save.mechs.length;
   });
   $<HTMLButtonElement>('go').disabled = !save.mechs.length;
-  let html = '';
-  if (tab === 'run') html = runTab();
-  else if (tab === 'mech') html = mechTab();
-  else if (tab === 'wpn') html = wpnTab();
-  else html = skillTab();
+  $('go').textContent = daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN';
+  const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab }[tab]();
   hBody.innerHTML = html;
 }
+
+const card = (title: string, body: string, cls = '', side = '') => `<div class="card ${cls}"><h2>${title}${side ? `<small>${side}</small>` : ''}</h2>${body}</div>`;
 
 function runTab(): string {
   let h = '';
   if (lastRun) {
     const r = lastRun;
-    h += `<div class="card debrief"><h2>Letzter Einsatz</h2><div class="stats">
-      <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Credits<b>+${r.cr}</b></span>
-      <span>EXP<b>+${r.xp}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>Skillpunkte<b>+${r.sp}</b></span></div>
-      <p class="dim">Der Tod nimmt nichts weg. Alles Gesammelte bleibt.</p></div>`;
+    const mods = (Object.keys(r.mods) as ModId[]).map((id) => `${MODS[id].name} ${r.mods[id]}`).join(' · ');
+    h += card(
+      r.daily ? 'Tageslauf beendet' : 'Letzter Einsatz',
+      `<div class="stats">
+      <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
+      <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
+      ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}
+      <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
+      'debrief',
+    );
   }
   // Startpunkte: Raum 1 und der Anfang jedes Abschnitts, dessen Boss besiegt ist
   const starts: number[] = [0];
   for (let b = 5; b <= save.bossBest; b += 5) starts.push(b);
   if (!starts.includes(startAt)) startAt = 0;
-  h += `<div class="card"><h2>Startpunkt</h2><div class="chips">${starts
-    .map((s) => `<button data-start="${s}" class="${s === startAt && !testRoom ? 'on' : ''}">Raum ${s + 1}</button>`)
-    .join('')}</div>
-    <p class="dim">Besiege den Boss eines Abschnitts (jeder 5. Raum), dann kannst du danach starten.</p>
-    <label class="test">Test: direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : ''}</option>`).join('')}</select></label></div>`;
-  h += `<div class="card help"><h2>Steuerung</h2><p>Handy: links ziehen = fahren. 🔥-Knopf halten = feuern (zielt selbst), halten und ziehen = zielen. 🛡️ = 3 s Schild. 💨 = ausweichen. Leiste oben: Waffe 1–9 antippen.</p>
-    <p>Rechner: WASD fahren, Maus zielen, linke Taste feuern, 1–9 Waffe, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen.</p></div>`;
-  h += `<button class="ghost small" id="wipe">Spielstand löschen</button>`;
+  h += card(
+    'Startpunkt',
+    `<div class="chips">${starts.map((s) => `<button data-start="${s}" class="${s === startAt && !testRoom && !daily ? 'on' : ''}">Raum ${s + 1}</button>`).join('')}</div>
+    <p class="dim">Besiege den Boss eines Abschnitts (jeder 5. Raum), dann startest du danach.</p>`,
+  );
+  // Übertaktung
+  const oc = save.oc;
+  h += card(
+    `${icon('bolt')} Übertaktung`,
+    `<div class="chips oc">${Array.from({ length: save.ocMax + 1 }, (_, i) => `<button data-oc="${i}" class="${i === oc ? 'on' : ''}">${i}</button>`).join('')}${save.ocMax < OC_MAX ? `<button disabled>${icon('lock')}</button>` : ''}</div>
+    <p class="dim">${oc ? `Gegner +${Math.round((ocHp(oc) - 1) * 100)} % Leben, mehr Elite. Beute +${Math.round((ocLoot(oc) - 1) * 100)} %.` : 'Normal.'} Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei.</p>`,
+    '',
+    `${oc} / ${save.ocMax}`,
+  );
+  // Tageslauf
+  const best = save.daily.d === today() ? save.daily.best : 0;
+  h += card(
+    `${icon('cal')} Tageslauf`,
+    `<p class="dim">Heute für alle dieselben Räume. Start in Raum 1.</p><div class="row"><span>Heute bester Raum <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
+  );
+  h += card(
+    'Test',
+    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : ''}</option>`).join('')}</select></label>
+    ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
+  );
+  h += card(
+    'Steuerung',
+    `<p>Handy: links ziehen = fahren. Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
+    <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
+    <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
+    <p class="dim">Karte oben rechts antippen: gross. Nach dem Säubern zeigen Pfeile den Weg zur Schleuse.</p>`,
+    'help',
+  );
+  h += card(
+    'Spielstand',
+    `<p class="dim">Als Code sichern und auf einem anderen Gerät laden.</p>
+    <div class="row"><button data-save="export">Code kopieren</button><button data-save="import">Code laden</button></div>
+    <button class="ghost small" id="wipe">Spielstand löschen</button>`,
+  );
   return h;
 }
 
 function mechTab(): string {
   const first = !save.mechs.length;
-  let h = first ? `<div class="card"><h2>Wähle deinen ersten Mech</h2><p class="dim">Kostenlos. Die anderen schaltest du später mit Credits frei.</p></div>` : '';
+  let h = first ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen schaltest du mit Credits frei.</p>') : '';
   for (const id of Object.keys(MECHS) as MechId[]) {
     const m = MECHS[id],
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
-    const sp = [4, 6, 8].map((i) => `${WEAPONS[m.slots[i]].icon} ${WEAPONS[m.slots[i]].name}`).join('<br>');
-    const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${m.price} ¢</button>`;
-    h += `<div class="card mech ${cur ? 'cur' : ''}"><h2>${m.name} <small>${m.move}</small></h2><p>${m.info}</p>
-      <div class="stats"><span>Leben<b>${m.hp}</b></span><span>Tempo<b>${m.speed}</b></span><span>Schild<b>${m.shield} s</b></span></div>
-      <p class="dim">Eigene Waffen (Slot 5, 7, 9):<br>${sp}</p>${btn}</div>`;
+    if (m.admin && !save.admin) continue;
+    const sp = [4, 6, 8].map((i) => `<span class="w">${icon(m.slots[i]!)} ${WEAPONS[m.slots[i]!].name}</span>`).join('');
+    const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${m.price} ${CR}</button>`;
+    let extra = '';
+    if (m.special === 'pool') {
+      const P = save.pool;
+      const row = (k: 'dur' | 'rad' | 'spike', name: string, val: string) => {
+        const l = P[k],
+          mx = poolMax(k),
+          pr = POOL.price(k, l);
+        return `<div class="up"><span>${name} <b>${val}</b></span><div class="pips">${Array.from({ length: mx }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div>${l < mx ? `<button data-pool="${k}" ${save.credits < pr ? 'disabled' : ''}>${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>`;
+      };
+      extra = `<div class="special"><h3>${icon('pool')} Pfütze statt Schild</h3>
+        <p class="dim">Wird zur Pfütze: unverwundbar, Gegner darin nehmen Schaden und werden gebremst, ein Teil heilt dich. Am Ende brechen Eisendornen aus und halten Gegner fest.</p>
+        ${row('dur', 'Dauer', `${POOL.dur(P.dur)} s`)}${row('rad', 'Radius', `${POOL.rad(P.rad)}`)}${row('spike', 'Dornen', `×${POOL.spike(P.spike).toFixed(1)}`)}</div>`;
+    }
+    h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
+      <div class="stats"><span>Leben<b>${m.hp}</b></span><span>Tempo<b>${m.speed}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
+      <div class="dim own">Eigene Waffen (Slot 5, 7, 9): ${sp}</div>${extra}${btn}</div>`;
+  }
+  if (!first) {
+    const sw = PAINTS.map((p) => {
+      const ok = paintOwned(p.id);
+      const how = 'quest' in p.from ? `Auftrag: ${QUESTS.find((q) => 'quest' in p.from && q.id === p.from.quest)?.name ?? ''}` : 'product' in p.from ? 'Unterstützer-Paket (später)' : '';
+      return `<button class="sw ${save.paint === p.id ? 'on' : ''}" data-paint="${p.id}" ${ok ? '' : 'disabled'} title="${p.name}${ok ? '' : ` · ${how}`}"><i style="background:linear-gradient(135deg,${p.a} 55%,${p.b} 55%)"></i><em style="background:${p.glow}"></em><span>${ok ? p.name : how}</span></button>`;
+    }).join('');
+    h += card(`${icon('paint')} Lackierung`, `<p class="dim">Nur Optik. Freischalten über Aufträge.</p><div class="swatches">${sw}</div>`);
   }
   return h;
 }
 
 function wpnTab(): string {
   const m = MECHS[save.mech];
-  let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs. Slot 5, 7, 9 sind nur für diesen Mech. Ab Stufe ${EXT_LVL}: erweiterte Form. Auf Stufe ${MAX_LVL}: Augment wählen (${AUG_COST} ◆ Fragmente).</p>`;
+  let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>`;
   m.slots.forEach((id: WeaponId, i: number) => {
     const w = WEAPONS[id],
       L = wl(id),
@@ -215,32 +397,60 @@ function wpnTab(): string {
       own = save.augOwn[id] ?? 0;
     const cls = !L ? 'off' : `f${f}`;
     let body = '';
-    if (!L) body = `<p>${w.info}</p><button data-buy="${id}" ${save.credits < w.price ? 'disabled' : ''}>Freischalten ${w.price} ¢</button>`;
+    if (!L) body = `<p>${w.info}</p><button data-buy="${id}" ${save.credits < w.price ? 'disabled' : ''}>Freischalten ${w.price} ${CR}</button>`;
     else {
       const forms = [
         `<li class="${f === 0 ? 'on' : ''}"><b>Basis</b> ${w.info}</li>`,
         `<li class="${f >= 1 ? 'on' : 'lock'}"><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
-        ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}"><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ◆`}</button>` : ''}</li>`),
+        ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}"><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
       ].join('');
       const pr = upgradePrice(w, L);
       body = `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
-        ${L < MAX_LVL ? `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${pr} ¢</button>` : '<span class="max">MAX</span>'}</div>
+        ${L < MAX_LVL ? `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>
         <ul class="forms">${forms}</ul>
-        ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${w.pack} für ${ammoPrice(w)} ¢</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
+        ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${packSize(id)} für ${ammoPrice(w)} ${CR}</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
     }
-    const tag = i === 4 || i === 6 || i === 8 ? '<em class="uniq">Mech</em>' : '';
-    h += `<div class="card wpn ${cls}"><h2><u>${i + 1}</u> ${w.icon} ${w.name} ${tag}<small>${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${body}</div>`;
+    const tag = i === 4 || i === 6 || i === 8 ? '<em class="uniq">MECH</em>' : '';
+    h += `<div class="card wpn ${cls}"><h2><u>${i + 1}</u> ${icon(id)} ${w.name} ${tag}<small>${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${body}</div>`;
   });
+  return h;
+}
+
+function shopTab(): string {
+  let h = `<p class="dim pad">Dauerhaft für alle Mechs. Jede Stufe kostet mehr.</p>`;
+  for (const id of UP_IDS) {
+    const u = UPGRADES[id],
+      l = upl(id),
+      pr = upPrice(id, l);
+    h += `<div class="card up"><h2>${u.name}<small>${l} / ${u.max}</small></h2><p class="dim">${u.info}</p>
+      <div class="lvl"><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div>
+      ${l < u.max ? `<button data-shop="${id}" ${save.credits < pr ? 'disabled' : ''}>${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div></div>`;
+  }
   return h;
 }
 
 function skillTab(): string {
   const p = pilot();
-  let h = `<div class="card"><h2>Pilot ${p.lvl}</h2><div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen extra.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p></div>`;
+  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
   for (const id of Object.keys(SKILLS) as SkillId[]) {
     const s = SKILLS[id],
       v = save.skills[id];
     h += `<div class="card skill"><h2>${s.name} <small>${v} / ${s.max}</small></h2><p class="dim">${s.info}</p><button data-skill="${id}" ${spFree() < 1 || v >= s.max ? 'disabled' : ''}>+1</button></div>`;
+  }
+  return h;
+}
+
+function questTab(): string {
+  let h = `<p class="dim pad">Ziele über viele Läufe. Nichts läuft ab.</p>`;
+  const order = [...QUESTS].sort((a, b) => Number(save.quests.includes(a.id)) - Number(save.quests.includes(b.id)) || Number(questDone(b)) - Number(questDone(a)));
+  for (const q of order) {
+    const got = save.quests.includes(q.id),
+      done = questDone(q),
+      v = Math.min(q.need, statOf(q.stat));
+    const rw = [q.reward.cr ? `${fmt(q.reward.cr)} ${CR}` : '', q.reward.frags ? `${q.reward.frags} ${FR}` : '', q.reward.paint ? `Lackierung ${PAINTS.find((p) => p.id === q.reward.paint)?.name ?? ''}` : ''].filter(Boolean).join(' + ');
+    h += `<div class="card quest ${got ? 'got' : done ? 'done' : ''}"><h2>${q.name}<small>${got ? 'erledigt' : `${v} / ${q.need}`}</small></h2><p class="dim">${q.info}</p>
+      <div class="bar xp"><i style="width:${(v / q.need) * 100}%"></i></div>
+      <div class="row"><span class="rw">${rw}</span>${done && !got ? `<button data-claim="${q.id}">Abholen</button>` : ''}</div></div>`;
   }
   return h;
 }
@@ -253,6 +463,11 @@ hBody.addEventListener('click', (e) => {
   if (d.start) {
     startAt = Number(d.start);
     testRoom = 0;
+    daily = false;
+  } else if (d.oc) setOc(Number(d.oc));
+  else if (d.daily) {
+    daily = !daily;
+    testRoom = 0;
   } else if (d.mech) {
     ok = buyMech(d.mech as MechId);
     if (ok) game.preview();
@@ -263,9 +478,28 @@ hBody.addEventListener('click', (e) => {
     const [id, k] = d.aug.split(':');
     ok = setAug(id as WeaponId, Number(k) as 1 | 2);
   } else if (d.skill) ok = skillUp(d.skill as SkillId);
-  else if (b.id === 'wipe') {
+  else if (d.shop) ok = buyUp(d.shop as UpId);
+  else if (d.pool) ok = buyPool(d.pool as 'dur' | 'rad' | 'spike');
+  else if (d.claim) ok = claim(d.claim);
+  else if (d.paint) {
+    ok = setPaint(d.paint);
+    if (ok) applyPaint(d.paint);
+  } else if (d.admin === 'fill') adminFill();
+  else if (d.save === 'export') {
+    const code = exportSave();
+    void navigator.clipboard?.writeText(code).catch(() => prompt('Code kopieren:', code));
+    if (!navigator.clipboard) prompt('Code kopieren:', code);
+  } else if (d.save === 'import') {
+    const code = prompt('Spielstand-Code einfügen');
+    ok = !!code && importSave(code);
+    if (ok) {
+      applyPaint(save.paint);
+      game.preview();
+    } else if (code) alert('Der Code ist ungültig.');
+  } else if (b.id === 'wipe') {
     if (!confirm('Wirklich alles löschen? Credits, Mechs, Waffen und Skills sind dann weg.')) return;
     wipe();
+    applyPaint(save.paint);
     lastRun = null;
     tab = 'mech';
   }
@@ -278,6 +512,7 @@ hBody.addEventListener('change', (e) => {
   const t = e.target as HTMLSelectElement;
   if (t.id === 'testRoom') {
     testRoom = Number(t.value);
+    daily = false;
     renderHangar();
   }
 });
@@ -296,7 +531,10 @@ function loop(now: number): void {
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
   game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, slot: -1, cycle: 0, mx: 0, my: 0 });
-  if (game.room) renderer.draw(game);
+  if (game.room) {
+    renderer.draw(game);
+    if (hangar.hidden) mini.draw(game);
+  }
   hud();
   frames++;
   fpsT += dt;

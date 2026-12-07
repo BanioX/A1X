@@ -268,6 +268,77 @@ export class PixelRenderer {
     this.ms = [this.ms[0]! + (t1 - t0 - this.ms[0]!) * a, this.ms[1]! + (t2 - t1 - this.ms[1]!) * a, this.ms[2]! + (t3 - t2 - this.ms[2]!) * a, 0];
   }
 
+  /** Wegweiser: Pfeile am Boden entlang des Wegs zur offenen Schleuse, ein Puls läuft voraus */
+  private guide(g: Game, S: number, P: (x: number, y: number, z: number) => [number, number]): void {
+    if (!g.gateOpen || g.phase !== 'play' || g.exitPath.length < 2) return;
+    const ctx = this.ctx,
+      K = this.k * S,
+      pts = g.exitPath,
+      n = Math.min(pts.length, 26),
+      head = (g.time * 10) % 6;
+    ctx.lineWidth = 1.6 * this.dpr;
+    for (let i = 1; i < n; i += 2) {
+      const [ax, ay] = pts[i - 1]!,
+        [bx, by] = pts[i]!;
+      const [x, y] = P(bx, by, 1);
+      const [px, py] = P(ax, ay, 1);
+      const a = Math.atan2(y - py, x - px);
+      const pulse = Math.max(0, 1 - Math.abs(((i / 2) % 6) - head) / 1.5);
+      const al = (1 - i / n) * (0.35 + 0.65 * pulse);
+      ctx.strokeStyle = `rgba(95,232,255,${al})`;
+      const r = 1.6 * K;
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(a - 0.7) * r, y - Math.sin(a - 0.7) * r);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x - Math.cos(a + 0.7) * r, y - Math.sin(a + 0.7) * r);
+      ctx.stroke();
+    }
+  }
+
+  /** Randpfeile: zur Schleuse, wenn sie offen ist; zu den letzten Gegnern, wenn nur noch wenige übrig sind */
+  private edges(g: Game, P: (x: number, y: number, z: number) => [number, number]): void {
+    if (g.phase !== 'play') return;
+    const ctx = this.ctx,
+      W = ctx.canvas.width,
+      H = ctx.canvas.height,
+      m = 34 * this.dpr,
+      h = g.hero;
+    const [hx, hy] = P(h.x, h.y, 10);
+    const arrow = (wx: number, wy: number, c: string, label: string) => {
+      const [x, y] = P(wx, wy, 6);
+      if (x > m && x < W - m && y > m * 2 && y < H - m * 2) return;
+      // Strahl vom Mech zum Ziel, am Rand abschneiden
+      const dx = x - hx,
+        dy = y - hy;
+      const t = Math.min(Math.abs((dx > 0 ? W - m - hx : m - hx) / (dx || 1e-6)), Math.abs((dy > 0 ? H - m * 2 - hy : m * 2 - hy) / (dy || 1e-6)));
+      const ex = hx + dx * t,
+        ey = hy + dy * t,
+        a = Math.atan2(dy, dx),
+        r = 9 * this.dpr;
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r);
+      ctx.lineTo(ex + Math.cos(a + 2.5) * r, ey + Math.sin(a + 2.5) * r);
+      ctx.lineTo(ex + Math.cos(a - 2.5) * r, ey + Math.sin(a - 2.5) * r);
+      ctx.closePath();
+      ctx.fill();
+      if (label) {
+        ctx.font = `700 ${Math.round(10 * this.dpr)}px "JetBrains Mono", monospace`;
+        ctx.strokeText(label, ex - Math.cos(a) * r * 2.2, ey - Math.sin(a) * r * 2.2);
+        ctx.fillText(label, ex - Math.cos(a) * r * 2.2, ey - Math.sin(a) * r * 2.2);
+      }
+    };
+    ctx.lineWidth = 3 * this.dpr;
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    if (g.gateOpen) {
+      const d = Math.round(Math.hypot(g.room.gateX - h.x, h.y) / 8);
+      arrow(g.room.gateX, 0, '#5fe8ff', `AUSGANG ${d}`);
+    } else {
+      const left = g.foes.filter((f) => !f.dead && !f.def.loot);
+      if (left.length && left.length <= 3) for (const f of left) arrow(f.x, f.y, '#ff5a44', '');
+    }
+  }
+
   private effects(g: Game, S: number): void {
     const ctx = this.ctx,
       K = this.k * S;
@@ -366,23 +437,60 @@ export class PixelRenderer {
       ctx.fillStyle = on ? '#7fd4ff' : '#ff5a40';
       ctx.fillRect(x - lw / 2, y - lw / 2, lw, lw);
     }
-    // Beute
+    // Beute: Chips, Fragmente, Skillpunkte, Boosts
     for (const p of g.pickups) {
       if (p.kind === 'repair') continue;
       const c = g.pickColor(p.kind);
-      const [x, y] = P(p.x, p.y, 4 + Math.sin(g.time * 4 + p.x) * 1.5);
+      const bob = Math.sin(g.time * 4 + p.x) * 1.2;
+      const [x, y] = P(p.x, p.y, (p.kind === 'cr' ? 2 : 4) + bob);
       if (p.t < 4 && Math.floor(p.t * 6) % 2) continue;
+      if (p.kind === 'cr') {
+        // Credit-Chip: kleines Sechseck, dreht sich
+        const r = 1.1 * K * (0.8 + Math.min(1, (p.v ?? 5) / 30) * 0.5),
+          sq = Math.abs(Math.cos(g.time * 5 + p.x));
+        ctx.fillStyle = col(c);
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          ctx.lineTo(x + Math.cos(a) * r * (0.35 + 0.65 * sq), y + Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        continue;
+      }
       glow(c, 12);
       ctx.fillStyle = col(c);
+      if (p.kind === 'frag' || p.kind === 'core') {
+        // Beute-Strahl macht Wertvolles von weitem sichtbar
+        const [bx, by] = P(p.x, p.y, 40);
+        const gr = ctx.createLinearGradient(x, y, bx, by);
+        gr.addColorStop(0, col(c, 0.45));
+        gr.addColorStop(1, col(c, 0));
+        ctx.fillStyle = gr;
+        ctx.fillRect(x - 0.7 * K, by, 1.4 * K, y - by);
+        ctx.fillStyle = col(c);
+      }
       ctx.beginPath();
-      ctx.moveTo(x, y - 2.6 * K);
-      ctx.lineTo(x + 1.8 * K, y);
-      ctx.lineTo(x, y + 2.6 * K);
-      ctx.lineTo(x - 1.8 * K, y);
+      if (p.kind === 'sp') {
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2 - Math.PI / 2,
+            r = (k % 2 ? 1.1 : 2.6) * K;
+          ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+        }
+      } else if (p.kind === 'core') {
+        const a = g.time * 3;
+        for (let k = 0; k < 4; k++) ctx.lineTo(x + Math.cos(a + (k * Math.PI) / 2) * 2.4 * K, y + Math.sin(a + (k * Math.PI) / 2) * 2.4 * K);
+      } else {
+        ctx.moveTo(x, y - 2.6 * K);
+        ctx.lineTo(x + 1.8 * K, y);
+        ctx.lineTo(x, y + 2.6 * K);
+        ctx.lineTo(x - 1.8 * K, y);
+      }
       ctx.closePath();
       ctx.fill();
     }
     ctx.shadowBlur = 0;
+    this.guide(g, S, P);
     // Hiebe der Säge und der Gegner
     for (const s of g.slashes) {
       const p = 1 - s.t / s.life,
@@ -584,11 +692,15 @@ export class PixelRenderer {
       ctx.strokeText('!', x, y);
       ctx.fillText('!', x, y);
     }
+    const fN = `700 ${Math.round(12 * this.dpr)}px "JetBrains Mono", monospace`,
+      fB = `800 ${Math.round(15 * this.dpr)}px "JetBrains Mono", monospace`;
     for (const t of g.texts) {
       const [x, y] = P(t.x, t.y, t.z);
+      ctx.font = t.big ? fB : fN;
       ctx.fillStyle = col(t.c, Math.min(1, t.t * 3));
       ctx.strokeText(t.s, x, y);
       ctx.fillText(t.s, x, y);
     }
+    this.edges(g, P);
   }
 }

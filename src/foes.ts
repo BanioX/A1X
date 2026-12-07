@@ -11,7 +11,7 @@
 //  boss   : eigener Ablauf in game.ts
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'titan' | 'queen' | 'siege';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'crate2' | 'vault' | 'titan' | 'queen' | 'siege';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -57,6 +57,8 @@ export const FOES: Record<FoeKind, FoeDef> = {
   sniper: { name: 'Scharfschütze', ai: 'sniper', hp: 40, r: 7, ht: 14, top: 30, sense: 170, want: 130, speed: 30, trig: 0, reach: 0, windup: 1.3, recover: 2.4, dmg: 22, sh: 6, cr: 7, xp: 9 },
   medic: { name: 'Werkstattdrohne', ai: 'medic', hp: 34, r: 6, ht: 10, top: 20, sense: 120, want: 90, speed: 40, trig: 0, reach: 0, windup: 0, recover: 1.5, dmg: 0, float: 12, sh: 4, cr: 6, xp: 7 },
   crate: { name: 'Kiste', ai: 'static', hp: 20, r: 6, ht: 4, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
+  crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
+  vault: { name: 'Tresor', ai: 'static', hp: 120, r: 8, ht: 7, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
   titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
   queen: { name: 'Spinnenkönigin', ai: 'boss', hp: 1000, r: 18, ht: 18, top: 30, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
   siege: { name: 'Belagerer', ai: 'boss', hp: 1300, r: 20, ht: 22, top: 36, sense: 999, want: 0, speed: 16, trig: 0, reach: 22, windup: 1.2, recover: 1.5, dmg: 18, sh: 22, cr: 340, xp: 280 },

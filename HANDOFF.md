@@ -49,6 +49,8 @@ Am Anfang wählt man einen Mech. Die beiden anderen schaltet man mit Credits fre
 | **Android** | läuft wie ein Mensch | wendig, schnelle Ausweichschritte | wenig Panzerung |
 | **Schwebe-Mech** | gleitet wie auf einer Magnetbahn | schwebt über kleine Abgründe, präzise | schwächerer Schild |
 
+Dazu kommt ein vierter Mech nur für den Admin, siehe Abschnitt 12. Weitere Mechs stehen in `docs/ROADMAP.md`.
+
 ## 4. Waffen: 9 Slots, Reichweite von kurz bis weit
 
 - **Leiste:** horizontal oben links, in einer Linie **1 2 3 4 5 6 7 8 9**. Am Handy tippen, am PC die Tasten 1–9.
@@ -128,32 +130,70 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
 | Quelle | Inhalt |
 |---|---|
-| Gegner | Credits, EXP; selten Reparatur-Kit, Boost (Overdrive, Turbo, Nanoschild) oder Munition |
-| Elite | dreifache Credits, oft ein **Fragment** |
-| **Kisten** (aufschiessen) | Credits, manchmal Skillpunkt, Fragment, Munition oder Reparatur |
-| Boss | viel Credits und EXP, mehrere Fragmente, Reparatur und Munition |
+| Gegner | Credits als Chips, EXP; selten Reparatur-Kit, Boost (Overdrive, Turbo, Nanoschild) oder Munition |
+| Elite | dreifache Credits, 35 % Fragment (Raum-Lage Elite-Trupp 50 %). Spätestens nach 5 Elite-Kills ohne Fragment kommt eins. |
+| **Kiste** | 15–40 Credits, 1 Wurf auf die Beutetabelle |
+| **Verstärkte Kiste** (blau) | 45–95 Credits, 2 Würfe |
+| **Tresor** (gold, selten) | 140–260 Credits, 3 Würfe, immer 2 Fragmente und ein Kern (sofortige Modul-Wahl) |
+| Boss | viel Credits und EXP, mehrere Fragmente, Kern, Reparatur und Munition |
+
+- Die Kistenstufe hängt von Raumtiefe, Glück (Werkstatt) und Raum-Lage ab. Alle Tabellen stehen in `src/loot.ts`.
+- Credits fallen als Chips und rollen aus. Der Magnet zieht sie an. Nach dem Säubern werden alle Wertsachen eingesaugt.
+- Die Minimap zeigt Kisten in der Farbe ihrer Stufe, Tresore blinken.
 
 ## 8. Wirtschaft (im Hangar)
 
 | Währung | Quelle | Wofür |
 |---|---|---|
-| **Credits** | Gegner, Kisten, Bosse | Mechs, Waffen 4–9 freischalten, Waffenstufen, Munition, Ausrüstung |
-| **EXP / Skillpunkte** | Gegner, Bosse, Kisten | Skills: Panzerung, Antrieb, Schild, Waffenkern |
-| **Fragmente** | Elite, Bosse, Kisten | Augmente auf Stufe 10 |
+| **Credits** | Gegner, Kisten, Bosse, Aufträge | Mechs, Waffen 4–9, Waffenstufen, Munition, Werkstatt, Pfütze |
+| **EXP / Skillpunkte** | Gegner, Bosse, Kisten | Pilot-Skills: Panzerung, Antrieb, Schild, Waffenkern |
+| **Fragmente** | Elite, Bosse, Tresore, Aufträge | Augmente auf Stufe 10 |
 
-## 9. Bedienung (wie in DBX, MOBA-artig)
+## 9. Bedienung
 
-- **Links:** Joystick, darüber die Leiste mit den 9 Slots.
-- **Rechts:** grosser Feuerknopf. Tippen zielt automatisch, Ziehen zielt frei.
-- **Weitere Knöpfe:** Schild und Ausweichen.
-- **Tastatur:** WASD laufen, 1–9 Waffen, Leertaste Schild, Maus zielen und schiessen.
+- **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf. Leiste oben: Waffe 1–9. Minimap antippen = gross.
+- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen.
+- **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B/X Schild, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
 
-## 10. Erster Schritt (kleinster spielbarer Stand)
+## 10. Räume und Wegfindung
 
-- 1 Mech (Android), 1 erzeugter Raum
-- Waffen 1–3, Schild
-- 2 Gegnerarten mit Plasma
-- Kisten mit Credits, Ausgang
-- Tod führt zurück in einen einfachen Hangar mit Credit-Anzeige
+- Räume sind 30–40 × 26–34 Zellen gross. Gegner, Kisten und Deko wachsen mit der Fläche.
+- Wegfeld zum Helden und Flussfeld zur Schleuse (`src/terrain.ts`). Gegner gehen in 8 Richtungen und schauen bis zu 5 Schritte voraus, ob sie gerade laufen können. Fernkämpfer ohne Sichtlinie suchen sich einen Weg.
+- Zum Ausgang führen: Pfeile am Boden, ein Randpfeil „AUSGANG“ mit Distanz, der Pfad auf der Minimap, die Anzeige der restlichen Gegner und Randpfeile zu den letzten 3.
 
-Danach erweitern: Boss, Waffenstufen, weitere Mechs.
+## 11. Wiederspielwert
+
+| System | Datei | Kurz |
+|---|---|---|
+| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum 1 aus 3, nur für diesen Lauf. 16 Module in 3 Seltenheiten, nach Bossen seltenere. Neuwurf über die Werkstatt. |
+| **Werkstatt** | `src/workshop.ts` | 8 dauerhafte Verbesserungen für Credits: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Neuwahl, Startpaket, Reserve-Kern |
+| **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
+| **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
+| **Aufträge** | `src/quests.ts` | 14 Langzeit-Ziele mit Credits, Fragmenten oder Lackierungen. Später Steam-Achievements. |
+| **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
+
+## 12. Flüssigmetall-Mech „Quecksilber“ (nur Admin)
+
+- Ein Unikat, nicht kaufbar. Freischalten: 7-mal auf das Logo tippen und den Code eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`).
+- **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.
+- Pfütze aufrüsten im Hangar unter „Mechs“: Dauer, Radius, Dornen.
+- **Waffen** (Slot 5, 7, 9): Klingenarm (Ausfall nach vorn), Quecksilberspeere (Fächer), Metallflut (Dornenlinie). Je 2 Augmente.
+- Schwäche: Ohne Konten kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Für den Release: siehe `docs/OFFENE-FRAGEN.md` F7.
+
+## 13. Bezahlen (vorbereitet, nicht aktiv)
+
+Siehe `docs/MONETARISIERUNG.md`. Kurz: Produktkatalog in `src/store.ts`, Plattform-Schicht in `src/platform.ts`, Besitz nie im Spielstand, nichts Kaufbares macht stärker.
+
+## 14. Design-Sprache „Industrie-Cockpit“
+
+- Eine Akzentfarbe (Cyan). Datenfarben sind fest: Credits gelb, Fragmente violett, Gefahr rot. Seltene Module tragen Cyan, epische Gold.
+- Abgeschrägte Ecken (clip-path), Orbitron in Grossbuchstaben für Titel, Monospace für alle Zahlen.
+- SVG-Icons aus `src/icons.ts`, keine Emojis. Leben als Segmentleiste.
+- Nur `transform` und `opacity` animieren, `100dvh`, `prefers-reduced-motion` beachten.
+
+## 15. Nächste Schritte
+
+1. Entscheidungen aus `docs/OFFENE-FRAGEN.md`.
+2. Gamepad-Navigation im Hangar, UI-Skalierung für 1280×800.
+3. Electron-Hülle mit Steamworks (App-ID 480 zum Testen).
+4. Nächster Mech aus `docs/ROADMAP.md`.

@@ -16,7 +16,9 @@ export class Terrain {
   lv: number[];
   maxL = 0;
   /** Weg-Feld zum Helden: Schritte je Zelle */
-  dist: number[] = [];
+  dist: Float32Array = new Float32Array(0);
+  /** Weg-Feld zur Schleuse (einmal je Raum) */
+  exit: Float32Array = new Float32Array(0);
   private distFrom = -1;
 
   constructor(map: string[]) {
@@ -94,43 +96,121 @@ export class Terrain {
     return Math.abs(A - B) <= 1;
   }
 
+  /** Breitensuche ab Zelle s: Schritte je Zelle, Infinity = nicht erreichbar */
+  bfs(s: number): Float32Array {
+    const N = this.lv.length,
+      cols = this.cols,
+      d = new Float32Array(N).fill(Infinity),
+      q = new Int32Array(N);
+    d[s] = 0;
+    q[0] = s;
+    let tail = 1;
+    for (let i = 0; i < tail; i++) {
+      const n = q[i]!,
+        c = n % cols;
+      for (let k = 0; k < 4; k++) {
+        const o = k === 0 ? (c > 0 ? n - 1 : -1) : k === 1 ? (c < cols - 1 ? n + 1 : -1) : k === 2 ? n - cols : n + cols;
+        if (o < 0 || o >= N || d[o] !== Infinity || !this.pass(n, o) || !this.pass(o, n)) continue;
+        d[o] = d[n]! + 1;
+        q[tail++] = o;
+      }
+    }
+    return d;
+  }
+
   /** Weg-Feld vom Helden aus, nur neu, wenn er die Zelle wechselt */
   field(hx: number, hy: number): void {
     const s = this.cell(hx, hy);
     if (s === this.distFrom) return;
     this.distFrom = s;
-    const N = this.lv.length,
-      d = new Array<number>(N).fill(Infinity);
-    d[s] = 0;
-    const q = [s];
-    for (let i = 0; i < q.length; i++) {
-      const n = q[i]!,
-        c = n % this.cols;
-      for (const o of [c > 0 ? n - 1 : -1, c < this.cols - 1 ? n + 1 : -1, n - this.cols, n + this.cols]) {
-        if (o < 0 || o >= N || d[o] !== Infinity || !this.pass(n, o) || !this.pass(o, n)) continue;
-        d[o] = d[n]! + 1;
-        q.push(o);
-      }
-    }
-    this.dist = d;
+    this.dist = this.bfs(s);
+  }
+  /** Weg-Feld zur Schleuse */
+  exitField(x: number, y: number): void {
+    this.exit = this.bfs(this.cell(x, y));
   }
 
-  /** Nächster Wegpunkt zum Helden, oder null, wenn direkt laufen reicht oder kein Weg da ist */
-  next(x: number, y: number): [number, number] | null {
-    const n = this.cell(x, y),
-      d = this.dist[n];
-    if (d === undefined || d <= 1 || d === Infinity) return null;
+  /** Schritt zum Nachbarn erlaubt? Diagonal nur, wenn beide Ecken frei sind */
+  private step(n: number, o: number): boolean {
+    const cols = this.cols,
+      dc = (o % cols) - (n % cols),
+      dr = Math.floor(o / cols) - Math.floor(n / cols);
+    if (Math.abs(dc) > 1) return false;
+    if (dc && dr) return this.pass(n, n + dc) && this.pass(n + dc, o) && this.pass(n, n + dr * cols) && this.pass(n + dr * cols, o);
+    return this.pass(n, o);
+  }
+
+  /** Bester Nachbar entlang eines Weg-Felds (8 Richtungen) */
+  private down(n: number, f: Float32Array): number {
+    const cols = this.cols,
+      d = f[n]!;
     let best = n,
       bd = d;
-    const c = n % this.cols;
-    for (const o of [c > 0 ? n - 1 : -1, c < this.cols - 1 ? n + 1 : -1, n - this.cols, n + this.cols]) {
-      if (o < 0 || o >= this.lv.length) continue;
-      if (this.dist[o]! < bd) {
-        bd = this.dist[o]!;
-        best = o;
+    for (const dr of [-1, 0, 1])
+      for (const dc of [-1, 0, 1]) {
+        if (!dr && !dc) continue;
+        const c = (n % cols) + dc;
+        if (c < 0 || c >= cols) continue;
+        const o = n + dr * cols + dc;
+        if (o < 0 || o >= f.length) continue;
+        // diagonal zählt wie zwei gerade Schritte
+        const od = f[o]! + (dr && dc ? 0.5 : 0);
+        if (od < bd - 0.6 && this.step(n, o)) {
+          bd = od;
+          best = o;
+        }
       }
+    return best;
+  }
+
+  /** Gerade Linie begehbar (jede Zelle darf zur nächsten)? */
+  walkable(x0: number, y0: number, x1: number, y1: number): boolean {
+    const L = Math.hypot(x1 - x0, y1 - y0),
+      n = Math.ceil(L / 2);
+    let prev = this.cell(x0, y0);
+    for (let i = 1; i <= n; i++) {
+      const t = i / n,
+        c = this.cell(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      if (c !== prev && !this.step(prev, c)) return false;
+      prev = c;
     }
-    return [(best % this.cols) * C + C / 2, Math.floor(best / this.cols) * C + C / 2];
+    return true;
+  }
+
+  private ctr(n: number): [number, number] {
+    return [(n % this.cols) * C + C / 2, Math.floor(n / this.cols) * C + C / 2];
+  }
+
+  /** Nächster Wegpunkt entlang des Felds: so weit voraus, wie gerade Linie geht. null = direkt laufen oder kein Weg */
+  next(x: number, y: number, f: Float32Array = this.dist): [number, number] | null {
+    let n = this.cell(x, y);
+    const d = f[n];
+    if (d === undefined || d <= 1 || d === Infinity) return null;
+    let pick: [number, number] | null = null;
+    for (let k = 0; k < 5; k++) {
+      const o = this.down(n, f);
+      if (o === n) break;
+      n = o;
+      const p = this.ctr(n);
+      if (k > 0 && !this.walkable(x, y, p[0], p[1])) break;
+      pick = p;
+      if (f[n]! <= 1) break;
+    }
+    return pick;
+  }
+
+  /** Weg als Punkte entlang des Felds (höchstens max Schritte) */
+  path(x: number, y: number, f: Float32Array, max = 60): [number, number][] {
+    let n = this.cell(x, y);
+    const out: [number, number][] = [];
+    if (!(f[n]! < Infinity)) return out;
+    for (let k = 0; k < max; k++) {
+      const o = this.down(n, f);
+      if (o === n) break;
+      n = o;
+      out.push(this.ctr(n));
+    }
+    return out;
   }
 
   /** Vorgebackene Zeilen im Stapel-Puffer: R Material, G Helligkeit, B 200 = Gelände */

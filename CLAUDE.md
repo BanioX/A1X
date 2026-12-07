@@ -14,24 +14,42 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Mechs mit 9 Slots, Preise, Skills |
-| `src/meta.ts` | Spielstand: Credits, Fragmente, EXP, Mechs, Stufen, Augmente, Munition |
-| `src/foes.ts` | Gegnerarten, Plasma-Farben, Elite-Eigenschaften |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Mechs mit 9 Slots, Preise, Skills, Pfütze (`POOL`) |
+| `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Aufträge, Admin |
+| `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
+| `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
+| `src/mods.ts` | Lauf-Module (1 aus 3 nach jedem Raum) |
+| `src/workshop.ts` | Werkstatt, Übertaktung |
+| `src/quests.ts`, `src/paints.ts` | Aufträge, Lackierungen |
+| `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
 | `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, `roomAt(i, seed)` |
-| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute |
-| `src/render2.ts` | Pixel-Renderer mit Licht, Effekte |
-| `src/terrain.ts` | Höhenkarte, Wegfeld |
+| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
+| `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
+| `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
+| `src/minimap.ts` | Minimap mit Kisten, Gegnern, Pfad zum Ausgang |
 | `src/models.ts` | Voxel-Modelle |
-| `src/main.ts` | Anzeige, Waffenleiste, Hangar |
-| `HANDOFF.md` | Spielidee und Regeln im Überblick |
+| `src/icons.ts` | SVG-Icons, keine Emojis |
+| `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
+| `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
+| `GLOSSARY.md` | Feste Begriffe |
+| `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Recherche, Log |
+
+## Skills (`.claude/skills/`)
+
+`befragen` (Entscheidungen klären), `balance` (Werte prüfen), `playtest` (Screenshots, FPS), `aufraeumen` (Code und Texte), `veroeffentlichen` (Artifact).
+
+## Regeln für Käufe
+
+Nichts Kaufbares macht stärker, keine Spielwährung für Geld, keine bezahlten Zufallsboxen. Besitz kommt von der Plattform, nie aus dem Spielstand. Details: `docs/MONETARISIERUNG.md`.
 
 ## Testen
 
 - `npm run dev`, oder nach `npm run build` mit `npx vite preview`.
+- `node scripts/playtest.mjs <name> <raum> <mech> [land]` macht Screenshots und misst FPS (Skill `playtest`).
 - Im Hangar unter „Einsatz“: „Test: direkt in Raum“ startet in jedem Raum (jeder 5. ist ein Boss).
 - Im Browser: `window.a1x.game` und `window.a1x.save`.
 
 ## Veröffentlichung
 
 - Seite: Artifact `0b6f08a8-e010-47a8-8c5b-22edfe079fe7`, aus `dist/` veröffentlicht (index.html, assets, Icons, Manifest, sw.js; ohne .map).
-- Neue Version: Build, dann alle Dateien aus `dist/` mit `publish_files` und der aktuellen Version als base_version; alte Asset-Namen über `remove` entfernen.
+- Neue Version: Cache-Version in `public/sw.js` hochzählen, Build, dann alle Dateien aus `dist/` mit `publish_files` und der aktuellen Version als base_version; alte Asset-Namen über `remove` entfernen (Skill `veroeffentlichen`).

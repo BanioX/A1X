@@ -19,6 +19,8 @@ export class Input {
   /** Maus über der Spielfläche (CSS-Pixel), null = keine Maus */
   private mouse: { x: number; y: number } | null = null;
   private mouseDown = false;
+  /** Gamepad: vorige Tasten für Flanken */
+  private padPrev: boolean[] = [];
 
   constructor(
     zone: HTMLElement,
@@ -149,10 +151,31 @@ export class Input {
     this.slot = i;
   }
 
+  /** Gamepad lesen (Standard-Belegung, z. B. Xbox, PlayStation, Steam Deck) */
+  private pad(): { mx: number; my: number; ax: number; ay: number; fire: boolean } | null {
+    const pads = navigator.getGamepads?.() ?? [];
+    const g = [...pads].find((p) => p && p.connected);
+    if (!g) return null;
+    const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : v);
+    const btn = (i: number) => !!g.buttons[i]?.pressed;
+    const edge = (i: number) => btn(i) && !this.padPrev[i];
+    if (edge(0)) this.edge.dash = true;
+    if (edge(1) || edge(2)) this.edge.shield = true;
+    if (edge(4) || edge(14)) this.edge.cycle = -1;
+    if (edge(5) || edge(15)) this.edge.cycle = 1;
+    this.padPrev = g.buttons.map((b) => b.pressed);
+    return { mx: dz(g.axes[0] ?? 0), my: dz(g.axes[1] ?? 0), ax: dz(g.axes[2] ?? 0), ay: dz(g.axes[3] ?? 0), fire: btn(7) || btn(6) };
+  }
+
   poll(toWorld: (x: number, y: number) => { x: number; y: number }): InputState {
     const K = (...c: string[]) => c.some((x) => this.keys.has(x));
+    const gp = this.pad();
     let mx = this.jx,
       my = this.jy;
+    if (gp && (gp.mx || gp.my)) {
+      mx = gp.mx;
+      my = gp.my;
+    }
     const kx = (K('KeyD', 'ArrowRight') ? 1 : 0) - (K('KeyA', 'ArrowLeft') ? 1 : 0);
     const ky = (K('KeyS', 'ArrowDown') ? 1 : 0) - (K('KeyW', 'ArrowUp') ? 1 : 0);
     if (kx || ky) {
@@ -161,11 +184,13 @@ export class Input {
       my = ky / l;
     }
     const touchFire = this.fireId !== -1;
+    // rechter Stick zielt wie Ziehen am Feuerknopf; ausgelenkt und RT = feuern
+    const padAim = gp && Math.hypot(gp.ax, gp.ay) > 0.3 ? { dx: gp.ax * 90, dy: gp.ay * 90 } : null;
     const s: InputState = {
       mx,
       my,
-      fire: touchFire || this.mouseDown || K('KeyJ', 'Enter'),
-      drag: touchFire ? { dx: this.fdx, dy: this.fdy } : null,
+      fire: touchFire || this.mouseDown || K('KeyJ', 'Enter') || !!gp?.fire,
+      drag: touchFire ? { dx: this.fdx, dy: this.fdy } : padAim,
       mouse: this.mouse && !touchFire ? toWorld(this.mouse.x, this.mouse.y) : null,
       shield: this.edge.shield,
       dash: this.edge.dash,

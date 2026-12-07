@@ -1,0 +1,115 @@
+// Beute als Daten: Kisten-Stufen, Beutetabellen je Quelle, Glück und Fragment-Garantie.
+// game.ts würfelt nur noch mit diesen Tabellen.
+import type { FoeKind } from './foes';
+import type { RGB } from './models';
+
+export type CrateKind = 'crate' | 'crate2' | 'vault';
+export const CRATES: CrateKind[] = ['crate', 'crate2', 'vault'];
+export const isCrate = (k: FoeKind): k is CrateKind => k === 'crate' || k === 'crate2' || k === 'vault';
+
+/** Farbe je Stufe: Minimap, Licht, Beute-Strahl */
+export const CRATE_C: Record<CrateKind, RGB> = { crate: [214, 178, 110], crate2: [90, 170, 255], vault: [255, 206, 70] };
+export const CRATE_NAME: Record<CrateKind, string> = { crate: 'Kiste', crate2: 'Verstärkte Kiste', vault: 'Tresor' };
+
+/** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
+export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core';
+export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core'];
+
+/** Ein Wurf auf eine Tabelle */
+export type Drop = 'none' | 'repair' | 'boost' | 'ammo' | 'frag' | 'sp' | 'core';
+type Table = [number, Drop][];
+
+export interface CrateLoot {
+  /** Credits-Spanne vor Tiefe und Boni */
+  cr: [number, number];
+  /** so oft wird auf die Tabelle gewürfelt */
+  rolls: number;
+  table: Table;
+  /** immer dabei */
+  always: Drop[];
+}
+
+export const CRATE_LOOT: Record<CrateKind, CrateLoot> = {
+  crate: {
+    cr: [15, 40],
+    rolls: 1,
+    always: [],
+    table: [
+      [46, 'none'],
+      [20, 'ammo'],
+      [12, 'repair'],
+      [12, 'frag'],
+      [6, 'sp'],
+      [4, 'boost'],
+    ],
+  },
+  crate2: {
+    cr: [45, 95],
+    rolls: 2,
+    always: [],
+    table: [
+      [22, 'none'],
+      [22, 'ammo'],
+      [16, 'repair'],
+      [24, 'frag'],
+      [9, 'sp'],
+      [7, 'boost'],
+    ],
+  },
+  vault: {
+    cr: [140, 260],
+    rolls: 3,
+    always: ['frag', 'frag', 'core'],
+    table: [
+      [30, 'frag'],
+      [22, 'sp'],
+      [18, 'boost'],
+      [15, 'repair'],
+      [15, 'ammo'],
+    ],
+  },
+};
+
+/** Beute von Gegnern: Chancen je Wurf (Rest = nichts) */
+export const FOE_LOOT = {
+  normal: { repair: 0.03, boost: 0.03, ammo: 0.05 },
+  elite: { repair: 0.15, boost: 0.1, ammo: 0.08 },
+  /** Fragment-Chance von Elite, in der Lage "Elite-Trupp" höher */
+  eliteFrag: 0.35,
+  eliteFragAnom: 0.5,
+  /** nach so vielen Elite ohne Fragment kommt sicher eins */
+  fragPity: 5,
+};
+
+/** Kisten-Stufe beim Betreten eines Raums: tiefer und mit Glück öfter besser */
+export function crateTier(idx: number, luck: number, lootRoom: boolean, r: () => number): CrateKind {
+  const L = 1 + 0.2 * luck;
+  const pv = Math.min(0.14, 0.025 + idx * 0.002) * L * (lootRoom ? 2 : 1);
+  const p2 = Math.min(0.42, 0.18 + idx * 0.004) * L;
+  const q = r();
+  return q < pv ? 'vault' : q < pv + p2 ? 'crate2' : 'crate';
+}
+
+/** Ein Wurf auf eine Tabelle; Glück senkt das Gewicht von "nichts" */
+export function roll(t: Table, luck: number, r: () => number): Drop {
+  const w = t.map(([v, d]) => (d === 'none' ? v * Math.max(0.25, 1 - 0.15 * luck) : v));
+  let q = r() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < t.length; i++) {
+    q -= w[i]!;
+    if (q <= 0) return t[i]![1];
+  }
+  return 'none';
+}
+
+/** Credits in Chips aufteilen: höchstens 6 Stück */
+export function chips(v: number): number[] {
+  const n = Math.max(1, Math.min(6, Math.floor(v / 14) + 1));
+  const out: number[] = [];
+  let left = v;
+  for (let i = 0; i < n; i++) {
+    const c = i === n - 1 ? left : Math.round(v / n);
+    out.push(c);
+    left -= c;
+  }
+  return out.filter((c) => c > 0);
+}

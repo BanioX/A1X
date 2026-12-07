@@ -1,10 +1,13 @@
 // Spielzustand und Regeln: Mech, 9 Waffen, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { MECHS, WEAPONS, formOf, lvlMul, type MechDef, type MechId, type WeaponId } from './arsenal';
+import { MECHS, POOL, WEAPONS, formOf, lvlMul, type MechDef, type MechId, type WeaponId } from './arsenal';
 import { AFFIXES, AFFIX_IDS, FOES, SHOT_C, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt } from './gen';
 import type { RoomDef } from './rooms';
-import { augOf, save, store, wl } from './meta';
+import { augOf, bossBeaten, packSize, save, store, upl, wl } from './meta';
+import { CRATE_C, CRATE_LOOT, FOE_LOOT, VALUABLE, chips, crateTier, isCrate, roll, type Drop, type PickKind } from './loot';
+import { offer, type ModId } from './mods';
+import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
 import { sfx } from './sfx';
 import { C, Terrain } from './terrain';
 import { theme, type Theme } from './themes';
@@ -106,12 +109,27 @@ export interface Mine {
   /** Magnetgranate: zieht, dann knallt sie */
   magnet?: boolean;
 }
-export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo';
+export type { PickKind };
 export interface Pickup {
   kind: PickKind;
   x: number;
   y: number;
   t: number;
+  /** Wert: Credits, Fragmente */
+  v?: number;
+  /** Magnet: Tempo zum Mech, eingesogen */
+  s?: number;
+  vac?: boolean;
+  /** Wurf beim Fallen */
+  vx?: number;
+  vy?: number;
+}
+/** Eisendorn, steigt auf und sinkt wieder */
+export interface Spike {
+  x: number;
+  y: number;
+  t: number;
+  life: number;
 }
 export interface Ring {
   x: number;
@@ -140,6 +158,7 @@ export interface Text {
   s: string;
   t: number;
   c: RGB;
+  big?: boolean;
 }
 /** Warnung vor einem Treffer: Linie (Strahl) oder Kreis. friend = dein Orbitalschlag */
 export interface Tele {
@@ -213,6 +232,9 @@ export interface Foe {
   /** Boss: Ziel des Ansturms */
   cx: number;
   cy: number;
+  /** sieht den Helden (freie Schusslinie), alle 0.3 s neu geprüft */
+  sees: boolean;
+  losT: number;
 }
 
 export type Phase = 'hangar' | 'play' | 'dead' | 'debrief';
@@ -226,7 +248,20 @@ export interface RunStats {
   frags: number;
   sp: number;
   bosses: number;
+  crates: number;
+  daily: boolean;
+  mods: Partial<Record<ModId, number>>;
 }
+const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, crates: 0, daily, mods: {} });
+
+/** Startwert des Tageslaufs: für alle gleich an einem Tag */
+export const dailySeed = (d = new Date()): number => {
+  const s = `${d.getFullYear()}${d.getMonth() + 1}${d.getDate()}`;
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h | 0;
+};
+export const today = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const angDiff = (a: number, b: number) => {
   let d = a - b;
@@ -241,8 +276,8 @@ export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
 const dmgMul = (i: number): number => 1 + 0.05 * i;
 const crMul = (i: number): number => 1 + 0.1 * i;
 
-const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 60], turbo: [255, 220, 60], nano: [90, 210, 255], ammo: [255, 160, 60] };
-export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition' };
+const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 60], turbo: [255, 220, 60], nano: [90, 210, 255], ammo: [255, 160, 60], cr: [255, 194, 58], frag: [200, 140, 255], sp: [255, 242, 160], core: [95, 232, 255] };
+export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern' };
 
 export class Game {
   phase: Phase = 'hangar';
@@ -282,10 +317,30 @@ export class Game {
   time = 0;
   phaseT = 0;
   msg = { text: '', t: 0 };
-  run: RunStats = { start: 0, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0 };
+  run: RunStats = freshRun(0);
+  /** Lauf-Module: Stufe je Modul */
+  mods: Partial<Record<ModId, number>> = {};
+  /** offene Modul-Wahl; solange sie offen ist, steht das Spiel */
+  pick: { opts: ModId[]; boss: boolean; why: string } | null = null;
+  /** wartende Wahlen (z. B. Raum gesäubert und Tresor-Kern zugleich) */
+  private picks: { boss: boolean; why: string }[] = [];
+  rerolls = 0;
+  revives = 0;
+  /** Pfütze des Flüssigmetall-Mechs */
+  pool: { t: number; max: number; r: number; lvl: number; tick: number } | null = null;
+  poolCD = 0;
+  spikes: Spike[] = [];
+  /** kurzes Anhalten bei grossen Treffern */
+  hitStop = 0;
+  private crAcc = 0;
+  private crAccT = 0;
+  private regenAcc = 0;
   terr: Terrain | null = null;
   hz = 0;
   th: Theme = theme();
+  /** Weg vom Mech zur offenen Schleuse (Wegweiser und Minimap) */
+  exitPath: [number, number][] = [];
+  private exitFrom = -1;
   /** Zielpunkt der aktuellen Waffe (für die Zielhilfe) */
   aimPt: { x: number; y: number; foe: Foe | null } | null = null;
   private pitLights: Light[] = [];
@@ -306,6 +361,10 @@ export class Game {
   // ---------- Lauf ----------
   /** Hintergrund im Hangar: ein ruhiger Raum mit dem gewählten Mech */
   preview(): void {
+    this.pool = null;
+    this.pick = null;
+    this.picks = [];
+    this.spikes = [];
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
     this.slots = this.mech.slots;
@@ -315,14 +374,24 @@ export class Game {
     this.phase = 'hangar';
   }
 
-  startRun(startIdx: number): void {
+  /** Lauf starten. Tageslauf: fester Startwert des Tages, immer ab Raum 1 */
+  startRun(startIdx: number, daily = false): void {
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
     this.slots = this.mech.slots;
-    this.seed = (Math.random() * 1e9) | 0;
-    this.run = { start: startIdx, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0 };
+    this.seed = daily ? dailySeed() : (Math.random() * 1e9) | 0;
+    if (daily) startIdx = 0;
+    this.run = freshRun(startIdx, daily);
+    this.mods = this.run.mods;
+    this.pick = null;
+    this.picks = [];
+    this.rerolls = upl('reroll');
+    this.revives = upl('revive');
+    this.pool = null;
+    this.poolCD = 0;
+    save.stats.runs++;
     const h = this.hero;
-    h.max = Math.round(this.mech.hp * (1 + 0.1 * save.skills.armor));
+    h.max = this.maxHp();
     h.hp = h.max;
     h.shield = 0;
     h.shieldCD = 0;
@@ -333,6 +402,66 @@ export class Game {
     this.cur = 2;
     this.enterRoom(startIdx);
     this.phase = 'play';
+    if (upl('start')) this.queuePick(false, 'Startpaket');
+  }
+
+  /** Stufe eines Lauf-Moduls */
+  mk(id: ModId): number {
+    return this.mods[id] ?? 0;
+  }
+  maxHp(): number {
+    return Math.round(this.mech.hp * (1 + 0.1 * save.skills.armor) * (1 + 0.15 * this.mk('hp')));
+  }
+  private queuePick(boss: boolean, why: string): void {
+    this.picks.push({ boss, why });
+    if (!this.pick) this.nextPick();
+  }
+  private nextPick(): void {
+    const p = this.picks.shift();
+    if (!p) {
+      this.pick = null;
+      return;
+    }
+    const opts = offer(this.mods, p.boss, upl('luck'));
+    if (!opts.length) {
+      // alles voll: stattdessen Reparatur
+      this.hero.hp = this.hero.max;
+      this.nextPick();
+      return;
+    }
+    this.pick = { opts, boss: p.boss, why: p.why };
+  }
+  /** Modul nehmen (aus der Anzeige) */
+  choose(id: ModId): void {
+    if (!this.pick || !this.pick.opts.includes(id)) return;
+    this.mods[id] = this.mk(id) + 1;
+    if (id === 'hp') {
+      const h = this.hero,
+        old = h.max;
+      h.max = this.maxHp();
+      h.hp += h.max - old;
+    }
+    if (id === 'second') this.revives++;
+    sfx.chime();
+    this.nextPick();
+  }
+  reroll(): void {
+    if (!this.pick || this.rerolls < 1) return;
+    this.rerolls--;
+    this.pick.opts = offer(this.mods, this.pick.boss, upl('luck'));
+    sfx.click();
+  }
+  /** Sammelradius für Wertsachen */
+  magnet(): number {
+    return 22 * (1 + 0.2 * upl('magnet')) * (1 + 0.6 * this.mk('magnet'));
+  }
+  /** Credits-Faktor aus Werkstatt, Modulen und Übertaktung */
+  private crK(): number {
+    return (1 + 0.06 * upl('credit')) * (1 + 0.15 * this.mk('credit')) * ocLoot(save.oc);
+  }
+  /** Abklingzeit-Faktor für Schild und Pfütze */
+  private shieldK(): number {
+    return 1 - 0.15 * this.mk('shield');
   }
 
   enterRoom(i: number): void {
@@ -363,8 +492,25 @@ export class Game {
     this.lance = null;
     this.foes = [];
     this.tele = [];
-    const eliteP = Math.min(0.7, Math.min(0.35, 0.04 + i * 0.008) * (r.anomaly === 'elite' ? 3 : 1));
-    for (const g of r.guards) {
+    const eliteP = Math.min(0.7, (Math.min(0.35, 0.04 + i * 0.008) + ocElite(save.oc)) * (r.anomaly === 'elite' ? 3 : 1));
+    // Bergung: zusätzliche Kisten auf freiem Boden
+    const extra: { kind: FoeKind; x: number; y: number }[] = [];
+    if (!r.boss && this.terr) {
+      const T = this.terr,
+        d = T.bfs(T.cell(r.start.x, r.start.y));
+      for (let k = 0; k < upl('salvage'); k++)
+        for (let t = 0; t < 40; t++) {
+          const n = Math.floor(Math.random() * T.lv.length);
+          const x = (n % T.cols) * C + C / 2,
+            y = Math.floor(n / T.cols) * C + C / 2;
+          if (d[n]! < Infinity && d[n]! > 6 && !r.guards.some((g) => Math.hypot(g.x - x, g.y - y) < 14)) {
+            extra.push({ kind: 'crate', x, y });
+            break;
+          }
+        }
+    }
+    for (const g0 of [...r.guards, ...extra]) {
+      const g = g0.kind === 'crate' && !r.boss ? { ...g0, kind: crateTier(i, upl('luck'), r.anomaly === 'loot', Math.random) as FoeKind } : g0;
       const f = this.spawn(g.kind, g.x, g.y);
       if (f.def.ai !== 'boss' && !f.def.loot && Math.random() < eliteP) this.makeElite(f);
       // Bosse ab der zweiten Runde mit einer Elite-Eigenschaft
@@ -375,6 +521,9 @@ export class Game {
       }
     }
     this.wave = r.wave ? 1 : 0;
+    this.terr.exitField(r.gateX, 2);
+    this.exitPath = [];
+    this.exitFrom = -1;
     this.gateOpen = false;
     this.gateAnim = 0;
     this.cam.x = r.start.x;
@@ -393,12 +542,12 @@ export class Game {
   spawn(kind: FoeKind, x: number, y: number): Foe {
     const def = FOES[kind],
       i = this.roomIndex;
-    let hp = def.hp * hpMul(i);
+    let hp = def.hp * hpMul(i) * ocHp(save.oc);
     if (def.ai === 'boss') hp *= 0.8;
     if (this.room.anomaly === 'swarm' && !def.loot) hp *= 0.6;
     if (def.loot) hp = def.hp * (1 + i * 0.05);
     const over = this.room.anomaly === 'overload';
-    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i), spd: over ? 1.3 : 1, chain: false, cx: 0, cy: 0 };
+    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc), spd: over ? 1.3 : 1, chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3 };
     this.foes.push(f);
     return f;
   }
@@ -489,6 +638,15 @@ export class Game {
     const n = T.cell(x, y);
     return T.isWall(n) || T.top(n) > z;
   }
+  /** freie Schusslinie von einem Punkt in Höhe z zu einem anderen */
+  private losFrom(x0: number, y0: number, z: number, x: number, y: number): boolean {
+    const d = Math.hypot(x - x0, y - y0);
+    for (let s = 6; s < d - 4; s += 5) {
+      const t = s / d;
+      if (this.tblock(x0 + (x - x0) * t, y0 + (y - y0) * t, z)) return false;
+    }
+    return true;
+  }
   /** freie Schusslinie vom Helden zu einem Punkt */
   private los(x: number, y: number): boolean {
     const h = this.hero,
@@ -502,13 +660,35 @@ export class Game {
   }
 
   // ---------- Treffer ----------
+  /** für Minimap und Anzeige: Getarnte nur nah sichtbar */
+  seen(f: Foe): boolean {
+    return this.visible(f);
+  }
   private visible(f: Foe): boolean {
     if (!this.has(f, 'cloak')) return true;
     return Math.hypot(f.x - this.hero.x, f.y - this.hero.y) < 50 || f.hitT < 1 || f.st === 'windup';
   }
 
-  hitFoe(f: Foe, dmg: number, kx: number, ky: number, o: { stun?: number; slow?: number; burn?: number; pierce?: boolean; from?: number } = {}): void {
+  hitFoe(f: Foe, dmg: number, kx: number, ky: number, o: { stun?: number; slow?: number; burn?: number; pierce?: boolean; from?: number; proc?: boolean } = {}): void {
     if (f.dead) return;
+    // Lauf-Module: kritische Treffer, Funkenkette, Nanosauger
+    let crit = false;
+    if (o.proc !== false && !f.def.loot) {
+      if (Math.random() < 0.07 * this.mk('crit')) {
+        dmg *= 2;
+        crit = true;
+      }
+      if (this.mk('arc') && Math.random() < 0.08 * this.mk('arc')) {
+        for (const n of this.nearFoes(f.x, f.y, 50, [f]).slice(0, 2)) {
+          this.bolts.push(this.makeBolt([f.x, f.y, f.def.ht], [n.x, n.y, n.def.ht], [150, 210, 255], 0.2));
+          this.hitFoe(n, dmg * 0.5, 0, 0, { proc: false, stun: 0.2 });
+        }
+      }
+      if (this.mk('leech')) {
+        const h = this.hero;
+        h.hp = Math.min(h.max, h.hp + dmg * 0.015 * this.mk('leech'));
+      }
+    }
     // Schild-Android: Treffer von vorne prallen ab (ausser durchschlagende Waffen oder Lähmung)
     if (f.def.shield && !o.pierce && f.stun <= 0 && o.from !== undefined && angDiff(f.a, o.from + Math.PI) < 1.0) {
       this.texts.push({ x: f.x, y: f.y, z: f.def.top, s: 'BLOCK', t: 0.5, c: [140, 190, 255] });
@@ -537,7 +717,7 @@ export class Game {
       f.burn = Math.max(f.burn, 2.5);
       f.burnD = Math.max(f.burnD, o.burn);
     }
-    if (dmg >= 1) this.texts.push({ x: f.x + rnd(-3, 3), y: f.y, z: f.def.top + (f.def.float ?? 0), s: String(Math.round(dmg)), t: 0.7, c: f.amp > 0 ? [120, 220, 255] : [255, 236, 190] });
+    if (dmg >= 1) this.texts.push({ x: f.x + rnd(-3, 3), y: f.y, z: f.def.top + (f.def.float ?? 0), s: crit ? `${Math.round(dmg)}!` : String(Math.round(dmg)), t: crit ? 0.9 : 0.7, c: crit ? [255, 214, 60] : f.amp > 0 ? [120, 220, 255] : [255, 236, 190], big: crit });
     for (let k = 0; k < 3; k++) this.part(f.x, f.y, f.def.ht, 30, '.', f.def.loot ? [255, 190, 60] : [255, 200, 120]);
     if (f.hp <= 0) {
       this.kill(f);
@@ -569,64 +749,108 @@ export class Game {
       }
     // Säure mit Kettenreaktion: Sterbende explodieren
     if (f.chain && !f.def.loot) this.explode(f.x, f.y, 20, f.max * 0.25 + 20, [120, 255, 90], {});
+    else if (!f.def.loot && !big && this.mk('boom') && Math.random() < 0.12 * this.mk('boom')) this.explode(f.x, f.y, 22, f.max * 0.3 + 15, [255, 150, 60], {});
     this.checkClear();
   }
 
-  /** Credits, EXP, Fragmente und Beute */
+  /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
   private reward(f: Foe): void {
     const i = this.roomIndex,
       D = f.def,
-      an = this.room.anomaly;
-    if (D.loot) {
-      // Kiste: Credits, manchmal Skillpunkt, Fragment, Munition oder Reparatur
-      this.addCr(Math.round(rnd(15, 40) * crMul(i)), f);
-      const q = Math.random();
-      if (q < 0.08) {
-        save.spBonus++;
-        this.run.sp++;
-        this.texts.push({ x: f.x, y: f.y, z: 26, s: '+1 SKILLPUNKT', t: 1.6, c: [255, 230, 120] });
-        sfx.chime();
-      } else if (q < 0.2) this.addFrag(1, f);
-      else if (q < 0.4) this.drop('ammo', f.x, f.y);
-      else if (q < 0.52) this.drop('repair', f.x, f.y);
+      an = this.room.anomaly,
+      luck = upl('luck');
+    if (isCrate(f.kind)) {
+      const L = CRATE_LOOT[f.kind];
+      const lootK = 1 + 0.4 * this.mk('loot');
+      this.dropCr(Math.round((L.cr[0] + Math.random() * (L.cr[1] - L.cr[0])) * crMul(i) * this.crK() * lootK), f.x, f.y);
+      const got: Drop[] = [...L.always];
+      for (let k = 0; k < L.rolls + (this.mk('loot') ? 1 : 0); k++) got.push(roll(L.table, luck, Math.random));
+      for (const d of got) this.dropLoot(d, f.x, f.y);
+      this.run.crates++;
+      save.stats.crates++;
+      if (f.kind === 'vault') {
+        save.stats.vaults++;
+        this.hitStop = Math.max(this.hitStop, 0.06);
+        this.rings.push({ x: f.x, y: f.y, r: 34, t: 0.5, life: 0.5, c: CRATE_C.vault });
+        this.say('Tresor geknackt!', 1.4);
+      }
       return;
     }
     this.run.kills++;
+    save.stats.kills++;
     const el = f.elite.length > 0;
-    let cr = D.cr * crMul(i) * (el ? 3 : 1);
+    if (el) save.stats.elites++;
+    let cr = D.cr * crMul(i) * (el ? 3 : 1) * this.crK();
     if (an === 'dark') cr *= 1.3;
     if (an === 'overload') cr *= 1.4;
-    this.addCr(Math.round(cr), f);
-    const xp = Math.round(D.xp * (1 + 0.08 * i) * (el ? 2.5 : 1));
+    this.dropCr(Math.round(cr), f.x, f.y);
+    const xp = Math.round(D.xp * (1 + 0.08 * i) * (el ? 2.5 : 1) * ocLoot(save.oc));
     save.exp += xp;
     this.run.xp += xp;
     if (D.ai === 'boss') {
-      this.addFrag(2 + Math.floor(i / 10), f);
-      this.drop('repair', f.x - 10, f.y + 10);
-      this.drop('ammo', f.x + 10, f.y + 10);
+      for (let k = 0; k < 2 + Math.floor(i / 10); k++) this.dropLoot('frag', f.x, f.y);
+      this.dropLoot('repair', f.x - 10, f.y + 10);
+      this.dropLoot('ammo', f.x + 10, f.y + 10);
       this.run.bosses++;
+      save.stats.bosses++;
+      this.hitStop = Math.max(this.hitStop, 0.14);
       return;
     }
-    if (el && Math.random() < (an === 'elite' ? 0.5 : 0.35)) this.addFrag(1, f);
-    const q = Math.random();
-    if (q < (el ? 0.15 : 0.03)) this.drop('repair', f.x, f.y);
-    else if (q < (el ? 0.25 : 0.06)) this.drop((['over', 'turbo', 'nano'] as PickKind[])[Math.floor(Math.random() * 3)], f.x, f.y);
-    else if (q < (el ? 0.33 : 0.11)) this.drop('ammo', f.x, f.y);
+    if (el) {
+      // Fragment-Garantie: nach einigen Elite ohne Fragment kommt sicher eins
+      const pf = an === 'elite' ? FOE_LOOT.eliteFragAnom : FOE_LOOT.eliteFrag;
+      if (Math.random() < pf || save.pity + 1 >= FOE_LOOT.fragPity) {
+        this.dropLoot('frag', f.x, f.y);
+        save.pity = 0;
+      } else save.pity++;
+      this.hitStop = Math.max(this.hitStop, 0.04);
+    }
+    const t = el ? FOE_LOOT.elite : FOE_LOOT.normal,
+      q = Math.random();
+    if (q < t.repair) this.dropLoot('repair', f.x, f.y);
+    else if (q < t.repair + t.boost) this.dropLoot('boost', f.x, f.y);
+    else if (q < t.repair + t.boost + t.ammo) this.dropLoot('ammo', f.x, f.y);
   }
-  private addCr(n: number, f: Foe): void {
-    save.credits += n;
-    this.run.cr += n;
-    this.texts.push({ x: f.x, y: f.y, z: f.def.top + 6, s: `+${n} ¢`, t: 1.1, c: [255, 210, 90] });
+  /** Credits als Chips verstreuen */
+  private dropCr(n: number, x: number, y: number): void {
+    for (const v of chips(n)) this.drop('cr', x, y, v);
   }
-  private addFrag(n: number, f: Foe): void {
-    save.frags += n;
-    this.run.frags += n;
-    this.texts.push({ x: f.x, y: f.y, z: f.def.top + 14, s: `+${n} ◆ FRAGMENT`, t: 1.8, c: [200, 140, 255] });
-    sfx.chime();
+  private dropLoot(d: Drop, x: number, y: number): void {
+    if (d === 'none') return;
+    if (d === 'boost') this.drop((['over', 'turbo', 'nano'] as PickKind[])[Math.floor(Math.random() * 3)]!, x, y);
+    else this.drop(d, x, y, 1);
   }
-  private drop(kind: PickKind, x: number, y: number): void {
+  private drop(kind: PickKind, x: number, y: number, v?: number): void {
     if (kind === 'ammo' && !this.slots.some((w) => WEAPONS[w].pack && wl(w) > 0)) return;
-    this.pickups.push({ kind, x: x + rnd(-4, 4), y: y + rnd(-4, 4), t: 18 });
+    const a = Math.random() * Math.PI * 2,
+      sp = rnd(20, 55);
+    this.pickups.push({ kind, x: x + rnd(-2, 2), y: y + rnd(-2, 2), t: VALUABLE.includes(kind) ? 60 : 18, v, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 });
+  }
+  /** Wertsache gutschreiben */
+  private collect(p: Pickup): void {
+    const h = this.hero;
+    if (p.kind === 'cr') {
+      const n = p.v ?? 0;
+      save.credits += n;
+      this.run.cr += n;
+      this.crAcc += n;
+      this.crAccT = 0.25;
+      sfx.tick();
+    } else if (p.kind === 'frag') {
+      save.frags += 1;
+      this.run.frags += 1;
+      this.texts.push({ x: h.x, y: h.y, z: 40, s: '+1 FRAGMENT', t: 1.6, c: PICK_C.frag, big: true });
+      sfx.chime();
+    } else if (p.kind === 'sp') {
+      save.spBonus++;
+      this.run.sp++;
+      this.texts.push({ x: h.x, y: h.y, z: 46, s: '+1 SKILLPUNKT', t: 1.8, c: PICK_C.sp, big: true });
+      sfx.chime();
+    } else if (p.kind === 'core') {
+      this.texts.push({ x: h.x, y: h.y, z: 46, s: 'MODUL-KERN', t: 1.6, c: PICK_C.core, big: true });
+      this.queuePick(true, 'Modul-Kern aus dem Tresor');
+      sfx.chime();
+    } else this.pickup(p);
   }
 
   hitHero(dmg: number, kx: number, ky: number, o: { slow?: number; burn?: number; src?: Foe } = {}): void {
@@ -636,8 +860,10 @@ export class Game {
       this.texts.push({ x: h.x, y: h.y, z: 28, s: 'SCHILD', t: 0.5, c: [120, 220, 255] });
       return;
     }
-    if (h.inv > 0) return;
+    if (h.inv > 0 || this.pool) return;
     dmg = Math.round(dmg);
+    // Dornenpanzer: Nahkämpfer nehmen einen Teil zurück
+    if (o.src && this.mk('thorns') && (o.src.def.ai === 'melee' || o.src.def.ai === 'flyer' || o.src.def.ai === 'boss')) this.hitFoe(o.src, dmg * 0.4 * this.mk('thorns'), 0, 0, { proc: false });
     h.hp -= dmg;
     h.inv = 0.35;
     h.vx += kx;
@@ -658,6 +884,17 @@ export class Game {
   private die(): void {
     const h = this.hero;
     if (this.phase !== 'play') return;
+    // Reserve-Kern oder Notstrom: weiter mit halbem Leben
+    if (this.revives > 0) {
+      this.revives--;
+      h.hp = h.max * 0.5;
+      h.inv = 2;
+      this.pulse(h.x, h.y, 70, 20, 2, false);
+      this.say('Reserve-Kern: Systeme neu gestartet', 2);
+      this.hitStop = 0.2;
+      sfx.shield();
+      return;
+    }
     h.hp = 0;
     this.phase = 'dead';
     this.phaseT = 1.8;
@@ -714,7 +951,7 @@ export class Game {
   }
   private dmgOf(id: WeaponId): number {
     const s = this.wstate(id);
-    return WEAPONS[id].dmg * lvlMul(s.L) * (1 + 0.05 * save.skills.power) * (this.hero.over > 0 ? 1.8 : 1);
+    return WEAPONS[id].dmg * lvlMul(s.L) * (1 + 0.05 * save.skills.power) * (1 + 0.12 * this.mk('dmg')) * (this.hero.over > 0 ? 1.8 : 1);
   }
 
   /** Ziel: Maus, Zug am Knopf oder nächster sichtbarer Gegner */
@@ -813,9 +1050,9 @@ export class Game {
     }
     if (id === 'gatling' && this.overheat) return;
     const ext = form >= 1;
-    let cd = W.cd * (h.turbo > 0 ? 0.55 : 1);
+    let cd = W.cd * (h.turbo > 0 ? 0.55 : 1) * (1 - 0.07 * this.mk('rate'));
     const dmg = this.dmgOf(id);
-    const tg = this.target(W.range, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket');
+    const tg = this.target(W.range, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket' || id === 'flood');
     this.aimPt = tg;
     h.a = tg.a;
     h.firing = 0.25;
@@ -1008,6 +1245,56 @@ export class Game {
         if (A === 2) this.delayed.push({ t: 1, fn: () => this.pulse(this.hero.x, this.hero.y, R, dmg, ext ? 2.5 : 1.5, false) });
         break;
       }
+      case 'lblade': {
+        const len = ext ? 62 : 46;
+        if (A === 1) for (let k = 0; k < 3; k++) this.delayed.push({ t: k * 0.16, fn: () => this.lunge(this.hero.a, len * 0.8, dmg, ext) });
+        else {
+          this.lunge(a, len, dmg, ext);
+          if (A === 2) {
+            const x0 = h.x,
+              y0 = h.y;
+            this.delayed.push({
+              t: 0.4,
+              fn: () => {
+                const sv = { x: this.hero.x, y: this.hero.y };
+                this.hero.x = x0;
+                this.hero.y = y0;
+                const keep = this.hero.dash;
+                this.lunge(a, len, dmg * 0.8, ext);
+                this.hero.dash = keep;
+                this.hero.x = sv.x;
+                this.hero.y = sv.y;
+              },
+            });
+          }
+        }
+        break;
+      }
+      case 'spears': {
+        const n = A === 1 ? 11 : ext ? 7 : 5;
+        for (let k = 0; k < n; k++) {
+          const aa = a + (k / (n - 1) - 0.5) * (A === 1 ? 1.1 : 0.7);
+          const p = this.shoot('blade', aa, 230, dmg, [225, 235, 250], { t: W.range / 230, pierce: 1, stun: ext ? 0.5 : 0, hit: [] });
+          if (A === 2) {
+            const ret = p;
+            this.delayed.push({
+              t: W.range / 230 - 0.05,
+              fn: () => {
+                const hh = this.hero,
+                  ra = Math.atan2(hh.y - ret.y, hh.x - ret.x);
+                this.projs.push({ kind: 'blade', x: ret.x, y: ret.y, z: this.hz + 12, vx: Math.cos(ra) * 230, vy: Math.sin(ra) * 230, t: Math.hypot(hh.x - ret.x, hh.y - ret.y) / 230, dmg, c: [225, 235, 250], foe: false, pierce: 3, hit: [], ghost: true });
+              },
+            });
+          }
+        }
+        sfx.shot(1);
+        break;
+      }
+      case 'flood': {
+        const d = Math.min(W.range, Math.hypot(tg.x - h.x, tg.y - h.y) + 10);
+        this.flood(a, d, dmg, ext, A, tg.x, tg.y, tg.foe);
+        break;
+      }
       case 'swarm': {
         const n = ext ? 6 : 4;
         for (let k = 0; k < n; k++) {
@@ -1018,11 +1305,127 @@ export class Game {
         break;
       }
     }
-    if (W.pack) {
+    if (W.pack && !(this.mk('ammo') && Math.random() < 0.15 * this.mk('ammo'))) {
       save.ammo[id] = Math.max(0, (save.ammo[id] ?? 0) - 1);
       if (save.ammo[id] === 0) this.say(`${W.name}: Munition leer`, 1.4);
     }
     this.cds[this.cur] = cd;
+  }
+
+  // ---------- Flüssigmetall ----------
+  /** Zur Pfütze werden: unverwundbar, Schaden und Bremse im Radius, am Ende Eisendornen */
+  private melt(): void {
+    const P = save.pool;
+    const max = POOL.dur(P.dur);
+    this.pool = { t: max, max, r: POOL.rad(P.rad), lvl: P.rad, tick: 0 };
+    this.blades = null;
+    for (let k = 0; k < 24; k++) this.part(this.hero.x, this.hero.y, rnd(2, 14), 50, '.', [220, 230, 245]);
+    this.rings.push({ x: this.hero.x, y: this.hero.y, r: this.pool.r, t: 0.35, life: 0.35, c: [210, 225, 245] });
+    sfx.melt();
+  }
+  private updatePool(dt: number): void {
+    const P = this.pool;
+    if (!P) return;
+    const h = this.hero;
+    P.t -= dt;
+    P.tick -= dt;
+    if (P.tick <= 0) {
+      P.tick = 0.25;
+      const dmg = POOL.dps * 0.25 * lvlMul(1 + save.pool.spike) * (1 + 0.05 * save.skills.power) * (1 + 0.12 * this.mk('dmg'));
+      let dealt = 0;
+      for (const f of this.foes) {
+        if (f.dead || f.def.loot || Math.hypot(f.x - h.x, (f.y - h.y) / 0.85) > P.r + f.def.r * 0.4) continue;
+        this.hitFoe(f, dmg, 0, 0, { slow: 0.6, proc: false });
+        dealt += dmg;
+      }
+      // Wie ein Blutsauger: ein Teil des Schadens repariert
+      if (dealt) h.hp = Math.min(h.max, h.hp + dealt * POOL.heal);
+    }
+    if (Math.random() < dt * 18) {
+      const a = Math.random() * Math.PI * 2,
+        r = Math.sqrt(Math.random()) * P.r;
+      this.parts.push({ x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.85, z: this.hz + 1, vx: 0, vy: 0, vz: 12, t: 0.4, ch: '.', c: [230, 238, 250], fl: true });
+    }
+    if (P.t <= 0) {
+      this.pool = null;
+      this.poolCD = POOL.cd * this.shieldK();
+      this.ironSpikes(h.x, h.y, P.r + 6, POOL.spikeDmg * POOL.spike(save.pool.spike) * lvlMul(1 + save.pool.spike) * (1 + 0.05 * save.skills.power), 1.2 + 0.1 * save.pool.spike);
+      h.inv = Math.max(h.inv, 0.3);
+    }
+  }
+  /** Eisendornen: brechen im Radius aus, durchbohren und halten fest */
+  private ironSpikes(x: number, y: number, R: number, dmg: number, stun: number): void {
+    const n = Math.round(10 + R * 0.6);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + rnd(-0.2, 0.2),
+        r = R * Math.sqrt(0.15 + 0.85 * Math.random());
+      this.spikes.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.85, t: 0.7 + Math.random() * 0.2, life: 0.9 });
+    }
+    for (const f of this.foes) {
+      if (f.dead || Math.hypot(f.x - x, (f.y - y) / 0.85) > R + f.def.r * 0.5) continue;
+      this.hitFoe(f, dmg, 0, 0, { stun, pierce: true });
+      if (!f.dead) this.spikes.push({ x: f.x, y: f.y + 1, t: 0.9, life: 0.9 });
+    }
+    this.flashes.push({ x, y, r: R * 2.2, i: 1.4, c: [0.9, 0.95, 1.2] });
+    this.shake = Math.max(this.shake, 0.3);
+    this.hitStop = Math.max(this.hitStop, 0.06);
+    sfx.spikes();
+  }
+  /** Metallflut: Dornen brechen nacheinander entlang einer Linie aus */
+  private flood(a: number, len: number, dmg: number, ext: boolean, A: number, tx: number, ty: number, target: Foe | null): void {
+    const h = this.hero,
+      x0 = h.x,
+      y0 = h.y,
+      hit = new Set<number>();
+    if (A === 2) {
+      // Dornenkäfig um das Ziel
+      const cx = target ? target.x : tx,
+        cy = target ? target.y : ty;
+      this.delayed.push({ t: 0.25, fn: () => this.ironSpikes(cx, cy, 20, dmg * 2.4, 1.5) });
+      return;
+    }
+    const step = 9,
+      w = ext ? 12 : 8;
+    for (let s = 10, k = 0; s <= len; s += step, k++) {
+      const x = x0 + Math.cos(a) * s,
+        y = y0 + Math.sin(a) * s;
+      this.delayed.push({
+        t: k * 0.045,
+        fn: () => {
+          this.spikes.push({ x, y, t: 0.6, life: 0.6 });
+          this.spikes.push({ x: x + rnd(-3, 3), y: y + rnd(-3, 3), t: 0.5, life: 0.6 });
+          for (const f of this.foes) {
+            if (f.dead || hit.has(f.id) || Math.hypot(f.x - x, f.y - y) > w + f.def.r * 0.5) continue;
+            hit.add(f.id);
+            this.hitFoe(f, dmg, Math.cos(a) * 60, Math.sin(a) * 60, { stun: ext ? 1 : 0.3, pierce: true });
+          }
+          if (A === 1) this.zones.push({ x, y, r: w, t: 3, max: 3, dps: dmg * 0.4, c: [200, 215, 235], kind: 'fire', tick: 0 });
+        },
+      });
+    }
+    sfx.spikes();
+  }
+  /** Klingenarm: Stoss nach vorn, alles auf dem Weg wird geschnitten */
+  private lunge(a: number, len: number, dmg: number, ext: boolean): void {
+    const h = this.hero,
+      x0 = h.x,
+      y0 = h.y,
+      ux = Math.cos(a),
+      uy = Math.sin(a);
+    // Mech gleitet mit: wie ein kurzer Ausweichschritt
+    h.da = a;
+    h.dash = 0.12 * (len / 46);
+    h.inv = Math.max(h.inv, h.dash + 0.05);
+    for (const f of this.foes) {
+      if (f.dead) continue;
+      const t = (f.x - x0) * ux + (f.y - y0) * uy;
+      if (t < -4 || t > len + 6) continue;
+      const d = Math.abs((f.x - x0) * -uy + (f.y - y0) * ux);
+      if (d < f.def.r + 7) this.hitFoe(f, dmg, ux * 80, uy * 80, { from: a, burn: ext ? dmg * 0.3 : 0, stun: 0.15 });
+    }
+    this.slashes.push({ x: x0 + ux * len * 0.5, y: y0 + uy * len * 0.5, a: a + Math.PI / 2, t: 0.16, life: 0.16, c: [225, 235, 250], r: len * 0.55, arc: 0.5 });
+    this.bolts.push({ pts: [[x0, y0, this.hz + 13], [x0 + ux * len, y0 + uy * len, this.hz + 13]], t: 0.18, life: 0.18, c: [220, 232, 250], w: 2 });
+    sfx.swish();
   }
 
   /** Schienenkanone: Linie bis zur Mauer, alles darin wird getroffen */
@@ -1153,11 +1556,15 @@ export class Game {
     }
     if (left === 0) {
       this.gateOpen = true;
-      this.say(this.room.boss ? 'Boss zerstört! Die Schleuse ist offen.' : 'Raum gesäubert. Die Schleuse ist offen.', 2.4);
+      this.say(this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
+        bossBeaten();
         this.hero.hp = Math.min(this.hero.max, this.hero.hp + this.hero.max * 0.4);
       }
+      // Beute am Boden fliegt zum Mech
+      for (const p of this.pickups) if (VALUABLE.includes(p.kind)) p.vac = true;
+      this.delayed.push({ t: 0.9, fn: () => this.queuePick(!!this.room.boss, this.room.boss ? 'Boss besiegt' : 'Raum gesäubert') });
       store();
       sfx.gate();
     }
@@ -1287,8 +1694,15 @@ export class Game {
       }
       // Nahkämpfer greifen an, wenn sie nah sind
       if (D.ai === 'melee' && f.st === 'lurk' && f.cd <= 0 && d < 70) f.st = 'approach';
+      // Sicht prüfen: Fernkämpfer ohne Schusslinie suchen sich einen Weg
+      f.losT -= dt;
+      if (f.losT <= 0) {
+        f.losT = 0.3;
+        f.sees = this.losFrom(f.x, f.y, this.gz(f.x, f.y) + 12, h.x, h.y);
+      }
+      const ranged = D.ai === 'ranged' || D.ai === 'caster' || D.ai === 'sniper' || D.ai === 'rocket';
       // Gelände: über Treppen zum Helden statt gegen die Kante
-      if (this.terr && !D.float && sp > 0 && (f.st === 'approach' || (f.st === 'lurk' && D.ai === 'melee'))) {
+      if (this.terr && !D.float && sp > 0 && (f.st === 'approach' || (f.st === 'lurk' && (D.ai === 'melee' || (ranged && !f.sees && d > 30))))) {
         const wp = this.terr.next(f.x, f.y);
         if (wp) {
           const wx = wp[0] - f.x,
@@ -1736,7 +2150,7 @@ export class Game {
     for (const z of this.zones) {
       z.t -= dt;
       if (z.kind === 'eacid') {
-        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0) {
+        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.pool) {
           h.hp -= z.dps * dt;
           if (h.hp <= 0) this.die();
         }
@@ -1909,7 +2323,7 @@ export class Game {
         const ws = this.slots.filter((w) => WEAPONS[w].pack && wl(w) > 0);
         const w = ws.includes(this.weapon()) ? this.weapon() : ws[Math.floor(Math.random() * ws.length)];
         if (w) {
-          const n = Math.ceil(WEAPONS[w].pack * 0.25);
+          const n = Math.ceil(packSize(w) * 0.25);
           save.ammo[w] = (save.ammo[w] ?? 0) + n;
           this.texts.push({ x: h.x, y: h.y, z: 34, s: `+${n} ${WEAPONS[w].name}`, t: 1.4, c: PICK_C.ammo });
         }
@@ -1922,6 +2336,13 @@ export class Game {
 
   // ---------- Hauptschritt ----------
   update(dt: number, inp: InputState): void {
+    // Modul-Wahl offen: alles steht still
+    if (this.pick && this.phase === 'play') return;
+    // Hit-Stop: kurz anhalten, Effekte laufen weiter
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      dt *= 0.08;
+    }
     this.time += dt;
     this.msg.t -= dt;
     const h = this.hero;
@@ -1938,7 +2359,7 @@ export class Game {
       h.shieldCD = Math.max(0, h.shieldCD - dt);
       if (h.burn > 0) {
         h.burn -= dt;
-        if (h.shield <= 0) h.hp -= 3 * dmgMul(this.roomIndex) * dt;
+        if (h.shield <= 0 && !this.pool) h.hp -= 3 * dmgMul(this.roomIndex) * dt;
         if (Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-3, 3), y: h.y, z: this.hz + 12, vx: 0, vy: 0, vz: 20, t: 0.4, ch: '^', c: [120, 255, 80], fl: true });
         if (h.hp <= 0) this.die();
       }
@@ -1953,16 +2374,21 @@ export class Game {
           }
         }
       }
-      // Schild: 3 s alles blocken
-      if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
+      // Schild: 3 s alles blocken. Flüssigmetall: Pfütze statt Schild
+      this.poolCD = Math.max(0, this.poolCD - dt);
+      if (this.mech.special === 'pool') {
+        if (inp.shield && !this.pool && this.poolCD <= 0) this.melt();
+        else if (inp.shield && !this.pool) this.say(`Pfütze lädt: ${Math.ceil(this.poolCD)} s`, 0.8);
+      } else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
         h.shield = this.mech.shield + 0.3 * save.skills.shield;
-        h.shieldCD = h.shield + Math.max(4, 12 - 0.6 * save.skills.shield);
+        h.shieldCD = h.shield + Math.max(4, 12 - 0.6 * save.skills.shield) * this.shieldK();
         sfx.shield();
       } else if (inp.shield && h.shieldCD > 0 && h.shield <= 0) this.say(`Schild lädt: ${Math.ceil(h.shieldCD)} s`, 0.8);
       this.move(dt, inp);
-      // Feuern
+      this.updatePool(dt);
+      // Feuern (nicht als Pfütze)
       const id = this.weapon();
-      if (inp.fire && this.cds[this.cur] <= 0 && !(id === 'blades' && this.blades)) this.fire(inp);
+      if (inp.fire && !this.pool && this.cds[this.cur] <= 0 && !(id === 'blades' && this.blades)) this.fire(inp);
       if (!(inp.fire && id === 'gatling')) this.heat = Math.max(0, this.heat - dt * 0.45);
       if (this.overheat && this.heat < 0.35) this.overheat = false;
       // Zielhilfe auch ohne Feuer
@@ -1982,19 +2408,68 @@ export class Game {
       if (tp && Math.random() < dt * 14) this.parts.push({ x: h.x + (Math.random() - 0.5) * 140, y: h.y + (Math.random() - 0.7) * 120, z: tp.vz < 0 ? 40 : 1, vx: (Math.random() - 0.5) * 6, vy: 0, vz: tp.vz, t: 2.5, ch: tp.ch, c: tp.c, fl: true });
       this.updateFoes(dt);
       this.updateTele(dt);
-      // Beute einsammeln
+      // Beute: rollt aus, Wertsachen kommen per Magnet
+      const mag = this.magnet();
       this.pickups = this.pickups.filter((p) => {
         p.t -= dt;
-        if (Math.hypot(p.x - h.x, p.y - h.y) < 12) {
-          this.pickup(p);
+        if (p.vx || p.vy) {
+          p.x += (p.vx ?? 0) * dt;
+          p.y += (p.vy ?? 0) * dt;
+          const k = Math.exp(-6 * dt);
+          p.vx = (p.vx ?? 0) * k;
+          p.vy = (p.vy ?? 0) * k;
+          if (Math.abs(p.vx) + Math.abs(p.vy) < 2) p.vx = p.vy = 0;
+        }
+        const d = Math.hypot(p.x - h.x, p.y - h.y);
+        const val = VALUABLE.includes(p.kind);
+        if (val && (p.vac || d < mag)) {
+          p.s = (p.s ?? 40) + 520 * dt;
+          const st = Math.min(d, p.s * dt);
+          p.x += ((h.x - p.x) / (d || 1)) * st;
+          p.y += ((h.y - p.y) / (d || 1)) * st;
+        }
+        if (d < (val ? 8 : 12)) {
+          this.collect(p);
           return false;
         }
         return p.t > 0;
       });
+      // gesammelte Credits als eine Zahl zeigen
+      if (this.crAcc > 0) {
+        this.crAccT -= dt;
+        if (this.crAccT <= 0) {
+          this.texts.push({ x: h.x, y: h.y, z: 34, s: `+${this.crAcc} ¢`, t: 1, c: PICK_C.cr });
+          this.crAcc = 0;
+        }
+      }
+      // Selbstreparatur
+      if (this.mk('regen') && h.hp < h.max) {
+        this.regenAcc += h.max * 0.006 * this.mk('regen') * dt;
+        if (this.regenAcc >= 1) {
+          h.hp = Math.min(h.max, h.hp + Math.floor(this.regenAcc));
+          this.regenAcc %= 1;
+        }
+      }
+      // Wegweiser zur offenen Schleuse
+      if (this.gateOpen && this.terr) {
+        const c = this.terr.cell(h.x, h.y);
+        if (c !== this.exitFrom) {
+          this.exitFrom = c;
+          this.exitPath = this.terr.path(h.x, h.y, this.terr.exit, 90);
+        }
+      }
       // Schleuse
       if (this.gateOpen && h.y < -2 && Math.abs(h.x - this.room.gateX) < 10) {
+        // liegengebliebene Wertsachen gehen mit
+        for (const p of this.pickups) if (VALUABLE.includes(p.kind)) this.collect(p);
         this.run.rooms++;
         save.best = Math.max(save.best, this.roomIndex + 2);
+        save.stats.best = Math.max(save.stats.best, this.roomIndex + 2);
+        if (this.run.daily) {
+          const d = today();
+          if (save.daily.d !== d) save.daily = { d, best: 0 };
+          save.daily.best = Math.max(save.daily.best, this.roomIndex + 2);
+        }
         h.hp = Math.min(h.max, h.hp + h.max * 0.1);
         store();
         this.enterRoom(this.roomIndex + 1);
@@ -2012,6 +2487,8 @@ export class Game {
     // Effekte
     for (const b of this.bolts) b.t -= dt;
     this.bolts = this.bolts.filter((b) => b.t > 0);
+    for (const k of this.spikes) k.t -= dt;
+    this.spikes = this.spikes.filter((k) => k.t > 0);
     for (const s of this.slashes) s.t -= dt;
     this.slashes = this.slashes.filter((s) => s.t > 0);
     for (const r of this.rings) r.t -= dt;
@@ -2057,8 +2534,8 @@ export class Game {
       M = this.mech;
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
-    const sp = M.speed * (1 + 0.04 * save.skills.speed) * (h.slow > 0 ? 0.55 : 1) * (this.weapon() === 'saw' && h.firing > 0 ? 0.8 : 1);
-    if (inp.dash && this.dashCD <= 0) {
+    const sp = M.speed * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.weapon() === 'saw' && h.firing > 0 ? 0.8 : 1) * (this.pool ? 0.75 : 1);
+    if (inp.dash && this.dashCD <= 0 && !this.pool) {
       h.da = this.mechId === 'rover' ? h.b : ml > 0.12 ? moveA : h.a + Math.PI;
       h.dash = M.dash;
       h.inv = Math.max(h.inv, M.dash + 0.08);
@@ -2153,8 +2630,19 @@ export class Game {
       const g0 = this.gz(f.x, f.y);
       out.push({ m: dir(up ? fm.up : fm.walk[step + 1], f.a), x: f.x, y: f.y, z: z + g0, g: g0, sh: f.def.sh });
     }
+    for (const k of this.spikes) {
+      // steigt schnell auf, steht, sinkt zurück
+      const q = 1 - k.t / k.life,
+        up = q < 0.2 ? q / 0.2 : q > 0.75 ? (1 - q) / 0.25 : 1;
+      const g0 = this.gz(k.x, k.y);
+      out.push({ m: md.spike, x: k.x, y: k.y, z: g0 - Math.round((1 - up) * 16), g: g0, sh: 0 });
+    }
     const h = this.hero;
-    if (this.phase === 'play' || this.phase === 'hangar' || (this.phase === 'dead' && this.phaseT > 1.6)) {
+    if (this.pool && this.phase === 'play') {
+      const P = this.pool,
+        fr = md.puddle[P.lvl]!;
+      out.push({ m: fr[Math.floor(this.time * 6) % 3]!, x: h.x, y: h.y, z: this.hz, g: this.hz, sh: 0 });
+    } else if (this.phase === 'play' || this.phase === 'hangar' || (this.phase === 'dead' && this.phaseT > 1.6)) {
       const set = md.mech[this.mechId];
       const step = this.mechId === 'hover' ? 0 : Math.round(Math.sin(h.walk / (this.mechId === 'rover' ? 2 : 3)));
       const a = h.firing > 0 || this.aimPt ? h.a : this.mechId === 'rover' ? h.b : h.a;
@@ -2192,7 +2680,14 @@ export class Game {
       }
     }
     for (const w of this.tele) out.push({ x: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.tx : w.x, y: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.ty : w.y, r: 30, i: (1 - w.t / w.max) * 0.8, c: [w.c[0] / 200, w.c[1] / 200, w.c[2] / 200] });
-    for (const p of this.pickups) out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
+    for (const p of this.pickups) if (p.kind !== 'cr') out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
+    // Kisten-Stufen leuchten: Tresor golden, verstärkte Kiste blau
+    for (const f of this.foes)
+      if (!f.dead && (f.kind === 'vault' || f.kind === 'crate2')) {
+        const c = CRATE_C[f.kind];
+        out.push({ x: f.x, y: f.y, r: f.kind === 'vault' ? 40 : 24, i: (f.kind === 'vault' ? 1 : 0.6) + Math.sin(this.time * 3 + f.id) * 0.15, c: [c[0] / 220, c[1] / 220, c[2] / 220] });
+      }
+    if (this.pool) out.push({ x: h.x, y: h.y, r: this.pool.r * 2, i: 0.8, c: [0.75, 0.8, 0.95] });
     for (const l of this.pitLights) out.push({ ...l, i: l.i * (0.85 + Math.sin(this.time * 2 + l.x) * 0.15) });
     // Licht kostet je Pixel: nur die stärksten
     if (out.length > 26) {

@@ -19,6 +19,8 @@ export interface Theme {
   of: string[];
   deco: Deco[];
   mats: [number, number, number, number];
+  /** Bodenfarbe als RGB (Minimap) */
+  floorRGB: RGB;
 }
 
 const hex = (s: string): RGB => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
@@ -35,6 +37,7 @@ export const THEMES: Theme[] = [
     of: ['Sektor 7', 'der Nachtschicht', 'Linie B', 'der Stanzen'],
     deco: [['crate', 5, false], ['barrel', 4, false], ['pipe', 0, false], ['column', 5, false], ['lamp', 0, true], ['generator', 6, true]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
   {
     id: 'reaktor',
@@ -48,6 +51,7 @@ export const THEMES: Theme[] = [
     of: ['Block 3', 'des Kerns', 'der Strahlung', 'Delta'],
     deco: [['generator', 6, true], ['vat', 5, true], ['pipe', 0, false], ['barrel', 4, false], ['console', 4, true]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
   {
     id: 'schrott',
@@ -60,6 +64,7 @@ export const THEMES: Theme[] = [
     of: ['der alten Mechs', 'Nord', 'der Wracks', 'des Rosts'],
     deco: [['scrap', 6, false], ['scrap', 6, false], ['tire', 0, false], ['wreck', 7, false], ['barrel', 4, false], ['lamp', 0, true]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
   {
     id: 'labor',
@@ -72,6 +77,7 @@ export const THEMES: Theme[] = [
     of: ['Projekt A1', 'der Prototypen', 'Ebene 4', 'der KI'],
     deco: [['vat', 5, true], ['console', 4, true], ['column', 5, false], ['crate', 5, false], ['server', 4, true]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
   {
     id: 'server',
@@ -84,6 +90,7 @@ export const THEMES: Theme[] = [
     of: ['der Matrix', 'Cluster 9', 'des Netzes', 'Omega'],
     deco: [['server', 4, true], ['server', 4, true], ['console', 4, true], ['column', 5, false], ['pipe', 0, false]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
   {
     id: 'kern',
@@ -97,10 +104,12 @@ export const THEMES: Theme[] = [
     of: ['des Kolosses'],
     deco: [['column', 5, false], ['generator', 6, true], ['scrap', 6, false]],
     mats: [0, 0, 0, 0],
+    floorRGB: [0, 0, 0],
   },
 ];
 
 THEMES.forEach((t, i) => {
+  t.floorRGB = hex(t.cols[0]);
   t.cols.forEach((c, j) => {
     const id = 40 + i * 4 + j;
     MATS[id] = { c: hex(c), g: '#', p: 0, em: 0 };

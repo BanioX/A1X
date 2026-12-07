@@ -1,0 +1,35 @@
+# Lädt die Web-Version auf itch.io hoch. Startet nur von Hand (Actions → itch → Run workflow).
+# Einmal einrichten:
+#   Secret   BUTLER_API_KEY  (itch.io → Settings → API keys)
+#   Variable ITCH_TARGET     z. B. dein-name/a1x
+name: itch
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versionsnummer für itch.io, z. B. 0.3.0
+        required: true
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: find dist -name '*.map' -delete
+      - name: butler holen
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+      - name: hochladen
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TARGET: ${{ vars.ITCH_TARGET }}
+          VERSION: ${{ inputs.version }}
+        run: ./butler/butler push dist "$TARGET:html5" --userversion "$VERSION"

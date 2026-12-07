@@ -14,6 +14,49 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
     <title>A1X</title>
+    <script>
+      // Startfehler an den eigenen Worker melden (Fehlertext, Datei, Browser), damit Fehler auf dem Handy sichtbar werden.
+      // Nur auf workers.dev, höchstens 6 Meldungen je Aufruf.
+      (function () {
+        if (location.hostname.indexOf('workers.dev') < 0 || !navigator.sendBeacon) return;
+        var n = 0,
+          log = [];
+        function send(o) {
+          if (o.k !== 'boot') log.push(o.m + (o.f ? ' (' + o.f.split('/').pop() + ':' + o.l + ')' : '') + (o.t ? ' ' + o.t : ''));
+          if (n++ > 5) return;
+          o.ua = navigator.userAgent;
+          o.app = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+          o.w = innerWidth;
+          o.h = innerHeight;
+          try {
+            navigator.sendBeacon('./log', JSON.stringify(o));
+          } catch (e) {}
+        }
+        addEventListener(
+          'error',
+          function (e) {
+            var t = e.target && e.target !== window ? e.target.src || e.target.href || e.target.tagName : '';
+            send({ k: 'err', m: String(e.message), f: String(e.filename || ''), l: e.lineno, c: e.colno, t: t, s: e.error && e.error.stack ? String(e.error.stack).slice(0, 800) : '' });
+          },
+          true,
+        );
+        addEventListener('unhandledrejection', function (e) {
+          send({ k: 'rej', m: String((e.reason && (e.reason.stack || e.reason)) || '').slice(0, 800) });
+        });
+        addEventListener('load', function () {
+          setTimeout(function () {
+            send({ k: 'boot', ok: !!window.a1x });
+            // Spiel nicht gestartet: Grund sichtbar machen
+            if (!window.a1x) {
+              var d = document.createElement('pre');
+              d.style.cssText = 'position:fixed;left:8px;right:8px;top:40px;z-index:99;padding:10px;background:#a0141e;color:#fff;font:12px monospace;white-space:pre-wrap';
+              d.textContent = 'A1X konnte nicht starten.\n' + (log.join('\n') || 'Kein Fehlertext') + '\n' + navigator.userAgent;
+              document.body.appendChild(d);
+            }
+          }, 4000);
+        });
+      })();
+    </script>
     <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst Kampfroboter durch endlose Räume, sammelst Credits und Fragmente, wählst nach jedem Raum ein Modul und rüstest 18 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, Minimap, Kisten-Stufen, Elite-Gegnern und einem Boss alle fünf Räume. Roguelite mit Hangar, Werkstatt, Aufträgen und Tageslauf." />
   </head>
   <body>

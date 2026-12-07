@@ -5,6 +5,7 @@ import type { Game, Sprite } from './game';
 import { MATS, Q, Z, hsh, type Model, type RGB } from './models';
 import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
+import { SIG_C } from './loot';
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -17,6 +18,8 @@ export class PixelRenderer {
   private lr = new Float32Array(0);
   private lg = new Float32Array(0);
   private lb = new Float32Array(0);
+  /** Weiche Leuchtränder (shadowBlur): auf Handys aus, Safari zeichnet sie sehr langsam */
+  private soft = !matchMedia('(pointer: coarse)').matches;
   /** Fertig gestapelte Modelle je Auflösung: ein drawImage statt eines je Schicht */
   private stacks = new WeakMap<Model, { k: number; cv: HTMLCanvasElement; top: number }>();
   cols = 1;
@@ -457,6 +460,7 @@ export class PixelRenderer {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const glow = (c: RGB, blur: number) => {
+      if (!this.soft) return;
       ctx.shadowColor = col(c);
       ctx.shadowBlur = blur * this.dpr;
     };
@@ -515,6 +519,22 @@ export class PixelRenderer {
           ctx.stroke();
         }
       }
+    }
+    // Kisten-Signal: pulsierender Ring in der Farbe des Inhalts
+    for (const f of g.foes) {
+      if (f.dead || !f.sig) continue;
+      const c = SIG_C[f.sig];
+      const [x, y] = P(f.x, f.y, 0.5);
+      const q = 0.5 + 0.5 * Math.sin(g.time * 4 + f.id);
+      const rr = f.def.r * 1.4 + q * 1.5;
+      ctx.strokeStyle = col(c, 0.22 + 0.2 * q);
+      ctx.lineWidth = lw * 3;
+      ell(x, y, rr);
+      ctx.stroke();
+      ctx.strokeStyle = col(c, 0.9);
+      ctx.lineWidth = lw;
+      ell(x, y, rr);
+      ctx.stroke();
     }
     // Ringe: Schockwelle, EMP, Explosionen
     for (const r of g.rings) {

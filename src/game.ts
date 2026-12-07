@@ -5,7 +5,7 @@ import { AFFIXES, AFFIX_IDS, FOES, SHOT_C, type AffixId, type FoeDef, type FoeKi
 import { ANOMALY, roomAt } from './gen';
 import type { RoomDef } from './rooms';
 import { augOf, bossBeaten, packSize, save, store, upl, wl } from './meta';
-import { CRATE_C, CRATE_LOOT, FOE_LOOT, VALUABLE, chips, crateTier, isCrate, roll, type Drop, type PickKind } from './loot';
+import { CRATE_C, CRATE_LOOT, FOE_LOOT, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
 import { offer, type ModId } from './mods';
 import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
 import { sfx } from './sfx';
@@ -235,6 +235,9 @@ export interface Foe {
   /** sieht den Helden (freie Schusslinie), alle 0.3 s neu geprüft */
   sees: boolean;
   losT: number;
+  /** Kiste: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
+  drops?: Drop[];
+  sig?: Sig | null;
 }
 
 export type Phase = 'hangar' | 'play' | 'dead' | 'debrief';
@@ -515,6 +518,7 @@ export class Game {
     for (const g0 of [...r.guards, ...extra]) {
       const g = g0.kind === 'crate' && !r.boss ? { ...g0, kind: crateTier(i, upl('luck'), r.anomaly === 'loot', Math.random) as FoeKind } : g0;
       const f = this.spawn(g.kind, g.x, g.y);
+      if (isCrate(f.kind)) this.fillCrate(f);
       if (f.def.ai !== 'boss' && !f.def.loot && Math.random() < eliteP) this.makeElite(f);
       // Bosse ab der zweiten Runde mit einer Elite-Eigenschaft
       if (f.def.ai === 'boss' && i >= 14) {
@@ -772,6 +776,16 @@ export class Game {
   }
 
   /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
+  /** Kisteninhalt beim Betreten würfeln, damit die Kiste zeigen kann, was drin ist */
+  private fillCrate(f: Foe): void {
+    if (!isCrate(f.kind)) return;
+    const L = CRATE_LOOT[f.kind];
+    const d: Drop[] = [...L.always];
+    for (let k = 0; k < L.rolls + (this.mk('loot') ? 1 : 0); k++) d.push(roll(L.table, upl('luck'), Math.random));
+    f.drops = d;
+    f.sig = sigOf(d);
+  }
+
   private reward(f: Foe): void {
     const i = this.roomIndex,
       D = f.def,
@@ -782,8 +796,11 @@ export class Game {
       const L = CRATE_LOOT[f.kind];
       const lootK = 1 + 0.4 * this.mk('loot');
       this.dropCr(Math.round((L.cr[0] + Math.random() * (L.cr[1] - L.cr[0])) * crMul(i) * this.crK() * lootK), f.x, f.y);
-      const got: Drop[] = [...L.always];
-      for (let k = 0; k < L.rolls + (this.mk('loot') ? 1 : 0); k++) got.push(roll(L.table, luck, Math.random));
+      let got = f.drops;
+      if (!got) {
+        got = [...L.always];
+        for (let k = 0; k < L.rolls + (this.mk('loot') ? 1 : 0); k++) got.push(roll(L.table, luck, Math.random));
+      }
       for (const d of got) this.dropLoot(d, f.x, f.y);
       this.run.crates++;
       save.stats.crates++;
@@ -2769,11 +2786,11 @@ export class Game {
     }
     for (const w of this.tele) out.push({ x: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.tx : w.x, y: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.ty : w.y, r: 30, i: (1 - w.t / w.max) * 0.8, c: [w.c[0] / 200, w.c[1] / 200, w.c[2] / 200] });
     for (const p of this.pickups) if (p.kind !== 'cr') out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
-    // Kisten-Stufen leuchten: Tresor golden, verstärkte Kiste blau
+    // Kisten leuchten nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
     for (const f of this.foes)
-      if (!f.dead && (f.kind === 'vault' || f.kind === 'crate2')) {
-        const c = CRATE_C[f.kind];
-        out.push({ x: f.x, y: f.y, r: f.kind === 'vault' ? 40 : 24, i: (f.kind === 'vault' ? 1 : 0.6) + Math.sin(this.time * 3 + f.id) * 0.15, c: [c[0] / 220, c[1] / 220, c[2] / 220] });
+      if (!f.dead && f.sig) {
+        const c = SIG_C[f.sig];
+        out.push({ x: f.x, y: f.y, r: f.kind === 'vault' ? 38 : 28, i: 1 + Math.sin(this.time * 3 + f.id) * 0.25, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
       }
     if (this.pool) out.push({ x: h.x, y: h.y, r: this.pool.r * 2, i: 0.8, c: [0.75, 0.8, 0.95] });
     for (const l of this.pitLights) out.push({ ...l, i: l.i * (0.85 + Math.sin(this.time * 2 + l.x) * 0.15) });

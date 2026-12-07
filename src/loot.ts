@@ -11,6 +11,19 @@ export const isCrate = (k: FoeKind): k is CrateKind => k === 'crate' || k === 'c
 export const CRATE_C: Record<CrateKind, RGB> = { crate: [214, 178, 110], crate2: [90, 170, 255], vault: [255, 206, 70] };
 export const CRATE_NAME: Record<CrateKind, string> = { crate: 'Kiste', crate2: 'Verstärkte Kiste', vault: 'Tresor' };
 
+/** Kisten leuchten nach ihrem wichtigsten Inhalt (beim Betreten des Raums ausgewürfelt) */
+export type Sig = 'repair' | 'boost' | 'ammo' | 'frag';
+export const SIG_C: Record<Sig, RGB> = { repair: [80, 255, 120], boost: [255, 70, 55], ammo: [70, 150, 255], frag: [190, 110, 255] };
+export const SIG_NAME: Record<Sig, string> = { repair: 'Reparatur', boost: 'Boost', ammo: 'Munition', frag: 'Fragmente' };
+/** Reihenfolge nach Nutzen im Kampf: Leben zuerst */
+export function sigOf(d: Drop[]): Sig | null {
+  if (d.includes('repair')) return 'repair';
+  if (d.includes('boost')) return 'boost';
+  if (d.includes('ammo')) return 'ammo';
+  if (d.includes('frag') || d.includes('sp') || d.includes('core')) return 'frag';
+  return null;
+}
+
 /** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
 export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core';
 export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core'];

@@ -71,8 +71,8 @@ button {
 
 #game {
   position: fixed;
+  /* inset statt 100dvh: als Home-Bildschirm-App rechnet iOS dvh zu kurz, unten bliebe ein schwarzer Streifen */
   inset: 0;
-  height: 100dvh;
   touch-action: none;
 }
 #cv {
@@ -291,6 +291,13 @@ button {
 #mm.big {
   width: min(78vw, 360px);
   opacity: 0.94;
+}
+/* Bosskampf: nur ein kleines Kartenfeld, antippen klappt auf */
+#mm.fold {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  opacity: 0.7;
 }
 #left {
   position: absolute;

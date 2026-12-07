@@ -1,7 +1,7 @@
 // Minimap oben rechts: Gelände einmal je Raum vorgebacken, darüber Schleuse, Weg, Kisten, Gegner und Mech.
 // Antippen schaltet zwischen klein und gross.
 import type { Game } from './game';
-import { CRATE_C, isCrate } from './loot';
+import { CRATE_C, SIG_C, isCrate } from './loot';
 import { AFFIXES } from './foes';
 import type { Terrain } from './terrain';
 
@@ -12,13 +12,16 @@ export class MiniMap {
   private ctx: CanvasRenderingContext2D;
   private terr: Terrain | null = null;
   private n = 0;
+  private room: unknown = null;
 
   constructor(private cv: HTMLCanvasElement) {
     this.ctx = cv.getContext('2d')!;
     cv.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      cv.classList.toggle('big');
+      // eingeklappt (Bosskampf): Antippen klappt auf, sonst klein ↔ gross
+      if (cv.classList.contains('fold')) cv.classList.remove('fold');
+      else cv.classList.toggle('big');
     });
   }
 
@@ -62,6 +65,12 @@ export class MiniMap {
     const T = g.terr;
     if (!T || !g.room) return;
     if (T !== this.terr) this.bake(T, g.th.floorRGB);
+    // Im Bosskampf klappt die Karte von selbst ein, damit Boss und Lebensbalken frei sind
+    if (g.room !== this.room) {
+      this.room = g.room;
+      this.cv.classList.toggle('fold', !!g.room.boss);
+      if (g.room.boss) this.cv.classList.remove('big');
+    }
     // jedes zweite Bild reicht
     if (this.n++ % 2) return;
     const c = this.ctx,
@@ -89,7 +98,7 @@ export class MiniMap {
     for (const f of g.foes) {
       if (f.dead) continue;
       if (isCrate(f.kind)) {
-        const col = CRATE_C[f.kind as keyof typeof CRATE_C];
+        const col = f.sig ? SIG_C[f.sig] : CRATE_C[f.kind as keyof typeof CRATE_C];
         c.fillStyle = '#000';
         c.fillRect(Math.round(f.x * k) - 3, Math.round(f.y * k) - 3, 6, 6);
         dot(f.x, f.y, 2, f.kind === 'vault' && !blink ? '#fff' : `rgb(${col[0]},${col[1]},${col[2]})`);

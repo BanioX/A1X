@@ -380,7 +380,8 @@ function runTab(): string {
     `<p>Handy: links ziehen = fahren. Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
     <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
-    <p class="dim">Karte oben rechts antippen: gross. Nach dem Säubern zeigen Pfeile den Weg zur Schleuse.</p>`,
+    <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#4696ff">blau</b> Munition, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
+    <p class="dim">Karte oben rechts antippen: gross. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen Pfeile den Weg zur Schleuse.</p>`,
     'help',
   );
   h += card(

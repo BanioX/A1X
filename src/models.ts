@@ -62,6 +62,11 @@ export const M = {
   LIQ2: 35,
   LIQ3: 36,
   GOLD: 37,
+  /** Abgrund-Titan: Panzer, Plattenkante, Horn, Klauen */
+  NAVY: 38,
+  NAVY2: 39,
+  HORN: 40,
+  BONE: 41,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -104,6 +109,10 @@ def(M.LIQ, '#e6eef8', 0.18);
 def(M.LIQ2, '#a8b6c8', 0.05);
 def(M.LIQ3, '#5e6a7c');
 def(M.GOLD, '#e8b830', 0.15);
+def(M.NAVY, '#1d2440');
+def(M.NAVY2, '#34406a');
+def(M.HORN, '#141a2e');
+def(M.BONE, '#a6bad2', 0.08);
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -420,6 +429,81 @@ const colossusVox =
     return 0;
   };
 
+/** Abgrund-Titan: gehörnter Riesen-Mech aus dunklem Panzer, Energieadern in Cyan, steigt aus dem Nebel.
+ *  up = Klauen erhoben (Ausholen). Grundraster 36 × 16 × 74, wird 1,5-fach vergrössert. */
+const abyssVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const cx = 17.5,
+      ax = Math.abs(x - cx),
+      fy = y - 7;
+    if (z < 5) return ((x - cx) / 18) ** 2 + ((y - 8) / 8) ** 2 + hsh(x, y, z) * 0.6 < 1.15 - z * 0.18 ? M.MIST : 0;
+    const plate = (w: number) => (z % 5 === 0 || ax > w - 1.2 ? M.NAVY2 : M.NAVY);
+    // Unterleib: Plattenrock, unten gezackt
+    if (z < 22) {
+      const w = 8 + (22 - z) * 0.3;
+      const jag = z < 10 && (x + Math.floor(z / 2)) % 4 === 0;
+      if (ax < w && Math.abs(fy) < 5 && !jag) {
+        if (fy >= 4 && ax < 0.8 && z > 13) return M.CYAN;
+        return plate(w);
+      }
+    }
+    // Brust mit Kern und Adern
+    if (z >= 20 && z < 46) {
+      const w = 7 + (z - 20) * 0.28;
+      if (ax < w && Math.abs(fy) < 5.5) {
+        if (fy >= 4) {
+          if (ax + Math.abs(z - 27) * 0.7 < 2.6) return M.CYAN;
+          if (ax < 0.8 && z >= 30 && z <= 38) return M.CYAN;
+          const vz = 38 + ax * 0.35;
+          if (ax < 10 && Math.abs(z - vz) < 0.8) return M.CYAN;
+          if (ax > 2.5 && ax < 10 && Math.abs((ax % 3) - 1.5) < 0.5 && z < vz && z > vz - 2.6) return M.CYAN;
+        }
+        return plate(w);
+      }
+    }
+    // Schulterplatten mit Stacheln
+    const sx = 14;
+    if (z >= 40 && z < 50 && Math.abs(ax - sx) < 6 - (z - 40) * 0.25 && Math.abs(fy) < 6.5) return z % 3 === 0 ? M.NAVY2 : M.NAVY;
+    for (const o of [0, 3]) if (z >= 50 && z < 57 && Math.abs(ax - (sx - 1 + o + (z - 50) * 0.35)) < 1.3 - (z - 50) * 0.16 && Math.abs(fy) < 1.2) return M.HORN;
+    // Arme: hängend mit Klauen am Boden, oder erhoben
+    const arm = sx + 1.5;
+    if (!up) {
+      if (z >= 10 && z < 42 && Math.abs(ax - arm) < 3.3 && Math.abs(fy - 1) < 3.3) return z % 7 === 0 ? M.NAVY2 : M.NAVY;
+      if (z >= 5 && z < 10 && Math.abs(ax - arm) < 3.6 && Math.abs(fy - 1) < 3.6) return M.NAVY2;
+      for (const o of [-2.2, 0, 2.2]) if (Math.abs(ax - arm - o) < 0.8 && fy >= 3 && fy <= 8 && Math.abs(z - (9 - (fy - 3) * 0.9)) < 0.9) return M.BONE;
+    } else {
+      if (z >= 40 && z < 62 && Math.abs(ax - arm - (z - 40) * 0.08) < 3 && Math.abs(fy) < 3) return z % 6 === 0 ? M.NAVY2 : M.NAVY;
+      for (const o of [-2, 0, 2]) if (Math.abs(ax - arm - 1.8 - o) < 0.8 && Math.abs(fy) < 1 && z >= 62 && z < 69) return z > 66 ? M.CYAN : M.BONE;
+    }
+    // Kopf: Fratze mit Augen und Zähnen
+    if (z >= 47 && z < 60) {
+      const w = z < 56 ? 4.6 : 4.6 - (z - 56) * 0.6;
+      if (ax < w && Math.abs(fy - 1) < 4.2) {
+        if (fy >= 4 && z >= 53 && z <= 54 && ax >= 1 && ax <= 3) return M.CYAN;
+        if (fy >= 4 && z >= 49 && z <= 50 && ax < 3) return x % 2 === 0 ? M.BONE : M.DARK;
+        return z % 4 === 0 ? M.NAVY2 : M.HORN;
+      }
+    }
+    // Kamm und Hörner
+    if (z >= 58 && z < 66 && ax < 1.2 - (z - 58) * 0.12 && Math.abs(fy - 1) < 1.2) return M.HORN;
+    if (z >= 54 && z < 74) {
+      const c = z < 63 ? 4.5 + (z - 54) : 13.5 + (z - 63) * 0.15;
+      const r = 2.4 - (z - 54) * 0.09;
+      if (Math.abs(ax - c) < r && Math.abs(fy - 1) < r) return z > 70 ? M.NAVY2 : M.HORN;
+    }
+    return 0;
+  };
+
+/** Sprengfass: rot mit Warnstreifen, glimmender Deckel */
+const tntVox: Voxel = (x, y, z) => {
+  const r = Math.hypot(x - 3.5, y - 3.5);
+  if (r > 3.4 || z > 9) return 0;
+  if (z === 9) return r < 1.6 ? M.RED : M.GUN;
+  if (z === 3 || z === 7) return (x + y) % 2 === 0 ? M.HAZARD : M.DARK;
+  return M.REDPAINT;
+};
+
 // ---------- Deko ----------
 const pipeVox: Voxel = (x, y, z) => {
   const r = Math.hypot(y - 2.5, z - 6);
@@ -566,12 +650,20 @@ export function buildModels(): Models {
       crate: still(mk(10, 8, 8, crateVox)),
       crate2: still(mk(11, 9, 9, crate2Vox)),
       vault: still(mk(14, 12, 12, vaultVox)),
+      tnt: still(mk(8, 8, 10, tntVox)),
       queen: set(39, 39, 24, (s) => grow(3, spiderVox(s))),
       siege: set(42, 36, 33, (s) => grow(3, tankVox(s))),
       titan: (() => {
         const T = 1.5;
         const w = mk(54, 24, 105, grow(T, colossusVox(false))),
           u = mk(54, 24, 105, grow(T, colossusVox(true)));
+        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
+        return { walk: [all(w), all(w), all(w)], up: all(u) };
+      })(),
+      abyss: (() => {
+        const T = 1.5;
+        const w = mk(54, 24, 111, grow(T, abyssVox(false))),
+          u = mk(54, 24, 111, grow(T, abyssVox(true)));
         const all = (m: Model) => new Array<Model>(DIRS).fill(m);
         return { walk: [all(w), all(w), all(w)], up: all(u) };
       })(),

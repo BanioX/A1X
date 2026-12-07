@@ -26,11 +26,17 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  /* langes Drücken: kein Menü, kein Kopieren, kein Ziehen von Bildern */
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 html,
 body {
   margin: 0;
   height: 100%;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--bg);
   color: var(--steel);
   overflow: hidden;
@@ -192,6 +198,8 @@ button {
 /* ---------- Waffenleiste ---------- */
 #wbar {
   position: absolute;
+  /* über der Joystick-Fläche, sonst sind die Slots im Querformat nicht antippbar */
+  z-index: 3;
   left: calc(var(--safe-l) + 8px);
   top: calc(var(--safe-t) + 88px);
   display: flex;
@@ -467,7 +475,7 @@ button {
   display: grid;
   place-items: center;
   background: rgba(4, 6, 10, 0.82);
-  touch-action: auto;
+  touch-action: manipulation;
 }
 #pick[hidden] {
   display: none;
@@ -566,7 +574,7 @@ button {
     repeating-linear-gradient(0deg, rgba(95, 232, 255, 0.035) 0 1px, transparent 1px 28px);
   display: flex;
   justify-content: center;
-  touch-action: auto;
+  touch-action: manipulation;
 }
 #hangar[hidden] {
   display: none;

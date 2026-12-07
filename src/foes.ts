@@ -11,7 +11,7 @@
 //  boss   : eigener Ablauf in game.ts
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'crate2' | 'vault' | 'titan' | 'queen' | 'siege';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -39,6 +39,8 @@ export interface FoeDef {
   sh: number;
   /** Kiste: wartet, gibt Beute, zählt nicht zum Räumen */
   loot?: boolean;
+  /** Sprengfass: explodiert beim Zerstören mit diesem Radius, trifft alle, auch dich */
+  blast?: number;
   /** Credits und EXP beim Zerstören */
   cr: number;
   xp: number;
@@ -59,8 +61,10 @@ export const FOES: Record<FoeKind, FoeDef> = {
   crate: { name: 'Kiste', ai: 'static', hp: 20, r: 6, ht: 4, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
   crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
   vault: { name: 'Tresor', ai: 'static', hp: 120, r: 8, ht: 7, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
+  tnt: { name: 'Sprengfass', ai: 'static', hp: 12, r: 5, ht: 5, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, blast: 30, sh: 5, cr: 0, xp: 0 },
   titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
   queen: { name: 'Spinnenkönigin', ai: 'boss', hp: 1000, r: 18, ht: 18, top: 30, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
+  abyss: { name: 'Abgrund-Titan', ai: 'boss', hp: 1250, r: 28, ht: 72, top: 116, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 380, xp: 300 },
   siege: { name: 'Belagerer', ai: 'boss', hp: 1300, r: 20, ht: 22, top: 36, sense: 999, want: 0, speed: 16, trig: 0, reach: 22, windup: 1.2, recover: 1.5, dmg: 18, sh: 22, cr: 340, xp: 280 },
 };
 

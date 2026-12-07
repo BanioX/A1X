@@ -405,7 +405,7 @@ export class PixelRenderer {
         ctx.stroke();
         ell(x, y, w.r * q);
         ctx.stroke();
-        if (w.kind === 'strike') {
+        if (w.kind === 'strike' || w.kind === 'zap') {
           ctx.beginPath();
           ctx.moveTo(x - w.r * K * 0.4, y);
           ctx.lineTo(x + w.r * K * 0.4, y);

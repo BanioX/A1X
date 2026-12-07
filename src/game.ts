@@ -162,7 +162,7 @@ export interface Text {
 }
 /** Warnung vor einem Treffer: Linie (Strahl) oder Kreis. friend = dein Orbitalschlag */
 export interface Tele {
-  kind: 'beam' | 'slam' | 'rocket' | 'snipe' | 'blast' | 'spit' | 'charge' | 'strike';
+  kind: 'beam' | 'slam' | 'rocket' | 'snipe' | 'blast' | 'spit' | 'charge' | 'strike' | 'zap';
   x: number;
   y: number;
   tx: number;
@@ -332,6 +332,8 @@ export class Game {
   spikes: Spike[] = [];
   /** kurzes Anhalten bei grossen Treffern */
   hitStop = 0;
+  /** Abgrund-Titan: Sekunden, in denen sein Kern offen liegt (doppelter Schaden) */
+  coreOpen = 0;
   private crAcc = 0;
   private crAccT = 0;
   private regenAcc = 0;
@@ -488,6 +490,7 @@ export class Game {
     this.pickups = [];
     this.rings = [];
     this.delayed = [];
+    this.coreOpen = 0;
     this.blades = null;
     this.lance = null;
     this.foes = [];
@@ -696,6 +699,10 @@ export class Game {
       return;
     }
     if (f.amp > 0) dmg *= 1.5;
+    if (f.kind === 'abyss' && this.coreOpen > 0) {
+      dmg *= 2;
+      this.part(f.x, f.y + 6, 40, 40, '*', [110, 220, 255]);
+    }
     f.hitT = 0;
     if (f.bar > 0) {
       const ab = Math.min(f.bar, dmg);
@@ -739,6 +746,7 @@ export class Game {
     if (big) this.shake = 0.6;
     sfx.boom(big ? 2 : f.def.loot ? 0 : 1);
     this.reward(f);
+    if (f.def.blast) this.delayed.push({ t: 0.1, fn: () => this.barrel(f) });
     if (this.has(f, 'volatile')) this.tele.push({ kind: 'blast', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.9, max: 0.9, r: 28, dmg: 16 * f.mul, c: [255, 120, 40] });
     if (this.has(f, 'splitter'))
       for (const s of [-1, 1]) {
@@ -753,12 +761,23 @@ export class Game {
     this.checkClear();
   }
 
+  /** Sprengfass: trifft Gegner, Kisten, andere Fässer (Kettenreaktion) und dich */
+  private barrel(f: Foe): void {
+    const R = f.def.blast ?? 30,
+      h = this.hero;
+    this.explode(f.x, f.y, R, 55 * hpMul(this.roomIndex), [255, 120, 40], { burn: 4 });
+    const d = Math.hypot(h.x - f.x, h.y - f.y);
+    if (d < R + 4) this.hitHero(16 * f.mul, ((h.x - f.x) / (d || 1)) * 220, ((h.y - f.y) / (d || 1)) * 220, { burn: 2 });
+    this.hitStop = Math.max(this.hitStop, 0.05);
+  }
+
   /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
   private reward(f: Foe): void {
     const i = this.roomIndex,
       D = f.def,
       an = this.room.anomaly,
       luck = upl('luck');
+    if (D.blast) return;
     if (isCrate(f.kind)) {
       const L = CRATE_LOOT[f.kind];
       const lootK = 1 + 0.4 * this.mk('loot');
@@ -1867,8 +1886,12 @@ export class Game {
       rage = f.hp < f.max / 2,
       D = f.def;
     const adds = this.live().length - 1;
-    if (f.kind === 'titan') f.a = Math.PI / 2;
+    if (f.kind === 'titan' || f.kind === 'abyss') f.a = Math.PI / 2;
     else if (f.st !== 'charge') f.a = toHero;
+    if (f.kind === 'abyss') {
+      if (this.coreOpen > 0) this.coreOpen -= dt;
+      if (Math.random() < dt * 26) this.part(f.x + rnd(-34, 34), f.y + rnd(-6, 8), 2, 5, '~', [140, 200, 235]);
+    }
     // Bewegung: Königin kreist, Belagerer fährt quer
     if (f.kind === 'queen' && f.st !== 'charge') {
       const want = 55,
@@ -1918,7 +1941,8 @@ export class Game {
     f.st = 'windup';
     f.t = D.windup;
     const n = rage ? 2 : 1;
-    if (f.kind === 'titan') {
+    if (f.kind === 'abyss') this.abyssAttack(f, pick, rage, adds);
+    else if (f.kind === 'titan') {
       if (pick < 0.15 && adds < 3) {
         this.say('Der Koloss ruft Verstärkung!', 1.5);
         for (const s of [-1, 1]) {
@@ -1984,6 +2008,61 @@ export class Game {
     }
   }
 
+  /** Abgrund-Titan: Kettenblitz, Kernstrahl, Klauenschlag (danach liegt der Kern offen), Schattendrohnen */
+  private abyssAttack(f: Foe, pick: number, rage: boolean, adds: number): void {
+    const h = this.hero,
+      M = f.mul,
+      W = this.room.w;
+    const cyan: RGB = [110, 220, 255];
+    if (pick < 0.12 && adds < 3) {
+      this.say('Der Titan ruft Schattendrohnen!', 1.5);
+      for (const s of [-1, 1]) {
+        const k = this.spawn('sdrone', Math.max(30, Math.min(W - 30, h.x + s * 45)), Math.max(100, h.y - 20));
+        k.st = 'lurk';
+      }
+      sfx.alarm();
+    } else if (pick < 0.42) {
+      // Kettenblitz: schlägt zuerst bei dir ein, springt dann weiter
+      let x = h.x + h.mvx * 0.3,
+        y = h.y + h.mvy * 0.3,
+        ox = f.x,
+        oy = f.y;
+      for (let k = 0; k < (rage ? 5 : 3); k++) {
+        const t = 0.9 + k * 0.22;
+        this.tele.push({ kind: 'zap', x, y, tx: ox, ty: oy, t, max: t, r: 16, dmg: 18 * M, c: cyan, from: f });
+        ox = x;
+        oy = y;
+        const a = Math.random() * Math.PI * 2;
+        x = Math.max(16, Math.min(W - 16, x + Math.cos(a) * 30));
+        y = Math.max(100, Math.min(this.room.h - 16, y + Math.sin(a) * 24));
+      }
+      sfx.zap(2);
+    } else if (pick < 0.7) {
+      for (let k = 0; k < (rage ? 2 : 1); k++) {
+        const off = k ? (Math.random() < 0.5 ? -28 : 28) : 0;
+        this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + off, ty: h.y, t: 1.1 + k * 0.4, max: 1.1 + k * 0.4, r: 10, dmg: 28 * M, c: [90, 220, 255] });
+      }
+    } else {
+      // Klauenschlag: ein Band quer durch die Halle, von einer Seite zur anderen
+      const rows = rage ? [h.y, h.y + (h.y > 140 ? -34 : 34)] : [h.y],
+        left = Math.random() < 0.5;
+      for (const ry of rows)
+        for (let k = 0; k < 9; k++) {
+          const t = 1.2 + (left ? k : 8 - k) * 0.07;
+          this.tele.push({ kind: 'slam', x: 16 + (k * (W - 32)) / 8, y: ry, tx: 0, ty: 0, t, max: t, r: 15, dmg: 24 * M, c: [120, 200, 255] });
+        }
+      this.delayed.push({
+        t: 1.9,
+        fn: () => {
+          if (f.dead) return;
+          this.coreOpen = 3;
+          this.say('Der Kern liegt offen: doppelter Schaden!', 1.4);
+          this.rings.push({ x: f.x, y: f.y + 8, r: 30, t: 0.5, life: 0.5, c: cyan });
+        },
+      });
+    }
+  }
+
   private updateTele(dt: number): void {
     const h = this.hero;
     for (const w of this.tele) {
@@ -2003,8 +2082,16 @@ export class Game {
         }
       }
       if (w.t > 0) continue;
-      const fx = w.kind === 'spit' ? [120, 255, 80] : [255, 140, 60];
-      if (w.kind === 'strike') {
+      const fx = w.kind === 'spit' ? [120, 255, 80] : w.kind === 'slam' && w.c[2] > 200 ? w.c : [255, 140, 60];
+      if (w.kind === 'zap') {
+        const first = w.from && w.tx === w.from.x && w.ty === w.from.y;
+        this.bolts.push(this.makeBolt([w.tx, w.ty, first ? 70 : this.gz(w.tx, w.ty) + 4], [w.x, w.y, this.gz(w.x, w.y) + 2], w.c, 0.3));
+        this.rings.push({ x: w.x, y: w.y, r: w.r, t: 0.25, life: 0.25, c: w.c });
+        this.flashes.push({ x: w.x, y: w.y, r: 60, i: 1.4, c: [0.5, 1.1, 1.5] });
+        this.shake = Math.max(this.shake, 0.15);
+        sfx.zap(1);
+        if (Math.hypot(h.x - w.x, h.y - w.y) < w.r + 4) this.hitHero(w.dmg, (h.x - w.x) * 5, (h.y - w.y) * 5, { slow: 0.6, src: w.from });
+      } else if (w.kind === 'strike') {
         this.bolts.push({ pts: [[w.x, w.y, 160], [w.x, w.y, this.gz(w.x, w.y)]], t: 0.3, life: 0.3, c: [255, 170, 90], w: 3 });
         this.explode(w.x, w.y, w.r, w.dmg, [255, 140, 60], { stun: 0.4 });
       } else if (w.kind === 'slam' || w.kind === 'rocket' || w.kind === 'blast' || w.kind === 'spit') {
@@ -2524,7 +2611,7 @@ export class Game {
     this.hz += (h.gz - this.hz) * Math.min(1, dt * 14);
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 4);
     const bo = this.boss();
-    const up = bo ? (bo.kind === 'titan' ? 60 : 25) : 0;
+    const up = bo ? (bo.kind === 'titan' || bo.kind === 'abyss' ? 60 : 25) : 0;
     this.cam.y += (h.y - 20 - up - (this.hz * Z) / Q - this.cam.y) * Math.min(1, dt * 4);
   }
 
@@ -2673,7 +2760,8 @@ export class Game {
     for (const z of this.zones) out.push({ x: z.x, y: z.y, r: z.r * 1.5, i: 0.5 * Math.min(1, z.t), c: [z.c[0] / 250, z.c[1] / 250, z.c[2] / 250] });
     for (const f of this.foes) {
       if (f.dead) continue;
-      if (f.def.ai === 'boss') out.push({ x: f.x, y: f.y + 10, r: 90, i: 0.9 + Math.sin(this.time * 3) * 0.15, c: [1.2, 0.35, 0.25] });
+      if (f.kind === 'abyss') out.push({ x: f.x, y: f.y + 10, r: this.coreOpen > 0 ? 120 : 90, i: (this.coreOpen > 0 ? 1.6 : 0.9) + Math.sin(this.time * 3) * 0.15, c: [0.35, 0.9, 1.4] });
+      else if (f.def.ai === 'boss') out.push({ x: f.x, y: f.y + 10, r: 90, i: 0.9 + Math.sin(this.time * 3) * 0.15, c: [1.2, 0.35, 0.25] });
       else if (f.elite.length && this.visible(f)) {
         const c = AFFIXES[f.elite[0]].c;
         out.push({ x: f.x, y: f.y, r: 26, i: 0.8 + Math.sin(this.time * 5 + f.id) * 0.2, c: [c[0] / 200, c[1] / 200, c[2] / 200] });

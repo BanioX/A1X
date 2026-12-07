@@ -95,6 +95,10 @@ export class MiniMap {
         dot(f.x, f.y, 2, f.kind === 'vault' && !blink ? '#fff' : `rgb(${col[0]},${col[1]},${col[2]})`);
         continue;
       }
+      if (f.def.blast) {
+        dot(f.x, f.y, 1, '#ff7a30');
+        continue;
+      }
       if (!g.seen(f)) continue;
       if (f.def.ai === 'boss') dot(f.x, f.y, 4, '#ff3a30');
       else if (f.elite.length) {

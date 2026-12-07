@@ -69,10 +69,20 @@ const mini = new MiniMap($<HTMLCanvasElement>('mm'));
 document.querySelectorAll<HTMLElement>('[data-ic]').forEach((el) => (el.innerHTML = icon(el.dataset.ic as IconId)));
 $('dashIc').innerHTML = icon('dash');
 
+// ---------- Handy: langes Drücken, Doppeltipp und Zwei-Finger-Zoom sperren ----------
+const block = (e: Event) => {
+  if (e.cancelable) e.preventDefault();
+};
+for (const ev of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, block, { passive: false });
+}
+document.addEventListener('touchmove', (e) => e.touches.length > 1 && block(e), { passive: false });
+
 // ---------- Waffenleiste: 9 Slots in einer Linie ----------
 const wbar = $('wbar');
 const placeBoss = () => (renderer.bossTop = wbar.getBoundingClientRect().bottom);
 addEventListener('resize', placeBoss);
+new ResizeObserver(placeBoss).observe(wbar);
 const wbtn: HTMLButtonElement[] = [];
 for (let i = 0; i < 9; i++) {
   const b = document.createElement('button');

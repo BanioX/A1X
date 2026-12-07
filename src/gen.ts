@@ -162,6 +162,12 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
     const [x, y] = take();
     guards.push({ kind: 'crate', x, y });
   }
+  // Sprengfässer: explodieren beim Beschuss und treffen alles in der Nähe, auch dich
+  if (idx >= 1)
+    for (let k = Math.round(ri(2, 4) * areaK); k > 0; k--) {
+      const [x, y] = take();
+      if (Math.hypot(x - start.x, y - start.y) > 40) guards.push({ kind: 'tnt', x, y });
+    }
   const dk = 0.85 + R() * 0.3;
   return {
     id: `r${idx}`,
@@ -187,11 +193,11 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
   };
 }
 
-/** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, dann von vorn (stärker) */
-export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege'];
+/** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, Abgrund-Titan, dann von vorn (stärker) */
+export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege', 'abyss'];
 export const bossKind = (idx: number): FoeKind => BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!;
 
-/** Boss-Arena. Koloss: Schacht in der Mitte, er steigt daraus empor. Andere: offene Halle mit Podesten und Schächten am Rand. */
+/** Boss-Arena. Koloss und Abgrund-Titan: Abgrund oben, sie steigen daraus empor. Andere: offene Halle mit Podesten und Schächten am Rand. */
 function bossRoom(idx: number): RoomDef {
   const kind = bossKind(idx);
   const cols = 26,
@@ -203,6 +209,7 @@ function bossRoom(idx: number): RoomDef {
       if (r === 0) row += c === 12 ? '5' : '#';
       else if (r === rows - 1 || c === 0 || c === cols - 1) row += '#';
       else if (kind === 'titan') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 13 ? '5' : '~';
+      else if (kind === 'abyss') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 12 ? '5' : '~';
       else {
         const pod = (c >= 4 && c <= 6 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16))) || (c >= 19 && c <= 21 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16)));
         const pit = (c === 1 || c === cols - 2) && r >= 8 && r <= 13;
@@ -212,14 +219,23 @@ function bossRoom(idx: number): RoomDef {
     map.push(row);
   }
   const n = Math.round((idx + 1) / 5);
-  const names: Record<string, string> = { titan: 'Koloss', queen: 'Spinnenkönigin', siege: 'Belagerer' };
+  const names: Record<string, string> = { titan: 'Koloss', queen: 'Spinnenkönigin', siege: 'Belagerer', abyss: 'Abgrund-Titan' };
   const tasks: Record<string, string> = {
     titan: 'Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.',
     queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
     siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
+    abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
   };
   const props: RoomDef['props'] =
-    kind === 'titan'
+    kind === 'abyss'
+      ? [
+          { m: 'column', x: 20, y: 150, r: 5 },
+          { m: 'column', x: 188, y: 150, r: 5 },
+          { m: 'scrap', x: 56, y: 160, a: 2, r: 5 },
+          { m: 'scrap', x: 150, y: 120, a: 4, r: 5 },
+          { m: 'generator', x: 104, y: 166, r: 6, light: true },
+        ]
+      : kind === 'titan'
       ? [
           { m: 'generator', x: 28, y: 116, r: 6, light: true },
           { m: 'generator', x: 180, y: 116, r: 6, light: true },
@@ -251,7 +267,7 @@ function bossRoom(idx: number): RoomDef {
     hmap: map,
     props,
     guards: [
-      { kind, x: 104, y: kind === 'titan' ? 50 : 56 },
+      { kind, x: 104, y: kind === 'titan' ? 50 : kind === 'abyss' ? 44 : 56 },
       { kind: 'crate', x: 14, y: 160 },
       { kind: 'crate', x: 194, y: 160 },
     ],

@@ -1,4 +1,4 @@
-// Touch zuerst: Joystick erscheint dort, wo der linke Daumen aufsetzt. Feuerknopf rechts: halten = feuern
+// Touch zuerst: Joystick fest unten links (oder auf Wunsch dort, wo der Daumen aufsetzt). Feuerknopf rechts: halten = feuern
 // (automatisch zielen), halten und ziehen = in diese Richtung zielen. Am Rechner: WASD, Maus zielt und feuert.
 import type { InputState } from './game';
 
@@ -21,6 +21,8 @@ export class Input {
   private mouseDown = false;
   /** Gamepad: vorige Tasten für Flanken */
   private padPrev: boolean[] = [];
+  /** Joystick fest unten links statt unter dem Daumen */
+  private fixed = true;
 
   constructor(
     zone: HTMLElement,
@@ -30,27 +32,45 @@ export class Input {
     b: { fire: HTMLElement; shield: HTMLElement; dash: HTMLElement },
   ) {
     const R = 56;
+    this.zone = zone;
     zone.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || this.jid !== -1) return;
+      if (e.pointerType === 'mouse') return;
+      // Jede neue Berührung übernimmt: geht ein Loslassen verloren (iOS-Randgeste), bleibt der Joystick nie hängen
       this.jid = e.pointerId;
-      zone.setPointerCapture(e.pointerId);
-      this.ox = e.clientX;
-      this.oy = e.clientY;
-      base.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      try {
+        zone.setPointerCapture(e.pointerId);
+      } catch {
+        /* Zeiger schon weg */
+      }
       base.classList.add('on');
-      this.move(0, 0, R);
+      if (this.fixed) {
+        // fester Joystick: Richtung immer von seiner Mitte aus
+        const r = base.getBoundingClientRect();
+        this.ox = r.left + r.width / 2;
+        this.oy = r.top + r.height / 2;
+        this.move(e.clientX - this.ox, e.clientY - this.oy, R);
+      } else {
+        // unter dem Daumen, aber nie über den Rand hinaus
+        this.ox = Math.min(Math.max(e.clientX, 70), innerWidth - 70);
+        this.oy = Math.min(Math.max(e.clientY, 70), innerHeight - 70);
+        base.style.transform = `translate(${this.ox}px, ${this.oy}px)`;
+        this.move(e.clientX - this.ox, e.clientY - this.oy, R);
+      }
     });
     zone.addEventListener('pointermove', (e) => {
       if (e.pointerId === this.jid) this.move(e.clientX - this.ox, e.clientY - this.oy, R);
     });
     const end = (e: PointerEvent) => {
       if (e.pointerId !== this.jid) return;
-      this.jid = -1;
-      this.jx = this.jy = 0;
-      base.classList.remove('on');
+      this.stick0();
     };
     zone.addEventListener('pointerup', end);
     zone.addEventListener('pointercancel', end);
+    zone.addEventListener('lostpointercapture', end);
+    // App im Hintergrund: alles loslassen
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') this.reset();
+    });
 
     // Feuerknopf
     const F = b.fire;
@@ -138,6 +158,25 @@ export class Input {
     });
   }
 
+  private zone: HTMLElement | null = null;
+
+  /** Joystick loslassen: Knopf zurück in die Mitte */
+  private stick0(): void {
+    this.jid = -1;
+    this.jx = this.jy = 0;
+    this.knob.style.transform = '';
+    this.base.classList.remove('on');
+  }
+
+  /** fest unten links (true) oder unter dem Daumen (false) */
+  setFixed(v: boolean): void {
+    this.fixed = v;
+    this.base.classList.toggle('fix', v);
+    if (v) this.base.style.transform = '';
+    this.zone?.parentElement?.classList.toggle('joyfix', v);
+    this.stick0();
+  }
+
   private move(dx: number, dy: number, R: number): void {
     const d = Math.hypot(dx, dy);
     const k = d > R ? R / d : 1;
@@ -203,10 +242,8 @@ export class Input {
   }
 
   reset(): void {
-    this.jid = -1;
-    this.jx = this.jy = 0;
+    this.stick0();
     this.fireId = -1;
     this.mouseDown = false;
-    this.base.classList.remove('on');
   }
 }

@@ -55,6 +55,13 @@ try {
 } catch {
   /* ohne Speicher */
 }
+// Joystick: fest unten links (Standard) oder unter dem Daumen
+let joyFixed = true;
+try {
+  if (localStorage.getItem('a1x-joy') === 'free') joyFixed = false;
+} catch {
+  /* ohne Speicher */
+}
 /** Auf dem Server liegt eine neuere Version */
 let updateReady = false;
 
@@ -90,6 +97,7 @@ const renderer = new PixelRenderer(cv, 2);
 renderer.fit();
 new ResizeObserver(() => renderer.fit()).observe(cv);
 const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash') });
+input.setFixed(joyFixed);
 const mini = new MiniMap($<HTMLCanvasElement>('mm'));
 
 document.querySelectorAll<HTMLElement>('[data-ic]').forEach((el) => (el.innerHTML = icon(el.dataset.ic as IconId)));
@@ -365,7 +373,8 @@ function runTab(): string {
   h += card(
     'Anzeige',
     `<div class="chips">${[60, 30].map((v) => `<button data-fps="${v}" class="${fpsCap === v ? 'on' : ''}">${v} FPS</button>`).join('')}</div>
-    <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>`,
+    <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>
+    <div class="chips"><button data-joy="fix" class="${joyFixed ? 'on' : ''}">Joystick fest</button><button data-joy="free" class="${joyFixed ? '' : 'on'}">Joystick unter dem Daumen</button></div>`,
   );
   if (updateReady)
     h =
@@ -377,7 +386,7 @@ function runTab(): string {
   );
   h += card(
     'Steuerung',
-    `<p>Handy: links ziehen = fahren. Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
+    `<p>Handy: Joystick unten links = fahren (im Hangar unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
     <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
     <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#4696ff">blau</b> Munition, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
@@ -533,6 +542,14 @@ hBody.addEventListener('click', (e) => {
     fpsCap = Number(d.fps);
     try {
       localStorage.setItem('a1x-fps', String(fpsCap));
+    } catch {
+      /* egal */
+    }
+  } else if (d.joy) {
+    joyFixed = d.joy === 'fix';
+    input.setFixed(joyFixed);
+    try {
+      localStorage.setItem('a1x-joy', joyFixed ? 'fix' : 'free');
     } catch {
       /* egal */
     }

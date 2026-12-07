@@ -392,6 +392,22 @@ button {
 #joy.on {
   opacity: 1;
 }
+/* fester Joystick unten links: immer sichtbar, Fläche zum Greifen rundherum */
+#joy.fix {
+  left: calc(var(--safe-l) + 30px);
+  top: auto;
+  bottom: calc(var(--safe-b) + 36px);
+  opacity: 0.55;
+  transform: none;
+}
+#joy.fix.on {
+  opacity: 1;
+}
+#game.joyfix #joyzone {
+  top: auto;
+  height: max(230px, 42%);
+  width: min(55%, 330px);
+}
 #knob {
   position: absolute;
   left: 36px;
@@ -1116,6 +1132,11 @@ button.small {
   }
   #boosts {
     top: calc(var(--safe-t) + 136px);
+  }
+  /* Hinweise unter der Waffenleiste, nicht darüber */
+  #msg {
+    top: calc(var(--safe-t) + 142px);
+    width: min(52vw, 440px);
   }
 }
 

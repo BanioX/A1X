@@ -30,6 +30,7 @@ import {
   skillUp,
   spFree,
   statOf,
+  store,
   upgrade,
   upl,
   wipe,
@@ -46,6 +47,16 @@ import { initAudio, sfx } from './sfx';
 import { initPlatform } from './platform';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+// Bildrate: 60 oder 30 (Akku sparen), je Gerät gespeichert
+let fpsCap = 60;
+try {
+  if (localStorage.getItem('a1x-fps') === '30') fpsCap = 30;
+} catch {
+  /* ohne Speicher */
+}
+/** Auf dem Server liegt eine neuere Version */
+let updateReady = false;
 
 // Fehler sichtbar machen: auf dem Handy gibt es keine Konsole
 // Antippen schliesst die Meldung; jede Meldung erscheint nur einmal.
@@ -352,6 +363,14 @@ function runTab(): string {
     `<p class="dim">Heute für alle dieselben Räume. Start in Raum 1.</p><div class="row"><span>Heute bester Raum <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
   );
   h += card(
+    'Anzeige',
+    `<div class="chips">${[60, 30].map((v) => `<button data-fps="${v}" class="${fpsCap === v ? 'on' : ''}">${v} FPS</button>`).join('')}</div>
+    <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>`,
+  );
+  if (updateReady)
+    h =
+      card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
+  h += card(
     'Test',
     `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
@@ -509,6 +528,17 @@ hBody.addEventListener('click', (e) => {
   else if (d.paint) {
     ok = setPaint(d.paint);
     if (ok) applyPaint(d.paint);
+  } else if (d.fps) {
+    fpsCap = Number(d.fps);
+    try {
+      localStorage.setItem('a1x-fps', String(fpsCap));
+    } catch {
+      /* egal */
+    }
+  } else if (d.reload) {
+    store();
+    location.reload();
+    return;
   } else if (d.admin === 'fill') adminFill();
   else if (d.save === 'export') {
     const code = exportSave();
@@ -553,10 +583,10 @@ let frames = 0,
   perfSent = false,
   playT = 0;
 
-// Langsames Gerät: Auflösung des Pixel-Puffers stufenweise senken (2 → 1,75 → 1,5 → 1,25)
+// Langsames Gerät (unter 75 % der Ziel-Bildrate): Auflösung stufenweise senken (2 → 1,75 → 1,5 → 1,25)
 function adapt(fps: number): void {
   if (!hangar.hidden) return;
-  slow = fps < 45 ? slow + 1 : 0;
+  slow = fps < fpsCap * 0.75 ? slow + 1 : 0;
   if (slow >= 2 && renderer.scale > 1.3) {
     renderer.setScale(renderer.scale - 0.25);
     slow = 0;
@@ -577,6 +607,10 @@ function reportPerf(fps: number): void {
 
 let last = performance.now();
 function loop(now: number): void {
+  requestAnimationFrame(loop);
+  // 30 FPS: jedes zweite Bild auslassen; hinter dem Hangar reichen 15 Bilder
+  const minGap = !hangar.hidden ? 1000 / 15 : fpsCap === 30 ? 1000 / 30 : 0;
+  if (minGap && now - last < minGap - 4) return;
   const real = (now - last) / 1000;
   const dt = Math.min(0.05, real);
   last = now;
@@ -598,7 +632,6 @@ function loop(now: number): void {
     frames = 0;
     fpsT = 0;
   }
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
@@ -618,6 +651,27 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     /* nicht erlaubt */
   }
 }
+
+// ---------- Neue Version: im Hangar von selbst laden ----------
+// Vergleicht den Namen des Haupt-Skripts mit dem der Startseite auf dem Server.
+const myJs = document.querySelector<HTMLScriptElement>('script[type="module"][src*="assets/"]')?.src.split('/').pop();
+async function checkUpdate(): Promise<void> {
+  if (!myJs || updateReady || document.visibilityState !== 'visible') return;
+  try {
+    const html = await (await fetch('./', { cache: 'no-store' })).text();
+    const js = /assets\/(index-[\w-]+\.js)/.exec(html)?.[1];
+    if (!js || js === myJs) return;
+    updateReady = true;
+    if (!hangar.hidden) {
+      store();
+      location.reload();
+    }
+  } catch {
+    /* offline: später wieder */
+  }
+}
+document.addEventListener('visibilitychange', () => void checkUpdate());
+setInterval(() => void checkUpdate(), 120000);
 
 // Testen im Browser: window.a1x
 (window as unknown as { a1x: unknown }).a1x = { game, save };

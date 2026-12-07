@@ -1,6 +1,6 @@
 // Offline-Cache: Seite zuerst aus dem Netz, alles andere zuerst aus dem Cache.
 // Bei jeder neuen Version die Nummer erhöhen.
-const CACHE = 'a1x-v6';
+const CACHE = 'a1x-v7';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -15,7 +15,8 @@ self.addEventListener('message', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  // Nicht-GET und ausdrücklich frische Anfragen (Update-Prüfung) gehen direkt ans Netz
+  if (req.method !== 'GET' || req.cache === 'no-store') return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

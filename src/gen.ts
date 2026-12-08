@@ -281,7 +281,7 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
         ? 'Scharfschütze: die rote Linie zeigt, wohin er zielt.'
         : nPit && R() < 0.5
           ? 'Ausweichen in einen Gegner stösst ihn weg. Am Schacht fällt er hinein: weg und Bonus-Credits.'
-          : pick(['Zerstöre alle Einheiten. Dann öffnet sich die Schleuse.', 'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.']),
+          : pick(['Zerstöre alle Einheiten. Dann öffnet sich die Schleuse.', 'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.', 'Parade: Schild kurz vor dem Treffer einschalten. Die Kugel fliegt zurück.']),
     theme: TH.id,
     ...(mini ? { mini } : {}),
     w: 0,

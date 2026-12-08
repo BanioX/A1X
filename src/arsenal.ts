@@ -278,6 +278,9 @@ export const ULT = { rate: 2, dmg: 1.5, taken: 0.6, speed: 1.2 };
 export const OVER = { t: 6, dmg: 2, rate: 1.4 };
 /** Schild: Abklingzeit nach dem Schild (Sekunden), je Skillpunkt kürzer, nie unter min */
 export const SHIELD = { cd: 12, skill: 0.6, min: 4 };
+/** Parade: Schild höchstens win Sekunden vor dem Treffer einschalten. Geschosse fliegen verstärkt zurück (dmg-fach, mindestens minDmg mal Kraft),
+ *  Nahkämpfer nehmen melee-fach Schaden und taumeln. Die erste Parade je Schild: kurze Zeitlupe (slow s mit Tempo slowK) und refund der Ladezeit zurück. */
+export const PARRY = { win: 0.3, dmg: 2.5, minDmg: 8, spd: 1.5, slow: 0.4, slowK: 0.3, refund: 0.5, melee: 3, stun: 0.8 };
 /** Rammstoss: Ausweichen in einen Gegner (kein Boss) stösst ihn weg und lässt ihn taumeln. Fällt er in einen Schacht, gibt es Bonus-Credits (Anteil seiner Credits). */
 export const SHOVE = { r: 12, v: 340, t: 0.6, heavy: 0.55, fallCr: 0.6 };
 /** Grund-Feuertempo aller Waffen */

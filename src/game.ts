@@ -1,6 +1,6 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
+import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, POOL, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
@@ -510,7 +510,7 @@ export class Game {
   room!: RoomDef;
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
-  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
   slots: WeaponId[] = slotsOf('android');
   /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
   cur = 0;
@@ -600,6 +600,9 @@ export class Game {
   spikes: Spike[] = [];
   /** kurzes Anhalten bei grossen Treffern */
   hitStop = 0;
+  /** Zeitlupe nach einer Parade (echte Sekunden) */
+  slowT = 0;
+  private parried = false;
   /** Abgrund-Titan: Sekunden, in denen sein Kern offen liegt (doppelter Schaden) */
   coreOpen = 0;
   private crAcc = 0;
@@ -702,6 +705,8 @@ export class Game {
     h.hp = h.max;
     h.shield = 0;
     h.shieldCD = 0;
+    h.parry = 0;
+    this.slowT = 0;
     h.over = h.turbo = h.slow = h.burn = h.stun = h.stunImm = h.jam = h.web = 0;
     this.press = this.ht('pressure') ? HEAT_K.press : 0;
     this.best0 = save.best;
@@ -1567,11 +1572,32 @@ export class Game {
     } else this.pickup(p);
   }
 
+  /** Parade gelungen: Funken, beim ersten Mal je Schild Zeitlupe und schnellere Ladezeit */
+  private parryFx(x: number, y: number): void {
+    const h = this.hero;
+    for (let k = 0; k < 8; k++) this.part(x, y, 10, 70, '*', [255, 236, 150]);
+    this.rings.push({ x, y, r: 16, t: 0.25, life: 0.25, c: [255, 236, 150] });
+    if (this.parried) return;
+    this.parried = true;
+    this.slowT = PARRY.slow;
+    h.shieldCD = h.shield + (h.shieldCD - h.shield) * (1 - PARRY.refund);
+    this.texts.push({ x: h.x, y: h.y, z: 34, s: 'PARADE', t: 1.2, c: [255, 236, 150], big: true });
+    this.shake = Math.max(this.shake, 0.25);
+    save.stats.parries++;
+    sfx.chime();
+  }
+
   hitHero(dmg: number, kx: number, ky: number, o: { slow?: number; burn?: number; stun?: number; jam?: number; src?: Foe } = {}): void {
     const h = this.hero;
     if (this.phase !== 'play') return;
     if (h.shield > 0) {
-      this.texts.push({ x: h.x, y: h.y, z: 28, s: 'SCHILD', t: 0.5, c: [120, 220, 255] });
+      const f = o.src;
+      if (h.parry > 0 && f && !f.dead) {
+        // Parade gegen Nahkampf: Angreifer taumelt zurück
+        const d = Math.hypot(f.x - h.x, f.y - h.y) || 1;
+        this.hitFoe(f, Math.max(dmg * PARRY.melee, PARRY.minDmg * this.pw()), ((f.x - h.x) / d) * 260, ((f.y - h.y) / d) * 260, { stun: f.def.ai === 'boss' ? 0 : PARRY.stun });
+        this.parryFx(f.x, f.y);
+      } else this.texts.push({ x: h.x, y: h.y, z: 28, s: 'SCHILD', t: 0.5, c: [120, 220, 255] });
       return;
     }
     if (h.inv > 0 || this.pool) return;
@@ -5134,6 +5160,23 @@ export class Game {
         }
         // Schild schluckt Geschosse; Klingen zerschneiden sie
         if (h.shield > 0 && Math.hypot(h.x - p.x, h.y - p.y) < 14) {
+          if (h.parry > 0 && !p.ghost && p.dmg > 0) {
+            // Parade: Geschoss fliegt verstärkt zum nächsten Gegner zurück
+            const tg = this.nearFoe(h.x, h.y, 220),
+              sp = Math.hypot(p.vx, p.vy) * PARRY.spd,
+              a = tg ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(-p.vy, -p.vx);
+            p.foe = false;
+            p.vx = Math.cos(a) * sp;
+            p.vy = Math.sin(a) * sp;
+            p.dmg = Math.max(p.dmg * PARRY.dmg, PARRY.minDmg * this.pw());
+            p.kind = 'bolt';
+            p.c = [255, 236, 150];
+            p.t = 1.2;
+            p.hit = [];
+            p.home = 0;
+            this.parryFx(p.x, p.y);
+            continue;
+          }
           p.t = 0;
           for (let k = 0; k < 4; k++) this.part(p.x, p.y, p.z - this.hz, 30, '*', [120, 220, 255]);
           continue;
@@ -5649,6 +5692,10 @@ export class Game {
       this.hitStop -= dt;
       dt *= 0.08;
     }
+    if (this.slowT > 0) {
+      this.slowT -= dt;
+      dt *= PARRY.slowK;
+    }
     this.time += dt;
     this.msg.t -= dt;
     const h = this.hero;
@@ -5675,6 +5722,7 @@ export class Game {
       h.turbo = Math.max(0, h.turbo - dt);
       h.shield = Math.max(0, h.shield - dt);
       h.shieldCD = Math.max(0, h.shieldCD - dt);
+      h.parry = Math.max(0, h.parry - dt);
       if (h.burn > 0) {
         h.burn -= dt;
         if (h.shield <= 0 && !this.pool && !this.mech.acidProof) {
@@ -5719,6 +5767,8 @@ export class Game {
       } else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
         this.usedShield = true;
         h.shield = this.shieldDur();
+        h.parry = PARRY.win;
+        this.parried = false;
         h.shieldCD = h.shield + Math.max(SHIELD.min, SHIELD.cd - SHIELD.skill * save.skills.shield) * this.shieldK();
         // Schildnova: Druckwelle beim Einschalten
         const nv = upl('nova');

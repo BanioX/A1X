@@ -48,9 +48,6 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Themenwelt** | Aussehen und Licht eines Abschnitts, z. B. Reaktor oder Brutnest | `themes.ts` |
 | **Relikt** | Dauerhafte Stufe aus einer Themenwelt, fällt vom Boss | `relicLvl` |
 | **Pause**, **Runde beenden** | Spiel anhalten; zurück in den Hangar, Beute bleibt | `pause`, `endRun` |
-| **Pfütze** | Spezial des Flüssigmetall-Mechs: unverwundbar, Schaden im Radius, heilt | `melt`, `updatePool` |
-| **Eisendornen** | Ende der Pfütze: Dornen schiessen hoch, betäuben und treffen hart | `ironSpikes` |
-| **Silberstab**, **Silberbolzen**, **Zugkette** | Eigene Waffen von Silver | `staff`, `sbolt`, `chain` |
 | **Unikat** | Mech, den es nur einmal gibt (Admin) | `admin: true` |
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |
@@ -85,10 +82,13 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Baupläne** | Währung nur aus Siegen (Boss, Duell, Leitkern). Damit baust du Mechs und Chips | `save.bp`, `BP`, `bpWin` |
 | **Kalibrierung** | Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind: Feinzielung, Panzerguss, Beutescanner, Kühlzyklus, mit abnehmendem Ertrag | `CAL`, `calVal`, `save.cal` |
 | **Chip** | Regel für einen ganzen Lauf, vorher im Einsatz-Reiter gewählt: Vorteil mit Haken. Nicht verwechseln mit **Kern** (Beute) | `chips.ts`, `save.chips`, `save.chip`, `game.ck` |
-| **Silver** | Flüssigmetall-Mech, nur Admin. Hiess früher Quecksilber. Zaubert mit Kugeln und Mana | `MECHS.liquid`, `game.silver()` |
+| **Silver** | Der Zauberer, ein Mensch, nur Admin. Hiess früher Quecksilber (Flüssigmetall-Mech). Keine Waffen, keine Munition, zaubert nur mit Kugeln und Mana | `MECHS.liquid` (`caster`), `game.silver()` |
 | **Zauberkugel**, **Wirkweise** | Acht Kugeln von Silver, je drei Wirkweisen: Gegner, Selbst, Fläche | `orbs.ts`, `ORBS`, `save.orbs`, `CastMode` |
 | **Mana** | Silvers Vorrat statt Munition, lädt nach | `MANA`, `game.mana` |
-| **Ringmenü** | Auswahl von Kugel, Wirkweise und Waffe für Silver, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |
+| **Ringmenü** | Auswahl von Kugel und Wirkweise (Gegner, Fläche) für Silvers Feuerknopf, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |
+| **Zauberbuch**, **Selbst-Knopf** | Tafel über Schild und Ausweichen: ein Knopf je gefundene Kugel wirkt ihren Selbst-Zauber | `src/selfbar.ts`, `game.castSelf()`, `selfLeft()` |
+| **Manakern**, **Kugelsegen** | Silvers Gegenstück zu Waffenkern und Waffensegen: mehr Höchstmana in diesem Lauf, Mana voll | `MANA.core`, `MANA.bless`, `wareName`, `blessOf` |
+| **Bannkreis** | Silvers Schild: warmer Runenkreis am Boden, gleiche Werte wie der Schild | `render2.ts` (`WARM_RIM`) |
 | **Opus** | Silvers Verwandlung mit allen acht Kugeln: Zaubern ohne Kosten im schnellen Takt, füllt das Werk. Hiess zuerst Sphärensturm | `OPUS`, `game.opus()` |
 | **Werk**, **Grosses Werk** | Leiste im Opus (Nigredo, Albedo, Rubedo). Voll treffen alle acht Kugeln rundum, schwache Gegner werden zu Silber | `game.werk`, `magnum()`, `stats.transmute` |
 | **Kugel-Zeichen** | Sinnbild einer Zauberkugel (Flamme, Fels, Kreuz, Blitz, Eiswürfel, Tropfen, Stern, Sanduhr), im Ring, in der Anzeige und im Spiel | `src/orbart.ts`, `orbSprite()` |

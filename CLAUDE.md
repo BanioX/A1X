@@ -17,7 +17,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen und Preis in Bauplänen, Baupläne je Sieg (`BP`), Mech-Stufen, Preise, Skills, Kalibrierung (`CAL`), Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen und Preis in Bauplänen, Baupläne je Sieg (`BP`), Mech-Stufen, Preise, Skills, Kalibrierung (`CAL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, Baupläne, EXP, Kalibrierung, Mechs, Stufen, Werkstatt, Chips, Erfolge, Sammlung, Freischaltungen, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
@@ -33,9 +33,10 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/rivals.ts` | Rivalen-Duelle: Angriffe je Waffe (`RIVAL_ATK`), Werte (`RIVAL`), Arsenal und Wahl des Rivalen |
 | `src/chips.ts` | Chips: Regeln für einen Lauf, Vorteil mit Haken, Preis in Bauplänen |
 | `src/orbs.ts` | Silver: 8 Zauberkugeln mit je 3 Wirkweisen und Stufen-Wendungen, Mana, Werte je Stufe (`SPELL`), Reaktionen (`REACTS`, `RV`), Opus mit Grossem Werk (`OPUS`), Fundreihenfolge |
+| `src/selfbar.ts` | Silver: Zauberbuch (Selbst-Knöpfe über Schild und Ausweichen) und Wirkstufe neben dem Ring-Knopf |
 | `src/orbart.ts` | Zeichen der Zauberkugeln: eigene SVG-Zeichnungen je Kugel, CSS für `<i data-o>`, vorgerenderte Sprites fürs Spiel |
 | `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text) |
-| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
+| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, Zauber von Silver, KI, Bosse, Beute, Module |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
 | `src/minimap.ts` | Minimap mit Kisten, Gegnern, Pfad zum Ausgang |

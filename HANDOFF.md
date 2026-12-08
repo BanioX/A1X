@@ -107,7 +107,7 @@ Ein Lauf bis Raum 10 bringt etwa 3 000 Credits (Stand vor dieser Änderung gemes
 | Falke | Nadelwerfer (Nadeln zünden nach 0,8 s) | Windhose (saugt an) | Bombenteppich (Linie bis zum Ziel) |
 | Weber | Fangnetz (fesselt) | Brutkapseln (Spinnlinge platzen) | Giftstachel (durchschlägt, vergiftet) |
 | Brecher | Rammhammer (wirft zurück) | Kettenanker (reisst heran) | Glutkugel (rollt durch alles) |
-| Silver | Silberstab (Hieb im Halbkreis) | Silberbolzen (Chrombolzen durchschlagen) | Zugkette (hakt ein, reisst heran) |
+| Silver | keine Waffen, nur die acht Zauberkugeln (siehe 12) | | |
 
 Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
@@ -201,7 +201,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 | Währung | Quelle | Wofür |
 |---|---|---|
-| **Credits** | Gegner, Kisten, Bosse, Erfolge | Waffen 4–9, Waffenstufen, Munition, Mech-Stufen, Werkstatt, Pfütze |
+| **Credits** | Gegner, Kisten, Bosse, Erfolge | Waffen 4–9, Waffenstufen, Munition, Mech-Stufen, Werkstatt |
 | **Baupläne** | nur Siege: Boss (erstes Mal), Duell, Leitkern | Mechs (3 bis 5), Chips (2 bis 4) |
 | **EXP / Skillpunkte** | Gegner, Kisten, erster Sieg je Boss und Wächter | Pilot-Skills, Begleiter, danach ohne Ende die Kalibrierung |
 | **Fragmente** | Elite, Bosse, Tresore, Erfolge | Augmente auf Stufe 10 |
@@ -245,28 +245,23 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
-## 12. Flüssigmetall-Mech „Silver“ (nur Admin)
+## 12. Silver, der Zauberer (nur Admin)
 
-Hiess früher „Quecksilber“. Der Name ist ein Easter Egg für das Lieblingsspiel des Entwicklers (siehe `docs/OFFENE-FRAGEN.md` F33), nur das Wort und die Mechanik der Zauberkugeln sind übernommen.
+Hiess früher „Quecksilber“ und war ein Flüssigmetall-Mech. Seit Dezember 2026 ist Silver ein Mensch: ein alter Zauberer mit langem silberweissem Haar und Bart, dunkelviolettem Gewand, Schulterumhang und Goldgürtel, ohne Stab. Kein Mech, kein Flüssigmetall, kein Chrom. Der Name ist ein Easter Egg für das Lieblingsspiel des Entwicklers (siehe `docs/OFFENE-FRAGEN.md` F33), nur das Wort und die Mechanik der Zauberkugeln sind übernommen. Vom Vorbild-Cover nur der allgemeine Typ, nichts Bestimmtes daraus. Modell: `silver()` in `src/heroes.ts`, eigene Materialien (Haut, Haar, Bart, Gewand, Borte, Gürtel, Rune) in `src/models.ts`. Im Opus hebt er die Hände, die Rune am Saum leuchtet.
 
-- **Zauberkugeln** (`src/orbs.ts`): Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit (je 3 Stufen) und Licht (1 Stufe). Jede wirkt auf einen Gegner, auf dich selbst oder auf die Fläche rundum. Mana statt Munition, als einziger Mech: lädt nach, steigt je Abschuss, Munitionsfunde geben Mana.
-- **Ringmenü** statt Waffenleiste: runder Knopf oben links (Rechner: V oder rechte Maustaste). Aussen die acht Kugeln, innen die Waffen, darunter die drei Wirkweisen mit Manakosten. Solange es offen ist, läuft die Zeit fast nicht.
+- **Keine Waffen, keine Munition:** Silver kämpft nur mit den acht Kugeln und Mana (`MECHS.liquid.caster`). Alte Spielstände bekommen die Credits für Silberstab, Silberbolzen, Zugkette und Pfütze zurück (`migrate()`, `orbV` 3). Waffenfunde, Waffenkerne und Waffensegen werden bei ihm zu Mana: Manakristalle, Manakern (+10 Höchstmana in diesem Lauf, höchstens +60), Kugelsegen (`wareName`, `blessOf`).
+- **Zauberkugeln** (`src/orbs.ts`): Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit (je 3 Stufen) und Licht (1 Stufe). Jede wirkt auf einen Gegner, auf dich selbst oder auf die Fläche rundum. Mana lädt nach und steigt je Abschuss, Munitionsfunde geben Mana.
+- **Ringmenü:** runder Knopf oben links (Rechner: V oder rechte Maustaste). Aussen die acht Kugeln, darunter Gegner und Fläche für den Feuerknopf, Selbst als Infokarte. Solange es offen ist, läuft die Zeit fast nicht.
+- **Zauberbuch** (`src/selfbar.ts`): Die Selbst-Zauber liegen auf eigenen Knöpfen in einer Tafel über Schild und Ausweichen (quer links daneben), einer je gefundene Kugel, zwei Reihen zu vier. Jeder Knopf zeigt Kosten, Restzeit als Bogen und wird grau bei zu wenig Mana. Eine Platte hinter Schild und Ausweichen macht daraus eine Abwehr-Gruppe. Am Rechner 1 bis 8. Ein Druck während der Wartezeit wird kurz gemerkt. Reinigung und Heilen mit Reinigung gehen auch betäubt.
+- **Wirkstufe:** sitzt neben dem Ring-Knopf, wo die anderen Mechs ihre Waffen haben: 1, 2, 3 mit den Manakosten je Stufe, nicht gefundene Stufen mit Schloss. Auch im Ringmenü (Zeile „Wirkstufe“) und am Rechner mit X. Jede gefundene Stufe bleibt wählbar, weil die Manakosten mit der Stufe steigen (+25 % je Stufe). Gespeichert je Kugel in `save.orbSel` (fehlt = höchste Stufe). Selbst-Zauber merken sich die Stufe, auf der sie gewirkt wurden (`magic.lv`), Flächen und Markierungen auch; Reaktionen wachsen mit den Stufen beider Treffer. Im Opus wirkt immer die volle Stufe.
+- **Bannkreis** statt Schild: gleiche Werte wie der Schild, aber als warmer Runenkreis am Boden; nur die Kante der Figur leuchtet warm, das Gesicht bleibt lesbar. Die Leuchtkante von oben ist bei Silver immer warm statt in der Lackfarbe.
 - **Kugeln finden:** Feuer am Anfang. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht zuletzt.
 - **Stufen:** Stufe 2 und 3 bringen je Wirkweise eine neue Wendung, zum Beispiel zerplatzt der Feuerball auf Stufe 3 in drei kleine, die Zeitlupe dreht feindliche Schüsse um, die Zeitfalle hat eine Zeitschuld. Texte in `ORBS[...].up`, Werte in `SPELL`.
-- **Zeichen und Farben** (`src/orbart.ts`): Jede Kugel hat ein eigenes Zeichen, Farben nach dem Farbblatt des Nutzers: Feuer (Flamme, orange), Eis (Eiswürfel, silberweiss), Heilung (Kreuz mit Funken, rot), Blitz (blau), Erde (Felsbrocken, braun), Säure (Tropfen, grün), Zeit (Sanduhr, kupfer mit rotem Sand), Licht (Strahlenstern, weiss). Die Zeichen sind selbst gezeichnet, nichts aus dem Vorbild übernommen. Sie stehen im Ringmenü, auf dem Ring- und Feuerknopf, in den Listen, kreisen im Spiel um Silver, markieren getroffene Gegner und liegen im Opus-Bodenkreis.
-- **Wirkstufe:** Jede gefundene Stufe bleibt wählbar, weil die Manakosten mit der Stufe steigen (+25 % je Stufe). Wahl im Ringmenü (Zeile „Wirkstufe“), mit dem Stufen-Knopf unter dem Ring oder Taste X. Gespeichert je Kugel in `save.orbSel` (fehlt = höchste Stufe, so gilt eine neu gefundene Stufe gleich). Selbst-Zauber merken sich die Stufe, auf der sie gewirkt wurden (`magic.lv`), Flächen und Markierungen auch; Reaktionen wachsen mit den Stufen beider Treffer. Im Opus wirkt immer die volle Stufe, es kostet ja nichts.
+- **Zeichen und Farben** (`src/orbart.ts`): Jede Kugel hat ein eigenes Zeichen, Farben nach dem Farbblatt des Nutzers: Feuer (Flamme, orange), Eis (Eiswürfel, silberweiss), Heilung (Kreuz mit Funken, rot), Blitz (blau), Erde (Felsbrocken mit Lavakrone, braun), Säure (Tropfen, grün), Zeit (Sanduhr, kupfer mit rotem Sand), Licht (Strahlenstern, weiss). Die Zeichen sind selbst gezeichnet, nichts aus dem Vorbild übernommen. Offen: Heilungs-Zeichen (F36).
 - **Reaktionen** (`REACTS`, `RV`): Ein Zauber markiert sein Ziel 4 s mit seiner Kugel (Punkt über dem Gegner). Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion: Dampfstoss, Entzündung, Magma, Plasma, Zersplittern, Leiter, Magnetsog, Permafrost, Erosion. Zeit (Echo), Heilung (Lebensfunke) und Licht (Läuterung) reagieren mit jeder Kugel. Zählt in `stats.reacts`.
-- **Opus** (`OPUS`): Mit allen acht Kugeln wird die Verwandlung dazu. Alle Kugeln kreisen, ein Kreis liegt am Boden, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk (Leiste statt Mana) in drei Stufen: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber (doppelte Credits, `stats.transmute`), Bosse verlieren 5 %. Der Name ist ein Wunsch des Nutzers, lateinisch für „Werk“.
-
+- **Opus** (`OPUS`): Mit allen acht Kugeln wird die Verwandlung dazu. Die gefundenen Kugeln kreisen, ein Kreis liegt am Boden, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk (Leiste statt Mana) in drei Stufen: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber (doppelte Credits, `stats.transmute`), Bosse verlieren 5 %. Mit allen acht Kugeln wirkt es voll. Der Name ist ein Wunsch des Nutzers, lateinisch für „Werk“.
+- **Meisterschaft 15:** jeder Lauf startet mit einem Manakern (statt eines Sterns auf eigenen Waffen). Meisterlack in Gewand-Violett und Gold.
 - Ein Unikat, nicht kaufbar. Freischalten: in den Einstellungen (Knopf oben rechts) den Geheimcode eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
-- **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.
-- Pfütze aufrüsten im Hangar unter „Mechs“: Dauer, Radius, Dornen.
-- **Nahkampf-Monster in Silber und Chrom.** Alle eigenen Schüsse ziehen ins Silber, beim Laufen tropft Chrom, Treffer sprühen Silberfunken.
-- **Waffen** (Slot 7, 8, 9):
-  - Silberstab: weiter Hieb im Halbkreis, stösst zurück. Erweitert: grösserer Bogen, jeder dritte Hieb rundum. Augmente: Wirbelstab (3 Wirbel rundum), Doppelstab (Stoss nach vorn, durchschlägt alles).
-  - Silberbolzen: 3 Chrombolzen, durchschlagen 2 Gegner. Erweitert: durchschlagen 4, nageln kurz fest. Augmente: Bolzensturm (6 im Fächer), Splitterbolzen (3 Splitter beim Treffer).
-  - Zugkette: hakt das Ziel ein und reisst es heran. Erweitert: bis zu 3 Ziele. Augmente: Kettensturm (6 Ketten rundum), Kettenschlag (Herangerissene schlagen mit einer Druckwelle auf).
-- Alte Spielstände: Klingenarm, Quecksilberspeere und Metallflut werden beim Laden zu Silberstab, Silberbolzen und Zugkette (Stufen, Munition und Augmente bleiben).
 - Schwäche: Ohne Konten kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Für den Release: siehe `docs/OFFENE-FRAGEN.md` F7.
 
 ## 13. Bezahlen (vorbereitet, nicht aktiv)

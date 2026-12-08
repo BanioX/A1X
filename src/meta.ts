@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, calVal, classOf, lvlCap, upgradePrice, type CalId, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVO, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, calVal, classOf, lvlCap, upgradePrice, type CalId, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
@@ -51,8 +51,6 @@ export interface Save {
   paint: string;
   /** Admin: Sonder-Mech und Testwerkzeuge */
   admin: boolean;
-  /** Pfütze des Flüssigmetall-Mechs */
-  pool: { dur: number; rad: number; spike: number };
   /** Tageslauf: Datum und bester Raum */
   daily: { d: string; best: number };
   /** Elite ohne Fragment in Folge (Garantie) */
@@ -93,7 +91,7 @@ export interface Save {
   orbs: Partial<Record<OrbId, number>>;
   /** Silver: gewählte Wirkstufe je Kugel (fehlt = höchste gefundene) */
   orbSel: Partial<Record<OrbId, number>>;
-  /** Stand der Kugel-Regeln: 2 = Silver beginnt mit einer Kugel */
+  /** Stand der Kugel-Regeln: 2 = Silver beginnt mit einer Kugel, 3 = Silver ohne Waffen und ohne Pfütze */
   orbV: number;
 }
 
@@ -126,7 +124,6 @@ function fresh(): Save {
     title: '',
     paint: 'werk',
     admin: false,
-    pool: { dur: 0, rad: 0, spike: 0 },
     daily: { d: '', best: 0 },
     pity: 0,
     equip: {},
@@ -149,30 +146,54 @@ function fresh(): Save {
     chip: '',
     orbs: Object.fromEntries(ORB_START.map((id) => [id, 1])),
     orbSel: {},
-    orbV: 2,
+    orbV: 3,
   };
 }
 
 /** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
-/** Umbenannte Waffen: Stufen, Munition und Augmente wandern mit */
-const RENAMED: [string, WeaponId][] = [
-  ['lblade', 'staff'],
-  ['spears', 'sbolt'],
-  ['flood', 'chain'],
-];
+/** Silvers alte Waffen (auch unter ihren früheren Namen) mit Kaufpreis, und die alte Pfütze: Basispreis und höchste Stufe */
+const SILVER_W: Record<string, number> = { staff: 4000, sbolt: 6500, chain: 9000, lblade: 4000, spears: 6500, flood: 9000 };
+const POOL_OLD = { dur: [500, 6], rad: [800, 3], spike: [600, 5] } as const;
+/** Silver wird Mensch: Waffen und Pfütze fallen weg, alles Bezahlte kommt zurück (Credits; Augmente als Fragmente) */
+function silverRefund(o: Partial<Save> & { pool?: Record<string, unknown> }): void {
+  let cr = 0,
+    fr = 0;
+  const wlvl = (o.wlvl ?? {}) as Record<string, number>,
+    augOwn = (o.augOwn ?? {}) as Record<string, number>;
+  for (const [id, price] of Object.entries(SILVER_W)) {
+    const L = Math.max(0, Math.min(MAX_LVL, Math.floor(Number(wlvl[id]) || 0)));
+    if (L) cr += price;
+    for (let l = 1; l < L; l++) cr += Math.round((40 + price * 0.03) * Math.pow(1.6, l - 1));
+    const a = Number(augOwn[id]) || 0;
+    fr += ((a & 1) + ((a >> 1) & 1)) * AUG_COST;
+    for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[]) if (m) delete m[id];
+  }
+  for (const [k, [b, mx]] of Object.entries(POOL_OLD)) {
+    const l = Math.max(0, Math.min(mx, Math.floor(Number(o.pool?.[k]) || 0)));
+    for (let i = 0; i < l; i++) cr += Math.round(b * Math.pow(1.7, i));
+  }
+  delete o.pool;
+  o.credits = (o.credits ?? 0) + cr;
+  o.frags = (o.frags ?? 0) + fr;
+}
 /** Kombinator-Stufen aus Stand 2: Preise wie damals, kommen als Credits zurück */
 const comboRefund = (l: number): number => {
   let c = 0;
   for (let k = 0; k < l; k++) c += Math.round(900 * Math.pow(2.3, k));
   return c;
 };
-function migrate(o: Partial<Save> & { combo?: unknown }): Save {
+function migrate(o: Partial<Save> & { combo?: unknown; pool?: Record<string, unknown> }): Save {
   const f = fresh();
   // Kugel-Regeln 2: Silver beginnt mit einer Kugel. Wer nur die geschenkten Startkugeln hat (Stand v19 und v20), beginnt neu mit Feuer; Gefundenes bleibt.
   if ((o.orbV ?? 0) < 2) {
     const own = Object.entries(o.orbs ?? {}).filter(([, l]) => (l ?? 0) > 0);
     if (own.every(([id, l]) => l === 1 && ['fire', 'ice', 'bolt', 'heal', 'spirit'].includes(id))) o.orbs = {};
     o.orbV = 2;
+  }
+  // Kugel-Regeln 3: Silver ist ein Mensch ohne Waffen und ohne Pfütze; Bezahltes wird einmal erstattet
+  if ((o.orbV ?? 0) < 3) {
+    silverRefund(o);
+    o.orbV = 3;
   }
   // Stand 2 -> 3: Waffenklassen, keine Kopplung mehr. Pistole ist frei, Kombinator wird erstattet.
   if ((o.v ?? 0) < 3) {
@@ -195,19 +216,11 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     o.bp = (o.bp ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BP.boss;
     o.bpBoss = (o.bossBest ?? 0) - 1;
   }
-  for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[])
-    if (m)
-      for (const [a, b] of RENAMED)
-        if (a in m) {
-          m[b] ??= m[a]!;
-          delete m[a];
-        }
   return {
     ...f,
     ...o,
     skills: { ...f.skills, ...o.skills },
     stats: { ...f.stats, ...o.stats },
-    pool: { ...f.pool, ...o.pool },
     daily: { ...f.daily, ...o.daily },
     up: { ...o.up },
     equip: { ...o.equip },
@@ -218,7 +231,7 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     mxp: { ...o.mxp },
     comp: { ...o.comp },
     compSel: [o.compSel?.[0] ?? '', o.compSel?.[1] ?? ''],
-    evos: [...(o.evos ?? [])],
+    evos: (o.evos ?? []).filter((id) => id in EVO),
     tips: [...(o.tips ?? [])],
     cal: { ...o.cal },
     chips: (o.chips ?? []).filter((id) => id in CHIPS),
@@ -392,7 +405,8 @@ export function equipped(c: ClassId): WeaponId {
   return e && C.list.includes(e) && wl(e) > 0 ? e : (C.list.find((w) => wl(w) > 0) ?? C.list[0]!);
 }
 /** Die 9 Slots eines Mechs: 6 Klassen, dann seine 3 eigenen Waffen */
-export const slotsOf = (m: MechId): WeaponId[] => [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq];
+/** Waffen eines Mechs im Lauf: Klassenwaffen und eigene; Silver hat keine */
+export const slotsOf = (m: MechId): WeaponId[] => (MECHS[m].caster ? [] : [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq]);
 /** Waffe in ihrer Klasse ausrüsten */
 export function equip(id: WeaponId): boolean {
   const c = classOf(id);
@@ -436,7 +450,6 @@ export function canBuyUp(id: UpId): boolean {
   const l = upl(id);
   return l < UPGRADES[id].max && bossesBeaten() >= (UPGRADES[id].bosses ?? 0) && save.credits >= upPrice(id, l);
 }
-export const canPool = (k: 'dur' | 'rad' | 'spike'): boolean => save.pool[k] < POOL_MAX[k] && save.credits >= POOL.price(k, save.pool[k]);
 /** Waffen, die man jetzt ansieht: alle Klassenwaffen und die eigenen des aktiven Mechs */
 const shownWeapons = (): WeaponId[] => [...CLASSES.flatMap((c) => c.list), ...MECHS[save.mech].uniq];
 /** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? Munition zählt nicht, die geht fast immer. */
@@ -444,9 +457,7 @@ export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: 
   return {
     run: CHIP_IDS.some(canChip),
     wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
-    mech:
-      (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)) ||
-      (save.mechs.some((m) => MECHS[m].special === 'pool') && (['dur', 'rad', 'spike'] as const).some(canPool)),
+    mech: (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)),
     shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
     skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2() || canCal(),
   };
@@ -547,18 +558,6 @@ export function buyUp(id: UpId): boolean {
   return true;
 }
 
-// ---------- Pfütze (Flüssigmetall) ----------
-const POOL_MAX = { dur: POOL.durMax, rad: POOL.radMax, spike: POOL.spikeMax };
-export function buyPool(k: 'dur' | 'rad' | 'spike'): boolean {
-  const l = save.pool[k],
-    p = POOL.price(k, l);
-  if (!canPool(k)) return false;
-  save.credits -= p;
-  save.pool[k] = l + 1;
-  store();
-  return true;
-}
-export const poolMax = (k: 'dur' | 'rad' | 'spike'): number => POOL_MAX[k];
 
 // ---------- Übertaktung ----------
 export function setOc(n: number): void {

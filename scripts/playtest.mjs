@@ -41,7 +41,7 @@ await p.evaluate(() => {
   s.mlvl = { android: 4, rover: 8 };
   localStorage.setItem('a1x-save-v1', JSON.stringify(s));
 });
-// Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet den Flüssigmetall-Mech frei.
+// Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet Silver frei.
 await p.goto('about:blank');
 await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
 await p.waitForTimeout(900);
@@ -49,7 +49,7 @@ await p.evaluate((m) => {
   const a = window.a1x;
   if (m === 'liquid' && !a.save.mechs.includes('liquid')) return;
   a.save.mech = m;
-  for (const w of ['staff', 'sbolt', 'chain', 'grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
+  for (const w of ['grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
     a.save.wlvl[w] = 5;
     a.save.ammo[w] = 99;
   }
@@ -106,6 +106,7 @@ await p.waitForTimeout(1500);
 await shot(p, 'exit');
 
 if (mech === 'liquid') {
+  // Silver: Bannkreis (Schild), dann ein Selbst-Zauber und eine Flächen-Kugel
   await p.evaluate(() => {
     const g = window.a1x.game;
     g.enterRoom(g.roomIndex + 1);
@@ -114,10 +115,17 @@ if (mech === 'liquid') {
   await p.keyboard.down('Space');
   await p.waitForTimeout(80);
   await p.keyboard.up('Space');
-  await p.waitForTimeout(700);
-  await shot(p, 'pool');
-  await p.waitForTimeout(2500);
-  await shot(p, 'spikes');
+  await p.waitForTimeout(500);
+  await shot(p, 'ward');
+  await p.evaluate(() => {
+    const g = window.a1x.game;
+    g.castSelf('heal');
+    g.useSpell('fire', 'area');
+  });
+  await p.keyboard.down('KeyJ');
+  await p.waitForTimeout(600);
+  await p.keyboard.up('KeyJ');
+  await shot(p, 'spells');
 }
 
 console.log(`fps ${fps}, unter Last ${fpsUlt}`);

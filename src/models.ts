@@ -242,14 +242,6 @@ const androidVox =
     return 0;
   };
 
-/** Eisendorn: steigt aus dem Boden */
-const spikeVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 1.5, y - 1.5),
-    w = 1.7 * (1 - z / 16);
-  if (r > w) return 0;
-  return z > 12 ? M.LIQ : (x + z) % 3 === 0 ? M.LIQ : M.LIQ2;
-};
-
 /** Felsstachel des Bohrers: kantig, unten dunkler */
 const rockVox: Voxel = (x, y, z) => {
   const r = Math.max(Math.abs(x - 1.5), Math.abs(y - 1.5) * 0.9),
@@ -283,19 +275,6 @@ const mirrorVox: Voxel = (x, y, z) => {
   if (o > 0.78) return M.CHROME;
   return o < 0.35 ? M.P3 : M.GLASS;
 };
-
-/** Pfütze aus Flüssigmetall, flach, mit wanderndem Glanz */
-function puddle(R: number, ph: number): Model {
-  const S = R * 2;
-  return mk(S, S, 2, (x, y, z) => {
-    const u = (x + 0.5 - R) / R,
-      v = (y + 0.5 - R) / R,
-      e = u * u + v * v + (hsh(x >> 2, y >> 2, 3) - 0.5) * 0.12;
-    if (e > 1 || (z === 1 && e > 0.55)) return 0;
-    const q = (x * 0.7 + y * 0.45 + ph * 2.2) % 9;
-    return q < 1.2 ? M.LIQ : q < 4 ? M.LIQ2 : M.LIQ3;
-  });
-}
 
 // ---------- Gegner ----------
 const droneVox =
@@ -891,15 +870,12 @@ export interface Models {
   hero(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
   /** derselbe Mech als Rivale im Duell */
   rival(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
-  spike: Model;
   /** Felsstachel (Bohrer), Wachturm (Bastion, 16 Richtungen), Spiegeldrohne (Prisma) */
   rspike: Model;
   /** Kristallstachel (Kristallherz) */
   cspike: Model;
   pturret: Model[];
   mirror: Model;
-  /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
-  puddle: Model[][];
   foe: Record<FoeKind, FoeModels>;
   gate: Model;
   bars: Model;
@@ -1129,12 +1105,10 @@ export function buildModels(): Models {
         return { walk: [all(w), all(w), all(w)], up: all(u) };
       })(),
     },
-    spike: mk(4, 4, 16, spikeVox),
     rspike: mk(4, 4, 13, rockVox),
     cspike: mk(4, 4, 14, cspikeVox),
     pturret: rot(11, 10, 9, pturretVox, HERO_TAG),
     mirror: mk(8, 8, 6, mirrorVox, HERO_TAG),
-    puddle: [22, 26, 30, 34].map((R) => [0, 1, 2].map((ph) => puddle(R, ph))),
     gate: mk(28, 8, 32, gateVox),
     bars: mk(20, 3, 26, doorVox),
     potion: mk(6, 5, 6, (x, y, z) => (box(x, y, z, 0, 5, 0, 4, 0, 4) ? ((x === 2 || x === 3) && z >= 1 && z <= 3) || (z === 2 && x >= 1 && x <= 4) ? M.GREEN : M.WHITE : 0)),

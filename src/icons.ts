@@ -24,9 +24,6 @@ const P: Record<string, string> = {
   mines: '<circle cx="12" cy="13" r="5"/><path d="M12 3v3M12 20v1M3 13h3M18 13h3M5.6 6.6l2 2M18.4 6.6l-2 2"/><circle cx="12" cy="13" r="1" fill="currentColor"/>',
   emp: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   swarm: '<path d="M4 9l3-5 3 5zM14 7l3-5 3 5zM9 20l3-5 3 5z"/>',
-  staff: '<path d="M5 19L19 5"/><path d="M3 17l4 4M17 3l4 4"/><path d="M10 14l-2-2M16 8l-2-2"/>',
-  sbolt: '<path d="M3 12h12"/><path d="M15 8l6 4-6 4z"/><path d="M3 8l3 4-3 4"/>',
-  chain: '<rect x="2" y="9" width="9" height="6" rx="3"/><rect x="13" y="9" width="9" height="6" rx="3"/><path d="M9 12h6"/>',
   needle: '<path d="M4 20l10-10M9 21l9-9M3 15l9-9"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="20" cy="11.5" r="1.3"/><circle cx="12.5" cy="4" r="1.3"/>',
   gust: '<path d="M3 4h18M5 8.5h13M7 13h9M9 17h5M11 21h2"/>',
   carpet: '<path d="M2 3h20"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="13.5" r="2.2"/><circle cx="18" cy="18" r="2.2"/>',
@@ -60,7 +57,8 @@ const P: Record<string, string> = {
   relic: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l3.5 5-3.5 5-3.5-5z"/>',
   shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
   dash: '<path d="M3 8h9M2 12h11M3 16h9M14 6l6 6-6 6"/>',
-  pool: '<ellipse cx="12" cy="17" rx="9" ry="3.5"/><path d="M12 3c2.5 3.5 3.5 5.5 3.5 7.5a3.5 3.5 0 0 1-7 0c0-2 1-4 3.5-7.5z"/>',
+  // Bannkreis: Silvers Schild, ein Kreis mit Zeichen
+  ward: '<circle cx="12" cy="12" r="9.5"/><path d="M12 4.5l6.5 11.2h-13z"/><circle cx="12" cy="12.3" r="1.8"/>',
   credit: '<path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/>',
   frag: '<path d="M12 2l7 10-7 10-7-10z"/><path d="M5 12h14M12 2v20" stroke-width="1"/>',
   // Bauplan: Blatt mit Eselsohr und Linien

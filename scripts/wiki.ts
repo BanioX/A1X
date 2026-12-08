@@ -1,6 +1,6 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
-import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
@@ -165,7 +165,7 @@ function mechs(): string {
     if (m.hover) t.push('schwebt über Abgründe');
     if (m.acidProof) t.push('Säure und Brand am Boden schaden nicht');
     if (m.armor) t.push(`nimmt ${pct(1 - m.armor)} weniger Schaden`);
-    if (m.special === 'pool') t.push('Pfütze statt Schild');
+    if (m.caster) t.push('ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana', 'Bannkreis statt Schild');
     if (m.admin) t.push('Unikat, nur mit Admin-Freischaltung');
     return t;
   };
@@ -179,10 +179,10 @@ function mechs(): string {
         m.move,
         `${r1(hpAt(m, 1))} → ${r1(hpAt(m, MECH_LVL.max))}`,
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
-        m.special === 'pool' ? 'Pfütze' : sek(m.shield),
+        m.caster ? `Bannkreis ${sek(m.shield)}` : sek(m.shield),
         `alle ${sek(m.dashCD)}`,
         m.admin ? 'Unikat' : `${m.bp} Baupläne${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
-        m.uniq.map((w) => wLink(w)).join(', '),
+        m.caster ? 'keine (Zauberkugeln)' : m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
     ),
@@ -211,34 +211,20 @@ function mechs(): string {
           ['Tempo', `${r1(spAt(m, 1))} auf Stufe 1, ${r1(spAt(m, MECH_LVL.max))} auf Stufe ${MECH_LVL.max}`],
           ['Wenden', m.turn === Infinity ? 'sofort' : `${r1(m.turn)} rad/s`],
           ['Haftung', m.grip >= 1 ? 'voll' : `${pct(m.grip)} (gleitet)`],
-          [m.special === 'pool' ? 'Spezial' : 'Schild', m.special === 'pool' ? 'Pfütze, siehe unten' : sek(m.shield)],
+          [m.caster ? 'Bannkreis' : 'Schild', sek(m.shield)],
           ['Ausweichen', `${sek(m.dash)} lang, alle ${sek(m.dashCD)}`],
           ['Preis', m.admin ? 'Unikat' : `${m.bp} Baupläne`],
           ...(featFor('mech', m.id) ? [['Freischalten', `Erfolg [${featFor('mech', m.id)!.name}](erfolge.md): ${featFor('mech', m.id)!.info}`]] : []),
         ],
       ),
     );
-    body.push(`**Eigene Waffen:** ${m.uniq.map((w, k) => `Slot ${7 + k} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
-    body.push(`**Verwandlung ${m.ult.name}:** ${m.ult.info}. Dauer ${sek(m.ult.dur)}, danach ${sek(m.ult.cd)} Abklingzeit, Dauerattacke alle ${sek(m.ult.tick)}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).`);
-    if (m.special === 'pool') {
-      body.push('**Pfütze:** Der Mech wird zur Pfütze, ist unverwundbar, schadet allen Gegnern im Radius und repariert sich dabei. Am Ende brechen Eisendornen hervor.');
+    if (m.caster) body.push(`**Keine Waffen:** ${m.name} trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.`);
+    else body.push(`**Eigene Waffen:** ${m.uniq.map((w, k) => `Slot ${7 + k} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
+    body.push(`**Verwandlung ${m.ult.name}:** ${m.ult.info}. Dauer ${sek(m.ult.dur)}, danach ${sek(m.ult.cd)} Abklingzeit${m.caster ? ', siehe unten' : `, Dauerattacke alle ${sek(m.ult.tick)}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung)`}.`);
+    if (m.caster) {
       body.push(
-        table(
-          ['Wert', 'Grundwert', 'Stufen', 'Preise je Stufe'],
-          [
-            ['Dauer', sek(POOL.dur(0)), `bis ${sek(POOL.dur(POOL.durMax))}`, Array.from({ length: POOL.durMax }, (_, l) => cr(POOL.price('dur', l))).join(' · ')],
-            ['Radius', n(POOL.rad(0)), `bis ${n(POOL.rad(POOL.radMax))}`, Array.from({ length: POOL.radMax }, (_, l) => cr(POOL.price('rad', l))).join(' · ')],
-            ['Eisendornen', `${POOL.spikeDmg} Schaden`, `bis ${x(POOL.spike(POOL.spikeMax))}`, Array.from({ length: POOL.spikeMax }, (_, l) => cr(POOL.price('spike', l))).join(' · ')],
-            ['Schaden in der Pfütze', `${POOL.dps}/s`, '', ''],
-            ['Reparatur', `${pct(POOL.heal)} des Schadens`, '', ''],
-            ['Abklingzeit', sek(POOL.cd), '', ''],
-          ],
-        ),
-      );
-    }
-    if (m.id === 'liquid') {
-      body.push(
-        `**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: ${MANA.max} plus ${MANA.lvl} je Mech-Stufe, lädt ${MANA.regen} je Sekunde nach, ${MANA.kill} je Abschuss, ${MANA.pick} je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen ${MODE_NAME.foe}, auf dich ${MODE_NAME.self}, auf die ${MODE_NAME.area} rundum. Kosten steigen je Stufe um ${pct(MANA.lvCost)}. Jede gefundene Stufe bleibt wählbar (Ringmenü, Stufen-Knopf unter dem Ring oder Taste X): tiefere Stufen kosten weniger Mana.`,
+        `**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: ${MANA.max} plus ${MANA.lvl} je Mech-Stufe, lädt ${MANA.regen} je Sekunde nach, ${MANA.kill} je Abschuss, ${MANA.pick} je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen ${MODE_NAME.foe}, auf dich ${MODE_NAME.self}, auf die ${MODE_NAME.area} rundum. ${MODE_NAME.foe} und ${MODE_NAME.area} liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die ${MODE_NAME.self}-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um ${pct(MANA.lvCost)}. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.`,
+        `**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um ${MANA.bless}, ein Manakern bei der Händler-Drohne um ${MANA.core}, zusammen bis ${MANA.coreMax} über dem Grundwert. Munitionsfunde sind Manakristalle.`,
         `Am Anfang hat Silver ${ORB_START.map((o) => ORBS[o].name).join(', ')}. Bosse, Wächter und Rivalen bringen der Reihe nach ${ORB_FIND.map((o) => ORBS[o].name).join(', ')}, danach Stufen. ${ORBS.light.name} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.`,
         table(
           ['Kugel', 'Stufen', ...MODES.map((md) => `${MODE_NAME[md]} (Mana auf Stufe 1)`)],
@@ -254,11 +240,11 @@ function mechs(): string {
           ['Reaktion', 'Kugeln', 'Wirkung'],
           REACTS.map((r) => [`**${r.name}**`, `${ORBS[r.a].name} + ${r.b === '*' ? 'jede' : ORBS[r.b].name}`, r.info]),
         ),
-        `**${OPUS.name}:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum ${OPUS.name}: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle ${sek(OPUS.cd)} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um ${OPUS.cast}, jede Reaktion um ${OPUS.react}, jeder Abschuss um ${OPUS.kill} (bis ${OPUS.need}), in drei Stufen: ${OPUS.stages.map((x) => x.name).join(', ')}. Voll vollendet es sich zum **Grossen Werk**: alle acht Kugeln treffen nacheinander jeden Gegner im Umkreis von ${OPUS.r} mit je ${OPUS.dmg} Schaden. Wer daran stirbt oder danach unter ${pct(OPUS.gold)} Leben hat, wird zu Silber und gibt ${x(OPUS.cr)} Credits. Bosse und Rivalen verlieren ${pct(OPUS.boss)} ihres Lebens. Danach beginnt das Werk von vorn.`,
+        `**${OPUS.name}:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle ${sek(OPUS.cd)} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um ${OPUS.cast}, jede Reaktion um ${OPUS.react}, jeder Abschuss um ${OPUS.kill} (bis ${OPUS.need}), in drei Stufen: ${OPUS.stages.map((x) => x.name).join(', ')}. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von ${OPUS.r} mit je ${OPUS.dmg} Schaden. Wer daran stirbt oder danach unter ${pct(OPUS.gold)} Leben hat, wird zu Silber und gibt ${x(OPUS.cr)} Credits. Bosse und Rivalen verlieren ${pct(OPUS.boss)} ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.`,
       );
     }
   }
-  return page('mechs', 'Mechs', 'Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.', body);
+  return page('mechs', 'Mechs', 'Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.', body);
 }
 
 // ---------- Waffen ----------

@@ -1,11 +1,11 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, POOL, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
+import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { orbFind, orbLv, orbsAll, spellLv, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { orbFind, orbLv, orbsAll, spellLv, spellLvSet, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -17,7 +17,7 @@ import { RELIC_MAX, theme, type Theme } from './themes';
 import { HEAT_IDS, HEAT_K, type HeatId } from './heat';
 import { ATK_TIP, RIVAL, RIVAL_ATK, rivalLoadout, rivalPick } from './rivals';
 import { MANA, OPUS, ORB_IDS, ORBS, REACT_T, RV, SPELL, orbCost, reactOf, type CastMode, type OrbId, type ReactDef } from './orbs';
-import { BLESS, BLESS_IDS, EVENT, EVENTS, EVENT_IDS, WARES, WARE_IDS, warePrice, type EventKind, type Ware } from './events';
+import { BLESS_IDS, EVENT, EVENTS, EVENT_IDS, WARES, WARE_IDS, blessOf, wareName, warePrice, type EventKind, type Ware } from './events';
 
 export interface Sprite {
   m: Model;
@@ -104,7 +104,6 @@ export interface Proj {
   pull?: number;
   bleed?: boolean;
   /** Zugkette: Herangerissener schlägt mit Druckwelle auf */
-  slam?: boolean;
   /** Rückstoss beim Treffer (Standard 50), Bremse */
   kb?: number;
   slow?: number;
@@ -183,13 +182,13 @@ export interface Pickup {
   /** abgelegte Waffe: erst aufnehmbar, wenn du einmal weg warst */
   away?: boolean;
 }
-/** Eisendorn, steigt auf und sinkt wieder */
+/** Stachel aus dem Boden (Fels oder Kristall), steigt auf und sinkt wieder */
 export interface Spike {
   x: number;
   y: number;
   t: number;
   life: number;
-  /** Felsstachel des Bohrers statt Eisendorn */
+  /** Felsstachel (Bohrer, Erde) */
   rock?: boolean;
   /** Kristallstachel des Kristallherzens */
   crys?: boolean;
@@ -583,7 +582,6 @@ export class Game {
   tele: Tele[] = [];
   bolts: Bolt[] = [];
   slashes: Slash[] = [];
-  private staffN = 0;
   parts: Part[] = [];
   puffs: Puff[] = [];
   /** Brandflecken, die der Renderer einmal in den Boden stempelt */
@@ -614,9 +612,6 @@ export class Game {
   /** Lauf-Module: Stufe je Modul */
   mods: Partial<Record<ModId, number>> = {};
   revives = 0;
-  /** Pfütze des Flüssigmetall-Mechs */
-  pool: { t: number; max: number; r: number; lvl: number; tick: number } | null = null;
-  poolCD = 0;
   spikes: Spike[] = [];
   /** kurzes Anhalten bei grossen Treffern */
   hitStop = 0;
@@ -626,6 +621,10 @@ export class Game {
   mana = 0;
   manaMax = 100;
   spell: { o: OrbId; m: CastMode } | null = null;
+  /** Selbst-Knopf gedrückt: wird gewirkt, sobald der vorige Zauber nachgeklungen ist (t: so lange wartet er höchstens) */
+  private selfReq: { o: OrbId; t: number } | null = null;
+  /** Strahlenkranz läuft (für den Ring am Selbst-Knopf von Licht) */
+  private haloT = 0;
   castCD = 0;
   magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0, regen: 0, lv: {} as Partial<Record<OrbId, number>> };
   /** Silver: Kugel und Stufe des laufenden Zaubers (für Markierung und Reaktion), Reaktion läuft, Werk im Opus */
@@ -689,7 +688,6 @@ export class Game {
   // ---------- Lauf ----------
   /** Hintergrund im Hangar: ein ruhiger Raum mit dem gewählten Mech */
   preview(): void {
-    this.pool = null;
     this.spikes = [];
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
@@ -733,7 +731,6 @@ export class Game {
     this.featSeen = new Set(featOpen().map((f) => f.id));
     this.mods = this.run.mods;
     this.revives = upl('revive');
-    this.pool = null;
     this.manaMax = MANA.max + MANA.lvl * (mechLvl(this.mechId) - 1);
     this.mana = this.manaMax;
     this.spell = this.silver() ? { o: ORB_IDS.find((o) => orbLv(o) > 0) ?? 'fire', m: 'foe' } : null;
@@ -743,7 +740,6 @@ export class Game {
     this.castOrb = null;
     this.castL = 1;
     this.ringOpen = false;
-    this.poolCD = 0;
     save.stats.runs++;
     const h = this.hero;
     h.max = this.maxHp();
@@ -871,15 +867,19 @@ export class Game {
     for (let k = 0; k < 20; k++) this.part(e.x, e.y, rnd(2, 20), 60, '*', c);
     if (e.kind === 'shrine') {
       const b = BLESS_IDS[Math.floor(Math.random() * BLESS_IDS.length)]!;
-      if (b === 'stars') for (const w of this.slots) if (this.lv(w) > 0 && !isEvo(w)) this.starUp(w, true);
-      if (b === 'mod') this.grantMod(false, BLESS.mod.name);
+      if (b === 'stars') {
+        if (this.silver()) this.manaUp(MANA.bless);
+        else for (const w of this.slots) if (this.lv(w) > 0 && !isEvo(w)) this.starUp(w, true);
+      }
+      if (b === 'mod') this.grantMod(false, blessOf('mod', false).name);
       if (b === 'over') {
         h.hp = Math.max(h.hp, h.max * this.repK());
         h.over = OVER.t * 1.5;
       }
-      if (b === 'gun') for (let k = 0; k < 2; k++) this.gunDrop(e.x + (k ? 10 : -10), e.y + 8);
-      this.texts.push({ x: h.x, y: h.y, z: 50, s: BLESS[b].name.toUpperCase(), t: 2, c, big: true });
-      this.say(`${EVENTS.shrine.name}: ${BLESS[b].name}, ${BLESS[b].info}`, 3);
+      if (b === 'gun') for (let k = 0; k < 2; k++) this.silver() ? this.drop('ammo', e.x + (k ? 10 : -10), e.y + 8) : this.gunDrop(e.x + (k ? 10 : -10), e.y + 8);
+      const B = blessOf(b, this.silver());
+      this.texts.push({ x: h.x, y: h.y, z: 50, s: B.name.toUpperCase(), t: 2, c, big: true });
+      this.say(`${EVENTS.shrine.name}: ${B.name}, ${B.info}`, 3);
       this.run.events++;
       save.stats.events++;
       sfx.relic();
@@ -926,22 +926,22 @@ export class Game {
     const h = this.hero;
     if (save.credits < p.price) {
       p.q = -1.5;
-      this.say(`${WARES[p.ware].name}: ${p.price} Credits nötig`, 1.4);
+      this.say(`${wareName(p.ware, this.silver())}: ${p.price} Credits nötig`, 1.4);
       sfx.click();
       return;
     }
     save.credits -= p.price;
     p.sold = true;
     save.stats.events++;
-    if (p.ware === 'star') this.starUp(this.weapon());
+    if (p.ware === 'star') this.silver() ? this.manaUp(MANA.core) : this.starUp(this.weapon());
     if (p.ware === 'repair') h.hp = Math.min(h.max, h.hp + h.max * 0.5 * this.repK());
     if (p.ware === 'core') this.grantMod(true, WARES.core.name);
-    if (p.ware === 'gun') this.gunDrop(p.x, p.y + 10);
+    if (p.ware === 'gun') for (let k = 0; k < (this.silver() ? 2 : 1); k++) this.silver() ? this.drop('ammo', p.x + (k ? 8 : -8), p.y + 10) : this.gunDrop(p.x, p.y + 10);
     if (p.ware === 'frag') {
       save.frags++;
       this.run.frags++;
     }
-    this.texts.push({ x: h.x, y: h.y, z: 44, s: `${WARES[p.ware].name.toUpperCase()} −${p.price}`, t: 1.6, c: EVENTS.trader.c });
+    this.texts.push({ x: h.x, y: h.y, z: 44, s: `${wareName(p.ware, this.silver()).toUpperCase()} −${p.price}`, t: 1.6, c: EVENTS.trader.c });
     this.rings.push({ x: p.x, y: p.y, r: 12, t: 0.3, life: 0.3, c: EVENTS.trader.c });
     if (e.pads!.every((q) => q.sold)) e.done = true;
     sfx.chime();
@@ -1001,7 +1001,8 @@ export class Game {
   }
   /** Lauf-Modul ohne Pause: zufällig gewürfelt, sofort aktiv, kurz eingeblendet */
   private grantMod(boss: boolean, why: string): void {
-    const id = offer(this.mods, boss, upl('luck'), 1, modOpen)[0];
+    // Silver hat keine Munition: Recycler hilft ihm nicht
+    const id = offer(this.mods, boss, upl('luck'), 1, (m) => modOpen(m) && !(this.silver() && m === 'ammo'))[0];
     const h = this.hero;
     if (!id) {
       // alles voll: stattdessen Reparatur
@@ -1622,7 +1623,8 @@ export class Game {
       sfx.relic();
       store();
     } else if (p.kind === 'star') {
-      this.starUp(this.weapon());
+      if (this.silver()) this.manaUp(MANA.core);
+      else this.starUp(this.weapon());
     } else if (p.kind === 'gun') {
       this.takeGun(p);
     } else if (p.kind === 'core') {
@@ -1660,7 +1662,7 @@ export class Game {
       } else this.texts.push({ x: h.x, y: h.y, z: 28, s: 'SCHILD', t: 0.5, c: [120, 220, 255] });
       return;
     }
-    if (h.inv > 0 || this.pool) return;
+    if (h.inv > 0) return;
     dmg = Math.max(1, Math.round(dmg * (this.mech.armor ?? 1) * (h.ult > 0 ? ULT.taken : 1) * (this.braced() ? BRACE.taken : 1)));
     // Silver: Eispanzer dämpft und lässt Angreifer erstarren, Steinhaut fängt ab, Reinigung hält Lähmungen fern
     const M = this.magic,
@@ -1738,7 +1740,6 @@ export class Game {
   /** Runde freiwillig beenden: Beute ist schon gesichert, weiter zur Auswertung im Hangar */
   endRun(): void {
     if (this.phase !== 'play') return;
-    this.pool = null;
     this.mastFlush();
     store();
     this.phase = 'debrief';
@@ -1842,6 +1843,7 @@ export class Game {
   }
   /** Zerstörung zählt für die gewählten Waffen: Sterne steigen */
   private starKill(): void {
+    if (this.silver()) return;
     for (const s of this.combo) {
       const w = this.slots[s]!;
       const n = (this.wkills.get(w) ?? 0) + 1;
@@ -1851,7 +1853,8 @@ export class Game {
     }
   }
   /** +1 Stern, mit Anzeige */
-  private starUp(w: WeaponId, quiet = false): void {
+  private starUp(w: WeaponId | undefined, quiet = false): void {
+    if (!w) return;
     const st = Math.min(STAR.max, this.starOf(w) + 1);
     if (st === this.starOf(w)) return;
     this.stars.set(w, st);
@@ -1903,6 +1906,7 @@ export class Game {
   }
   /** Waffenfund würfeln: meist eine Waffe, die gerade nicht im Slot ist */
   private gunDrop(x: number, y: number): void {
+    if (this.silver()) return;
     const all: WeaponId[] = [...CLASSES.flatMap((c) => c.list), ...this.mech.uniq];
     const fresh = all.filter((w) => !this.slots.includes(w) && !(isEvo(this.slots[this.slotFor(w)]!) && this.slotFor(w) >= 0));
     const own = this.slots.filter((w) => !isEvo(w) && this.starOf(w) < STAR.max && this.lv(w) > 0);
@@ -1961,6 +1965,15 @@ export class Game {
   /** Antippen wählt die Waffe. Die vorige merkt sich der Mech für das Doppelfeuer. */
   select(i: number): void {
     if (i < 0 || i > 8 || this.phase !== 'play') return;
+    // Silver hat keine Waffen: 1 bis 3 wählen die Wirkstufe des Zaubers auf dem Feuerknopf
+    if (this.silver()) {
+      const o = this.spell?.o;
+      if (o && i < 3 && i + 1 <= orbLv(o)) {
+        spellLvSet(o, i + 1);
+        sfx.click();
+      }
+      return;
+    }
     const id = this.slots[i];
     if (this.lv(id) < 1) {
       this.say(`${WEAPONS[id].name}: im Hangar freischalten`, 1.4);
@@ -1997,13 +2010,14 @@ export class Game {
   }
   /** Zielhilfe: weiteste feuernde Waffe */
   private aimRange(): number {
+    if (this.silver()) return MANA.range;
     let r = 0;
     for (const s of this.combo) r = Math.max(r, this.rangeOf(this.slots[s]));
     return r || 100;
   }
-  /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten Waffe */
+  /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten Waffe (Silver: mit seiner Stufe) */
   private autoDmg(base: number): number {
-    let L = 1;
+    let L = this.silver() ? mechLvl(this.mechId) : 1;
     for (const w of this.slots) L = Math.max(L, this.lv(w));
     return base * lvlMul(L) * this.pw() * (1 + 0.12 * this.mk('dmg'));
   }
@@ -2031,7 +2045,7 @@ export class Game {
         this.rings.push({ x: h.x, y: h.y, r: 26, t: 0.3, life: 0.3, c: this.ultC() });
       }
     } else h.ultCD = Math.max(0, h.ultCD - dt);
-    if (!inp.ult || h.ult > 0 || this.pool || h.stun > 0) return;
+    if (!inp.ult || h.ult > 0 || h.stun > 0) return;
     if (h.ultCD > 0) {
       this.say(`Verwandlung lädt: ${Math.ceil(h.ultCD)} s`, 0.9);
       return;
@@ -2055,12 +2069,16 @@ export class Game {
   silver(): boolean {
     return this.mechId === 'liquid';
   }
-  /** Opus: Verwandlung von Silver, sobald alle acht Kugeln gefunden sind */
+  /** Farbe der Kugel auf dem Feuerknopf */
+  spellC(): RGB {
+    return this.spell ? ORBS[this.spell.o].c : [255, 226, 150];
+  }
+  /** Opus: die Verwandlung von Silver, mit allen gefundenen Kugeln */
   opus(): boolean {
-    return this.silver() && this.hero.ult > 0 && orbsAll();
+    return this.silver() && this.hero.ult > 0;
   }
   ultName(): string {
-    return this.silver() && orbsAll() ? OPUS.name : this.mech.ult.name;
+    return this.mech.ult.name;
   }
   /** Stufe des Werks im Opus: 0 Nigredo, 1 Albedo, 2 Rubedo */
   werkStage(): number {
@@ -2070,49 +2088,80 @@ export class Game {
     const own = ORB_IDS.filter((o) => orbLv(o) > 0);
     return own[this.stormI++ % own.length]!;
   }
-  /** Ringmenü: Kugel und Wirkweise wählen */
+  /** Ringmenü: Kugel und Wirkweise für den Feuerknopf wählen (Gegner oder Fläche; Selbst liegt auf eigenen Knöpfen) */
   useSpell(o: OrbId, m: CastMode): void {
     if (!orbLv(o) || this.phase !== 'play') return;
-    this.spell = { o, m };
+    this.spell = { o, m: m === 'self' ? 'foe' : m };
     sfx.click();
   }
-  /** Ringmenü: zurück zu einer Waffe */
-  useWeapon(i: number): void {
-    this.spell = null;
-    this.select(i);
+  /** Selbst-Knopf: den Selbst-Zauber dieser Kugel wirken. Wartet kurz, falls gerade ein anderer Zauber nachklingt. */
+  castSelf(o: OrbId): void {
+    if (this.phase !== 'play' || !this.silver() || !orbLv(o)) return;
+    this.selfReq = { o, t: 0.45 };
+  }
+  /** Restzeit eines Selbst-Zaubers als Anteil 0 bis 1 (für den Ring am Knopf) */
+  selfLeft(o: OrbId): number {
+    const M = this.magic,
+      L = this.bL(o);
+    const q = (t: number, max: number) => Math.max(0, Math.min(1, t / max));
+    switch (o) {
+      case 'fire':
+        return q(M.fire, SPELL.fireCloak(L).t);
+      case 'ice':
+        return q(M.ice, SPELL.iceArmor(L).t);
+      case 'bolt':
+        return q(M.bolt, SPELL.charge(L).t);
+      case 'earth':
+        return q(M.stone, SPELL.stone(L).t);
+      case 'acid':
+        return q(M.pure, SPELL.cleanse(L).t);
+      case 'time':
+        return q(M.haste, SPELL.haste(L).t);
+      case 'heal':
+        return q(M.regen, SPELL.heal(L).regen?.t ?? 4);
+      case 'light':
+        return this.haloT > 0 ? q(this.hero.inv, SPELL.halo.t) : 0;
+    }
   }
   private cast(inp: InputState): void {
-    if (this.castCD > 0) return;
+    const sp = this.spell;
+    if (sp) this.castAs(sp.o, sp.m, inp);
+  }
+  /** Zauber wirken. Im Opus wirkt der Feuerknopf reihum alle gefundenen Kugeln, ein Selbst-Knopf seine eigene; beides kostet nichts. */
+  private castAs(o0: OrbId, m0: CastMode, inp: InputState): boolean {
+    if (this.castCD > 0) return false;
     const h = this.hero,
-      sp = this.spell!,
       st = this.opus();
-    const o = st ? this.opusOrb() : sp.o;
+    const o = st && m0 !== 'self' ? this.opusOrb() : o0;
     // im Opus wirken Selbst-Zauber auf die Fläche, Licht immer als Lanze
-    const m: CastMode = st && o === 'light' ? 'foe' : st && sp.m === 'self' ? 'area' : sp.m;
+    const m: CastMode = st && o === 'light' ? 'foe' : st && m0 === 'self' ? 'area' : m0;
     // im Opus kostet nichts, also volle Stufe; sonst die gewählte
     const L = st ? orbLv(o) : spellLv(o);
-    if (!orbLv(o)) return;
+    if (!orbLv(o)) return false;
     const tg = this.target(MANA.range, inp);
     const need = m === 'foe' && (o === 'bolt' || o === 'time' || o === 'heal');
     if (need && !tg.foe) {
-      if (st) return;
+      if (st) return false;
       if (this.manaMsg <= 0) this.say('Kein Ziel in Reichweite', 0.7);
       this.manaMsg = 0.8;
-      return;
+      return false;
     }
     const cost = st ? 0 : orbCost(o, m, L);
     if (this.mana < cost) {
       if (this.manaMsg <= 0) this.say(`Zu wenig Mana: ${ORBS[o].name} braucht ${cost}`, 0.9);
       this.manaMsg = 1.2;
-      return;
+      return false;
     }
     this.mana -= cost;
-    this.castCD = (st ? (m === 'foe' ? OPUS.cd : OPUS.cdArea) : MANA.cast * (m === 'foe' ? 1 : 2)) * (this.magic.haste > 0 ? 0.6 : 1);
-    this.aimPt = tg;
+    // Taktgeber verkürzt auch die Wartezeit nach einem Zauber
+    this.castCD = (st ? (m === 'foe' ? OPUS.cd : OPUS.cdArea) : MANA.cast * (m === 'foe' ? 1 : 2)) * (this.magic.haste > 0 ? 0.6 : 1) * (1 - 0.07 * this.mk('rate'));
+    if (m0 !== 'self' || m === 'foe') this.aimPt = tg;
     if (m === 'foe') h.a = tg.a;
     h.firing = 0.25;
     if (st) this.werkAdd(OPUS.cast);
+    if (o === 'light' && m === 'self') this.haloT = SPELL.halo.t;
     this.spellFx(o, m, tg.foe, tg.a, L);
+    return true;
   }
   /** Alles, was in fn trifft, zählt als Treffer dieser Kugel (Markierung, Reaktion) */
   private withOrb(o: OrbId | null, fn: () => void, L = o ? this.bL(o) : 1): void {
@@ -2137,6 +2186,16 @@ export class Game {
     return this.magic.lv[o] ?? (orbLv(o) || 1);
   }
   /** Leben auffüllen: Anteil k vom Höchstwert, mit Zahl über dem Mech */
+  /** Silver: mehr Höchstmana in diesem Lauf (Manakern, Kugelsegen), Mana voll */
+  private manaUp(n: number): void {
+    const h = this.hero,
+      base = MANA.max + MANA.lvl * (mechLvl(this.mechId) - 1),
+      add = Math.max(0, Math.min(n, base + MANA.coreMax - this.manaMax));
+    this.manaMax += add;
+    this.mana = this.manaMax;
+    this.texts.push({ x: h.x, y: h.y, z: 44, s: add ? `+${add} HÖCHSTMANA` : 'MANA VOLL', t: 1.6, c: [120, 170, 255], big: true });
+    sfx.chime();
+  }
   private healHero(k: number): void {
     const h = this.hero,
       n = Math.min(h.max - h.hp, h.max * k);
@@ -2663,6 +2722,8 @@ export class Game {
       y = h.y,
       P = this.pw(),
       own = ORB_IDS.filter((o) => orbLv(o) > 0),
+      // das Werk wächst mit jeder gefundenen Kugel, mit allen acht wirkt es voll
+      part = own.length / ORB_IDS.length,
       t0 = save.stats.transmute;
     // alle normalen Gegner im Kreis sind für die Dauer des Werks Silber-Kandidaten
     const cand = this.nearFoes(x, y, OPUS.r).filter((n) => n.def.ai !== 'boss' && !n.rv);
@@ -2692,8 +2753,8 @@ export class Game {
       t: 0.08 * own.length + 0.1,
       fn: () => {
         for (const n of this.nearFoes(this.hero.x, this.hero.y, OPUS.r))
-          if (n.def.ai === 'boss' || n.rv) this.hitFoe(n, n.max * OPUS.boss, 0, 0, { pierce: true, proc: false });
-          else if (n.gold && n.hp <= n.max * OPUS.gold) {
+          if (n.def.ai === 'boss' || n.rv) this.hitFoe(n, n.max * OPUS.boss * part, 0, 0, { pierce: true, proc: false });
+          else if (n.gold && n.hp <= n.max * OPUS.gold * part) {
             n.bar = 0;
             this.hitFoe(n, n.hp + 1, 0, 0, { pierce: true, proc: false });
           }
@@ -2816,7 +2877,7 @@ export class Game {
     if (!got) return;
     const O = ORBS[got.id];
     this.texts.push({ x, y, z: 44, s: got.L === 1 ? `KUGEL: ${O.name.toUpperCase()}` : `${O.name.toUpperCase()} STUFE ${got.L}`, t: 2.4, c: O.c, big: true });
-    this.say(orbsAll() && got.id === 'light' ? 'Alle acht Kugeln. Die Verwandlung wird zum Opus.' : got.L === 1 ? `Neue Zauberkugel: ${O.name}. Im Ringmenü wählbar.` : `${O.name} steigt auf Stufe ${got.L}.`, 3.2);
+    this.say(orbsAll() && got.id === 'light' ? 'Alle acht Kugeln. Das Grosse Werk ist vollständig.' : got.L === 1 ? `Neue Zauberkugel: ${O.name}. Im Ringmenü wählbar.` : `${O.name} steigt auf Stufe ${got.L}.`, 3.2);
     this.rings.push({ x, y, r: 44, t: 0.7, life: 0.7, c: O.c });
     for (let k = 0; k < 24; k++) this.part(x, y, rnd(6, 26), 80, '*', O.c);
     sfx.relic();
@@ -2875,12 +2936,10 @@ export class Game {
         break;
       case 'liquid':
         // Opus: eine Kugel nach der anderen wirkt von selbst auf den nächsten Gegner
-        if (this.opus()) {
-          if (f) {
-            this.spellFx(this.opusOrb(), 'foe', f);
-            this.werkAdd(OPUS.cast);
-          }
-        } else for (const n of near.slice(0, 3)) this.ironSpikes(n.x, n.y, 10, this.autoDmg(20), 0.6);
+        if (f) {
+          this.spellFx(this.opusOrb(), 'foe', f);
+          this.werkAdd(OPUS.cast);
+        }
         break;
     }
   }
@@ -2995,7 +3054,8 @@ export class Game {
   /** Schulterwerfer: Mini-Raketen auf den nächsten Gegner */
   private updatePod(dt: number): void {
     const L = upl('pod');
-    if (!L || this.pool) return;
+    // Schulterwerfer gehört an einen Mech, nicht an Silver
+    if (!L || this.silver()) return;
     this.podCD -= dt;
     if (this.podCD > 0) return;
     const h = this.hero;
@@ -3104,7 +3164,6 @@ export class Game {
     const px = -Math.sin(a) * off,
       py = Math.cos(a) * off;
     // Silver: alle eigenen Schüsse ziehen ins Silber
-    if (this.mechId === 'liquid' && c !== SILVER) c = [(c[0] + SILVER[0] * 2) / 3, (c[1] + SILVER[1] * 2) / 3, (c[2] + SILVER[2] * 2) / 3];
     const p: Proj = { kind, x: h.x + Math.cos(a) * 6 + px, y: h.y + Math.sin(a) * 6 + py, z: this.hz + 12, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, t: 1, dmg, c, foe: false, ...o };
     // Obergrenze für eigene Schüsse, damit das Bild flüssig bleibt
     if (this.ownShots++ < 220) this.projs.push(p);
@@ -3385,38 +3444,6 @@ export class Game {
         const R = ext ? 78 : 60;
         this.pulse(h.x, h.y, R, dmg, ext ? 2.5 : 1.5, A === 1);
         if (A === 2) this.delayed.push({ t: 1, fn: () => this.pulse(this.hero.x, this.hero.y, R, dmg, ext ? 2.5 : 1.5, false) });
-        break;
-      }
-      // ---------- Silver: Nahkampf-Monster ----------
-      case 'staff': {
-        const R = ext ? 42 : 36;
-        this.staffN = (this.staffN + 1) % 3;
-        if (A === 1) for (let k = 0; k < 3; k++) this.delayed.push({ t: k * 0.15, fn: () => this.staffSwing(this.hero.a + k * 2.1, Math.PI, R, dmg * 0.7) });
-        else {
-          this.staffSwing(a, ext && this.staffN === 0 ? Math.PI : 1.4, R, dmg);
-          if (A === 2) this.delayed.push({ t: 0.12, fn: () => this.staffThrust(this.hero.a, R * 2, dmg * 1.2) });
-        }
-        break;
-      }
-      case 'sbolt': {
-        const n = A === 1 ? 6 : 3;
-        for (let k = 0; k < n; k++) this.shoot('bolt', a + (k / (n - 1) - 0.5) * (A === 1 ? 0.5 : 0.22), 330, dmg, SILVER, { t: RG / 330, pierce: ext ? 4 : 2, stun: ext ? 0.3 : 0, split: A === 2, hit: [] });
-        sfx.shot(1);
-        break;
-      }
-      case 'chain': {
-        // Ketten zu den nächsten Zielen vor dem Mech, sonst geradeaus
-        if (A === 1) for (let k = 0; k < 6; k++) this.shoot('anchor', a + (k * Math.PI) / 3, 260, dmg, SILVER, { t: RG / 260, pull: 1, hit: [] });
-        else {
-          const n = ext ? 3 : 1;
-          const near = this.nearFoes(h.x, h.y, RG)
-            .filter((f) => !f.def.loot && (f === tg.foe || angDiff(Math.atan2(f.y - h.y, f.x - h.x), a) < 0.9))
-            .sort((p, q) => (p === tg.foe ? -1 : q === tg.foe ? 1 : Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)))
-            .slice(0, n);
-          if (!near.length) this.shoot('anchor', a, 260, dmg, SILVER, { t: RG / 260, pull: 1, slam: A === 2, hit: [] });
-          for (const f of near) this.shoot('anchor', Math.atan2(f.y - h.y, f.x - h.x), 260, dmg, SILVER, { t: RG / 260, pull: 1, slam: A === 2, hit: [] });
-        }
-        sfx.shot(0);
         break;
       }
       case 'swarm': {
@@ -3923,12 +3950,6 @@ export class Game {
         sfx.boom(1);
         break;
       }
-      case 'mercury': {
-        this.staffSwing(a, Math.PI, 40, dmg);
-        for (let k = 0; k < 6; k++) this.shoot('bolt', a + (k / 6) * Math.PI * 2, 320, dmg * 0.5, SILVER, { t: 0.45, pierce: 3, hit: [] });
-        sfx.shot(1);
-        break;
-      }
     }
     // In der Verwandlung kostet nichts Munition
     if (W.pack && h.ult <= 0 && !(this.mk('ammo') && Math.random() < 0.15 * this.mk('ammo'))) {
@@ -3943,47 +3964,6 @@ export class Game {
     this.cds[slot] = cd;
   }
 
-  // ---------- Flüssigmetall ----------
-  /** Zur Pfütze werden: unverwundbar, Schaden und Bremse im Radius, am Ende Eisendornen */
-  private melt(): void {
-    const P = save.pool;
-    const max = POOL.dur(P.dur);
-    this.pool = { t: max, max, r: POOL.rad(P.rad), lvl: P.rad, tick: 0 };
-    this.blades = null;
-    for (let k = 0; k < 24; k++) this.part(this.hero.x, this.hero.y, rnd(2, 14), 50, '.', [220, 230, 245]);
-    this.rings.push({ x: this.hero.x, y: this.hero.y, r: this.pool.r, t: 0.35, life: 0.35, c: [210, 225, 245] });
-    sfx.melt();
-  }
-  private updatePool(dt: number): void {
-    const P = this.pool;
-    if (!P) return;
-    const h = this.hero;
-    P.t -= dt;
-    P.tick -= dt;
-    if (P.tick <= 0) {
-      P.tick = 0.25;
-      const dmg = POOL.dps * 0.25 * lvlMul(1 + save.pool.spike) * this.pw() * (1 + 0.12 * this.mk('dmg'));
-      let dealt = 0;
-      for (const f of this.foes) {
-        if (f.dead || f.def.loot || Math.hypot(f.x - h.x, (f.y - h.y) / 0.85) > P.r + f.def.r * 0.4) continue;
-        this.hitFoe(f, dmg, 0, 0, { slow: 0.6, proc: false });
-        dealt += dmg;
-      }
-      // Wie ein Blutsauger: ein Teil des Schadens repariert
-      if (dealt) h.hp = Math.min(h.max, h.hp + dealt * POOL.heal);
-    }
-    if (Math.random() < dt * 18) {
-      const a = Math.random() * Math.PI * 2,
-        r = Math.sqrt(Math.random()) * P.r;
-      this.parts.push({ x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.85, z: this.hz + 1, vx: 0, vy: 0, vz: 12, t: 0.4, ch: '.', c: [230, 238, 250], fl: true });
-    }
-    if (P.t <= 0) {
-      this.pool = null;
-      this.poolCD = POOL.cd * this.shieldK();
-      this.ironSpikes(h.x, h.y, P.r + 6, POOL.spikeDmg * POOL.spike(save.pool.spike) * lvlMul(1 + save.pool.spike) * this.pw(), 1.2 + 0.1 * save.pool.spike);
-      h.inv = Math.max(h.inv, 0.3);
-    }
-  }
   /** Prisma: Lichtsprung in Richtung a, nie in eine Wand, nie über einem Abgrund landen */
   private lightJump(a: number): void {
     const h = this.hero,
@@ -4384,24 +4364,6 @@ export class Game {
     return this.mirrors.map((m): [number, number, Mirror] => [h.x + Math.cos(m.a) * PRISM.orbit, h.y + Math.sin(m.a) * PRISM.orbit * 0.85, m]);
   }
 
-  /** Eisendornen: brechen im Radius aus, durchbohren und halten fest */
-  private ironSpikes(x: number, y: number, R: number, dmg: number, stun: number): void {
-    const n = Math.round(10 + R * 0.6);
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2 + rnd(-0.2, 0.2),
-        r = R * Math.sqrt(0.15 + 0.85 * Math.random());
-      this.spikes.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.85, t: 0.7 + Math.random() * 0.2, life: 0.9 });
-    }
-    for (const f of this.foes) {
-      if (f.dead || Math.hypot(f.x - x, (f.y - y) / 0.85) > R + f.def.r * 0.5) continue;
-      this.hitFoe(f, dmg, 0, 0, { stun, pierce: true });
-      if (!f.dead) this.spikes.push({ x: f.x, y: f.y + 1, t: 0.9, life: 0.9 });
-    }
-    this.flashes.push({ x, y, r: R * 2.2, i: 1.4, c: [0.9, 0.95, 1.2] });
-    this.shake = Math.max(this.shake, 0.3);
-    this.hitStop = Math.max(this.hitStop, 0.06);
-    sfx.spikes();
-  }
   /** Schienenkanone: Linie bis zur Mauer, alles darin wird getroffen */
   private rail(a: number, off: number, dmg: number, pierce: boolean, trail: boolean, len = WEAPONS.rail.range, c: RGB = [170, 230, 255]): void {
     const h = this.hero,
@@ -6139,11 +6101,6 @@ export class Game {
         if (p.kind === 'anchor') {
           this.hitFoe(f, p.dmg, 0, 0, { stun: 0.5, from: a, burn: p.bleed ? p.dmg * 0.4 : 0 });
           for (const g of [f, ...((p.pull ?? 0) > 1 ? this.nearFoes(f.x, f.y, p.pull!, [f]) : [])]) this.yank(g);
-          if (p.slam) {
-            const d = p.dmg;
-            this.delayed.push({ t: 0.22, fn: () => this.wave2(this.hero.x, this.hero.y, 30, d * 1.2, 0.5, false) });
-          }
-          if (this.mechId === 'liquid') this.chrome(f.x, f.y, 5);
           this.bolts.push({ pts: [[h.x, h.y, this.hz + 12], [f.x, f.y, f.def.ht]], t: 0.2, life: 0.2, c: [190, 200, 215], w: 2 });
           p.t = 0;
           continue;
@@ -6185,7 +6142,6 @@ export class Game {
             this.projs.push({ kind: 'pellet', x: p.x, y: p.y, z: p.z, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, t: 0.25, dmg: p.dmg * 0.4, c: p.c, foe: false, hit: [f.id] });
           }
         }
-        if (this.mechId === 'liquid' && Math.random() < 0.6) this.chrome(p.x, p.y, 2);
         if ((p.pierce ?? 0) > 0) p.pierce!--;
         else p.t = 0;
         continue;
@@ -6218,20 +6174,20 @@ export class Game {
     for (const z of this.zones) {
       z.t -= dt;
       if (z.kind === 'eacid') {
-        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.pool && !this.mech.acidProof) {
+        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.mech.acidProof) {
           h.hp -= z.dps * dt;
           this.lost += z.dps * dt;
           if (h.hp <= 0) this.die();
         }
       } else if (z.kind === 'eweb') {
         // Gegner-Netz: bremst, solange du drin stehst. Ausweichen reisst durch, Schwebende merken nichts.
-        if (!this.mech.hover && h.dash <= 0 && !this.pool && Math.hypot(h.x - z.x, h.y - z.y) < z.r) {
+        if (!this.mech.hover && h.dash <= 0 && Math.hypot(h.x - z.x, h.y - z.y) < z.r) {
           h.slow = Math.max(h.slow, 0.15);
           h.web = 0.15;
         }
       } else if (z.kind === 'gas') {
         // Giftwolke: Säure, solange du drin stehst (Schild schützt)
-        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.pool && !this.mech.acidProof) h.burn = Math.max(h.burn, 0.5);
+        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.mech.acidProof) h.burn = Math.max(h.burn, 0.5);
         if (Math.random() < dt * 8) this.parts.push({ x: z.x + rnd(-z.r, z.r) * 0.6, y: z.y + rnd(-z.r, z.r) * 0.5, z: this.gz(z.x, z.y) + rnd(2, 10), vx: rnd(-6, 6), vy: 0, vz: 8, t: 0.8, ch: '.', c: [150, 230, 70], fl: true });
       } else if (z.kind === 'tesla') {
         z.tick -= dt;
@@ -6503,44 +6459,6 @@ export class Game {
       },
     });
   }
-  /** Silberstab: Hieb im Bogen um den Mech, stösst zurück */
-  private staffSwing(a: number, arc: number, R: number, dmg: number): void {
-    const h = this.hero;
-    let n = 0;
-    for (const f of this.foes) {
-      if (f.dead) continue;
-      const d = Math.hypot(f.x - h.x, f.y - h.y);
-      if (d > R + f.def.r || (arc < Math.PI && angDiff(Math.atan2(f.y - h.y, f.x - h.x), a) > arc)) continue;
-      const k = f.def.loot ? 0 : 180 / (d || 1);
-      this.hitFoe(f, dmg, (f.x - h.x) * k, (f.y - h.y) * k, { stun: 0.25, from: a });
-      if (n++ < 4) this.chrome(f.x, f.y, 3);
-    }
-    this.slashes.push({ x: h.x, y: h.y, a, t: 0.14, life: 0.14, c: SILVER, r: R, arc: arc >= Math.PI ? Math.PI : arc });
-    if (arc >= Math.PI) this.slashes.push({ x: h.x, y: h.y, a: a + Math.PI, t: 0.14, life: 0.14, c: SILVER, r: R, arc: Math.PI });
-    this.chrome(h.x + Math.cos(a) * R * 0.7, h.y + Math.sin(a) * R * 0.7, 3);
-    sfx.saw();
-  }
-  /** Doppelstab: Stoss nach vorn, durchschlägt alles */
-  private staffThrust(a: number, L: number, dmg: number): void {
-    const h = this.hero,
-      cx = Math.cos(a),
-      cy = Math.sin(a);
-    for (const f of this.foes) {
-      if (f.dead) continue;
-      const dx = f.x - h.x,
-        dy = f.y - h.y,
-        along = dx * cx + dy * cy,
-        side = Math.abs(dx * cy - dy * cx);
-      if (along < 0 || along > L + f.def.r || side > 7 + f.def.r) continue;
-      this.hitFoe(f, dmg, cx * 120, cy * 120, { stun: 0.3, from: a, pierce: true });
-    }
-    this.bolts.push({ pts: [[h.x + cx * 6, h.y + cy * 6, this.hz + 10], [h.x + cx * L, h.y + cy * L, this.hz + 10]], t: 0.12, life: 0.12, c: SILVER, w: 3 });
-    for (let k = 1; k <= 4; k++) this.chrome(h.x + cx * L * (k / 4), h.y + cy * L * (k / 4), 1);
-  }
-  /** Chrom-Funken: Silber und dunkles Chrom im Wechsel */
-  private chrome(x: number, y: number, n: number): void {
-    for (let k = 0; k < n; k++) this.part(x + rnd(-3, 3), y + rnd(-3, 3), rnd(4, 14), 40, '*', k % 2 ? CHROME : SILVER);
-  }
   /** Kettenanker: Gegner fliegt zum Mech */
   private yank(g: Foe): void {
     if (g.dead || g.def.ai === 'boss' || g.def.ai === 'static' || g.def.loot) return;
@@ -6651,7 +6569,7 @@ export class Game {
       h.parry = Math.max(0, h.parry - dt);
       if (h.burn > 0) {
         h.burn -= dt;
-        if (h.shield <= 0 && !this.pool && !this.mech.acidProof) {
+        if (h.shield <= 0 && !this.mech.acidProof) {
           const b = 3 * dmgMul(this.roomIndex) * FOE_DMG * dt * (h.ult > 0 ? ULT.taken : 1);
           h.hp -= b;
           this.lost += b;
@@ -6661,7 +6579,7 @@ export class Game {
       }
       // Waffe wählen: Antippen, Zifferntasten; Vor/Zurück wechselt
       if (inp.slot >= 0) this.select(inp.slot);
-      if (inp.cycle) {
+      if (inp.cycle && !this.silver()) {
         for (let k = 1; k < 9; k++) {
           const i = (this.cur + inp.cycle * k + 9) % 9;
           if (this.lv(this.slots[i]) > 0) {
@@ -6681,16 +6599,9 @@ export class Game {
         }
       }
       this.updateUlt(dt, inp);
-      // Schild: 3 s alles blocken. Flüssigmetall: Pfütze statt Schild
-      this.poolCD = Math.max(0, this.poolCD - dt);
+      // Schild: ein paar Sekunden alles blocken (Silver: Bannkreis, gleiche Regeln)
       if (inp.shield && this.ht('noshield')) this.say('Ohne Deckung: kein Schild in diesem Lauf', 0.8);
-      else if (this.mech.special === 'pool') {
-        if (inp.shield && !this.pool && this.poolCD <= 0) {
-          this.usedShield = true;
-          this.melt();
-        }
-        else if (inp.shield && !this.pool) this.say(`Pfütze lädt: ${Math.ceil(this.poolCD)} s`, 0.8);
-      } else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
+      else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
         this.usedShield = true;
         h.shield = this.shieldDur();
         h.parry = PARRY.win;
@@ -6703,20 +6614,28 @@ export class Game {
       } else if (inp.shield && h.shieldCD > 0 && h.shield <= 0) this.say(`Schild lädt: ${Math.ceil(h.shieldCD)} s`, 0.8);
       this.move(dt, inp);
       this.updateComps(dt, inp);
-      this.updatePool(dt);
       if (this.silver()) this.updateMagic(dt);
-      // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit (nicht als Pfütze)
+      // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit. Silver zaubert nur.
       this.ownShots = 0;
       for (const p of this.projs) if (!p.foe) this.ownShots++;
       this.combo = this.fireSlots();
-      if (inp.fire && !this.pool && h.stun <= 0 && this.spell) this.cast(inp);
-      else if (inp.fire && !this.pool && h.stun <= 0)
+      if (this.silver()) {
+        // Selbst-Knopf vor dem Feuerknopf, sonst verhungert er bei gehaltenem Feuer
+        const q = this.selfReq;
+        if (q) {
+          q.t -= dt;
+          if (h.stun <= 0 && this.castAs(q.o, 'self', inp)) this.selfReq = null;
+          else if (q.t <= 0 || h.stun > 0) this.selfReq = null;
+        }
+        if (inp.fire && h.stun <= 0) this.cast(inp);
+        this.haloT = Math.max(0, this.haloT - dt);
+      } else if (inp.fire && h.stun <= 0)
         for (const s of this.combo) {
           if (this.cds[s] > 0) continue;
           const w = this.slots[s];
           if (w === 'blades' && this.blades) continue;
           // Flächenwaffen nur, wenn jemand in Reichweite ist (sonst verpufft die Munition)
-          if (this.combo.length > 1 && (w === 'shock' || w === 'emp' || w === 'hammer' || w === 'staff') && !this.nearFoes(h.x, h.y, this.rangeOf(w) * 1.15).length) continue;
+          if (this.combo.length > 1 && (w === 'shock' || w === 'emp' || w === 'hammer') && !this.nearFoes(h.x, h.y, this.rangeOf(w) * 1.15).length) continue;
           this.fire(s, inp);
         }
       if (!(inp.fire && this.coupled('gatling'))) this.heat = Math.max(0, this.heat - dt * 0.45);
@@ -6913,8 +6832,8 @@ export class Game {
     }
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
-    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1) * (this.magic.haste > 0 ? SPELL.haste(1).speed : 1);
-    if (inp.dash && this.dashCD <= 0 && !this.pool) {
+    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.magic.haste > 0 ? SPELL.haste(1).speed : 1);
+    if (inp.dash && this.dashCD <= 0) {
       h.da = this.mechId === 'rover' ? h.b : ml > 0.12 ? moveA : h.a + Math.PI;
       if (this.mechId === 'falcon') for (let k = 0; k < 8; k++) this.part(h.x, h.y, this.hz + 8, 40, '.', [255, 220, 140]);
       if (this.mechId === 'prism') this.lightJump(h.da);
@@ -6941,7 +6860,6 @@ export class Game {
     }
     this.dashCD -= dt * this.hasteCool();
     // Silver tropft Chrom beim Laufen
-    if (this.mechId === 'liquid' && ml > 0.3 && Math.random() < dt * 9) this.parts.push({ x: h.x + rnd(-4, 4), y: h.y + rnd(-3, 3), z: 1 + Math.random() * 6, vx: 0, vy: 0, vz: -10, t: 0.4, ch: '.', c: Math.random() < 0.5 ? SILVER : CHROME });
     let tvx = 0,
       tvy = 0;
     const T = this.terr;
@@ -6978,7 +6896,7 @@ export class Game {
       const ds = DASH_V[this.mechId];
       tvx = Math.cos(h.da) * ds;
       tvy = Math.sin(h.da) * ds;
-      if (Math.random() < 0.7) this.parts.push({ x: h.x, y: h.y, z: this.hz + 2 + Math.random() * 10, vx: 0, vy: 0, vz: 0, t: 0.25, ch: ':', c: this.mechId === 'liquid' ? (Math.random() < 0.5 ? SILVER : CHROME) : [120, 200, 255], fl: true });
+      if (Math.random() < 0.7) this.parts.push({ x: h.x, y: h.y, z: this.hz + 2 + Math.random() * 10, vx: 0, vy: 0, vz: 0, t: 0.25, ch: ':', c: this.silver() ? (Math.random() < 0.5 ? this.spellC() : [255, 226, 150]) : [120, 200, 255], fl: true });
       // Rammstoss: wer im Weg steht, wird weggestossen und taumelt; am Schacht fällt er hinein
       for (const f of this.foes) {
         if (f.dead || f.def.loot || f.def.ai === 'boss' || f.shoved === this.dashN) continue;
@@ -7109,7 +7027,7 @@ export class Game {
       const q = 1 - k.t / k.life,
         up = q < 0.2 ? q / 0.2 : q > 0.75 ? (1 - q) / 0.25 : 1;
       const g0 = this.gz(k.x, k.y);
-      out.push({ m: k.crys ? md.cspike : k.rock ? md.rspike : md.spike, x: k.x, y: k.y, z: g0 - Math.round((1 - up) * (k.rock ? 13 : k.crys ? 14 : 16)), g: g0, sh: 0 });
+      out.push({ m: k.crys ? md.cspike : md.rspike, x: k.x, y: k.y, z: g0 - Math.round((1 - up) * (k.crys ? 14 : 13)), g: g0, sh: 0 });
     }
     for (const t of this.turrets) {
       const g0 = this.gz(t.x, t.y),
@@ -7132,11 +7050,7 @@ export class Game {
         out.push({ m: dir(md.hero(this.mechId, false, tierOf(mechLvl(this.mechId)))[1]!, Math.atan2(L.y - h.y, L.x - h.x)), x: L.x, y: L.y, z: g0, g: g0, sh: 7 });
       }
     }
-    if (this.pool && this.phase === 'play') {
-      const P = this.pool,
-        fr = md.puddle[P.lvl]!;
-      out.push({ m: fr[Math.floor(this.time * 6) % 3]!, x: h.x, y: h.y, z: this.hz, g: this.hz, sh: 0 });
-    } else if (this.phase === 'play' || this.phase === 'hangar' || (this.phase === 'dead' && this.phaseT > 1.6)) {
+    if (this.phase === 'play' || this.phase === 'hangar' || (this.phase === 'dead' && this.phaseT > 1.6)) {
       const id = this.mechId,
         ult = h.ult > 0 && this.phase === 'play';
       const set = md.hero(id, ult, tierOf(mechLvl(id)));
@@ -7218,7 +7132,6 @@ export class Game {
         const c = SIG_C[f.sig];
         out.push({ x: f.x, y: f.y, r: f.kind === 'vault' ? 38 : 28, i: 1 + Math.sin(this.time * 3 + f.id) * 0.25, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
       }
-    if (this.pool) out.push({ x: h.x, y: h.y, r: this.pool.r * 2, i: 0.8, c: [0.75, 0.8, 0.95] });
     for (const l of this.pitLights) out.push({ ...l, i: l.i * (0.85 + Math.sin(this.time * 2 + l.x) * 0.15) });
     // Licht kostet je Pixel: nur die stärksten
     if (out.length > 26) {

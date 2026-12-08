@@ -4,7 +4,7 @@
 
 [Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
-Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.
+Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.
 
 ## Vergleich
 
@@ -20,7 +20,7 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
 | <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
 | <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
-| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
+| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | schreitet | 65 → 112 | 62 → 70 | Bannkreis 2,6 s | alle 0,55 s | Unikat | keine (Zauberkugeln) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
 
@@ -270,11 +270,11 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 
 ## Silver
 
-| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Dornenflut |
+| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Opus |
 |---|---|---|---|
 | <img src="img/mech-liquid-1.png" width="150" alt=""> | <img src="img/mech-liquid-4.png" width="150" alt=""> | <img src="img/mech-liquid-8.png" width="150" alt=""> | <img src="img/mech-liquid-u.png" width="150" alt=""> |
 
-Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffenleiste. Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.. Besonderheiten: Pfütze statt Schild, Unikat, nur mit Admin-Freischaltung.
+Ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.. Besonderheiten: ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana, Bannkreis statt Schild, Unikat, nur mit Admin-Freischaltung.
 
 | Wert |  |
 |---|---|
@@ -282,26 +282,17 @@ Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffe
 | Tempo | 62 auf Stufe 1, 70 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | voll |
-| Spezial | Pfütze, siehe unten |
+| Bannkreis | 2,6 s |
 | Ausweichen | 0,2 s lang, alle 0,55 s |
 | Preis | Unikat |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-staff.svg" width="16" height="16" alt=""> [Silberstab](waffen.md#silberstab) · Slot 8 <img src="img/w-sbolt.svg" width="16" height="16" alt=""> [Silberbolzen](waffen.md#silberbolzen) · Slot 9 <img src="img/w-chain.svg" width="16" height="16" alt=""> [Zugkette](waffen.md#zugkette)
+**Keine Waffen:** Silver trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.
 
-**Verwandlung Dornenflut:** Dornen brechen unter Gegnern in der Nähe aus. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Opus:** alle gefundenen Kugeln kreisen, Zaubern kostet nichts, das Werk füllt sich zum Grossen Werk. Dauer 5 s, danach 34 s Abklingzeit, siehe unten.
 
-**Pfütze:** Der Mech wird zur Pfütze, ist unverwundbar, schadet allen Gegnern im Radius und repariert sich dabei. Am Ende brechen Eisendornen hervor.
+**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Gegner und Fläche liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die Selbst-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um 25 %. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.
 
-| Wert | Grundwert | Stufen | Preise je Stufe |
-|---|---|---|---|
-| Dauer | 3 s | bis 9 s | 500 Cr · 850 Cr · 1 445 Cr · 2 456 Cr · 4 176 Cr · 7 099 Cr |
-| Radius | 22 | bis 34 | 800 Cr · 1 360 Cr · 2 312 Cr |
-| Eisendornen | 70 Schaden | bis ×3 | 600 Cr · 1 020 Cr · 1 734 Cr · 2 948 Cr · 5 011 Cr |
-| Schaden in der Pfütze | 22/s |  |  |
-| Reparatur | 15 % des Schadens |  |  |
-| Abklingzeit | 11 s |  |  |
-
-**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Kosten steigen je Stufe um 25 %. Jede gefundene Stufe bleibt wählbar (Ringmenü, Stufen-Knopf unter dem Ring oder Taste X): tiefere Stufen kosten weniger Mana.
+**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um 20, ein Manakern bei der Händler-Drohne um 10, zusammen bis 60 über dem Grundwert. Munitionsfunde sind Manakristalle.
 
 Am Anfang hat Silver Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
 
@@ -359,4 +350,4 @@ Am Anfang hat Silver Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach E
 | **Lebensfunke** | Heilung + jede | heilt dich und gibt Mana |
 | **Läuterung** | Licht + jede | doppelter Schaden, Barriere weg |
 
-**Opus:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum Opus: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um 2, jede Reaktion um 4, jeder Abschuss um 3 (bis 100), in drei Stufen: Nigredo, Albedo, Rubedo. Voll vollendet es sich zum **Grossen Werk**: alle acht Kugeln treffen nacheinander jeden Gegner im Umkreis von 220 mit je 16 Schaden. Wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber und gibt ×2 Credits. Bosse und Rivalen verlieren 5 % ihres Lebens. Danach beginnt das Werk von vorn.
+**Opus:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um 2, jede Reaktion um 4, jeder Abschuss um 3 (bis 100), in drei Stufen: Nigredo, Albedo, Rubedo. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von 220 mit je 16 Schaden. Wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber und gibt ×2 Credits. Bosse und Rivalen verlieren 5 % ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.

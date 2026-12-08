@@ -60,11 +60,7 @@ export type BaseWeaponId =
   // Prisma
   | 'beam'
   | 'mirror'
-  | 'lens'
-  // Flüssigmetall
-  | 'staff'
-  | 'sbolt'
-  | 'chain';
+  | 'lens';
 
 export interface WeaponDef {
   id: WeaponId;
@@ -126,9 +122,6 @@ const BASE_W: Record<BaseWeaponId, WeaponDef> = {
   orbital: W('orbital', 'Orbitalschlag', 'Laser aus dem All, durch Wände', '2 Einschläge', ['Lanze', 'Strahl folgt dem Ziel 2 s'], ['Bombardement', '6 kleine Einschläge'], 150, 2.5, 50, 12, 9000),
   mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Gegner an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird geworfen und haftet am Gegner'], 60, 0.9, 32, 30, 4000),
   emp: W('emp', 'EMP-Puls', 'lähmt alle nah, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 12, 6500),
-  staff: W('staff', 'Silberstab', 'weiter Hieb im Halbkreis, stösst Gegner zurück', 'grösserer Bogen, jeder dritte Hieb wirbelt rundum', ['Wirbelstab', '3 Wirbel rundum hintereinander'], ['Doppelstab', 'nach dem Hieb ein Stoss nach vorn, durchschlägt alles'], 36, 0.55, 24, 40, 4000),
-  sbolt: W('sbolt', 'Silberbolzen', '3 Chrombolzen, durchschlagen 2 Gegner', 'durchschlagen 4, Treffer nageln kurz fest', ['Bolzensturm', '6 Bolzen im Fächer'], ['Splitterbolzen', 'Bolzen zerspringen beim Treffer in 3 Splitter'], 140, 0.4, 11, 30, 6500),
-  chain: W('chain', 'Zugkette', 'Kette hakt das Ziel ein und reisst es heran', 'hakt bis zu 3 Ziele ein', ['Kettensturm', '6 Ketten rundum'], ['Kettenschlag', 'Herangerissene schlagen mit einer Druckwelle auf'], 120, 1.6, 26, 16, 9000),
   swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen, durch Wände', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 9000),
   // Falke: Luft, Tempo, Bomben von oben
   needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 4000),
@@ -183,7 +176,7 @@ export const STAR = { max: 5, kills: [6, 14, 26, 42, 62], dmg: 0.08, rate: 0.04,
  * Verschmelzungen: Hat Waffe a 5 Sterne und die Zutat b mindestens STAR.need Sterne, verschmilzt a beim Räumen des Raums zu einer neuen Waffe.
  * Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe von a. Zutaten sind immer Klassen-Basiswaffen: so bleiben alte Waffen wichtig.
  */
-export type EvoId = 'hail' | 'thunder' | 'storm' | 'eagle' | 'lance' | 'shredder' | 'dragon' | 'sun' | 'inferno' | 'hive' | 'rift' | 'front' | 'cluster' | 'minefield' | 'tempest' | 'snare' | 'quake' | 'mercury' | 'mill' | 'battery' | 'glacier' | 'spectrum';
+export type EvoId = 'hail' | 'thunder' | 'storm' | 'eagle' | 'lance' | 'shredder' | 'dragon' | 'sun' | 'inferno' | 'hive' | 'rift' | 'front' | 'cluster' | 'minefield' | 'tempest' | 'snare' | 'quake' | 'mill' | 'battery' | 'glacier' | 'spectrum';
 export interface EvoDef {
   id: EvoId;
   name: string;
@@ -215,7 +208,6 @@ export const EVOS: EvoDef[] = [
   E('tempest', 'Nadelorkan', '12 Nadeln rundum, stecken fest und zünden', 'needle', 'rifle', 110, 0.75, 10),
   E('snare', 'Todesnetz', 'grosses Stromnetz fesselt 2,5 s, Gefesselte nehmen doppelten Schaden', 'net', 'sniper', 130, 1, 16),
   E('quake', 'Erdbrecher', 'Schlag reisst eine Erdspalte weit nach vorn auf, alles darin wird betäubt', 'hammer', 'slug', 34, 0.85, 40),
-  E('mercury', 'Silbersturm', 'Hieb rundum, dazu 6 Silberbolzen in alle Richtungen', 'staff', 'rifle', 40, 0.6, 28),
   E('mill', 'Gesteinsfräse', 'breiter Doppelbohrer, schleudert laufend Gesteinsbrocken nach vorn', 'drill', 'lmg', 34, 0.1, 9),
   E('battery', 'Geschützstellung', 'schwerer Doppelturm feuert 16 s lang durchschlagende Salven', 'turret', 'rifle', 140, 2.2, 14),
   E('glacier', 'Eiskern', 'Eisstrahl durch den ganzen Raum, friert alles sofort ein', 'frost', 'sniper', 220, 1.2, 60),
@@ -247,10 +239,10 @@ export interface MechDef {
   hover: boolean;
   /** Preis in Bauplänen (der erste Mech ist frei) */
   bp: number;
-  /** eigene Waffen auf Slot 7, 8, 9 */
-  uniq: [WeaponId, WeaponId, WeaponId];
-  /** Spezialfähigkeit statt Schild */
-  special?: 'pool';
+  /** eigene Waffen auf Slot 7, 8, 9 (Silver hat keine) */
+  uniq: WeaponId[];
+  /** kämpft nur mit Zauberkugeln: keine Waffen, keine Munition (Silver) */
+  caster?: boolean;
   /** nur mit Admin-Freischaltung */
   admin?: boolean;
   /** erlittener Schaden mal diesen Faktor */
@@ -328,8 +320,8 @@ export const MECHS: Record<MechId, MechDef> = {
     ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
   },
   liquid: {
-    id: 'liquid', name: 'Silver', info: 'Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffenleiste. Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, bp: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
-    ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
+    id: 'liquid', name: 'Silver', info: 'ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.', move: 'schreitet', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 2.6, hover: false, bp: 0, uniq: [], caster: true, admin: true,
+    ult: { name: 'Opus', info: 'alle gefundenen Kugeln kreisen, Zaubern kostet nichts, das Werk füllt sich zum Grossen Werk', dur: 5, cd: 34, tick: 0.5 },
   },
 };
 
@@ -447,26 +439,6 @@ export const lvlCap = (bosses: number): number => Math.min(MAX_LVL, 4 + 2 * boss
 export const upgradePrice = (w: WeaponDef, l: number): number => Math.round((40 + w.price * 0.03) * Math.pow(1.6, l - 1));
 export const ammoPrice = (w: WeaponDef): number => Math.round(15 + w.price * 0.008);
 
-/** Pfütze des Flüssigmetall-Mechs: Stufen je Wert, Preise in Credits */
-export const POOL = {
-  /** Dauer: 3 s bis 9 s */
-  dur: (l: number): number => 3 + l,
-  durMax: 6,
-  /** Radius in Welteinheiten (Modell-Stufe = l) */
-  rad: (l: number): number => [22, 26, 30, 34][l]!,
-  radMax: 3,
-  /** Dornen am Ende: Schaden-Faktor und Lähmung */
-  spike: (l: number): number => 1 + 0.4 * l,
-  spikeMax: 5,
-  /** Schaden je Sekunde in der Pfütze (vor Stufen und Skills) */
-  dps: 22,
-  /** Grundschaden der Dornen */
-  spikeDmg: 70,
-  /** Anteil des Schadens, der repariert */
-  heal: 0.15,
-  cd: 11,
-  price: (k: 'dur' | 'rad' | 'spike', l: number): number => Math.round({ dur: 500, rad: 800, spike: 600 }[k] * Math.pow(1.7, l)),
-};
 
 /** Pilot-Stufen: EXP für die erste Stufe, jede weitere braucht so viel mal mehr. Jede Stufe gibt 1 Skillpunkt. */
 export const PILOT = { first: 100, mul: 1.18 };
@@ -486,6 +458,6 @@ export const CAL: Record<CalId, { name: string; what: string; cap: number; k: nu
   dmg: { name: 'Feinzielung', what: 'Schaden', cap: 0.4, k: 0.025 },
   hp: { name: 'Panzerguss', what: 'Leben', cap: 0.4, k: 0.025 },
   cr: { name: 'Beutescanner', what: 'Credits', cap: 1, k: 0.02 },
-  cd: { name: 'Kühlzyklus', what: 'Abklingzeit von Verwandlung, Schild und Pfütze', cap: 0.2, k: 0.025 },
+  cd: { name: 'Kühlzyklus', what: 'Abklingzeit von Verwandlung und Schild', cap: 0.2, k: 0.025 },
 };
 export const calVal = (id: CalId, n: number): number => CAL[id].cap * (1 - Math.pow(1 - CAL[id].k, n));

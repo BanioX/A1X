@@ -36,8 +36,11 @@ export const ORBS: Record<OrbId, OrbDef> = {
   light: { name: 'Licht', c: [255, 255, 250], max: 1, cost: { foe: 35, self: 45, area: 70 }, foe: 'Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf', self: 'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum', area: 'Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse' },
 };
 
-/** Mana: Grundwert, plus je Mech-Stufe, Nachladen je Sekunde, je Abschuss, je Munitionsfund; Wartezeit nach einem Zauber (Selbst und Fläche doppelt); Aufpreis je Stufe über 1; Reichweite beim Zielen */
-export const MANA = { max: 100, lvl: 6, regen: 7, kill: 2, pick: 30, cast: 0.32, lvCost: 0.25, range: 170 };
+/**
+ * Mana: Grundwert, plus je Mech-Stufe, Nachladen je Sekunde, je Abschuss, je Manakristall (Munitionsfund der anderen); Wartezeit nach einem Zauber (Selbst und Fläche doppelt);
+ * Aufpreis je Stufe über 1; Reichweite beim Zielen. Silver hat keine Waffen: Waffenkern und Kugelsegen geben ihm mehr Höchstmana im Lauf (core, bless, bis coreMax).
+ */
+export const MANA = { max: 100, lvl: 6, regen: 7, kill: 2, pick: 30, cast: 0.32, lvCost: 0.25, range: 170, core: 10, bless: 20, coreMax: 60 };
 
 /** Werte der Zauber je Stufe L (1 bis 3). Schaden wird noch mit der Kraft des Piloten multipliziert. */
 export const SPELL = {

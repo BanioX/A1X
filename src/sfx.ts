@@ -107,16 +107,6 @@ export const sfx = {
     lastTick = now;
     tone(1900 + Math.random() * 300, 0.05, 0.035, 'triangle', 1.2);
   },
-  /** Pfütze: Metall wird flüssig */
-  melt: () => {
-    tone(220, 0.5, 0.15, 'sine', 0.4);
-    burst(0.5, 900, 1.5, 0.15, 'lowpass');
-  },
-  /** Eisendornen brechen aus */
-  spikes: () => {
-    burst(0.3, 2600, 0.7, 0.35, 'highpass');
-    tone(160, 0.3, 0.25, 'square', 0.5);
-  },
   /** Verwandlung: tiefer Anlauf, heller Abschluss */
   ult: () => {
     tone(90, 0.6, 0.25, 'sawtooth', 4);

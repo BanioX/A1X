@@ -63,7 +63,7 @@ Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillp
 | **Feinzielung** | Schaden | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
 | **Panzerguss** | Leben | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
 | **Beutescanner** | Credits | +2 % | +18,3 % | +63,6 % | +86,7 % | +100 % |
-| **Kühlzyklus** | Abklingzeit von Verwandlung, Schild und Pfütze | −0,5 % | −4,5 % | −14,4 % | −18,4 % | −20 % |
+| **Kühlzyklus** | Abklingzeit von Verwandlung und Schild | −0,5 % | −4,5 % | −14,4 % | −18,4 % | −20 % |
 
 ## Begleiter
 

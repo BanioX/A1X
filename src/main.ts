@@ -5,12 +5,11 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
 import { MODES, MODE_NAME, OPUS, ORB_IDS, ORBS, REACTS, orbCost, type CastMode, type OrbId } from './orbs';
 import {
   adminFill,
   orbLv,
-  orbsAll,
   spellLv,
   spellLvSet,
   adminGive,
@@ -21,7 +20,6 @@ import {
   buyAmmo,
   buyMech,
   buyMechLvl,
-  buyPool,
   buyUp,
   buyWeapon,
   buyable,
@@ -35,7 +33,6 @@ import {
   packSize,
   paintOwned,
   pilot,
-  poolMax,
   featDone,
   featGot,
   featOpen,
@@ -264,9 +261,7 @@ function drawRing(): void {
       O = ORBS[id];
     return `<button class="rorb ${L ? '' : 'off'} ${id === ringSel ? 'sel' : ''} ${cur?.o === id ? 'cur' : ''}" data-orb="${id}" style="--a:${-90 + k * 45}deg;${orbStyle(id)}"><i data-o="${id}"></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span></button>`;
   }).join('');
-  const ws = game.slots.map((w, i) => ({ w, i })).filter((x) => game.lv(x.w) > 0);
-  const wpn = ws.map(({ w, i }, k) => `<button class="rwpn ${!cur && game.cur === i ? 'cur' : ''}" data-rw="${i}" style="--a:${-90 + (k * 360) / ws.length}deg" aria-label="${WEAPONS[w].name}">${icon(w)}</button>`).join('');
-  ringCirc.innerHTML = `${orbs}${wpn}<div class="rcen">${icon('ult')}<small>${game.opus() ? t(OPUS.name) : t('Zeit steht fast still')}</small></div>`;
+  ringCirc.innerHTML = `${orbs}<div class="rcen">${icon('ult')}<small>${game.opus() ? t(OPUS.name) : t('Zeit steht fast still')}</small></div>`;
   const own = orbLv(ringSel),
     L = own ? spellLv(ringSel) : 0,
     O = ORBS[ringSel];
@@ -279,7 +274,7 @@ function drawRing(): void {
   ringInfo.setAttribute('style', orbStyle(ringSel));
   ringInfo.innerHTML = own
     ? `<h3>${orbI(ringSel)}${t(O.name)} <small>${t('Stufe')} ${own} / ${O.max}</small></h3>${lvSel}
-      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`).join('')}</div>${reactLine(ringSel)}`
+      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === 'self' ? 'self' : m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana${m === 'self' ? ` · ${t('eigener Knopf')}` : ''}</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`).join('')}</div>${reactLine(ringSel)}`
     : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
 }
 ring.addEventListener('pointerdown', (e) => {
@@ -300,12 +295,13 @@ ring.addEventListener('pointerdown', (e) => {
       sfx.click();
       drawRing();
     }
+  } else if (d.mode === 'self' && orbLv(ringSel)) {
+    // Selbst-Zauber gehören auf die eigenen Knöpfe, im Ring wirken sie sofort und ändern den Feuerknopf nicht
+    game.castSelf(ringSel);
+    ringShow(false);
   } else if (d.mode && orbLv(ringSel)) {
     lastMode[ringSel] = d.mode as CastMode;
     game.useSpell(ringSel, d.mode as CastMode);
-    ringShow(false);
-  } else if (d.rw) {
-    game.useWeapon(Number(d.rw));
     ringShow(false);
   }
 });
@@ -389,23 +385,14 @@ function hud(): void {
   wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
-  // Schild oder Pfütze: Balken und Knopf zeigen Dauer und Abklingzeit
-  const pool = game.mech.special === 'pool';
-  if (pool) {
-    const P = game.pool;
-    set('shieldBar', `${P ? (P.t / P.max) * 100 : 100 - (game.poolCD / POOL.cd) * 100}%`, 'width');
-    $('shieldBar').classList.toggle('on', !!P);
-    $('bShield').classList.toggle('cd', !P && game.poolCD > 0);
-    set('shieldCd', !P && game.poolCD > 0 ? String(Math.ceil(game.poolCD)) : '');
-  } else {
-    const shMax = game.shieldDur();
-    const shCd = Math.max(4, 12 - 0.6 * save.skills.shield) + shMax;
-    set('shieldBar', `${h.shield > 0 ? (h.shield / shMax) * 100 : 100 - (h.shieldCD / shCd) * 100}%`, 'width');
-    $('shieldBar').classList.toggle('on', h.shield > 0);
-    $('bShield').classList.toggle('cd', h.shield <= 0 && h.shieldCD > 0);
-    set('shieldCd', h.shield <= 0 && h.shieldCD > 0 ? String(Math.ceil(h.shieldCD)) : '');
-  }
-  set('shieldIc', icon(pool ? 'pool' : 'shield'), 'html');
+  // Schild (Silver: Bannkreis): Balken und Knopf zeigen Dauer und Abklingzeit
+  const shMax = game.shieldDur();
+  const shCd = Math.max(4, 12 - 0.6 * save.skills.shield) + shMax;
+  set('shieldBar', `${h.shield > 0 ? (h.shield / shMax) * 100 : 100 - (h.shieldCD / shCd) * 100}%`, 'width');
+  $('shieldBar').classList.toggle('on', h.shield > 0);
+  $('bShield').classList.toggle('cd', h.shield <= 0 && h.shieldCD > 0);
+  set('shieldCd', h.shield <= 0 && h.shieldCD > 0 ? String(Math.ceil(h.shieldCD)) : '');
+  set('shieldIc', icon(game.silver() ? 'ward' : 'shield'), 'html');
   const id = game.weapon();
   $('heatWrap').hidden = !game.coupled('gatling');
   set('heat', `${game.heat * 100}%`, 'width');
@@ -429,12 +416,10 @@ function hud(): void {
     // Stufe und Kosten gehören zur Anzeige: wer Stufe 1 wählt, sieht gleich den kleineren Preis
     const own = sp ? orbLv(sp.o) : 0,
       sL = sp ? spellLv(sp.o) : 0;
-    const rk = sp ? `${sp.o}|${sp.m}|${sL}|${own}|${op}` : `w|${id}`;
+    const rk = sp ? `${sp.o}|${sp.m}|${sL}|${own}|${op}` : '-';
     if (bRing.dataset.k !== rk) {
       bRing.dataset.k = rk;
       bRing.setAttribute('style', sp ? orbStyle(sp.o) : '');
-      bRing.classList.toggle('wpn', !sp);
-      $('ringOrb').innerHTML = sp ? '' : icon(id);
       if (sp) $('ringOrb').dataset.o = sp.o;
       else delete $('ringOrb').dataset.o;
       set('ringMode', sp ? `${t(MODE_NAME[sp.m])}${op ? '' : ` · ${orbCost(sp.o, sp.m, sL)}`}` : '');
@@ -444,8 +429,10 @@ function hud(): void {
     }
     if (game.ringOpen && game.phase !== 'play') ringShow(false);
   }
-  set('fireIc', sv && game.spell ? orbI(game.spell.o) : icon(id), 'html');
-  for (let i = 0; i < 9; i++) {
+  set('fireIc', sv ? orbI(game.spell?.o ?? 'fire') : icon(id), 'html');
+  // Waffenleiste: Silver hat keine Waffen
+  if (!sv)
+    for (let i = 0; i < 9; i++) {
     const w = game.slots[i]!,
       L = game.lv(w),
       st = game.starOf(w),
@@ -471,7 +458,6 @@ function hud(): void {
   if (h.web > 0) st.push('Im Netz');
   else if (h.slow > 0) st.push('Verlangsamt');
   if (h.burn > 0) st.push('Säure');
-  if (game.pool) st.push(`Pfütze ${game.pool.t.toFixed(1)} s`);
   if (h.ult > 0) st.push(`${game.ultName()} ${Math.ceil(h.ult)} s`);
   set('boosts', st.join('  ·  '));
   // Kill-Kombo: Zähler und ablaufende Zeit
@@ -482,7 +468,7 @@ function hud(): void {
   const uq = h.ult > 0 ? h.ult / h.ultMax : h.ultCD > 0 ? 1 - h.ultCD / h.ultCDMax : 1;
   const ub = $('bUlt');
   ub.style.setProperty('--q', uq.toFixed(3));
-  ub.classList.toggle('ready', h.ult <= 0 && h.ultCD <= 0 && !game.pool);
+  ub.classList.toggle('ready', h.ult <= 0 && h.ultCD <= 0);
   ub.classList.toggle('act', h.ult > 0);
   set('ultCd', h.ult <= 0 && h.ultCD > 0 ? String(Math.ceil(h.ultCD)) : '');
   // Begleiter auf Platz 1: Ring in seiner Farbe, Zahl bis bereit
@@ -604,7 +590,7 @@ function markBuy(): void {
   hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (b.disabled) return;
     const d = b.dataset;
-    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.cal || d.chipbuy || d.claim || d.comp || d.comp2);
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.claim || d.comp || d.comp2);
     if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
     if (d.aug) {
       const [id, k] = d.aug.split(':');
@@ -822,27 +808,15 @@ function mechTab(): string {
       lp = MECH_LVL.price(lv);
     const lvl = own
       ? `<div class="up mlvl"><span>Stufe <b>${lv}</b></span><div class="pips">${Array.from({ length: MECH_LVL.max }, (_, i) => `<i class="${i < lv ? 'on' : ''} ${i + 1 === 4 || i + 1 === 8 ? 'mile' : ''}"></i>`).join('')}</div>${lv < MECH_LVL.max ? `<button data-mlvl="${id}" ${save.credits < lp ? 'disabled' : ''}>${fmt(lp)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>
-        <p class="dim small">Je Stufe +${Math.round(MECH_LVL.hp * 100)} % Leben, +${(MECH_LVL.speed * 100).toFixed(1).replace('.', ',')} % Tempo. Auf Stufe 4 und 8 kommen Panzerteile dazu.</p>`
+        <p class="dim small">Je Stufe +${Math.round(MECH_LVL.hp * 100)} % Leben, +${(MECH_LVL.speed * 100).toFixed(1).replace('.', ',')} % Tempo.${m.caster ? '' : ' Auf Stufe 4 und 8 kommen Panzerteile dazu.'}</p>`
       : '';
     const mast = own ? mastBlock(id) : '';
     let extra = '';
-    if (m.special === 'pool') {
-      const P = save.pool;
-      const row = (k: 'dur' | 'rad' | 'spike', name: string, val: string) => {
-        const l = P[k],
-          mx = poolMax(k),
-          pr = POOL.price(k, l);
-        return `<div class="up"><span>${name} <b>${val}</b></span><div class="pips">${Array.from({ length: mx }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div>${l < mx ? `<button data-pool="${k}" ${save.credits < pr ? 'disabled' : ''}>${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>`;
-      };
-      extra = `<div class="special"><h3>${icon('pool')} Pfütze statt Schild</h3>
-        <p class="dim">Wird zur Pfütze: unverwundbar, Gegner darin nehmen Schaden und werden gebremst, ein Teil heilt dich. Am Ende brechen Eisendornen aus und halten Gegner fest.</p>
-        ${row('dur', 'Dauer', `${POOL.dur(P.dur)} s`)}${row('rad', 'Radius', `${POOL.rad(P.rad)}`)}${row('spike', 'Dornen', `×${POOL.spike(P.spike).toFixed(1)}`)}</div>`;
-    }
-    if (id === 'liquid') {
-      // Silver: Zauberkugeln mit Stufen, Mana statt Munition, Ringmenü
+    if (m.caster) {
+      // Silver: Zauberkugeln mit Stufen, Mana statt Munition, Ringmenü, Selbst-Knöpfe
       const n = ORB_IDS.filter((o) => orbLv(o) > 0).length;
       extra += `<div class="special orbs"><h3>${icon('ult')} ${t('Zauberkugeln')} <small>${n} / 8</small></h3>
-        <p class="dim">${t('Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen. Jede gefundene Stufe bleibt wählbar: tiefere Stufen kosten weniger Mana (Stufen-Knopf unter dem Ring, im Ring oder Taste X).')}</p>
+        <p class="dim">${t('Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen auf eigenen Knöpfen beim Schild, einer je gefundene Kugel. Die Wirkstufe wählst du dort, wo sonst die Waffen sind (am Rechner 1 bis 3): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.')}</p>
         <div class="olist">${ORB_IDS.map((o) => {
           const L = orbLv(o),
             O = ORBS[o];
@@ -850,12 +824,12 @@ function mechTab(): string {
         }).join('')}</div>
         <p class="dim small">${t('Jede Stufe bringt eine neue Wendung. Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus:')}</p>
         <div class="rlist">${REACTS.map((r) => `<span title="${t(r.info)}">${orbI(r.a)}${r.b === '*' ? '' : orbI(r.b)}<b>${t(r.name)}</b><small>${t(r.info)}</small></span>`).join('')}</div>
-        <p class="dim small">${orbsAll() ? `<b>${t(OPUS.name)}</b>: ${t('Die Verwandlung lässt alle Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, schwache Gegner werden zu Silber und geben doppelte Credits.')}` : `<b>${t(OPUS.name)}</b>: ${t('kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts, und das Werk vollendet sich zum Grossen Werk.')}`}</p></div>`;
+        <p class="dim small"><b>${t(OPUS.name)}</b>: ${t('Die Verwandlung lässt alle gefundenen Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, schwache Gegner werden zu Silber und geben doppelte Credits. Mit allen acht Kugeln wirkt es voll.')}</p></div>`;
     }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
-      <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
-      <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${id === 'liquid' && orbsAll() ? t(OPUS.name) : m.ult.name}</b> ${id === 'liquid' && orbsAll() ? t('Alle Kugeln kreisen, Zaubern kostet nichts, das Grosse Werk verwandelt schwache Gegner zu Silber') : m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
+      <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.caster ? t('Bannkreis') : 'Schild'}<b>${m.shield} s</b></span></div>
+      ${m.caster ? `<div class="dim own">${t('Keine Waffen: kämpft nur mit Zauberkugeln')}</div>` : `<div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>`}
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.caster ? t(OPUS.name) : m.ult.name}</b> ${t(m.ult.info)}. ${m.ult.dur} s, alle ${m.ult.cd} s.${m.caster ? '' : ' Die zuvor gewählte Waffe feuert mit.'}</span></div>${lvl}${mast}${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {
@@ -903,7 +877,8 @@ const wCard = (id: WeaponId, n: number, tag: string, cap: number, extra = ''): s
 function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
-  let h = `<p class="dim pad">Slot 1–6 sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus, später kommen stärkere Varianten dazu. Slot 7–9 sind die eigenen Waffen von ${m.name}.</p>
+  let h = m.caster ? `<p class="dim pad"><b>${t('Silver kämpft ohne Waffen.')}</b> ${t('Die Waffen hier gehören den anderen Mechs.')}</p>` : '';
+  h += `<p class="dim pad">Slot 1–6 sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus, später kommen stärkere Varianten dazu.${m.caster ? '' : ` Slot 7–9 sind die eigenen Waffen von ${m.name}.`}</p>
   <p class="dim pad">Im Einsatz feuert immer nur die gewählte Waffe. In der Verwandlung feuert die zuvor gewählte mit${upl('arm') ? ', mit dem Zweitarm immer' : ''}.</p>
   <p class="dim pad">Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}). Die Reichweite wächst mit der Stufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
   CLASSES.forEach((c, i) => {
@@ -1120,7 +1095,6 @@ hBody.addEventListener('click', (e) => {
     ok = setComp(id as CompId, Number(k) as 0 | 1);
   }
   else if (d.shop) ok = buyUp(d.shop as UpId);
-  else if (d.pool) ok = buyPool(d.pool as 'dur' | 'rad' | 'spike');
   else if (d.claim) ok = claim(d.claim);
   else if (d.claimall) ok = claimAll() > 0;
   else if (d.title !== undefined) ok = setTitle(d.title);

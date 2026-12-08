@@ -202,3 +202,7 @@ Korrektur vom Nutzer: Silvers acht Kugeln sind Feuer, Eis, Heilung, Blitz, Erde,
 
 Wunsch vom Nutzer: „Nur 1 Kugel zu Beginn.“ Silver startet mit Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen, Licht zuletzt. Spielstände, die nur die geschenkten Startkugeln haben (Stand v19 und v20), beginnen neu mit Feuer. Wer schon eine Kugel gefunden oder eine Stufe gewonnen hat, behält alles. Neues Feld `orbV` im Spielstand.
 
+
+## [2026-12-08] wunsch | Silver-Effekte als Hommage
+
+Wunsch vom Nutzer: „Ich muss dir noch später detaillierter Silver-Effekte erklären. Will eine Art Hommage / Tribute mit gleichen Effekten.“ Festgehalten als F35. Die Wirkung der Zauber darf dem Vorbild gleichen, Namen der Zauber, Bilder und Töne bleiben eigen. Umsetzung, sobald die Beschreibung da ist.

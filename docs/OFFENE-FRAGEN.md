@@ -142,6 +142,10 @@ Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen au
 Empfehlung: ja, als Schalter im Einsatz-Reiter, mit kleinem Bonus auf Credits.
 Offen.
 
+**F35 Silver-Effekte als Hommage.** Die Zauber sollen genauso wirken wie im Vorbild, als Tribut an das Lieblingsspiel des Entwicklers.
+Wunsch vom Nutzer (Dezember 2026). Übernommen wird die Wirkung (was ein Zauber tut, wie lange, wie die Stufen sich unterscheiden). Namen der Zauber, Bilder und Töne bleiben eigen, wie bei F33.
+Offen: wartet auf die genaue Beschreibung je Kugel und Wirkweise vom Nutzer. Bis dahin gelten die Effekte in `src/orbs.ts`.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

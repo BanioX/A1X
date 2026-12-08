@@ -66,7 +66,7 @@ import {
 } from './meta';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
 import { MAST_PERK, MASTERY, mastReward } from './mastery';
-import { ANOMALY, bossKind } from './gen';
+import { ANOMALY, bossKind, isMini, miniKind } from './gen';
 import { FOES } from './foes';
 import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
 import { FEATS, GROUPS, featFor, type Feat, type FeatGroup } from './feats';
@@ -214,7 +214,7 @@ function hud(): void {
   const an = ANOMALY[r.anomaly];
   // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
-  set('path', `${r.boss ? 'Boss' : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
+  set('path', `${r.boss ? 'Boss' : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
   wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
@@ -510,7 +510,7 @@ function setTab(): string {
   );
   h += card(
     'Test',
-    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : ''}</option>`).join('')}</select></label>
+    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
   );
   h += card(

@@ -423,6 +423,8 @@ export interface RunStats {
   frags: number;
   sp: number;
   bosses: number;
+  /** Wächter besiegt */
+  minis: number;
   crates: number;
   daily: boolean;
   mods: Partial<Record<ModId, number>>;
@@ -433,7 +435,7 @@ export interface RunStats {
   mxp: number;
   mup: number[];
 }
-const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [] });
+const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, minis: 0, crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [] });
 
 /** Startwert des Tageslaufs: für alle gleich an einem Tag */
 export const dailySeed = (d = new Date()): number => {
@@ -1034,7 +1036,7 @@ export class Game {
     this.flashes = [];
     const an = ANOMALY[r.anomaly];
     this.say(an.name ? `${an.name}: ${an.info}` : r.task, 3.5);
-    if (r.boss) sfx.alarm();
+    if (r.boss || r.mini) sfx.alarm();
   }
 
   spawn(kind: FoeKind, x: number, y: number): Foe {
@@ -1387,6 +1389,18 @@ export class Game {
     const xp = Math.round(D.xp * xpMul(i) * (el ? SCALE.eliteXp : 1) * ocLoot(save.oc) * this.heatLoot());
     save.exp += xp;
     this.run.xp += xp;
+    if (D.mini) {
+      // Wächter: Fragmente, Reparatur, Waffenfund, Stern; beim ersten Sieg je Raum ein Skillpunkt
+      for (let k = 0; k < 1 + Math.floor(i / 10); k++) this.dropLoot('frag', f.x, f.y);
+      this.dropLoot('repair', f.x - 10, f.y + 10);
+      this.gunDrop(f.x, f.y - 10);
+      this.drop('star', f.x + 12, f.y - 6, 1);
+      this.run.minis++;
+      this.hitStop = Math.max(this.hitStop, 0.1);
+      this.say(`Wächter ${D.name} zerstört!`, 2);
+      if (bossSp(i, true)) this.delayed.push({ t: 1.6, fn: () => this.say('+1 Skillpunkt für Begleiter und Pilot', 2.4) });
+      return;
+    }
     if (D.ai === 'boss') {
       for (let k = 0; k < bossFrags(i); k++) this.dropLoot('frag', f.x, f.y);
       this.dropLoot('repair', f.x - 10, f.y + 10);
@@ -3568,7 +3582,7 @@ export class Game {
       }
       // Beute am Boden fliegt zum Mech
       for (const p of this.pickups) if (VALUABLE.includes(p.kind)) p.vac = true;
-      this.delayed.push({ t: 0.6, fn: () => this.grantMod(!!this.room.boss, this.room.boss ? 'Boss besiegt' : 'Raum gesäubert') });
+      this.delayed.push({ t: 0.6, fn: () => this.grantMod(!!this.room.boss || !!this.room.mini, this.room.boss ? 'Boss besiegt' : this.room.mini ? 'Wächter besiegt' : 'Raum gesäubert') });
       this.delayed.push({ t: 1.4, fn: () => this.evolve() });
       this.mxpPend += MASTERY.room;
       this.mastFlush(2.4);
@@ -4074,6 +4088,17 @@ export class Game {
       f.walk += Math.hypot(mx, my) * dt;
       this.collide(f, D.r - 4, false);
     }
+    // Wächter: wacht auf, wenn du nah kommst oder triffst; dann Abstand halten und seitlich kreisen
+    if (D.mini) {
+      if (f.st === 'idle') {
+        if (d > 130 && f.hitT >= 1) return;
+        f.st = 'recover';
+        f.cd = 1.2;
+        this.say(`Wächter: ${D.name}!`, 1.6);
+        sfx.alarm();
+      }
+      if (f.st !== 'charge') this.miniMove(f, dt, d, toHero);
+    }
     if (f.kind === 'siege') {
       const tx = this.room.w / 2 + Math.sin(this.time * 0.35) * (this.room.w / 2 - 50);
       f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), D.speed * f.spd * dt);
@@ -4103,7 +4128,7 @@ export class Game {
       f.t -= dt;
       if (f.t <= 0) {
         f.st = 'recover';
-        f.cd = (rage ? 1.1 : 1.8) * (f.kind === 'queen' ? 0.9 : 1);
+        f.cd = (rage ? 1.1 : 1.8) * (f.kind === 'queen' ? 0.9 : D.mini ? 1.3 : 1);
       }
     }
     if (f.cd > 0 || f.st === 'windup') return;
@@ -4116,7 +4141,8 @@ export class Game {
     const K = f.kind === 'core' ? this.coreKind(f) : f.kind;
     if (f.kind === 'core' && K === 'queen') pick = 0.2 + Math.random() * 0.4;
     if (f.kind === 'core' && K === 'siege') pick = 0.2 + Math.random() * 0.8;
-    if (K === 'abyss') this.abyssAttack(f, pick, rage, adds);
+    if (D.mini) this.miniAttack(f, pick, rage, adds, d);
+    else if (K === 'abyss') this.abyssAttack(f, pick, rage, adds);
     else if (K === 'titan') {
       if (pick < 0.15 && adds < 3) {
         this.say('Der Koloss ruft Verstärkung!', 1.5);
@@ -4180,6 +4206,115 @@ export class Game {
       } else {
         for (let k = 0; k < n; k++) this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + (k ? rnd(-25, 25) : 0), ty: h.y, t: 1.1 + k * 0.35, max: 1.1 + k * 0.35, r: 9, dmg: 26 * M, c: [255, 60, 40] });
       }
+    }
+  }
+
+  /** Wächter laufen oder schweben auf Abstand und kreisen; Rammbock steht beim Ausholen still */
+  private miniMove(f: Foe, dt: number, d: number, toHero: number): void {
+    const D = f.def;
+    f.slow = Math.max(0, f.slow - dt);
+    if ((f.frz ?? 0) > 0 || (f.st === 'windup' && f.kind === 'ram')) return;
+    const side = Math.sin(this.time * 0.5 + f.id) > 0 ? 1 : -1,
+      c = Math.cos(toHero),
+      s = Math.sin(toHero),
+      k = Math.max(-1, Math.min(1, (d - D.want) / 40));
+    const mx = c * k - s * side * 0.5,
+      my = s * k + c * side * 0.5,
+      sp = D.speed * f.spd * (f.slow > 0 ? 0.6 : 1);
+    f.x += mx * sp * dt;
+    f.y += my * sp * dt;
+    f.walk += Math.hypot(mx, my) * sp * dt;
+    if (D.float) {
+      f.x = Math.max(12, Math.min(this.room.w - 12, f.x));
+      f.y = Math.max(14, Math.min(this.room.h - 8, f.y));
+    } else this.collide(f, D.r - 4, false);
+  }
+  /** Wächter-Angriffe: Rammbock stürmt und stampft, Haubitze feuert Salven und Ringe, Schaltknoten ruft Drohnen, schirmt ab, wirft suchende Kugeln */
+  private miniAttack(f: Foe, pick: number, rage: boolean, adds: number, d: number): void {
+    const h = this.hero,
+      M = f.mul,
+      W = this.room.w,
+      H = this.room.h;
+    if (f.kind === 'ram') {
+      if (d < 60 && pick < 0.55) {
+        this.tele.push({ kind: 'stomp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 1, max: 1, r: rage ? 52 : 42, dmg: 18 * M, c: [255, 170, 80], from: f, stun: 0.5 });
+        f.t = 1;
+        sfx.charge();
+      } else {
+        const a = Math.atan2(h.y - f.y, h.x - f.x),
+          L = Math.min(170, d + 40);
+        f.cx = Math.max(16, Math.min(W - 16, f.x + Math.cos(a) * L));
+        f.cy = Math.max(16, Math.min(H - 12, f.y + Math.sin(a) * L));
+        this.tele.push({ kind: 'charge', x: f.x, y: f.y, tx: f.cx, ty: f.cy, t: 0.8, max: 0.8, r: 13, dmg: 0, c: [255, 120, 60], from: f });
+        // in Wut: am Ende des Ansturms ein Stampfer
+        if (rage)
+          this.delayed.push({
+            t: 1.5,
+            fn: () => {
+              if (!f.dead) this.tele.push({ kind: 'stomp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.6, max: 0.6, r: 40, dmg: 14 * M, c: [255, 170, 80], from: f, stun: 0.4 });
+            },
+          });
+      }
+      return;
+    }
+    if (f.kind === 'howitzer') {
+      const shoot = (x: number, y: number, t: number, dmg: number) => {
+        this.tele.push({ kind: 'rocket', x, y, tx: f.x, ty: f.y, t, max: t, r: 14, dmg, c: [255, 70, 40] });
+        this.projs.push({ kind: 'erocket', x: f.x, y: f.y, z: 22, vx: 0, vy: 0, t, t0: t, sx: f.x, sy: f.y, tx: x, ty: y, dmg: 0, c: [255, 150, 60], foe: true, ghost: true });
+      };
+      if (d < 42) {
+        // zu nah: Rückstoss rundum
+        this.tele.push({ kind: 'stomp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.8, max: 0.8, r: 40, dmg: 12 * M, c: [255, 150, 60], from: f, stun: 0 });
+        sfx.charge();
+      } else if (pick < 0.45) {
+        const n = rage ? 8 : 5;
+        for (let k = 0; k < n; k++) {
+          const b = Math.random() * Math.PI * 2,
+            rr = k === 0 ? 0 : rnd(12, 40);
+          shoot(h.x + Math.cos(b) * rr, h.y + Math.sin(b) * rr * 0.8, 1 + k * 0.1, 13 * M);
+        }
+        sfx.rocket();
+      } else if (pick < 0.8) {
+        // Ring um dich: in der Mitte bleiben oder hinausspringen
+        const n = rage ? 10 : 8,
+          R = 46,
+          o = Math.random();
+        for (let k = 0; k < n; k++) {
+          const b = ((k + o) / n) * Math.PI * 2;
+          shoot(Math.max(8, Math.min(W - 8, h.x + Math.cos(b) * R)), Math.max(10, Math.min(H - 6, h.y + Math.sin(b) * R * 0.85)), 1.2 + k * 0.04, 14 * M);
+        }
+        this.say('Raketenring!', 1);
+        sfx.rocket();
+      } else {
+        for (let k = 0; k < (rage ? 2 : 1); k++) this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + (k ? rnd(-24, 24) : 0), ty: h.y, t: 1 + k * 0.35, max: 1 + k * 0.35, r: 8, dmg: 22 * M, c: [255, 90, 40] });
+      }
+      return;
+    }
+    // Schaltknoten
+    const z = (f.def.float ?? 0) + 6;
+    if (pick < 0.25 && adds < 3) {
+      this.say('Der Schaltknoten ruft Drohnen!', 1.4);
+      for (const s of [-1, 1]) {
+        const k = this.spawn(this.roomIndex > 10 && Math.random() < 0.5 ? 'mite' : 'drone', Math.max(20, Math.min(W - 20, f.x + s * 24)), Math.max(20, Math.min(H - 12, f.y + 10)));
+        k.st = 'lurk';
+        this.last.set(k, [f.x, f.y]);
+      }
+      sfx.alarm();
+    } else if (pick < 0.5 && adds > 0) {
+      for (const o of this.foes) {
+        if (o.dead || o.def.loot || Math.hypot(o.x - f.x, o.y - f.y) > 130) continue;
+        const q = o.max * (o === f ? 0.15 : 0.3);
+        o.barMax = Math.max(o.barMax, q);
+        o.bar = Math.max(o.bar, q);
+        if (o !== f) this.bolts.push(this.makeBolt([f.x, f.y, this.gz(f.x, f.y) + z], [o.x, o.y, this.gz(o.x, o.y) + o.def.ht * 0.6], [110, 220, 255], 0.3));
+      }
+      this.rings.push({ x: f.x, y: f.y, r: 130, t: 0.5, life: 0.5, c: [110, 220, 255] });
+      this.say('Der Schaltknoten schirmt ab!', 1.2);
+      sfx.zap(1);
+    } else {
+      const n = rage ? 5 : 3,
+        a0 = Math.atan2(h.y - f.y, h.x - f.x);
+      for (let k = 0; k < n; k++) this.eshot(f, 'violet', a0 + (k - (n - 1) / 2) * 0.35, z);
     }
   }
 
@@ -4362,6 +4497,11 @@ export class Game {
 
   boss(): Foe | null {
     return this.foes.find((f) => !f.dead && f.def.ai === 'boss') ?? null;
+  }
+  /** Lebensbalken oben: der Boss, oder ein Wächter, sobald er wach ist */
+  bossBar(): Foe | null {
+    const b = this.boss();
+    return b && (!b.def.mini || b.st !== 'idle') ? b : null;
   }
 
   // ---------- Geschosse, Flächen, Minen ----------
@@ -5204,7 +5344,7 @@ export class Game {
     this.hz += (h.gz - this.hz) * Math.min(1, dt * 14);
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 4);
     const bo = this.boss();
-    const up = bo ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : 25) : 0;
+    const up = bo && this.room.boss ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : 25) : 0;
     this.cam.y += (h.y - 20 - up - (this.hz * Z) / Q - this.cam.y) * Math.min(1, dt * 4);
   }
 

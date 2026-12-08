@@ -22,6 +22,8 @@ export interface RoomDef {
   /** Thema (themes.ts) */
   theme: string;
   boss?: boolean;
+  /** Wächter (Zwischenboss) in diesem Raum */
+  mini?: FoeKind;
   w: number;
   h: number;
   gateX: number;

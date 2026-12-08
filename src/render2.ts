@@ -1271,7 +1271,7 @@ export class PixelRenderer {
       ctx.fillText(l.s, x, y);
     }
     // Lebensbalken des Bosses
-    const bo = g.boss();
+    const bo = g.bossBar();
     if (bo) {
       const W = ctx.canvas.width,
         bw = W * 0.7,
@@ -1288,7 +1288,7 @@ export class PixelRenderer {
       }
       ctx.font = `700 ${Math.round(11 * this.dpr)}px Orbitron, "JetBrains Mono", monospace`;
       ctx.fillStyle = '#ffd0c0';
-      ctx.fillText(g.room.name.toUpperCase() + (bo.elite.length ? ` · ${bo.elite.map((a) => AFFIXES[a].name.toUpperCase()).join(' ')}` : ''), W / 2, by0 - 9 * this.dpr);
+      ctx.fillText((g.room.boss ? g.room.name : `Wächter · ${bo.def.name}`).toUpperCase() + (bo.elite.length ? ` · ${bo.elite.map((a) => AFFIXES[a].name.toUpperCase()).join(' ')}` : ''), W / 2, by0 - 9 * this.dpr);
     }
     // Warnzeichen und Zahlen
     ctx.font = `700 ${Math.round(12 * this.dpr)}px "JetBrains Mono", monospace`;

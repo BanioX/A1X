@@ -92,7 +92,7 @@ function worldOrder(seed: number): typeof NORMAL {
 function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef | null {
   const R = rng(seed);
   // ab Raum 3 bekommt etwa jeder zweite Raum eine Lage
-  const anomaly: Anomaly = idx >= ANOM.from && R() < ANOM.p ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
+  const anomaly: Anomaly = idx >= ANOM.from && !isMini(idx) && R() < ANOM.p ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
   const ri = (a: number, b: number) => a + Math.floor(R() * (b - a + 1));
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
   // Grundriss: Raum 1 ist immer eine offene Halle
@@ -247,6 +247,17 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
     if (Math.hypot(best[0] - start.x, best[1] - start.y) < 45) best = take();
     guards.push({ kind, x: best[0], y: best[1] });
   }
+  // Wächter: Zwischenboss weit weg vom Start, dafür weniger andere Gegner
+  const mini = idx % 5 === 2 ? miniKind(idx) : undefined;
+  if (mini) {
+    guards.splice(0, Math.floor(guards.length * 0.4));
+    let best = take();
+    for (let t = 0; t < 10; t++) {
+      const o = take();
+      if (Math.hypot(o[0] - start.x, o[1] - start.y) > Math.hypot(best[0] - start.x, best[1] - start.y)) best = o;
+    }
+    guards.push({ kind: mini, x: best[0], y: best[1] });
+  }
   // Kisten zum Aufschiessen
   for (let k = ri(3, 5) + (anomaly === 'loot' ? 6 : 0); k > 0; k--) {
     const [x, y] = take();
@@ -262,7 +273,9 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
   return {
     id: `r${idx}`,
     name: `${pick(TH.places)} ${pick(TH.of)}`,
-    task: guards.some((g) => g.kind === 'tank')
+    task: mini
+      ? MINI_TIP[mini]!
+      : guards.some((g) => g.kind === 'tank')
       ? 'Raketenpanzer: achte auf die roten Warnkreise.'
       : guards.some((g) => g.kind === 'sniper')
         ? 'Scharfschütze: die rote Linie zeigt, wohin er zielt.'
@@ -270,6 +283,7 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
           ? 'Gegner, die taumeln, kannst du in den Schacht stossen.'
           : pick(['Zerstöre alle Einheiten. Dann öffnet sich die Schleuse.', 'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.']),
     theme: TH.id,
+    ...(mini ? { mini } : {}),
     w: 0,
     h: 0,
     gateX: gc * C + C / 2,
@@ -294,6 +308,16 @@ export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
   abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
   core: 'Der Leitkern steuert alle Bosse. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.',
 };
+/** Wächter (Zwischenboss) in Raum 3 jedes Abschnitts, der Reihe nach */
+export const MINIS: FoeKind[] = ['ram', 'howitzer', 'nexus'];
+export const MINI_TIP: Partial<Record<FoeKind, string>> = {
+  ram: 'Wächter Rammbock: weich seinem Ansturm seitlich aus, halte Abstand, wenn er stampft.',
+  howitzer: 'Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder spring raus.',
+  nexus: 'Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.',
+};
+export const isMini = (idx: number): boolean => idx % 5 === 2;
+export const miniKind = (idx: number): FoeKind => MINIS[Math.floor(idx / 5) % MINIS.length]!;
+
 /** Boss eines Raums; jeder 50. Raum ist der Leitkern (End-Boss), danach geht es endlos weiter */
 export const bossKind = (idx: number): FoeKind => ((idx + 1) % CORE.every === 0 ? 'core' : BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!);
 

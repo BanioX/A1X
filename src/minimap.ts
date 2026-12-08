@@ -16,6 +16,8 @@ export class MiniMap {
   private terr: Terrain | null = null;
   private n = 0;
   private room: unknown = null;
+  private fight = false;
+  private wasFold = false;
   /** sichtbare Zeilen (Pixel) des Ausschnitts und oberste Zeile */
   private viewH = 0;
   private y0 = 0;
@@ -78,6 +80,17 @@ export class MiniMap {
       this.room = g.room;
       this.cv.classList.toggle('fold', !!g.room.boss);
       if (g.room.boss) this.cv.classList.remove('big');
+      this.fight = false;
+    }
+    // Wächter wach: Karte klappt ein, danach wieder wie vorher
+    const fight = !g.room.boss && !!g.bossBar();
+    if (fight !== this.fight) {
+      this.fight = fight;
+      if (fight) {
+        this.wasFold = this.cv.classList.contains('fold');
+        this.cv.classList.add('fold');
+        this.cv.classList.remove('big');
+      } else this.cv.classList.toggle('fold', this.wasFold);
     }
     // jedes zweite Bild reicht
     if (this.n++ % 2) return;

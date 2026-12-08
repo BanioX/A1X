@@ -1,7 +1,7 @@
 // Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'carrier' | 'mite' | 'warden' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'core';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'carrier' | 'mite' | 'warden' | 'ram' | 'howitzer' | 'nexus' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'core';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -51,6 +51,8 @@ export interface FoeDef {
   brood?: number;
   /** Schirmdrohne: gibt einem Verbündeten eine Barriere mit diesem Anteil seines Lebens (statt zu reparieren) */
   ward?: number;
+  /** Wächter: Zwischenboss in Raum 3 jedes Abschnitts (ai 'boss', eigene Beute, kein Relikt) */
+  mini?: boolean;
   /** Credits und EXP beim Zerstören */
   cr: number;
   xp: number;
@@ -91,6 +93,9 @@ export const FOES: Record<FoeKind, FoeDef> = {
   crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
   vault: { name: 'Tresor', ai: 'static', hp: 120, r: 8, ht: 7, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
   tnt: { name: 'Sprengfass', ai: 'static', hp: 12, r: 5, ht: 5, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, blast: 30, sh: 5, cr: 0, xp: 0 },
+  ram: { name: 'Rammbock', ai: 'boss', mini: true, hp: 460, r: 13, ht: 28, top: 46, sense: 999, want: 40, speed: 30, trig: 0, reach: 22, windup: 0.9, recover: 1.2, dmg: 20, sh: 12, cr: 140, xp: 100 },
+  howitzer: { name: 'Haubitze', ai: 'boss', mini: true, hp: 520, r: 14, ht: 18, top: 30, sense: 999, want: 110, speed: 16, trig: 0, reach: 0, windup: 1, recover: 1.4, dmg: 14, sh: 12, cr: 150, xp: 100 },
+  nexus: { name: 'Schaltknoten', ai: 'boss', mini: true, hp: 400, r: 11, ht: 14, top: 34, float: 16, sense: 999, want: 90, speed: 30, trig: 0, reach: 0, windup: 0.9, recover: 1.3, dmg: 10, shot: 'violet', sh: 10, cr: 150, xp: 100 },
   titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
   queen: { name: 'Spinnenkönigin', ai: 'boss', hp: 1000, r: 18, ht: 18, top: 30, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
   abyss: { name: 'Abgrund-Titan', ai: 'boss', hp: 1250, r: 28, ht: 72, top: 116, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 380, xp: 300 },

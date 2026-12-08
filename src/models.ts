@@ -290,6 +290,81 @@ const droneVox =
     return 0;
   };
 
+/** Wächter Rammbock: schwerer Läufer mit Rammschild vorn, Schulterplatten, rotes Visier. Ausholen: Schild vor, Visier glüht. */
+const ramVox =
+  (step: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const f = up ? 1 : 0;
+    // Beine
+    for (const [y0, s] of [[3, step], [12, -step]] as const) {
+      const lx = 8 + s * 2;
+      if (z <= 11 && y >= y0 && y <= y0 + 3 && x >= lx && x <= lx + 4) return z <= 1 ? M.DARK : z === 6 ? M.HAZARD : M.GUN;
+    }
+    // Rammschild: Platte vorn mit Warnstreifen
+    if (x >= 16 + f && x <= 18 + f && y >= 2 && y <= 16 && z >= 9 && z <= 24) return x === 18 + f && (y + z) % 6 < 3 ? M.HAZARD : x === 18 + f ? M.DARK : M.GUN;
+    // Rumpf
+    if (box(x, y, z, 4, 15, 2, 16, 12, 24)) {
+      if (z === 18 && x >= 6) return M.HAZARD;
+      if (x === 15 && z >= 14 && z <= 16 && y >= 6 && y <= 12) return M.DARK;
+      return y === 2 || y === 16 ? M.GUN : M.REDPAINT;
+    }
+    // Schulterplatten
+    if (z >= 21 && z <= 26 && x >= 5 && x <= 14 && (y <= 2 || y >= 16)) return z === 26 || x === 5 ? M.DARK : M.REDPAINT;
+    // Auspuffrohre hinten
+    if ((y === 5 || y === 13) && x >= 2 && x <= 3 && z >= 18 && z <= 28) return z >= 27 ? M.DARK : M.STEEL;
+    // Kopf mit Visier
+    if (box(x, y, z, 8, 13, 6, 12, 24, 28)) return x === 13 && z === 26 ? (up ? M.FLAME : M.RED) : M.GUN;
+    return 0;
+  };
+
+/** Wächter Haubitze: Kettenfahrzeug mit steilem Mörserrohr und zwei Raketenkästen */
+const howitzerVox =
+  (step: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const cx = 10,
+      cy = 8.5;
+    // Ketten
+    if ((y <= 3 || y >= 14) && x >= 0 && x <= 21 && z <= 4) return (x + step * 2) % 3 === 0 ? M.DARK : M.RUBBER;
+    // Wanne
+    if (box(x, y, z, 1, 20, 3, 14, 4, 8)) return z === 8 && (x + y) % 4 === 0 ? M.HAZARD : x === 20 ? M.GUN : M.OLIVE;
+    // Turm
+    const r = Math.hypot(x - cx, y - cy);
+    if (z >= 9 && z <= 13 && r <= 5.2) return z === 13 && r > 3.8 ? M.GUN : M.OLIVE;
+    // Mörserrohr, beim Ausholen steiler
+    const k = up ? 1.6 : 0.9;
+    for (let t = 0; t <= 8; t++) {
+      const bx = 13 + t,
+        bz = 12 + t * k;
+      if (Math.abs(x - bx) <= 0.6 && Math.abs(y - cy) <= 1.6 && Math.abs(z - bz) <= 1.2) return t >= 7 ? M.DARK : M.GUN;
+    }
+    // Raketenkästen an den Seiten
+    if (x >= 5 && x <= 11 && ((y >= 1 && y <= 3) || (y >= 14 && y <= 16)) && z >= 9 && z <= 12) return x === 11 && z >= 10 && z <= 11 && y % 2 === 0 ? M.RED : M.GUN;
+    // Antenne
+    if (x === 7 && y === 6 && z >= 14 && z <= 18) return z === 18 ? M.RED : M.STEEL;
+    return 0;
+  };
+
+/** Wächter Schaltknoten: schwebende Kugel mit Ring, vier Knoten und Antennen; Kern violett, beim Ausholen hell */
+const nexusVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const c = 9.5,
+      dx = x - c,
+      dy = y - c,
+      dz = z - 7,
+      r = Math.hypot(dx, dy);
+    const core = Math.hypot(dx, dy, dz);
+    if (core <= 3) return up ? M.CYAN : M.VIOLET;
+    if (core <= 5) return Math.abs(dz) < 0.8 || Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6 ? M.DARK : M.CHROME;
+    if (Math.abs(dz) <= 0.8 && Math.abs(r - 8) < 1) {
+      const a = Math.atan2(dy, dx) / (Math.PI / 2);
+      return Math.abs(a - Math.round(a)) < 0.12 ? (up ? M.CYAN : M.VIOLET) : M.STEEL;
+    }
+    if (dz >= 4 && dz <= 6 && ((Math.abs(dx) < 0.6 && Math.abs(Math.abs(dy) - 2) < 0.6) || (Math.abs(dy) < 0.6 && Math.abs(Math.abs(dx) - 2) < 0.6))) return dz === 6 ? M.VIOLET : M.STEEL;
+    if (dz === -5 && r < 1.2) return M.GUN;
+    return 0;
+  };
+
 /** Begleiter: kleine Schwebe-Drohne, Hülle und Leuchtfarbe je Art, dazu ein eigenes Merkmal */
 const compVox =
   (id: CompId): Voxel =>
@@ -915,6 +990,9 @@ export function buildModels(): Models {
       carrier: set(14, 14, 10, (s) => carrierVox(s)),
       mite: set(7, 7, 4, (s) => miteVox(s)),
       warden: set(12, 12, 5, () => droneVox(M.CYAN, 6)),
+      ram: set(21, 19, 29, (s, up) => ramVox(s, up)),
+      howitzer: set(22, 18, 21, (s, up) => howitzerVox(s, up)),
+      nexus: set(20, 20, 15, (_, up) => nexusVox(up)),
       crate: still(mk(10, 8, 8, crateVox)),
       crate2: still(mk(11, 9, 9, crate2Vox)),
       vault: still(mk(14, 12, 12, vaultVox)),

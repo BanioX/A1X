@@ -54,6 +54,19 @@ Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs
 | **Schild** | +0,3 s Dauer, −0,6 s Abklingzeit | 10 |
 | **Waffenkern** | +5 % Schaden aller Waffen | 20 |
 
+## Begleiter
+
+Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf 2, dann 1, 2, 2, 3 für Stufe 2 bis 5. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot 12 für 4 Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt.
+
+| Begleiter | Dauernd (Stufe 1 / 5) | Fähigkeit (Stufe 1 / 5) | Abklingzeit | Auf Platz 2 |
+|---|---|---|---|---|
+| **Sammler** | holt alle 2,3 s eine Wertsache im Umkreis von 14 Feldern zu dir / holt alle 1,1 s eine Wertsache im Umkreis von 22 Feldern zu dir | **Sammelsturm**: alle Wertsachen im Raum fliegen zu dir, Kisten im Umkreis von 8 Feldern springen auf / alle Wertsachen im Raum fliegen zu dir, Kisten im Umkreis von 16 Feldern springen auf | 20 / 16 s | sobald 4 Wertsachen am Boden liegen oder eine Kiste nah ist |
+| **Köder** | 12 % der Schüsse von Schützen zielen auf ihn statt auf dich / 28 % der Schüsse von Schützen zielen auf ihn statt auf dich | **Trugbild**: ein Trugbild deines Mechs zieht Gegner im Umkreis 4 s lang auf sich, hält 90 Schaden aus und explodiert am Ende / ein Trugbild deines Mechs zieht Gegner im Umkreis 6 s lang auf sich, hält 210 Schaden aus und explodiert am Ende | 18 / 14 s | sobald 3 Gegner nah bei dir sind |
+| **Störbot** | alle 3 s ein Stromschlag auf einen Gegner in der Nähe (Grundschaden 9, kurz betäubt) / alle 3 s ein Stromschlag auf einen Gegner in der Nähe (Grundschaden 21, kurz betäubt) | **Störfeld**: löscht feindliche Geschosse im Umkreis von 10 Feldern, bricht Angriffe ab, Gegner darin laden 3 s lang nicht nach (Bosse halb so lang) / löscht feindliche Geschosse im Umkreis von 15 Feldern, bricht Angriffe ab, Gegner darin laden 5 s lang nicht nach (Bosse halb so lang) | 20 / 16 s | sobald 3 Gegner oder 3 Geschosse nah sind |
+| **Taktgeber** | +2 % Schaden / +10 % Schaden | **Taktsprung**: 5 s lang +20 % Feuertempo und +15 % Schaden, Ausweichen sofort bereit / 5 s lang +40 % Feuertempo und +35 % Schaden, Ausweichen sofort bereit | 24 / 19 s | sobald du auf einen Boss oder eine Gruppe feuerst |
+| **Greifhaken** | Ausweichen lädt 4 % schneller / Ausweichen lädt 20 % schneller | **Hakenzug**: zieht dich bis zu 12 Felder weit in Laufrichtung, über Abgründe, Kanten und Mauern; am Ziel ein Stoss (Grundschaden 15) / zieht dich bis zu 19 Felder weit in Laufrichtung, über Abgründe, Kanten und Mauern; am Ziel ein Stoss (Grundschaden 35) | 12 / 10 s | wenn dein Leben unter 35 % fällt und Gegner nah sind: zieht dich weg |
+| **Frostbot** | alle 3 s ein Eispfeil auf einen Gegner in der Nähe (Kälte 20 %) / alle 3 s ein Eispfeil auf einen Gegner in der Nähe (Kälte 40 %) | **Kälteschock**: friert alle Gegner im Umkreis von 11 Feldern ein (1,2 s, Bosse kürzer) / friert alle Gegner im Umkreis von 16 Feldern ein (2 s, Bosse kürzer) | 22 / 18 s | sobald 3 Gegner oder ein Boss im Umkreis sind |
+
 ## Stufen-Grenze
 
 Wie weit du Waffen aufrüsten kannst, hängt von den Boss-Siegen ab.

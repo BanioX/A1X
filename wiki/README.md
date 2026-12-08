@@ -16,8 +16,8 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 | [Waffen](waffen.md) | Klassen, Varianten, eigene Waffen, Formen, Freischaltung, Ranglisten |
 | [Werkstatt](werkstatt.md) | dauerhafte Upgrades und Übertaktung |
 | [Module](module.md) | Lauf-Module nach Seltenheit |
-| [Pilot](pilot.md) | Pilot-Stufen, Skills, Freischalt-Reihenfolge |
-| [Gegner](gegner.md) | Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe |
+| [Pilot](pilot.md) | Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge |
+| [Gegner](gegner.md) | Gegner, Elite, Bosse, Wächter, Raum-Lagen, Härte mit der Tiefe |
 | [Beute](beute.md) | Kisten, Beutetabellen, Fundstücke |
 | [Welten](welten.md) | Themenwelten und Relikte |
 | [Läufe](laeufe.md) | Sterne, Verschmelzungen, Härtegrade, Ereignisse, Mech-Meisterschaft |

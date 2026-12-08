@@ -143,3 +143,11 @@ Rückmeldung: „Begleiter als kleine Helferlein, mit Skillpunkten bezahlt und a
 - **Skillpunkte:** ein Topf für Pilot-Skills und Begleiter. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt extra. Wer schon Bosse besiegt hat, bekommt diese Punkte einmalig gutgeschrieben.
 - **Wächter:** Zwischenboss in Raum 3 jedes Abschnitts, mit Lebensbalken, eigenem Angriff und guter Beute. Die grossen Bosse bleiben alle 5 Räume, Relikte und Freischaltungen bleiben gleich.
 - **Zwei neue grosse Bosse**, dann sechs im Wechsel.
+
+## [2026-12-08] umsetzung | Begleiter, Wächter, Kreuzer und Kristallherz
+
+- **Begleiter** (`src/companions.ts`): Sammler (holt Wertsachen, Sammelsturm öffnet Kisten), Köder (lenkt Schüsse ab, Trugbild zieht Gegner auf sich und explodiert), Störbot (Stromschlag, Störfeld löscht Geschosse und bricht Angriffe ab), Taktgeber (+Schaden, Taktsprung mit mehr Feuertempo), Greifhaken (Ausweichen lädt schneller, Hakenzug zieht dich über Abgründe, Kanten und Mauern), Frostbot (Eispfeile, Kälteschock friert ein). Kauf 2 Skillpunkte, Stufen 2 bis 5 für 1, 2, 2, 3. Zweiter Platz ab Pilot 12 für 4 Skillpunkte. Begleiter-Knopf über der Verwandlung, Taste F oder C, Gamepad X.
+- **Skillpunkte aus Siegen:** neue Felder `spRoom` und `spWard` im Spielstand. Beim ersten Laden zählt jeder bisherige Boss-Sieg einmal als Skillpunkt.
+- **Wächter:** Rammbock, Haubitze, Schaltknoten der Reihe nach in Raum 3, 8, 13 und so weiter. Er wacht auf, wenn du nah kommst oder ihn triffst; dann erscheint der Lebensbalken und die Karte klappt ein.
+- **Kreuzer** (Boss in Raum 25) und **Kristallherz** (Raum 30). Die vier bisherigen Bosse bleiben an ihren Plätzen, danach wechseln sich alle sechs ab.
+- Nachjustieren nach dem Ausprobieren: Stärke der Fähigkeiten und Abklingzeiten, Leben der Wächter, Regeneration des Kristall-Schilds.

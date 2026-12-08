@@ -169,11 +169,16 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
   - Lager (viele Kisten)
   - Überladung
   - Nachschub (zweite Welle)
-- **Bosse** alle 5 Räume, im Wechsel:
+- **Bosse** alle 5 Räume, im Wechsel (`BOSSES` in `src/gen.ts`):
   - Koloss: Laser und Schlag
   - Spinnenkönigin: Säure, Brut, Ansturm
   - Belagerer: Raketensalven, Kanone, Selbstzerstörer
-  - Ab Raum 15 tragen Bosse eine Elite-Eigenschaft.
+  - Abgrund-Titan: Kettenblitz, Kernstrahl, Klauenschlag, danach liegt der Kern offen
+  - Kreuzer: schwebt, Bombenteppich, Laserfächer, Drohnen; jeder vierte Angriff eine Landung mit offenen Triebwerken (doppelter Schaden)
+  - Kristallherz: Kristallsäulen schirmen es ab und wachsen bei 66 und 33 % Leben nach; Splitterspirale, Kristallstacheln, Strahl
+  - Ab Raum 15 tragen Bosse eine Elite-Eigenschaft. Raum 50 ist der Leitkern (End-Boss).
+- **Wächter** in Raum 3 jedes Abschnitts (`MINIS` in `src/gen.ts`, `mini` in `src/foes.ts`): Zwischenboss mit Lebensbalken, wacht auf, wenn du nah kommst. Rammbock (Ansturm, Stampfer), Haubitze (Salven, Raketenring, Rückstoss), Schaltknoten (Drohnen, Abschirmen, suchende Kugeln). Im Raum weniger andere Gegner und keine Raum-Lage.
+- **Skillpunkt je Sieg:** Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt (`bossSp` in `src/meta.ts`). Frühere Boss-Siege wurden beim Update einmal angerechnet.
 - **Jeder Lauf ist neu:** Die Räume entstehen bei jedem Start aus einem neuen Startwert. Auch die Reihenfolge der Themen wechselt.
 
 ## 7. Beute
@@ -186,6 +191,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Verstärkte Kiste** (blau) | 45–95 Credits, 2 Würfe |
 | **Tresor** (gold, selten) | 140–260 Credits, 3 Würfe, immer 2 Fragmente und ein Kern (sofort ein Modul) |
 | Boss | viel Credits und EXP, mehrere Fragmente, Kern, Reparatur und Munition |
+| Wächter | Credits und EXP, Fragment, Reparatur, Waffenfund, Waffenkern, Modul mit Boss-Chancen |
 
 - Die Kistenstufe hängt von Raumtiefe, Glück (Werkstatt) und Raum-Lage ab. Alle Tabellen stehen in `src/loot.ts`.
 - Credits fallen als Chips und rollen aus. Der Magnet zieht sie an. Nach dem Säubern werden alle Wertsachen eingesaugt.
@@ -201,9 +207,9 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 ## 9. Bedienung
 
-- **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf. Leiste oben: Waffe 1–9. Minimap antippen = gross.
-- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffe wählen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, Escape oder P Pause.
-- **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B/X Schild, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
+- **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf, Begleiter-Knopf (über der Verwandlung, Ring in der Farbe des Begleiters). Leiste oben: Waffe 1–9. Minimap antippen = gross.
+- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffe wählen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, F oder C Begleiter, Escape oder P Pause.
+- **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B Schild, X Begleiter, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
 
 ## 10. Räume und Wegfindung
 
@@ -229,6 +235,8 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Härtegrade** | `src/heat.ts` | 8 Erschwernisse vor dem Lauf, je Härte-Punkt +6 % Credits und EXP. Frei über Erfolge, nicht im Tageslauf. |
 | **Ereignisse** | `src/events.ts` | Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss: im Raum, durch kurzes Hineinstellen, ohne Pause. |
 | **Mech-Meisterschaft** | `src/mastery.ts` | Stufe 1 bis 20 je Mech: Meisterlack, Titel, Stern auf den eigenen Waffen, schnellere Verwandlung, Credits und Fragmente. |
+| **Begleiter** | `src/companions.ts` | 6 Helfer-Bots (Sammler, Köder, Störbot, Taktgeber, Greifhaken, Frostbot), je Daueraktion und Fähigkeit, Stufen 1 bis 5 für Skillpunkte. Platz 1 mit Knopf, Platz 2 ab Pilot 12 löst von selbst aus. |
+| **Wächter** | `src/gen.ts` (`MINIS`), `src/game.ts` (`miniAttack`) | Zwischenboss in Raum 3 jedes Abschnitts, gibt beim ersten Sieg einen Skillpunkt. |
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 

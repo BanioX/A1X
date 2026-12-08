@@ -4087,7 +4087,8 @@ export class Game {
       if (this.coreOpen <= 0) {
         const W = this.room.w,
           tx = W / 2 + Math.sin(this.time * 0.3) * (W / 2 - 50),
-          ty = 60 + Math.sin(this.time * 0.7) * 16;
+          // im freien Streifen zwischen den Podesten, sonst prallen Schüsse an der Podestkante ab
+          ty = 86 + Math.sin(this.time * 0.7) * 10;
         const dx = tx - f.x,
           dy = ty - f.y,
           L = Math.hypot(dx, dy),
@@ -4443,8 +4444,8 @@ export class Game {
     }
     const n = this.foes.filter((o) => !o.dead && o.kind === 'pylon').length;
     if (n) {
-      f.barMax = f.max * 0.3;
-      if (f.hitT > 1.5) f.bar = Math.min(f.barMax, f.bar + f.barMax * 0.25 * dt);
+      f.barMax = f.max * 0.2;
+      if (f.hitT > 1.5) f.bar = Math.min(f.barMax, f.bar + f.barMax * 0.15 * dt);
       if (Math.random() < dt * 3) {
         const o = this.foes.find((p) => !p.dead && p.kind === 'pylon' && Math.random() < 0.5) ?? this.foes.find((p) => !p.dead && p.kind === 'pylon');
         if (o) this.bolts.push(this.makeBolt([o.x, o.y, this.gz(o.x, o.y) + 16], [f.x, f.y, this.gz(f.x, f.y) + 22], [200, 140, 255], 0.2));

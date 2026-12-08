@@ -25,8 +25,9 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/heat.ts` | Härtegrade vor dem Lauf, Härte-Punkte |
 | `src/events.ts` | Ereignisse im Lauf: Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss |
 | `src/mastery.ts` | Mech-Meisterschaft: Erfahrung, Stufen 1 bis 20, Belohnungen, Meisterlack |
+| `src/companions.ts` | Begleiter: 6 Helfer-Bots, Werte je Stufe (`CV`), Skillpunkt-Kosten, zweiter Platz, Skillpunkt je Boss und Wächter |
 | `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
-| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, `roomAt(i, seed)` |
+| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, Bosse (`BOSSES`), Wächter (`MINIS`), `roomAt(i, seed)` |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |

@@ -2,7 +2,8 @@
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 import { AUG_COST, BASE_IDS, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
-import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
+import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
+import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
@@ -56,8 +57,8 @@ const PAGES: [string, string, string][] = [
   ['waffen', 'Waffen', 'Klassen, Varianten, eigene Waffen, Formen, Freischaltung, Ranglisten'],
   ['werkstatt', 'Werkstatt', 'dauerhafte Upgrades und Übertaktung'],
   ['module', 'Module', 'Lauf-Module nach Seltenheit'],
-  ['pilot', 'Pilot', 'Pilot-Stufen, Skills, Freischalt-Reihenfolge'],
-  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe'],
+  ['pilot', 'Pilot', 'Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge'],
+  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Raum-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
   ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Ereignisse, Mech-Meisterschaft'],
@@ -419,6 +420,15 @@ function pilot(): string {
     '## Skills',
     'Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.',
     table(['Skill', 'Wirkung', 'Höchststufe'], (Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((id) => [`**${SKILLS[id].name}**`, SKILLS[id].info, SKILLS[id].max]), [2]),
+    '## Begleiter',
+    `Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf ${COMP_COST[0]}, dann ${COMP_COST.slice(1).join(', ')} für Stufe 2 bis ${COMP_MAX}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot ${COMP_SLOT2.pilot} für ${COMP_SLOT2.sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer ${BOSS_SP} Skillpunkt.`,
+    table(
+      ['Begleiter', 'Dauernd (Stufe 1 / 5)', 'Fähigkeit (Stufe 1 / 5)', 'Abklingzeit', 'Auf Platz 2'],
+      COMP_IDS.map((id) => {
+        const c = COMPS[id];
+        return [`**${c.name}**`, `${c.passive(1)} / ${c.passive(COMP_MAX)}`, `**${c.act}**: ${c.active(1)} / ${c.active(COMP_MAX)}`, `${Math.round(compCd(id, 1))} / ${Math.round(compCd(id, COMP_MAX))} s`, c.auto];
+      }),
+    ),
     '## Stufen-Grenze',
     'Wie weit du Waffen aufrüsten kannst, hängt von den Boss-Siegen ab.',
     table(['Boss-Siege', 'höchste Waffenstufe'], [0, 1, 2, 3].map((b) => [b === 3 ? '3 oder mehr' : b, lvlCap(b)]), [1]),
@@ -435,7 +445,7 @@ function foes(): string {
   const ROOMS = [1, 5, 10, 15, 20, 30, 50];
   const extra = (k: FoeKind): string => {
     const f = FOES[k];
-    return [f.shot ? `Plasma ${SHOT_INFO[f.shot]}` : '', f.shield ? 'Energieschild vorne, Geschosse prallen ab' : '', f.brood ? `zerfällt beim Tod in ${f.brood} ${FOES.mite.name}e` : '', f.ward ? `gibt Verbündeten eine Barriere (${pct(f.ward)} ihres Lebens, Bosse ein Zehntel)` : '', f.float ? 'schwebt' : ''].filter(Boolean).join(', ');
+    return [f.shot ? `Plasma ${SHOT_INFO[f.shot]}` : '', f.shield ? 'Energieschild vorne, Geschosse prallen ab' : '', f.brood ? `zerfällt beim Tod in ${f.brood} ${FOES.mite.name}e` : '', f.ward ? `gibt Verbündeten eine Barriere (${pct(f.ward)} ihres Lebens, Bosse ein Zehntel)` : '', f.float ? 'schwebt' : '', k === 'pylon' ? `wächst nur beim ${FOES.quartz.name} und schirmt es ab` : ''].filter(Boolean).join(', ');
   };
   const body = [
     '## Gegner',
@@ -484,7 +494,7 @@ function foes(): string {
     ),
     `Ein Rudel besteht aus ${[...new Set(PACK)].map((k) => FOES[k].name).join(', ')}, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).`,
     '## Bosse',
-    `Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ${x(SCALE.boss)} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (${bossFrags(4)}, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen.`,
+    `Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ${x(SCALE.boss)} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (${bossFrags(4)}, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
     table(
       ['Raum', 'Boss', 'Leben', 'Schaden', 'Credits', 'EXP', 'Fragmente'],
       BOSSES.map((k, j) => {
@@ -498,6 +508,25 @@ function foes(): string {
   for (const k of BOSSES) {
     body.push(`### ${FOES[k].name}`);
     body.push(BOSS_TIP[k] ?? '');
+  }
+  body.push('## Wächter');
+  body.push(
+    `In Raum 3 jedes Abschnitts (Raum 3, 8, 13, …) wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
+  );
+  body.push(
+    table(
+      ['Raum', 'Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'],
+      MINIS.map((k, j) => {
+        const i = 5 * j + 2;
+        const f = FOES[k];
+        return [i + 1, f.name, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))];
+      }),
+      [0, 2, 3, 4, 5],
+    ),
+  );
+  for (const k of MINIS) {
+    body.push(`### ${FOES[k].name}`);
+    body.push(MINI_TIP[k] ?? '');
   }
   {
     const i = CORE.every - 1,

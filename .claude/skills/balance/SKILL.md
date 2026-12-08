@@ -13,7 +13,7 @@ Wähle eine oder mehrere Domänen und rechne mit den echten Werten aus den Datei
 - **Wirtschaft:** Für Credits und Fragmente alle Quellen (Gegner, Kisten, Bosse, Erfolge) mit Rate pro Raum und alle Senken (Waffenstufen, Mechs, Munition, Werkstatt, Augmente). Wie viele Räume bis zur nächsten sinnvollen Ausgabe? Wann ist alles gekauft, und was bleibt dann als Senke?
 - **Fortschritt:** EXP-Kurve, tote Zonen ohne neue Freischaltung, Leistungssprünge.
 - **Beute:** Erwartete Räume bis zum ersten Tresor, bis zum ersten Fragment, Wirkung der Pity. Raten einer Tabelle müssen zusammen 100 % ergeben.
-- **Lauf-Systeme:** Sterne und Verschmelzungen (`STAR`, `EVOS` in `src/arsenal.ts`), Härtegrade (`src/heat.ts`: lohnt sich jeder Punkt?), Ereignisse (`src/events.ts`: Preise der Händler-Drohne gegen Credits pro Raum), Meisterschaft (`src/mastery.ts`: Räume bis Stufe 5, 10, 20).
+- **Lauf-Systeme:** Sterne und Verschmelzungen (`STAR`, `EVOS` in `src/arsenal.ts`), Härtegrade (`src/heat.ts`: lohnt sich jeder Punkt?), Ereignisse (`src/events.ts`: Preise der Händler-Drohne gegen Credits pro Raum), Meisterschaft (`src/mastery.ts`: Räume bis Stufe 5, 10, 20). Begleiter (`src/companions.ts`: Skillpunkte je Stufe gegen den Nutzen, Abklingzeiten, Skillpunkte aus Bossen und Wächtern).
 
 Regeln:
 - Jeder Wert wird gegen einen Zielbereich geprüft. Fehlt der Zielbereich, steht „nicht beurteilt“, kein grünes Häkchen.

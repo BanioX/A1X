@@ -77,6 +77,11 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Segen** | Wirkung des Kraftschreins für diesen Lauf | `BLESS` |
 | **Meisterschaft** | Stufe 1 bis 20 je Mech aus eigener Erfahrung, mit Meisterlack (5), Titel (10) und Fähigkeiten (15, 20) | `mastery.ts`, `save.mxp` |
 | **Meisterlack** | Lackierung aus Meisterschaft 5 eines Mechs | `meister-<mech>` |
+| **Begleiter** | Helfer-Bot neben dem Mech mit Daueraktion und Fähigkeit, kostet Skillpunkte. Platz 1 mit Knopf, Platz 2 löst von selbst aus | `companions.ts`, `save.comp`, `save.compSel` |
+| **Sammler**, **Köder**, **Störbot**, **Taktgeber**, **Greifhaken**, **Frostbot** | die sechs Begleiter; ihre Fähigkeiten: Sammelsturm, Trugbild, Störfeld, Taktsprung, Hakenzug, Kälteschock | `collector`, `decoy`, `disrupt`, `pulse`, `hook`, `frostbot` |
+| **Trugbild** | flackernde Kopie deines Mechs (Köder), zieht Gegner auf sich und explodiert | `game.lure` |
+| **Wächter** | Zwischenboss in Raum 3 jedes Abschnitts: Rammbock, Haubitze, Schaltknoten | `MINIS`, `FoeDef.mini` |
+| **Kreuzer**, **Kristallherz** | Boss 5 und 6; Kristallsäulen schirmen das Kristallherz ab | `cruiser`, `quartz`, `pylon` |
 | **Bohrer**, **Bastion**, **Kryo**, **Prisma** | Mechs aus Erfolgen: gräbt, stapft, schlittert, gleitet | `driller`, `bastion`, `cryo`, `prism` |
 | **Eingegraben** | Der Bohrer beim Ausweichen: unter der Erde, unverwundbar, am Ende ein Beben | `burrowed()`, `BURROW` |
 | **Stellung** | Die Bastion steht kurz still: mehr Schaden, weniger erlittener Schaden | `braced()`, `BRACE` |

@@ -96,7 +96,7 @@ export const FOES: Record<FoeKind, FoeDef> = {
   ram: { name: 'Rammbock', ai: 'boss', mini: true, hp: 460, r: 13, ht: 28, top: 46, sense: 999, want: 40, speed: 30, trig: 0, reach: 22, windup: 0.9, recover: 1.2, dmg: 20, sh: 12, cr: 140, xp: 100 },
   howitzer: { name: 'Haubitze', ai: 'boss', mini: true, hp: 520, r: 14, ht: 18, top: 30, sense: 999, want: 110, speed: 16, trig: 0, reach: 0, windup: 1, recover: 1.4, dmg: 14, sh: 12, cr: 150, xp: 100 },
   nexus: { name: 'Schaltknoten', ai: 'boss', mini: true, hp: 400, r: 11, ht: 14, top: 34, float: 16, sense: 999, want: 90, speed: 30, trig: 0, reach: 0, windup: 0.9, recover: 1.3, dmg: 10, shot: 'violet', sh: 10, cr: 150, xp: 100 },
-  pylon: { name: 'Kristallsäule', ai: 'static', hp: 120, r: 6, ht: 16, top: 26, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, sh: 6, cr: 10, xp: 12 },
+  pylon: { name: 'Kristallsäule', ai: 'static', hp: 45, r: 6, ht: 16, top: 26, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, sh: 6, cr: 10, xp: 12 },
   cruiser: { name: 'Kreuzer', ai: 'boss', hp: 1150, r: 22, ht: 18, top: 62, float: 30, sense: 999, want: 0, speed: 22, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 24, cr: 360, xp: 290 },
   quartz: { name: 'Kristallherz', ai: 'boss', hp: 1200, r: 18, ht: 44, top: 72, sense: 999, want: 0, speed: 0, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 0, cr: 380, xp: 300 },
   titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },

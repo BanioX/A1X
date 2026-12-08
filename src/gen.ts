@@ -394,7 +394,7 @@ function bossRoom(idx: number): RoomDef {
     hmap: map,
     props,
     guards: [
-      { kind, x: 104, y: kind === 'titan' || kind === 'core' ? 50 : kind === 'abyss' ? 44 : kind === 'quartz' ? 52 : 56 },
+      { kind, x: 104, y: kind === 'titan' || kind === 'core' ? 50 : kind === 'abyss' ? 44 : kind === 'quartz' ? 52 : kind === 'cruiser' ? 86 : 56 },
       { kind: 'crate', x: 14, y: 160 },
       { kind: 'crate', x: 194, y: 160 },
     ],

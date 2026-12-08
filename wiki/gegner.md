@@ -27,7 +27,7 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 | **Splitterträger** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
 | **Splitterling** | umkreist dich, greift einzeln an | 12 | 4,8 | 72 | 1 | 1 |  |
 | **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 52 | – | 38 | 7 | 8 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
-| **Kristallsäule** | bewegt sich nicht | 156 | – | – | 10 | 12 |  |
+| **Kristallsäule** | bewegt sich nicht | 59 | – | – | 10 | 12 | wächst nur beim Kristallherz und schirmt es ab |
 
 ## Härte mit der Tiefe
 
@@ -90,7 +90,7 @@ Ein Rudel besteht aus Jagddrohne, Spinnen-Bot, Selbstzerstörer, etwas schneller
 
 ## Bosse
 
-Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen.
+Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
 
 | Raum | Boss | Leben | Schaden | Credits | EXP | Fragmente |
 |---:|---|---:|---:|---:|---:|---:|
@@ -124,6 +124,28 @@ Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er landet, sind seine 
 ### Kristallherz
 
 Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann bricht der Schild.
+
+## Wächter
+
+In Raum 3 jedes Abschnitts (Raum 3, 8, 13, …) wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
+
+| Raum | Wächter | Leben | Schaden | Credits | EXP |
+|---:|---|---:|---:|---:|---:|
+| 3 | Rammbock | 601 | 26 | 168 | 116 |
+| 8 | Haubitze | 1 101 | 23 | 255 | 156 |
+| 13 | Schaltknoten | 1 255 | 19 | 330 | 196 |
+
+### Rammbock
+
+Wächter Rammbock: weich seinem Ansturm seitlich aus, halte Abstand, wenn er stampft.
+
+### Haubitze
+
+Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder spring raus.
+
+### Schaltknoten
+
+Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.
 
 ### Leitkern (End-Boss)
 

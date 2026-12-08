@@ -1,6 +1,8 @@
 // Lackierungen: reine Optik, kein Vorteil. Die meisten kommen aus Erfolgen (feats.ts),
 // zwei sind für ein späteres Unterstützer-Paket vorgesehen (siehe store.ts).
 import { MATS, M, type RGB } from './models';
+import { MECHS, type MechId } from './arsenal';
+import { MAST_PAINT } from './mastery';
 
 export interface Paint {
   id: string;
@@ -9,8 +11,8 @@ export interface Paint {
   a: string;
   b: string;
   glow: string;
-  /** frei, Erfolg (feats.ts) oder Produkt (store.ts) */
-  from: { free: true } | { feat: string } | { product: string };
+  /** frei, Erfolg (feats.ts), Mech-Meisterschaft (mastery.ts) oder Produkt (store.ts) */
+  from: { free: true } | { feat: string } | { mastery: MechId } | { product: string };
 }
 
 export const PAINTS: Paint[] = [
@@ -29,6 +31,16 @@ export const PAINTS: Paint[] = [
   { id: 'spiegel', name: 'Spiegel', a: '#e8eef6', b: '#8a96a8', glow: '#a0f0ff', from: { feat: 'nohit' } },
   { id: 'kernglut', name: 'Kernglut', a: '#3a1410', b: '#140604', glow: '#ffb040', from: { feat: 'core3' } },
   { id: 'relikt', name: 'Reliktgold', a: '#6a5a3a', b: '#2a2414', glow: '#ffd060', from: { feat: 'relic40' } },
+  { id: 'hoelle', name: 'Glühende Hölle', a: '#2a0a0a', b: '#120404', glow: '#ff3a10', from: { feat: 'heat20' } },
+  { id: 'fluch', name: 'Fluchglut', a: '#3a1018', b: '#16060a', glow: '#ff2a50', from: { feat: 'curse30' } },
+  { id: 'schmelz', name: 'Schmelzfluss', a: '#5a2a6a', b: '#24102a', glow: '#ff5fb4', from: { feat: 'evo18' } },
+  // Meisterlack: je Mech ab Meisterschaft 5
+  ...(Object.keys(MAST_PAINT) as MechId[])
+    .filter((m) => !MECHS[m].admin)
+    .map((m): Paint => {
+      const [a, b, glow] = MAST_PAINT[m];
+      return { id: `meister-${m}`, name: `${MECHS[m].name}: Meisterlack`, a, b, glow, from: { mastery: m } };
+    }),
   { id: 'chrom', name: 'Chromjäger', a: '#c8d0dc', b: '#5a6270', glow: '#ff3a30', from: { product: 'a1x.supporter' } },
   { id: 'tarn', name: 'Wüstentarn', a: '#a8945a', b: '#5a5030', glow: '#e8ff60', from: { product: 'a1x.supporter' } },
 ];

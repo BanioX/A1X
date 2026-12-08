@@ -229,6 +229,40 @@ const spikeVox: Voxel = (x, y, z) => {
   return z > 12 ? M.LIQ : (x + z) % 3 === 0 ? M.LIQ : M.LIQ2;
 };
 
+/** Felsstachel des Bohrers: kantig, unten dunkler */
+const rockVox: Voxel = (x, y, z) => {
+  const r = Math.max(Math.abs(x - 1.5), Math.abs(y - 1.5) * 0.9),
+    w = 2 * (1 - z / 13);
+  if (r > w) return 0;
+  return z > 9 ? M.CONCRETE : (x + y + z) % 4 === 0 ? M.SCRAP : M.RUST;
+};
+/** Wachturm der Bastion: Dreibein, Drehkopf im Lack, Lauf nach vorn (x), Auge leuchtet */
+const pturretVox: Voxel = (x, y, z) => {
+  const c = 4.5;
+  if (z <= 3) {
+    for (const a of [0, 2.1, 4.2]) {
+      const lx = c + Math.cos(a) * (4 - z),
+        ly = c + Math.sin(a) * (4 - z);
+      if (Math.abs(x - lx) < 0.8 && Math.abs(y - ly) < 0.8) return z === 0 ? M.DARK : M.GUN;
+    }
+    return 0;
+  }
+  if (z === 4 && Math.hypot(x - c, y - c) <= 2.5) return M.CHROME;
+  if (z >= 5 && z <= 8 && Math.abs(x - c) <= 2.5 && Math.abs(y - c) <= 2.5) {
+    if (x >= 7 && z === 7 && Math.abs(y - c) < 1) return M.P3;
+    return z === 8 ? M.P1 : z === 5 ? M.P2 : M.P1;
+  }
+  if (z >= 6 && z <= 7 && x >= 7 && x <= 10 && Math.abs(y - c) < 0.8) return x === 10 ? M.DARK : M.GUN;
+  return 0;
+};
+/** Spiegeldrohne des Prisma: flache Raute aus Glas mit Chromrand */
+const mirrorVox: Voxel = (x, y, z) => {
+  const o = Math.abs(x - 3.5) / 3.6 + Math.abs(y - 3.5) / 3.6 + Math.abs(z - 2.5) / 2.6;
+  if (o > 1) return 0;
+  if (o > 0.78) return M.CHROME;
+  return o < 0.35 ? M.P3 : M.GLASS;
+};
+
 /** Pfütze aus Flüssigmetall, flach, mit wanderndem Glanz */
 function puddle(R: number, ph: number): Model {
   const S = R * 2;
@@ -313,6 +347,46 @@ const spiderVox =
     return 0;
   };
 
+/** Splitterträger: praller Brutsack auf sechs kurzen Beinen, leuchtende Kapseln oben */
+const carrierVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    const dx = x - 7,
+      dy = y - 7,
+      e = (dx / 5.2) ** 2 + (dy / 4.6) ** 2 + ((z - 5.5) / 3.6) ** 2;
+    if (e <= 1) {
+      if (z >= 7 && (Math.abs(dx + 2) < 1.2 || Math.abs(dx - 2) < 1.2) && Math.abs(dy) < 2.5) return M.ACID;
+      if (z >= 3 && z <= 4 && dx > 4) return y === 6 || y === 8 ? M.RED : M.GUN;
+      return e > 0.7 ? M.OLIVE : M.DARK;
+    }
+    for (const [sx, sy] of [
+      [1, 1],
+      [0, 1],
+      [-1, 1],
+      [1, -1],
+      [0, -1],
+      [-1, -1],
+    ] as const) {
+      const ph = (sx + sy) % 2 ? step : -step;
+      for (let t = 0; t <= 1; t += 0.15) {
+        const lx = 7 + sx * (2 + t * 3) + ph * 0.8,
+          ly = 7 + sy * (3.5 + t * 3),
+          lz = 3 - t * 3;
+        if (Math.abs(x - lx) < 0.7 && Math.abs(y - ly) < 0.7 && Math.abs(z - lz) < 0.8) return M.GUN;
+      }
+    }
+    return 0;
+  };
+
+/** Splitterling: kleiner Krabbler mit grünem Auge */
+const miteVox =
+  (step: number): Voxel =>
+  (x, y, z) => {
+    if (box(x, y, z, 2, 4, 2, 4, 1, 2)) return x === 4 && z === 2 ? M.ACID : M.OLIVE;
+    if (z === 0 && (x === 1 || x === 5) && (y === 1 + (step > 0 ? 1 : 0) || y === 5 - (step < 0 ? 1 : 0))) return M.DARK;
+    return 0;
+  };
+
 const tankVox =
   (step: number): Voxel =>
   (x, y, z) => {
@@ -357,6 +431,45 @@ const vaultVox: Voxel = (x, y, z) => {
   if (y === 11 && Math.abs(Math.hypot(x - 6.5, z - 5.5) - 3) < 0.7) return M.CHROME;
   if (y === 11 && Math.hypot(x - 6.5, z - 5.5) < 1.2) return M.ORANGE;
   return (x + z) % 5 === 0 ? M.GOLD : M.HAZARD;
+};
+
+/** Kraftschrein: Sockel, Säule mit Rillen, schwebender Kristall oben */
+const shrineVox: Voxel = (x, y, z) => {
+  const c = 4.5,
+    r = Math.max(Math.abs(x - c), Math.abs(y - c));
+  if (z <= 1 && r <= 4.5) return z === 1 && r > 3.5 ? M.CYAN : M.CONCRETE;
+  if (z >= 2 && z <= 15 && r <= 1.5) return z % 4 === 0 ? M.CYAN : M.STEEL;
+  if (z >= 2 && z <= 4 && r <= 2.5) return M.GUN;
+  // Kristall: Doppelpyramide
+  const k = 22 - Math.abs(z - 22);
+  if (z >= 18 && z <= 26 && Math.abs(x - c) + Math.abs(y - c) <= k * 0.55) return z === 22 ? M.WHITE : M.CYAN;
+  return 0;
+};
+
+/** Fluch-Altar: schwerer Steinblock mit roten Rinnen, zwei Hörner, glühende Mitte */
+const altarVox: Voxel = (x, y, z) => {
+  if (box(x, y, z, 0, 13, 0, 9, 0, 6)) {
+    if (z === 6 && x >= 4 && x <= 9 && y >= 3 && y <= 6) return M.RED;
+    if ((x === 0 || x === 13 || y === 0 || y === 9) && z % 3 === 1) return M.RED;
+    return (x + y + z) % 6 === 0 ? M.GUN : M.DARK;
+  }
+  // Hörner an den Ecken, nach innen gebogen
+  for (const hx of [1, 12]) {
+    const lean = hx === 1 ? 1 : -1;
+    if (z >= 7 && z <= 15 && Math.abs(x - (hx + lean * Math.floor((z - 7) / 3))) <= (z < 11 ? 1 : 0) && Math.abs(y - 4.5) <= (z < 11 ? 1 : 0.5)) return z > 13 ? M.RED : M.HORN;
+  }
+  return 0;
+};
+
+/** Händler-Drohne: goldener Rumpf, Lampe unten, Greifarme, Antenne */
+const traderVox: Voxel = (x, y, z) => {
+  const c = 6.5,
+    r = Math.hypot(x - c, y - c);
+  if (z >= 3 && z <= 7 && r <= 4.5) return z === 5 && r > 3.6 ? M.ORANGE : z === 7 ? M.GUN : M.GOLD;
+  if (z === 2 && r <= 2) return M.ORANGE;
+  if (z >= 1 && z <= 4 && (Math.abs(x - c) > 4.5 && Math.abs(x - c) < 6.5) && Math.abs(y - c) < 1) return M.STEEL;
+  if (z >= 8 && z <= 11 && Math.abs(x - c) < 0.6 && Math.abs(y - c) < 0.6) return z === 11 ? M.RED : M.CHROME;
+  return 0;
 };
 
 const crateVox: Voxel = (x, y, z) => {
@@ -550,6 +663,23 @@ const columnVox: Voxel = (x, y, z) => {
   return M.DARK;
 };
 
+/** Kristallgruppe (Kristallgrube): drei spitze Säulen aus violettem Glas auf Geröll */
+const crystalVox: Voxel = (x, y, z) => {
+  for (const [cx, cy, h, r] of [
+    [5, 5, 15, 2.3],
+    [2.5, 7, 9, 1.6],
+    [7.5, 2.5, 7, 1.5],
+  ] as const) {
+    const t = z / h,
+      rr = r * (t < 0.7 ? 1 : (1 - t) / 0.3),
+      dx = x - cx,
+      dy = y - cy;
+    if (z <= h && Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dx + dy) * 0.75) <= rr) return t > 0.6 || (dx > 0.5 && dy < 0) ? M.GLASS : M.VIOLET;
+  }
+  if (z <= 1 && Math.hypot(x - 5, y - 5) < 4.6 - z) return (x + y) % 3 ? M.DARK : M.GUN;
+  return 0;
+};
+
 /** Schleuse: Rahmen mit Warnstreifen, Licht oben */
 const gateVox: Voxel = (x, y, z) => {
   if (!box(x, y, z, 0, 27, 0, 7, 0, 31)) return 0;
@@ -574,6 +704,10 @@ export interface Models {
   /** Spieler-Mech: 3 Schrittbilder je 16 Richtungen, normal oder verwandelt, je Ausbaustufe; erst bei Bedarf gebaut */
   hero(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
   spike: Model;
+  /** Felsstachel (Bohrer), Wachturm (Bastion, 16 Richtungen), Spiegeldrohne (Prisma) */
+  rspike: Model;
+  pturret: Model[];
+  mirror: Model;
   /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
   puddle: Model[][];
   foe: Record<FoeKind, FoeModels>;
@@ -591,7 +725,12 @@ export interface Models {
   wreck: Model[];
   tire: Model;
   column: Model;
+  crystal: Model;
   crate: Model[];
+  /** Ereignisse im Lauf */
+  shrine: Model;
+  altar: Model;
+  trader: Model;
 }
 
 /** Laufbilder (3 Schritte) und Ausholbild, je in allen Richtungen */
@@ -746,6 +885,9 @@ export function buildModels(): Models {
       sniper: set(12, 10, 24, (s) => androidVox(s, M.OLIVE, M.HAZARD, M.GREEN)),
       medic: set(10, 10, 5, () => droneVox(M.GREEN, 5)),
       jammer: set(12, 12, 9, () => jammerVox(6)),
+      carrier: set(14, 14, 10, (s) => carrierVox(s)),
+      mite: set(7, 7, 4, (s) => miteVox(s)),
+      warden: set(12, 12, 5, () => droneVox(M.CYAN, 6)),
       crate: still(mk(10, 8, 8, crateVox)),
       crate2: still(mk(11, 9, 9, crate2Vox)),
       vault: still(mk(14, 12, 12, vaultVox)),
@@ -775,6 +917,9 @@ export function buildModels(): Models {
       })(),
     },
     spike: mk(4, 4, 16, spikeVox),
+    rspike: mk(4, 4, 13, rockVox),
+    pturret: rot(11, 10, 9, pturretVox, HERO_TAG),
+    mirror: mk(8, 8, 6, mirrorVox, HERO_TAG),
     puddle: [22, 26, 30, 34].map((R) => [0, 1, 2].map((ph) => puddle(R, ph))),
     gate: mk(28, 8, 32, gateVox),
     bars: mk(20, 3, 26, doorVox),
@@ -790,6 +935,10 @@ export function buildModels(): Models {
     wreck: rot(16, 10, 9, wreckVox),
     tire: mk(9, 9, 4, tireVox),
     column: mk(8, 8, 31, columnVox),
+    crystal: mk(11, 11, 16, crystalVox),
     crate: rot(10, 8, 8, crateVox),
+    shrine: mk(10, 10, 27, shrineVox),
+    altar: mk(14, 10, 16, altarVox),
+    trader: mk(14, 14, 12, traderVox),
   };
 }

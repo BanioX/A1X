@@ -2,7 +2,7 @@
 
 # Pilot
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · **Pilot** · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · **Pilot** · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.
 

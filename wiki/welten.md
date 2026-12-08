@@ -2,7 +2,7 @@
 
 # Welten
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · **Welten** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · **Welten** · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.
 
@@ -18,6 +18,7 @@ Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein
 | **Brutnest** | Brutkammer, Eierhalle, Schleimgang, Nest | Giftdrüse | +8 % Schaden durch Säure, Feuer und Gift je Stufe | – |
 | **Kühlwerk** | Kühlhalle, Frostkammer, Verdichter, Eiskanal | Kühlrippe | Ausweichen lädt 3 % schneller je Stufe | Erfolg [Tiefe 40](erfolge.md): Erreiche Raum 40 |
 | **Giesserei** | Giesshalle, Schmelzofen, Formerei, Abstichrinne | Gussform | +2 % Schaden je Stufe | Erfolg [Ohne Deckung](erfolge.md): Besiege einen Boss, ohne den Schild einzuschalten |
+| **Kristallgrube** | Kristallstollen, Abbaukammer, Grubenhalle, Erzschacht | Fokuskristall | +3 % Reichweite je Stufe | Erfolg [Meisterhand](erfolge.md): Bring einen Mech auf Meisterschaft 10 |
 | **Kernschacht** | Kernschacht | – | Boss-Arenen | – |
 
 Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe 10.

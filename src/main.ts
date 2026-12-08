@@ -5,7 +5,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, CLASSES, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, rangeK, rareOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminUnlock,
@@ -52,7 +52,13 @@ import {
   upl,
   wipe,
   wl,
+  heatLv,
+  heatNow,
+  heatOpen,
+  setHeat,
+  mastInfo,
 } from './meta';
+import { MAST_PERK, MASTERY, mastReward } from './mastery';
 import { ANOMALY, bossKind } from './gen';
 import { FOES } from './foes';
 import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
@@ -63,6 +69,7 @@ import { initAudio, sfx } from './sfx';
 import { initPlatform } from './platform';
 import { RELIC_MAX, THEMES } from './themes';
 import { MODS, type ModId } from './mods';
+import { HEAT, HEAT_IDS, HEAT_K, HEAT_MAX, type HeatId } from './heat';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -166,7 +173,7 @@ new ResizeObserver(placeBoss).observe(wbar);
 const wbtn: HTMLButtonElement[] = [];
 for (let i = 0; i < 9; i++) {
   const b = document.createElement('button');
-  b.innerHTML = `<u>${i + 1}</u><i></i><small></small><em></em>`;
+  b.innerHTML = `<u>${i + 1}</u><i></i><small></small><em></em><b></b>`;
   b.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -200,7 +207,7 @@ function hud(): void {
   const an = ANOMALY[r.anomaly];
   // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
-  set('path', `${r.boss ? 'Boss' : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}`);
+  set('path', `${r.boss ? 'Boss' : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
   wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
@@ -230,18 +237,21 @@ function hud(): void {
   set('fireIc', icon(id), 'html');
   for (let i = 0; i < 9; i++) {
     const w = game.slots[i]!,
-      L = wl(w),
+      L = game.lv(w),
+      st = game.starOf(w),
+      au = wl(w) ? augOf(w) : 0,
       b = wbtn[i]!;
     const on = game.combo.includes(i);
-    const key = `${w}|${L}|${augOf(w)}|${game.ammo(w)}|${i === game.cur}|${on}`;
+    const key = `${w}|${L}|${au}|${game.ammo(w)}|${i === game.cur}|${on}|${st}`;
     if (b.dataset.k === key) continue;
     b.dataset.k = key;
     b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
     b.querySelector('small')!.textContent = L ? String(L) : '';
+    b.querySelector('b')!.innerHTML = '<s></s>'.repeat(st);
     const am = game.ammo(w);
     b.querySelector('em')!.textContent = L && am !== Infinity ? String(am) : '';
-    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} ${L && am === 0 ? 'empty' : ''}`;
-    b.style.setProperty('--rc', L ? rc(formRare(w, formOf(L, augOf(w)))) : '');
+    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} ${L && am === 0 ? 'empty' : ''} ${isEvo(w) ? 'evo' : ''} ${game.loaned(w) && !isEvo(w) ? 'loan' : ''}`;
+    b.style.setProperty('--rc', L ? rc(formRare(w, formOf(L, au))) : '');
   }
   const st: string[] = [];
   if (h.over > 0) st.push(`${PICK_NAME.over} ${Math.ceil(h.over)} s`);
@@ -393,7 +403,8 @@ function runTab(): string {
       `<div class="stats">
       <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
-      ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}
+      ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Verschmelzungen: ${r.evos}</p>` : ''}
+      ${r.mxp ? `<p class="dim">Meisterschaft: +${fmt(r.mxp)} EP${r.mup.length ? `, Stufe ${r.mup.join(', ')} erreicht` : ''}</p>` : ''}
       <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
       'debrief',
     );
@@ -416,6 +427,7 @@ function runTab(): string {
     '',
     `${oc} / ${save.ocMax}`,
   );
+  h += heatCard();
   // Tageslauf
   const best = save.daily.d === today() ? save.daily.best : 0;
   h += card(
@@ -426,6 +438,29 @@ function runTab(): string {
     h =
       card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
   return h;
+}
+
+/** Härtegrade: Erschwernisse für mehr Beute, je eine Zeile mit Stufen */
+function heatCard(): string {
+  const pts = heatNow();
+  const rows = HEAT_IDS.map((id) => {
+    const d = HEAT[id],
+      ok = heatOpen(id),
+      l = heatLv(id);
+    if (!ok) {
+      const f = featFor('heat', id);
+      return `<div class="hrow off"><div>${icon('lock')} <b>${d.name}</b><div class="dim small">Erfolg: ${f?.name ?? ''} (${f?.info ?? ''})</div></div></div>`;
+    }
+    const pips = Array.from({ length: d.max }, (_, i) => `<button data-heat="${id}:${i + 1 === l ? i : i + 1}" class="${i < l ? 'on' : ''}"></button>`).join('');
+    return `<div class="hrow ${l ? 'act' : ''}"><div><b>${d.name}</b> <em class="dim small">${d.pts} ${d.pts === 1 ? 'Punkt' : 'Punkte'} je Stufe</em><div class="dim small">${d.info}${d.max > 1 ? ' je Stufe' : ''}</div></div><div class="hpips">${pips}</div></div>`;
+  }).join('');
+  return card(
+    `${icon('skull')} Härtegrade`,
+    `<p class="dim">Erschwernisse für mehr Beute: je Härte-Punkt +${Math.round(HEAT_K.loot * 100)} % Credits und EXP. Neue Härtegrade kommen über Erfolge. Nicht im Tageslauf.</p>${rows}
+    <p class="dim">Härte <b>${pts}</b> von ${HEAT_MAX}${pts ? `: Beute +${Math.round(HEAT_K.loot * 100 * pts)} %` : ''}. Bester Boss-Sieg mit Härte <b>${save.stats.heat}</b>.</p>`,
+    '',
+    `${pts}`,
+  );
 }
 
 /** Einstellungen: Anzeige, Geheimcode, Spielstand, Test, Steuerung */
@@ -469,6 +504,19 @@ function setTab(): string {
   return h;
 }
 
+/** Meisterschaft eines Mechs: Stufe, Fortschritt, nächste Belohnung, Meilensteine */
+function mastBlock(id: MechId): string {
+  const mi = mastInfo(id),
+    max = mi.lvl >= MASTERY.max;
+  const say = (l: number): string => {
+    const r = mastReward(l);
+    return r.paint ? 'Meisterlack' : r.title ? `Titel „${MECHS[id].name}-Meister“` : r.perk === 'stars' ? 'eigene Waffen starten mit 1 Stern' : r.perk === 'ult' ? 'Verwandlung lädt 15 % schneller' : r.cr ? `${fmt(r.cr)} Credits` : `${r.frags} Fragment${r.frags === 1 ? '' : 'e'}`;
+  };
+  const miles = [MAST_PERK.paint, MAST_PERK.title, MAST_PERK.stars.lvl, MAST_PERK.ult.lvl].map((l) => `<span class="${mi.lvl >= l ? 'on' : ''}">${l}: ${say(l)}</span>`).join('');
+  return `<div class="mast"><div class="up"><span>Meisterschaft <b>${mi.lvl}</b></span><div class="bar xp"><i style="width:${max ? 100 : Math.round((100 * mi.cur) / mi.need)}%"></i></div>${max ? '<span class="max">MAX</span>' : `<span class="cap">${fmt(mi.cur)} / ${fmt(mi.need)}</span>`}</div>
+    <p class="dim small">${max ? 'Volle Meisterschaft.' : `Nächste Stufe: ${say(mi.lvl + 1)}.`} Erfahrung aus Zerstörungen, geräumten Räumen und Bossen mit diesem Mech.</p><div class="miles">${miles}</div></div>`;
+}
+
 function mechTab(): string {
   const first = !save.mechs.length;
   let h = first ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen schaltest du mit Credits frei.</p>') : '';
@@ -498,6 +546,7 @@ function mechTab(): string {
       ? `<div class="up mlvl"><span>Stufe <b>${lv}</b></span><div class="pips">${Array.from({ length: MECH_LVL.max }, (_, i) => `<i class="${i < lv ? 'on' : ''} ${i + 1 === 4 || i + 1 === 8 ? 'mile' : ''}"></i>`).join('')}</div>${lv < MECH_LVL.max ? `<button data-mlvl="${id}" ${save.credits < lp ? 'disabled' : ''}>${fmt(lp)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>
         <p class="dim small">Je Stufe +${Math.round(MECH_LVL.hp * 100)} % Leben, +${(MECH_LVL.speed * 100).toFixed(1).replace('.', ',')} % Tempo. Auf Stufe 4 und 8 kommen Panzerteile dazu.</p>`
       : '';
+    const mast = own ? mastBlock(id) : '';
     let extra = '';
     if (m.special === 'pool') {
       const P = save.pool;
@@ -514,12 +563,12 @@ function mechTab(): string {
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
       <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${extra}${btn}</div>`;
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {
       const ok = paintOwned(p.id);
-      const how = 'feat' in p.from ? `Erfolg: ${FEATS.find((q) => 'feat' in p.from && q.id === p.from.feat)?.name ?? ''}` : 'product' in p.from ? 'Unterstützer-Paket (später)' : '';
+      const how = 'feat' in p.from ? `Erfolg: ${FEATS.find((q) => 'feat' in p.from && q.id === p.from.feat)?.name ?? ''}` : 'mastery' in p.from ? `Meisterschaft ${MAST_PERK.paint} mit ${MECHS[p.from.mastery].name}` : 'product' in p.from ? 'Unterstützer-Paket (später)' : '';
       return `<button class="sw ${save.paint === p.id ? 'on' : ''}" data-paint="${p.id}" ${ok ? '' : 'disabled'} title="${p.name}${ok ? '' : ` · ${how}`}"><i style="background:linear-gradient(135deg,${p.a} 55%,${p.b} 55%)"></i><em style="background:${p.glow}"></em><span>${ok ? p.name : how}</span></button>`;
     }).join('');
     h += card(`${icon('paint')} Lackierung`, `<p class="dim">Nur Optik. Freischalten über Erfolge.</p><div class="swatches">${sw}</div>`);
@@ -582,7 +631,24 @@ function wpnTab(): string {
     h += wCard(cur, i + 1, WEAPONS[cur].name === c.name ? '' : `<em class="cls">${c.name}</em>`, cap, vars ? `<div class="vars">${vars}</div>` : '');
   });
   m.uniq.forEach((id, k) => (h += wCard(id, 7 + k, '<em class="uniq">MECH</em>', cap)));
+  h += evoCard();
   return h;
+}
+
+/** Lauf-Waffen: Sterne, Funde und die Rezepte der Verschmelzungen (entdeckte mit Name und Wirkung) */
+function evoCard(): string {
+  const m = MECHS[save.mech];
+  const mine = (e: (typeof EVOS)[number]) => !Object.values(MECHS).some((k) => k.uniq.includes(e.a)) || m.uniq.includes(e.a);
+  const list = EVOS.filter(mine)
+    .map((e) => {
+      const got = save.evos.includes(e.id);
+      return `<div class="var evo ${got ? 'own' : ''}" style="--rc:${rc(RARE.length - 1)}">${icon(e.id)}<span><b>${got ? e.name : '???'}</b> ${got ? rtag(RARE.length - 1) : ''}<br><span class="dim">${WEAPONS[e.a].name} (${STAR.max} Sterne) + ${WEAPONS[e.b].name} (${STAR.need} Sterne)</span>${got ? `<br><span class="dim">${e.info}</span>` : ''}</span></div>`;
+    })
+    .join('');
+  const n = EVOS.filter((e) => save.evos.includes(e.id)).length;
+  return `<div class="card wpn"><h2>${icon('star')} Lauf-Waffen<small>${n} / ${EVOS.length} entdeckt</small></h2>
+    <p class="dim">Im Einsatz bekommt die gewählte Waffe Sterne, wenn du mit ihr Gegner zerstörst (bis ${STAR.max}). Jeder Stern: +${Math.round(STAR.dmg * 100)} % Schaden, +${Math.round(STAR.rate * 100)} % Feuertempo. Waffenfunde aus Kisten, Elite und Bossen tauschst du durch Drüberlaufen gegen die Waffe ihrer Klasse, auch wenn du sie noch nicht hast. Hat eine Waffe ${STAR.max} Sterne und die Zutat ${STAR.need}, verschmelzen sie beim Räumen des Raums zu einer neuen Waffe, nur für diesen Lauf.</p>
+    <div class="vars">${list}</div></div>`;
 }
 
 function shopTab(): string {
@@ -668,6 +734,10 @@ hBody.addEventListener('click', (e) => {
     testRoom = 0;
     daily = false;
   } else if (d.oc) setOc(Number(d.oc));
+  else if (d.heat) {
+    const [id, l] = d.heat.split(':');
+    setHeat(id as HeatId, Number(l));
+  }
   else if (d.daily) {
     daily = !daily;
     testRoom = 0;

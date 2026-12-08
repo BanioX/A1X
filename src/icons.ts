@@ -1,6 +1,6 @@
 // Eigene Icons als SVG statt Emojis: eine Linienstärke, eckige Enden, Farbe kommt aus CSS (currentColor).
 // So sehen sie auf jedem Gerät gleich aus und passen zur Pixel-Optik.
-import type { WeaponId } from './arsenal';
+import { EVO, isEvo, type WeaponId } from './arsenal';
 
 const P: Record<string, string> = {
   // Waffen
@@ -36,6 +36,18 @@ const P: Record<string, string> = {
   hammer: '<path d="M3 6h12v7H3z"/><path d="M15 8h5v3h-5M9 13v8M6 21h6"/>',
   anchor: '<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M7.5 10h9M4 13.5c.8 4.5 4 7.5 8 7.5s7.2-3 8-7.5"/>',
   meteor: '<circle cx="15" cy="15" r="5"/><path d="M3 3l7.5 7.5M6.5 2l5.5 5.5M2 6.5l5.5 5.5"/>',
+  drill: '<path d="M2 9h7v6H2z"/><path d="M9 8l13 4-13 4z"/><path d="M12.5 9l1.5 6M16 10l1 4"/>',
+  spike: '<path d="M2 21h20"/><path d="M4 21l3-10 3 10M9.5 21L13 5l3.5 16M16 21l2.5-7 2.5 7"/>',
+  tmine: '<path d="M2 12h20"/><path d="M3 17h9l4-4"/><path d="M13 12a4 4 0 0 1 8 0"/><path d="M17 4v3"/>',
+  turret: '<path d="M5 21l4-6h6l4 6M12 15v6"/><rect x="7" y="8" width="8" height="7"/><path d="M15 10.5h7"/>',
+  mortar: '<path d="M4 21h16M8 21l2-5"/><path d="M9 16l8-12 3 2-8 12z"/>',
+  wall: '<rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v7M15 12v7"/>',
+  frost: '<path d="M2 22L14 10"/><path d="M14 10l7-7M16 4.5l3.5 3.5M5.5 16l2.5 2.5"/>',
+  shard: '<path d="M3 12h3M6 12l15-7M6 12h15M6 12l15 7"/>',
+  cold: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
+  beam: '<rect x="2" y="9" width="6" height="6"/><path d="M8 12h14M14 8.5h7M14 15.5h7"/>',
+  mirror: '<path d="M12 3l6 9-6 9-6-9z"/><path d="M2 6l10 6 10-6"/>',
+  lens: '<ellipse cx="9" cy="12" rx="2.5" ry="8"/><path d="M2 7h7M2 17h7M11.5 7L21 12l-9.5 5"/>',
   // Anzeige
   ult: '<path d="M12 2l6.5 7L12 22 5.5 9z"/><path d="M5.5 9h13M12 2v20" stroke-width="1.1"/><path d="M1.5 6l2.5 1M22.5 6L20 7M1.5 14l2.5-1M22.5 14L20 13"/>',
   relic: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l3.5 5-3.5 5-3.5-5z"/>',
@@ -66,6 +78,8 @@ export type IconId = keyof typeof P;
 
 /** SVG-Markup eines Icons */
 export function icon(id: IconId | WeaponId, cls = ''): string {
-  const body = P[id] ?? P.gun;
+  // Verschmelzung: Bild der Grundwaffe mit Funken oben rechts
+  const evo = isEvo(id as WeaponId) ? EVO[id as keyof typeof EVO] : null;
+  const body = evo ? `${P[evo.a] ?? P.gun}<path d="M20 .5l1.1 2.4 2.4 1.1-2.4 1.1L20 7.5l-1.1-2.4-2.4-1.1 2.4-1.1z" fill="currentColor" stroke-width="0.6"/>` : (P[id] ?? P.gun);
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${body}</svg>`;
 }

@@ -26,11 +26,11 @@ export function sigOf(d: Drop[]): Sig | null {
 }
 
 /** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
-export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core' | 'relic';
-export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic'];
+export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core' | 'relic' | 'gun' | 'star';
+export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic', 'star'];
 /** Wirkung der Fundstücke: Reparatur-Anteil, Turbo (Dauer, Nachladezeit-Faktor), Nanoschild-Leben, Anteil eines Munitionspakets */
 export const PICKUP = { repair: 0.35, turbo: 10, turboCd: 0.55, nano: 30, ammo: 0.25 };
-export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt' };
+export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt', gun: 'Waffenfund', star: 'Waffenkern' };
 export const PICK_INFO: Record<PickKind, string> = {
   repair: `repariert ${PICKUP.repair * 100} % Leben`,
   over: `${OVER.t} s doppelter Schaden, Feuertempo ×${String(OVER.rate).replace('.', ',')}`,
@@ -42,7 +42,15 @@ export const PICK_INFO: Record<PickKind, string> = {
   sp: 'Skillpunkt für den Piloten',
   core: 'gibt sofort ein Modul',
   relic: 'Relikt-Stufe der Welt, dauerhaft',
+  gun: 'Waffe für diesen Lauf: drüberlaufen tauscht sie gegen die Waffe ihrer Klasse, die alte bleibt liegen',
+  star: '+1 Stern für die gewählte Waffe',
 };
+
+/**
+ * Waffenfunde im Lauf: Chance je Quelle. fresh = Anteil von Waffen, die nicht ausgerüstet sind (Rest: eine ausgerüstete, gibt +1 Stern).
+ * wait = Sekunden, bis eine abgelegte Waffe wieder aufgenommen werden kann. Waffenkern (+1 Stern) aus Tresor und vom Boss.
+ */
+export const GUN = { crate: 0.03, crate2: 0.08, vault: 0.45, elite: 0.05, fresh: 0.7, wait: 1.5, life: 45 };
 
 /** Ein Wurf auf eine Tabelle */
 export type Drop = 'none' | 'repair' | 'boost' | 'ammo' | 'frag' | 'sp' | 'core';

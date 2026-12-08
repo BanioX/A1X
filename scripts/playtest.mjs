@@ -35,7 +35,7 @@ await p.goto(url);
 await p.waitForTimeout(500);
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('a1x-save-v1') || '{}');
-  Object.assign(s, { mechs: ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker'], mech: 'android', credits: 25000, frags: 40, exp: 5000 });
+  Object.assign(s, { mechs: ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'driller', 'bastion', 'cryo', 'prism'], mech: 'android', credits: 25000, frags: 40, exp: 5000 });
   s.wlvl = { pistol: 6, slug: 5, lmg: 4, rifle: 5, sniper: 3, gatling: 4, plasma: 10, rocket: 6, tesla: 5, blades: 2, orbital: 1 };
   s.ammo = { sniper: 30, gatling: 200, rocket: 50, tesla: 60, blades: 20, orbital: 12 };
   s.mlvl = { android: 4, rover: 8 };

@@ -2,15 +2,15 @@
 
 # Erfolge
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Erfolge** · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · **Erfolge** · [Kampfregeln](kampf.md)
 
 Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.
 
-58 Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.
+81 Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.
 
 ## Sammlung
 
-Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen und Relikt-Stufen. Das Unikat zählt nicht mit.
+Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Unikat zählt nicht mit.
 
 ## Kampf
 
@@ -23,6 +23,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 | **Elitejäger** | Zerstöre 25 Elite-Gegner | 3 Fragmente |
 | **Spurensucher** | Zerstöre 50 Elite-Gegner | **Mech Weber kaufbar** |
 | **Schattenjäger** | Zerstöre 200 Elite-Gegner | Lackierung Nachtjagd |
+| **Kaltblütig** | Zerstöre 100 Elite-Gegner | **Mech Kryo kaufbar**, 4 Fragmente |
 | **Elitebrecher** | Zerstöre 1000 Elite-Gegner | Titel „Elitebrecher“, 10 Fragmente |
 | **Kettenreaktion** | Erreiche eine Kill-Kombo von 50 | 2 000 Cr |
 | **Feuersturm** | Erreiche eine Kill-Kombo von 150 | Lackierung Funkenflug |
@@ -30,6 +31,8 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 | **Daueraufladung** | Verwandle dich 200-mal | Titel „Wandler“ |
 | **Rudelbrecher** | Überstehe 10 Rudel | **Modul Kühlmantel** |
 | **Hordenbrecher** | Überstehe 50 Rudel | Lackierung Rudelführer |
+| **Fluchbrecher** | Brich 5 Flüche (Fluch-Altar auslösen und den Raum räumen) | 4 Fragmente |
+| **Teufelsaustreiber** | Brich 30 Flüche | Lackierung Fluchglut, Titel „Fluchbrecher“ |
 
 ## Tiefe und Können
 
@@ -37,6 +40,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 |---|---|---|
 | **Tiefe 10** | Erreiche Raum 10 | 2 Fragmente |
 | **Tiefe 25** | Erreiche Raum 25 | Lackierung Tiefsee |
+| **Tiefbohrung** | Erreiche Raum 30 | **Mech Bohrer kaufbar**, 3 000 Cr |
 | **Tiefe 40** | Erreiche Raum 40 | **Welt Kühlwerk** |
 | **Tiefe 50** | Erreiche Raum 50 | 10 Fragmente |
 | **Tiefe 75** | Erreiche Raum 75 | Titel „Tiefgänger“ |
@@ -47,6 +51,8 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 | **Dauerschicht** | Starte 50 Einsätze | 5 000 Cr |
 | **Veteran** | Starte 200 Einsätze | Titel „Veteran“ |
 | **Tagesform** | Spiele 10 Tagesläufe | Lackierung Morgenschicht |
+| **Neugierig** | Löse 10 Ereignisse aus (Schrein, Altar, Händler) | 2 500 Cr |
+| **Glücksritter** | Löse 100 Ereignisse aus | Titel „Glücksritter“ |
 
 ## Bosse
 
@@ -54,6 +60,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 |---|---|---|
 | **Erster Boss** | Besiege einen Boss | 1 000 Cr, 2 Fragmente |
 | **Bosskenner** | Besiege 3 Bosse | **Mech Falke kaufbar** |
+| **Stellung halten** | Besiege 5 Bosse | **Mech Bastion kaufbar**, 4 Fragmente |
 | **Bossbrecher** | Besiege 10 Bosse | Lackierung Glutkern |
 | **Bossjäger** | Besiege 50 Bosse | Titel „Bossjäger“ |
 | **Übertaktet** | Besiege einen Boss auf Übertaktung 3 | Lackierung Neon |
@@ -62,20 +69,33 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 | **Unantastbar** | Besiege einen Boss, ohne Leben zu verlieren | Lackierung Spiegel |
 | **Kernschmelze** | Zerstöre den Leitkern in Raum 50 | Titel „Kernbrecher“, 20 Fragmente |
 | **Dreifache Schmelze** | Zerstöre den Leitkern 3-mal | Lackierung Kernglut |
+| **Härtetest** | Besiege einen Boss mit Härte 5 | 4 Fragmente |
+| **Gestählt** | Besiege einen Boss mit Härte 10 | 6 Fragmente |
+| **Unbeugsam** | Besiege einen Boss mit Härte 15 | Titel „Unbeugsam“, 10 Fragmente |
+| **Glühende Hölle** | Besiege einen Boss mit Härte 20 | Lackierung Glühende Hölle |
 
 ## Mechs
 
 | Erfolg | Ziel | Belohnung |
 |---|---|---|
 | **Fuhrpark** | Besitze 3 Mechs | **Mech Brecher kaufbar**, 2 000 Cr |
+| **Lichtblick** | Besitze 5 Mechs | **Mech Prisma kaufbar**, 3 000 Cr |
 | **Ganze Halle** | Besitze 6 Mechs | Titel „Hallenchef“ |
 | **Vollpanzer** | Bring einen Mech auf Stufe 10 | Titel „Panzermeister“ |
+| **Meisterhand** | Bring einen Mech auf Meisterschaft 10 | **Welt Kristallgrube**, 6 Fragmente |
+| **Grossmeister** | Bring einen Mech auf Meisterschaft 20 | Titel „Grossmeister“, 15 Fragmente |
+| **Vielseitig** | Bring 6 Mechs auf Meisterschaft 5 | Titel „Allrounder“, 10 000 Cr |
 | **Laufprobe** | Erreiche Raum 15 mit dem Android | 1 500 Cr |
 | **Panzerfahrt** | Erreiche Raum 20 mit dem Radpanzer | 2 500 Cr |
 | **Schwebeflug** | Erreiche Raum 20 mit dem Schwebe-Mech | 2 500 Cr |
 | **Sturzflug** | Erreiche Raum 20 mit dem Falken | 4 Fragmente |
 | **Netzwerk** | Erreiche Raum 20 mit dem Weber | 4 Fragmente |
 | **Abriss** | Erreiche Raum 20 mit dem Brecher | Titel „Abrissmeister“ |
+| **Tiefgang** | Erreiche Raum 20 mit dem Bohrer | 4 Fragmente |
+| **Festungsbau** | Erreiche Raum 20 mit der Bastion | 4 Fragmente |
+| **Kältewelle** | Erreiche Raum 20 mit dem Kryo | 4 Fragmente |
+| **Lichtjahr** | Erreiche Raum 20 mit dem Prisma | Titel „Lichtbrecher“ |
+| **Volle Halle** | Besitze 10 Mechs | Titel „Hallenmeister“, 10 Fragmente |
 
 ## Sammeln
 
@@ -92,6 +112,9 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: E
 | **Arsenal** | Bring 12 Waffen auf volle Stufe | Titel „Waffenmeister“ |
 | **Tüftler** | Schalte 5 Augmente frei | 3 000 Cr |
 | **Erfinder** | Schalte 20 Augmente frei | 10 Fragmente |
+| **Erste Schmelze** | Verschmilz zwei Waffen im Lauf | 2 000 Cr |
+| **Schmelzer** | Entdecke 6 Verschmelzungen | 5 Fragmente |
+| **Meisterschmied** | Entdecke alle 22 Verschmelzungen | Lackierung Schmelzfluss, Titel „Schmied“ |
 | **Halbe Sammlung** | Erreiche 50 % der Sammlung | Titel „Sammler“ |
 | **Vollständig** | Erreiche 100 % der Sammlung | Titel „Legende“ |
 
@@ -116,5 +139,18 @@ Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.
 | <img src="img/lack-spiegel.svg" width="60" height="20" alt=""> | **Spiegel** | Erfolg Unantastbar |
 | <img src="img/lack-kernglut.svg" width="60" height="20" alt=""> | **Kernglut** | Erfolg Dreifache Schmelze |
 | <img src="img/lack-relikt.svg" width="60" height="20" alt=""> | **Reliktgold** | Erfolg Reliktmeister |
+| <img src="img/lack-hoelle.svg" width="60" height="20" alt=""> | **Glühende Hölle** | Erfolg Glühende Hölle |
+| <img src="img/lack-fluch.svg" width="60" height="20" alt=""> | **Fluchglut** | Erfolg Teufelsaustreiber |
+| <img src="img/lack-schmelz.svg" width="60" height="20" alt=""> | **Schmelzfluss** | Erfolg Meisterschmied |
+| <img src="img/lack-meister-android.svg" width="60" height="20" alt=""> | **Android: Meisterlack** | Meisterschaft 5 mit Android |
+| <img src="img/lack-meister-rover.svg" width="60" height="20" alt=""> | **Radpanzer: Meisterlack** | Meisterschaft 5 mit Radpanzer |
+| <img src="img/lack-meister-hover.svg" width="60" height="20" alt=""> | **Schwebe-Mech: Meisterlack** | Meisterschaft 5 mit Schwebe-Mech |
+| <img src="img/lack-meister-falcon.svg" width="60" height="20" alt=""> | **Falke: Meisterlack** | Meisterschaft 5 mit Falke |
+| <img src="img/lack-meister-weaver.svg" width="60" height="20" alt=""> | **Weber: Meisterlack** | Meisterschaft 5 mit Weber |
+| <img src="img/lack-meister-breaker.svg" width="60" height="20" alt=""> | **Brecher: Meisterlack** | Meisterschaft 5 mit Brecher |
+| <img src="img/lack-meister-driller.svg" width="60" height="20" alt=""> | **Bohrer: Meisterlack** | Meisterschaft 5 mit Bohrer |
+| <img src="img/lack-meister-bastion.svg" width="60" height="20" alt=""> | **Bastion: Meisterlack** | Meisterschaft 5 mit Bastion |
+| <img src="img/lack-meister-cryo.svg" width="60" height="20" alt=""> | **Kryo: Meisterlack** | Meisterschaft 5 mit Kryo |
+| <img src="img/lack-meister-prism.svg" width="60" height="20" alt=""> | **Prisma: Meisterlack** | Meisterschaft 5 mit Prisma |
 | <img src="img/lack-chrom.svg" width="60" height="20" alt=""> | **Chromjäger** | Unterstützer-Paket (später, reine Optik) |
 | <img src="img/lack-tarn.svg" width="60" height="20" alt=""> | **Wüstentarn** | Unterstützer-Paket (später, reine Optik) |

@@ -1,12 +1,15 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
-import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, BASE_IDS, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
 import { icon } from '../src/icons';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
 import { PAINTS } from '../src/paints';
+import { HEAT, HEAT_IDS, HEAT_K, HEAT_MAX } from '../src/heat';
+import { BLESS, BLESS_IDS, EVENT, EVENTS, EVENT_IDS, WARES, WARE_IDS } from '../src/events';
+import { MAST_PERK, MASTERY, mastReward } from '../src/mastery';
 import { FEATS, GROUPS, featFor, type FeatGroup, type Reward } from '../src/feats';
 import { PRODUCTS } from '../src/store';
 import { C } from '../src/terrain';
@@ -57,6 +60,7 @@ const PAGES: [string, string, string][] = [
   ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
+  ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Ereignisse, Mech-Meisterschaft'],
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
@@ -71,7 +75,7 @@ const rBadge = (k: number): string => `<img src="img/rar-${k}.svg" height="16" a
 const rBadgeW = (k: number): number => Math.round(RARE[k]!.name.length * 6.6 + 12);
 
 // ---------- Waffen: Einordnung, Werte, Freischaltung ----------
-const W_IDS = Object.keys(WEAPONS) as WeaponId[];
+const W_IDS: WeaponId[] = BASE_IDS;
 const M_IDS = Object.keys(MECHS) as MechId[];
 const ownerOf = (id: WeaponId): MechDef | undefined => M_IDS.map((m) => MECHS[m]).find((m) => m.uniq.includes(id));
 const classOfW = (id: WeaponId) => {
@@ -431,7 +435,7 @@ function foes(): string {
   const ROOMS = [1, 5, 10, 15, 20, 30, 50];
   const extra = (k: FoeKind): string => {
     const f = FOES[k];
-    return [f.shot ? `Plasma ${SHOT_INFO[f.shot]}` : '', f.shield ? 'Energieschild vorne, Geschosse prallen ab' : '', f.float ? 'schwebt' : ''].filter(Boolean).join(', ');
+    return [f.shot ? `Plasma ${SHOT_INFO[f.shot]}` : '', f.shield ? 'Energieschild vorne, Geschosse prallen ab' : '', f.brood ? `zerfällt beim Tod in ${f.brood} ${FOES.mite.name}e` : '', f.ward ? `gibt Verbündeten eine Barriere (${pct(f.ward)} ihres Lebens, Bosse ein Zehntel)` : '', f.float ? 'schwebt' : ''].filter(Boolean).join(', ');
   };
   const body = [
     '## Gegner',
@@ -596,6 +600,51 @@ function worlds(): string {
   return page('welten', 'Welten', 'Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.', body);
 }
 
+// ---------- Läufe: was jeden Einsatz anders macht ----------
+function runs(): string {
+  const mastRows: (string | number)[][] = [];
+  for (let l = 2; l <= MASTERY.max; l++) {
+    const r = mastReward(l);
+    const what = [r.paint ? 'Meisterlack' : '', r.title ? 'Titel „(Mech)-Meister“' : '', r.perk ? MAST_PERK[r.perk].info : '', r.cr ? cr(r.cr) : '', r.frags ? plural(r.frags, 'Fragment', 'Fragmente') : ''].filter(Boolean).join(', ');
+    mastRows.push([l, n(MASTERY.need(l)), what]);
+  }
+  const body = [
+    '## Sterne',
+    `Jede Waffe sammelt im Lauf Sterne, bis ${STAR.max}. Abschüsse mit ihr bringen sie hoch (${STAR.kills.join(', ')} Abschüsse), ein Waffenkern gibt sofort einen. Je Stern +${pct(STAR.dmg)} Schaden und +${pct(STAR.rate)} Feuertempo. Sterne gelten nur in diesem Lauf.`,
+    '## Waffenfunde',
+    `Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. ${PICK_INFO.gun}.`,
+    '## Verschmelzungen',
+    `Hat eine Waffe ${STAR.max} Sterne und ihre Zutat mindestens ${STAR.need}, verschmilzt sie beim Räumen des Raums zu einer neuen Waffe. Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe der ersten Waffe. Jede entdeckte Verschmelzung zählt zur Sammlung.`,
+    table(
+      ['', 'Verschmelzung', 'Aus', 'Zutat', 'Wirkung', 'Schaden', 'Nachladen', 'Reichweite'],
+      EVOS.map((e) => [wIcon(e.a, 16), `**${e.name}**`, wLink(e.a), wLink(e.b), e.info, n(e.dmg * PLAYER.dmg, 1), sek(e.cd), fields(e.range)]),
+      [5, 6, 7],
+    ),
+    '## Härtegrade',
+    `Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Punkt gibt +${pct(HEAT_K.loot)} Credits und EXP. Höchstens ${HEAT_MAX} Punkte. Im Tageslauf gelten sie nicht.`,
+    table(
+      ['Härtegrad', 'Wirkung je Stufe', 'Stufen', 'Punkte je Stufe', 'Freischalten'],
+      HEAT_IDS.map((id) => {
+        const f = featFor('heat', id);
+        return [`**${HEAT[id].name}**`, HEAT[id].info, HEAT[id].max, HEAT[id].pts, f ? `Erfolg [${f.name}](erfolge.md)` : 'von Anfang an'];
+      }),
+      [2, 3],
+    ),
+    '## Ereignisse',
+    `Ab Raum ${EVENT.from + 1} hat jeder normale Raum mit ${pct(EVENT.chance)} Chance ein Ereignis. Kurz in den Ring stellen (${sek(EVENT.hold)}) löst es aus, es gibt keine Pause.`,
+    table(['Ereignis', 'Wirkung', 'Anteil'], EVENT_IDS.map((k) => [`**${EVENTS[k].name}**`, EVENTS[k].info, pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
+    '### Segen des Kraftschreins',
+    table(['Segen', 'Wirkung'], BLESS_IDS.map((b) => [`**${BLESS[b].name}**`, BLESS[b].info])),
+    '### Waren der Händler-Drohne',
+    `Preise steigen je Raum um ${pct(EVENT.trader.rise)}.`,
+    table(['Ware', 'Grundpreis'], WARE_IDS.map((w) => [`**${WARES[w].name}**`, cr(WARES[w].price)]), [1]),
+    '## Mech-Meisterschaft',
+    `Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis ${MASTERY.max}: ${MASTERY.kill} je Abschuss, ${MASTERY.elite} je Elite, ${MASTERY.room} je geräumtem Raum, ${MASTERY.boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.`,
+    table(['Stufe', 'Erfahrung gesamt', 'Belohnung'], mastRows, [0, 1]),
+  ];
+  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
+}
+
 // ---------- Erfolge und Lackierungen ----------
 function feats(): string {
   const reward = (r: Reward): string =>
@@ -611,11 +660,11 @@ function feats(): string {
       .filter(Boolean)
       .join(', ');
   const from = (f: (typeof PAINTS)[number]['from']): string =>
-    'free' in f ? 'von Anfang an' : 'feat' in f ? `Erfolg ${FEATS.find((q) => q.id === f.feat)?.name ?? f.feat}` : `${PRODUCTS.find((p) => p.id === f.product)?.name ?? f.product} (später, reine Optik)`;
+    'free' in f ? 'von Anfang an' : 'feat' in f ? `Erfolg ${FEATS.find((q) => q.id === f.feat)?.name ?? f.feat}` : 'mastery' in f ? `Meisterschaft 5 mit ${MECHS[f.mastery].name}` : `${PRODUCTS.find((p) => p.id === f.product)?.name ?? f.product} (später, reine Optik)`;
   const body = [
     `${FEATS.length} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.`,
     '## Sammlung',
-    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen und Relikt-Stufen. Das Unikat zählt nicht mit.',
+    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Unikat zählt nicht mit.',
   ];
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
     body.push(`## ${GROUPS[g]}`);
@@ -685,6 +734,7 @@ export function wiki(): Record<string, string> {
     'gegner.md': foes(),
     'beute.md': loot(),
     'welten.md': worlds(),
+    'laeufe.md': runs(),
     'erfolge.md': feats(),
     'kampf.md': combat(),
     ...svgFiles(),

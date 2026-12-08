@@ -68,3 +68,22 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Spielleiter** | Passt den Druck an: mehr, wenn es zu leicht ist, weniger, wenn es eng wird | `DIRECTOR`, `pressure()` |
 | **Druck** | Stufe des Spielleiters (0 bis 3), neben dem Raumnamen | `press` |
 | **Rudel** | Gruppe schneller Gegner, die der Spielleiter schickt | `PACK` |
+| **Stern** | Laufstufe einer Waffe, 0 bis 5, aus Abschüssen oder einem Waffenkern. Nur für diesen Lauf. | `stars`, `STAR` |
+| **Waffenkern** | Fundstück: +1 Stern für die gewählte Waffe | `PickKind 'star'` |
+| **Waffenfund** | Waffe für diesen Lauf, liegt am Boden, tauscht gegen die Waffe ihrer Klasse | `PickKind 'gun'`, `loan` |
+| **Verschmelzung** | Waffe mit 5 Sternen und Zutat mit 2 Sternen wird beim Räumen zu einer neuen Waffe, nur für diesen Lauf | `EVOS`, `save.evos` |
+| **Härtegrad**, **Härte-Punkte** | Erschwernis vor dem Lauf, jede Stufe zählt Punkte, jeder Punkt gibt mehr Credits und EXP | `heat.ts`, `HEAT` |
+| **Ereignis** | Ding im Raum, das du durch kurzes Hineinstellen auslöst: Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss | `events.ts` |
+| **Segen** | Wirkung des Kraftschreins für diesen Lauf | `BLESS` |
+| **Meisterschaft** | Stufe 1 bis 20 je Mech aus eigener Erfahrung, mit Meisterlack (5), Titel (10) und Fähigkeiten (15, 20) | `mastery.ts`, `save.mxp` |
+| **Meisterlack** | Lackierung aus Meisterschaft 5 eines Mechs | `meister-<mech>` |
+| **Bohrer**, **Bastion**, **Kryo**, **Prisma** | Mechs aus Erfolgen: gräbt, stapft, schlittert, gleitet | `driller`, `bastion`, `cryo`, `prism` |
+| **Eingegraben** | Der Bohrer beim Ausweichen: unter der Erde, unverwundbar, am Ende ein Beben | `burrowed()`, `BURROW` |
+| **Stellung** | Die Bastion steht kurz still: mehr Schaden, weniger erlittener Schaden | `braced()`, `BRACE` |
+| **Wachturm**, **Schutzwall** | Bauten der Bastion: Turm schiesst selbst, Wall blockt Plasma | `turrets`, `walls` |
+| **Kälte**, **Eingefroren**, **Zerspringen** | Kryo-Treffer kühlen, volle Kälte friert ein, Eingefrorene nehmen mehr Schaden und zerspringen beim Tod in Splitter | `chill`, `frz`, `shatter` |
+| **Lichtsprung**, **Spiegeldrohne** | Prisma: Ausweichen ist ein Sprung, Spiegel kreisen und lenken Strahlen um | `lightJump`, `mirrors` |
+| **Splitterträger**, **Splitterling** | Gegner, der beim Tod in drei kleine, schnelle Splitterlinge zerfällt | `carrier`, `mite` |
+| **Schirmdrohne** | Gegner, der anderen eine Barriere gibt | `warden`, `FoeDef.ward` |
+| **Kristallgrube** | Welt aus dem Erfolg Meisterhand, Relikt Fokuskristall (+3 % Reichweite je Stufe) | `grube` |
+| **Kältespule**, **Gnadenstoss** | Lauf-Module: Treffer kühlen ab; mehr Schaden gegen angeschlagene Gegner | `frost`, `exec` |

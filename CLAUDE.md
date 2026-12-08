@@ -15,13 +15,16 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Erfolge, Sammlung, Freischaltungen, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
 | `src/mods.ts` | Lauf-Module (nach jedem Raum sofort eins, ohne Wahl) |
 | `src/workshop.ts` | Werkstatt, Übertaktung |
-| `src/feats.ts`, `src/paints.ts` | Erfolge (schalten Mechs, Welten, Module, Lackierungen, Titel frei), Lackierungen |
+| `src/feats.ts`, `src/paints.ts` | Erfolge (schalten Mechs, Welten, Module, Härtegrade, Lackierungen, Titel frei), Lackierungen (auch Meisterlack je Mech) |
+| `src/heat.ts` | Härtegrade vor dem Lauf, Härte-Punkte |
+| `src/events.ts` | Ereignisse im Lauf: Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss |
+| `src/mastery.ts` | Mech-Meisterschaft: Erfahrung, Stufen 1 bis 20, Belohnungen, Meisterlack |
 | `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
 | `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, `roomAt(i, seed)` |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |

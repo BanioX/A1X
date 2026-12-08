@@ -2,7 +2,7 @@
 
 # Mechs
 
-[Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.
 
@@ -16,6 +16,10 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 16 000 Cr, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
 | <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 17 000 Cr, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
 | <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 20 000 Cr, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
+| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | gräbt | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 18 000 Cr, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Bohrkopf](waffen.md#bohrkopf), [Erdstachel](waffen.md#erdstachel), [Tunnelmine](waffen.md#tunnelmine) |
+| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 19 000 Cr, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
+| <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 18 000 Cr, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
+| <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 20 000 Cr, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
 | <img src="img/mech-liquid-1.png" width="56" alt=""> | [Quecksilber](mechs.md#quecksilber) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
@@ -171,6 +175,98 @@ Stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer. B
 **Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammhammer](waffen.md#rammhammer) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Kettenanker](waffen.md#kettenanker) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
 
 **Verwandlung Bollwerk:** Panzerplatten und Glutofen, jeder Schritt bebt. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,7 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+
+## Bohrer
+
+| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Beben |
+|---|---|---|---|
+| <img src="img/mech-driller-1.png" width="150" alt=""> | <img src="img/mech-driller-4.png" width="150" alt=""> | <img src="img/mech-driller-8.png" width="150" alt=""> | <img src="img/mech-driller-u.png" width="150" alt=""> |
+
+Gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem Beben wieder aus.
+
+| Wert |  |
+|---|---|
+| Leben | 75 auf Stufe 1, 129 auf Stufe 10 |
+| Tempo | 56 auf Stufe 1, 64 auf Stufe 10 |
+| Wenden | sofort |
+| Haftung | voll |
+| Schild | 3 s |
+| Ausweichen | 0,5 s lang, alle 1,3 s |
+| Preis | 18 000 Cr |
+| Freischalten | Erfolg [Tiefbohrung](erfolge.md): Erreiche Raum 30 |
+
+**Eigene Waffen:** Slot 7 <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · Slot 8 <img src="img/w-spike.svg" width="16" height="16" alt=""> [Erdstachel](waffen.md#erdstachel) · Slot 9 <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Tunnelmine](waffen.md#tunnelmine)
+
+**Verwandlung Beben:** Felsstacheln brechen laufend unter Gegnern in der Nähe aus. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+
+## Bastion
+
+| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Festung |
+|---|---|---|---|
+| <img src="img/mech-bastion-1.png" width="150" alt=""> | <img src="img/mech-bastion-4.png" width="150" alt=""> | <img src="img/mech-bastion-8.png" width="150" alt=""> | <img src="img/mech-bastion-u.png" width="150" alt=""> |
+
+Langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen.
+
+| Wert |  |
+|---|---|
+| Leben | 95 auf Stufe 1, 163 auf Stufe 10 |
+| Tempo | 48 auf Stufe 1, 54 auf Stufe 10 |
+| Wenden | sofort |
+| Haftung | voll |
+| Schild | 3,6 s |
+| Ausweichen | 0,25 s lang, alle 1,2 s |
+| Preis | 19 000 Cr |
+| Freischalten | Erfolg [Stellung halten](erfolge.md): Besiege 5 Bosse |
+
+**Eigene Waffen:** Slot 7 <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachturm](waffen.md#wachturm) · Slot 8 <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Mörser](waffen.md#mörser) · Slot 9 <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schutzwall](waffen.md#schutzwall)
+
+**Verwandlung Festung:** Mörser feuern von selbst auf die nächsten Gegner, Türme schiessen doppelt so schnell. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,6 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+
+## Kryo
+
+| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Eiszeit |
+|---|---|---|---|
+| <img src="img/mech-cryo-1.png" width="150" alt=""> | <img src="img/mech-cryo-4.png" width="150" alt=""> | <img src="img/mech-cryo-8.png" width="150" alt=""> | <img src="img/mech-cryo-u.png" width="150" alt=""> |
+
+Schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur.
+
+| Wert |  |
+|---|---|
+| Leben | 58 auf Stufe 1, 99 auf Stufe 10 |
+| Tempo | 60 auf Stufe 1, 68 auf Stufe 10 |
+| Wenden | sofort |
+| Haftung | 50 % (gleitet) |
+| Schild | 3 s |
+| Ausweichen | 0,3 s lang, alle 0,7 s |
+| Preis | 18 000 Cr |
+| Freischalten | Erfolg [Kaltblütig](erfolge.md): Zerstöre 100 Elite-Gegner |
+
+**Eigene Waffen:** Slot 7 <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) · Slot 8 <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) · Slot 9 <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld)
+
+**Verwandlung Eiszeit:** Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+
+## Prisma
+
+| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Lichtkrone |
+|---|---|---|---|
+| <img src="img/mech-prism-1.png" width="150" alt=""> | <img src="img/mech-prism-4.png" width="150" alt=""> | <img src="img/mech-prism-8.png" width="150" alt=""> | <img src="img/mech-prism-u.png" width="150" alt=""> |
+
+Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um.
+
+| Wert |  |
+|---|---|
+| Leben | 53 auf Stufe 1, 90 auf Stufe 10 |
+| Tempo | 62 auf Stufe 1, 70 auf Stufe 10 |
+| Wenden | sofort |
+| Haftung | 60 % (gleitet) |
+| Schild | 2,6 s |
+| Ausweichen | 0,12 s lang, alle 0,9 s |
+| Preis | 20 000 Cr |
+| Freischalten | Erfolg [Lichtblick](erfolge.md): Besitze 5 Mechs |
+
+**Eigene Waffen:** Slot 7 <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) · Slot 8 <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) · Slot 9 <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas)
+
+**Verwandlung Lichtkrone:** Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,35 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Quecksilber
 

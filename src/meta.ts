@@ -1,9 +1,11 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, CLASSES, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
+import { AUG_COST, BASE_IDS, CLASSES, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
 import { RELIC_MAX, THEMES } from './themes';
+import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
+import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 
 export interface Save {
@@ -58,6 +60,12 @@ export interface Save {
   mlvl: Partial<Record<MechId, number>>;
   /** Relikte je Themenwelt (Stufe) */
   relics: Record<string, number>;
+  /** entdeckte Verschmelzungen */
+  evos: string[];
+  /** gewählte Härtegrade (Stufe je Härtegrad) */
+  heat: Partial<Record<HeatId, number>>;
+  /** Meisterschaft: gesammelte Erfahrung je Mech */
+  mxp: Partial<Record<MechId, number>>;
 }
 
 export const SAVE_V = 3;
@@ -83,7 +91,7 @@ function fresh(): Save {
     up: {},
     oc: 0,
     ocMax: 0,
-    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0 },
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0 },
     quests: [],
     mbest: {},
     title: '',
@@ -95,6 +103,9 @@ function fresh(): Save {
     equip: {},
     mlvl: {},
     relics: {},
+    evos: [],
+    heat: {},
+    mxp: {},
   };
 }
 
@@ -143,6 +154,9 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     mlvl: { ...o.mlvl },
     relics: { ...o.relics },
     mbest: { ...o.mbest },
+    heat: { ...o.heat },
+    mxp: { ...o.mxp },
+    evos: [...(o.evos ?? [])],
     v: SAVE_V,
   };
 }
@@ -376,7 +390,7 @@ export function bossBeaten(): void {
 /** Waffen und Mechs ohne die des Unikats (zählen nicht zur Sammlung) */
 const mechList = (): MechId[] => (Object.keys(MECHS) as MechId[]).filter((m) => !MECHS[m].admin);
 const adminW = new Set<WeaponId>((Object.keys(MECHS) as MechId[]).filter((m) => MECHS[m].admin).flatMap((m) => MECHS[m].uniq));
-const wpnList = (): WeaponId[] => (Object.keys(WEAPONS) as WeaponId[]).filter((w) => !adminW.has(w));
+const wpnList = (): WeaponId[] => BASE_IDS.filter((w) => !adminW.has(w));
 const bits = (n: number): number => (n & 1) + ((n >> 1) & 1);
 
 export function statOf(id: StatId): number {
@@ -388,6 +402,9 @@ export function statOf(id: StatId): number {
   if (id === 'augs') return wpnList().reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0);
   if (id === 'mlvl') return Math.max(1, ...save.mechs.map((m) => ml(m)));
   if (id === 'collect') return Math.floor(collection().pct * 100);
+  if (id === 'evos') return save.evos.length;
+  if (id === 'mast') return Math.max(1, ...mechList().map(mastLv));
+  if (id === 'mast5') return mechList().filter((m) => mastLv(m) >= MAST_PERK.paint).length;
   return save.stats[id] ?? 0;
 }
 export const featProgress = (f: Feat): number => (f.mech ? (save.mbest[f.mech] ?? 0) : statOf(f.stat!));
@@ -400,6 +417,15 @@ const open = (f: Feat | undefined): boolean => save.admin || !f || featDone(f);
 export const mechOpen = (id: MechId): boolean => save.mechs.includes(id) || open(featFor('mech', id));
 export const worldOpen = (id: string): boolean => open(featFor('world', id));
 export const modOpen = (id: string): boolean => open(featFor('mod', id));
+export const heatOpen = (id: HeatId): boolean => open(featFor('heat', id));
+/** Härtegrade: gewählte Stufe (nur wenn frei), Summe der Punkte */
+export const heatLv = (id: HeatId): number => (heatOpen(id) ? Math.min(HEAT[id].max, save.heat[id] ?? 0) : 0);
+export const heatNow = (): number => heatPts(Object.fromEntries(HEAT_IDS.map((id) => [id, heatLv(id)])));
+export function setHeat(id: HeatId, l: number): void {
+  if (!heatOpen(id)) return;
+  save.heat[id] = Math.max(0, Math.min(HEAT[id].max, l));
+  store();
+}
 export function claim(id: string): boolean {
   const q = FEATS.find((x) => x.id === id);
   if (!q || !featDone(q) || featGot(id)) return false;
@@ -417,11 +443,14 @@ export function claimAll(): number {
   for (let k = 0; k < 4; k++) for (const f of featOpen()) if (claim(f.id)) n++;
   return n;
 }
-/** Titel, die man hat, und der gewählte */
-export const titlesOwned = (): { feat: string; name: string }[] => TITLES.filter((t) => featGot(t.feat));
-export const titleNow = (): string => TITLES.find((t) => t.feat === save.title && featGot(t.feat))?.name ?? '';
+/** Titel, die man hat (aus Erfolgen und Meisterschaft, ID m:<Mech>), und der gewählte */
+export const titlesOwned = (): { feat: string; name: string }[] => [
+  ...TITLES.filter((t) => featGot(t.feat)),
+  ...(Object.keys(MECHS) as MechId[]).filter((m) => mastLv(m) >= MAST_PERK.title).map((m) => ({ feat: `m:${m}`, name: `${MECHS[m].name}-Meister` })),
+];
+export const titleNow = (): string => titlesOwned().find((t) => t.feat === save.title)?.name ?? '';
 export function setTitle(feat: string): boolean {
-  if (feat && !featGot(feat)) return false;
+  if (feat && !titlesOwned().some((t) => t.feat === feat)) return false;
   save.title = feat;
   store();
   return true;
@@ -438,6 +467,7 @@ export function collection(): { parts: { name: string; have: number; all: number
     { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
     { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },
     { name: 'Lackierungen', have: P.filter((p) => paintOwned(p.id)).length, all: P.length },
+    { name: 'Verschmelzungen', have: save.evos.length, all: EVOS.length },
     { name: 'Relikte', have: R.reduce((a, t) => a + Math.min(RELIC_MAX, save.relics[t.id] ?? 0), 0), all: R.length * RELIC_MAX },
   ];
   return { parts, pct: parts.reduce((a, p) => a + Math.min(1, p.have / p.all), 0) / parts.length };
@@ -448,6 +478,7 @@ export function paintOwned(id: string): boolean {
   if (save.admin) return true;
   if ('free' in p.from) return true;
   if ('feat' in p.from) return save.quests.includes(p.from.feat);
+  if ('mastery' in p.from) return mastLv(p.from.mastery) >= MAST_PERK.paint;
   return has(`paint:${p.id}`);
 }
 export function setPaint(id: string): boolean {
@@ -455,6 +486,24 @@ export function setPaint(id: string): boolean {
   save.paint = id;
   store();
   return true;
+}
+
+// ---------- Meisterschaft ----------
+export const mastInfo = (m: MechId): { lvl: number; cur: number; need: number } => mastOf(save.mxp[m] ?? 0);
+export const mastLv = (m: MechId): number => mastInfo(m).lvl;
+/** Erfahrung für einen Mech gutschreiben. Belohnungen der neuen Stufen kommen sofort, zurück kommen die Stufen. */
+export function addMxp(m: MechId, n: number): { lvl: number; r: MastReward }[] {
+  if (n <= 0) return [];
+  const before = mastLv(m);
+  save.mxp[m] = (save.mxp[m] ?? 0) + Math.round(n);
+  const out: { lvl: number; r: MastReward }[] = [];
+  for (let l = before + 1; l <= Math.min(MASTERY.max, mastLv(m)); l++) {
+    const r = mastReward(l);
+    save.credits += r.cr ?? 0;
+    save.frags += r.frags ?? 0;
+    out.push({ lvl: l, r });
+  }
+  return out;
 }
 
 // ---------- Admin ----------
@@ -478,7 +527,7 @@ export function adminFill(): void {
   save.credits += 50000;
   save.frags += 60;
   for (const m of Object.keys(MECHS) as MechId[]) if (!save.mechs.includes(m)) save.mechs.push(m);
-  for (const w of Object.keys(WEAPONS) as WeaponId[]) {
+  for (const w of BASE_IDS) {
     save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
     if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
   }

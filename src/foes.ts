@@ -1,7 +1,7 @@
 // Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'core';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'carrier' | 'mite' | 'warden' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'core';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -47,6 +47,10 @@ export interface FoeDef {
   loot?: boolean;
   /** Sprengfass: explodiert beim Zerstören mit diesem Radius, trifft alle, auch dich */
   blast?: number;
+  /** Splitterträger: zerfällt beim Tod in so viele Splitterlinge */
+  brood?: number;
+  /** Schirmdrohne: gibt einem Verbündeten eine Barriere mit diesem Anteil seines Lebens (statt zu reparieren) */
+  ward?: number;
   /** Credits und EXP beim Zerstören */
   cr: number;
   xp: number;
@@ -61,7 +65,7 @@ export const AI_INFO: Record<FoeDef['ai'], string> = {
   bomber: 'rennt auf dich zu und explodiert',
   rocket: 'hält Abstand, feuert Raketensalven mit Warnkreisen',
   sniper: 'weit weg, Laservisier, dann ein harter Strahl',
-  medic: 'repariert Verbündete, flieht vor dir',
+  medic: 'repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir',
   jammer: 'hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell',
   static: 'bewegt sich nicht',
   boss: 'eigener Ablauf',
@@ -80,6 +84,9 @@ export const FOES: Record<FoeKind, FoeDef> = {
   sniper: { name: 'Scharfschütze', ai: 'sniper', hp: 40, r: 7, ht: 14, top: 30, sense: 170, want: 130, speed: 30, trig: 0, reach: 0, windup: 1.3, recover: 2.4, dmg: 22, sh: 6, cr: 7, xp: 9 },
   jammer: { name: 'Störsender', ai: 'jammer', hp: 48, r: 7, ht: 10, top: 22, sense: 130, want: 95, speed: 30, trig: 0, reach: 0, windup: 1.1, recover: 5, dmg: 4, float: 12, sh: 5, cr: 7, xp: 8 },
   medic: { name: 'Werkstattdrohne', ai: 'medic', hp: 34, r: 6, ht: 10, top: 20, sense: 120, want: 90, speed: 40, trig: 0, reach: 0, windup: 0, recover: 1.5, dmg: 0, float: 12, sh: 4, cr: 6, xp: 7 },
+  carrier: { name: 'Splitterträger', ai: 'melee', hp: 110, r: 9, ht: 9, top: 18, sense: 90, want: 40, speed: 24, trig: 20, reach: 24, windup: 0.8, recover: 1.1, dmg: 14, brood: 3, sh: 8, cr: 8, xp: 11 },
+  mite: { name: 'Splitterling', ai: 'melee', hp: 9, r: 4, ht: 3, top: 8, sense: 130, want: 20, speed: 72, trig: 10, reach: 13, windup: 0.3, recover: 0.6, dmg: 4, sh: 3, cr: 1, xp: 1 },
+  warden: { name: 'Schirmdrohne', ai: 'medic', hp: 40, r: 6, ht: 10, top: 20, sense: 120, want: 95, speed: 38, trig: 0, reach: 0, windup: 0, recover: 2.4, dmg: 0, float: 13, ward: 0.3, sh: 5, cr: 7, xp: 8 },
   crate: { name: 'Kiste', ai: 'static', hp: 20, r: 6, ht: 4, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
   crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
   vault: { name: 'Tresor', ai: 'static', hp: 120, r: 8, ht: 7, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },

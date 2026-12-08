@@ -42,7 +42,7 @@ const run = (p, room, mech, lvl, extra = {}, fixed = false) =>
 
 // Mechs: Nahaufnahme in der Mitte, Gegner aus dem Bild geschoben
 const p = await open({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-for (const m of ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'liquid']) {
+for (const m of ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'driller', 'bastion', 'cryo', 'prism', 'liquid']) {
   for (const [tag, lvl, ult] of [['1', 1, false], ['4', 4, false], ['8', 8, false], ['u', 1, true]]) {
     await run(p, 0, m, lvl, {}, true);
     await p.evaluate(() => window.a1x.game.foes.forEach((f) => !f.def.loot && (f.x = -999)));

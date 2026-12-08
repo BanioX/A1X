@@ -395,6 +395,227 @@ function breaker(s: number, ult: boolean): Voxel {
   };
 }
 
+/** Bohrer: gedrungen, Grabklauen an den Füssen, grosser Bohrer am rechten Arm, Schaufel links, Grubenlampe.
+ *  Verwandlung: zweiter Bohrer statt Schaufel, die Bohrer glühen, Felsdornen wachsen aus dem Rücken. */
+function driller(s: number, ult: boolean): Voxel {
+  const cy = 8,
+    lx = 8 + s,
+    rx = 8 - s;
+  // Bohrer: Kegel entlang x, Achse (y, z), Spirale aus Chrom und Leuchten
+  const drill = (x: number, y: number, z: number, ay: number, az: number, x0: number, len: number, r0: number): number => {
+    if (x < x0 || x > x0 + len) return 0;
+    const r = r0 * (1 - (x - x0) / (len + 1)),
+      d = Math.hypot(y - ay, z - az);
+    if (d > r) return 0;
+    const turn = (x * 2 + Math.round(((Math.atan2(z - az, y - ay) + Math.PI) / Math.PI) * 2)) % 4;
+    if (x === x0) return M.GUN;
+    return turn < 2 ? M.CHROME : ult ? M.P3 : M.STEEL;
+  };
+  return (x, y, z) => {
+    for (const [cx, y0] of [
+      [lx, 2],
+      [rx, 11],
+    ] as const) {
+      if (y < y0 || y > y0 + 2) continue;
+      if (z <= 1 && x >= cx - 2 && x <= cx + 3) return x === cx + 3 ? M.CHROME : z === 0 ? M.DARK : M.GUN;
+      if (z >= 2 && z <= 5 && x >= cx - 1 && x <= cx + 1) return z === 4 && x === cx + 1 ? M.P3 : M.GUN;
+      if (z >= 6 && z <= 7 && x >= cx - 1 && x <= cx + 1) return M.P2;
+    }
+    // Rumpf: gedrungene Kuppel mit Sichtschlitz, Fuge und Nieten
+    const eb = ell(x, y, z, 8, cy, 11.5, 6, 5.6, 5);
+    if (eb <= 1) {
+      if (x >= 12 && z >= 12 && z <= 13 && Math.abs(y - cy) <= 2) return M.P3;
+      if (z === 9) return M.P2;
+      if (eb > 0.72 && (x + z) % 4 === 0 && z > 9) return M.CHROME;
+      return z <= 9 ? M.P2 : M.P1;
+    }
+    // Grubenlampe
+    if (box(x, y, z, 9, 11, cy - 1, cy + 1, 16, 17)) return x === 11 ? M.P3 : M.GUN;
+    // Abgasrohre
+    if ((y === cy - 3 || y === cy + 3) && x >= 2 && x <= 3 && z >= 10 && z <= 17) return z === 17 ? M.DARK : M.GUN;
+    if (ult && (y === cy - 3 || y === cy + 3) && x >= 2 && x <= 3 && z >= 18 && z <= 19) return M.FLAME;
+    // Felsdornen auf dem Rücken (Verwandlung)
+    if (ult)
+      for (const [a, b] of [
+        [[4, cy - 2, 14], [0, cy - 4, 20]],
+        [[4, cy + 2, 14], [0, cy + 4, 20]],
+        [[5, cy, 15], [2, cy, 21]],
+      ] as [V3, V3][])
+        if (seg(x, y, z, a, b) < 1.3 - segT) return segT > 0.7 ? M.CONCRETE : M.RUST;
+    // rechter Arm mit Bohrer
+    if (box(x, y, z, 7, 10, 14, 16, 10, 13)) return z === 13 ? M.P1 : M.P2;
+    if (box(x, y, z, 10, 12, 14, 16, 8, 11)) return M.GUN;
+    const d1 = drill(x, y, z, 15, 9.5, 12, ult ? 9 : 7, ult ? 3 : 2.6);
+    if (d1) return d1;
+    // linker Arm: Schaufel, verwandelt ein zweiter Bohrer
+    if (box(x, y, z, 7, 10, 0, 2, 10, 13)) return z === 13 ? M.P1 : M.P2;
+    if (ult) {
+      if (box(x, y, z, 10, 12, 0, 2, 8, 11)) return M.GUN;
+      const d2 = drill(x, y, z, 1, 9.5, 12, 7, 2.6);
+      if (d2) return d2;
+    } else {
+      if (box(x, y, z, 10, 11, 0, 2, 8, 11)) return M.GUN;
+      if (box(x, y, z, 12, 14, 0, 2, 5, 10)) return x === 14 ? M.HAZARD : z === 10 ? M.GUN : M.DARK;
+    }
+    return 0;
+  };
+}
+
+/** Bastion: breite Beine, Schildplatte links, Turmkanone rechts, Mörserrohr auf dem Rücken.
+ *  Verwandlung: Stützbeine fahren aus, drei Mörserrohre, die Schildplatte wird grösser und leuchtet. */
+function bastion(s: number, ult: boolean): Voxel {
+  const cy = 8.5,
+    lx = 8 + s,
+    rx = 8 - s;
+  return (x, y, z) => {
+    for (const [cx, y0] of [
+      [lx, 3],
+      [rx, 11],
+    ] as const) {
+      if (y < y0 || y > y0 + 3) continue;
+      if (z <= 1 && x >= cx - 3 && x <= cx + 3) return x === cx + 3 && z === 1 ? M.HAZARD : M.DARK;
+      if (z >= 2 && z <= 5 && x >= cx - 1 && x <= cx + 1) return x === cx + 1 ? M.P2 : M.GUN;
+      if (z === 6 && x >= cx - 2 && x <= cx + 2) return M.CHROME;
+      if (z >= 7 && z <= 10 && x >= cx - 2 && x <= cx + 1) return x === cx + 1 ? M.P1 : M.P2;
+    }
+    // Stützbeine (Verwandlung)
+    if (ult)
+      for (const sd of [-1, 1]) {
+        const a: V3 = [6, cy + sd * 5, 9],
+          b: V3 = [1, cy + sd * 9, 0];
+        if (seg(x, y, z, a, b) < 0.9) return segT > 0.85 ? M.DARK : segT < 0.15 ? M.CHROME : M.GUN;
+      }
+    // Rumpf: kastig, vorn Lichtleiste
+    if (box(x, y, z, 4, 12, 3, 14, 10, 20)) {
+      if (x === 12 && z >= 14 && z <= 15 && y >= 5 && y <= 12) return y % 2 ? M.P3 : M.GUN;
+      if (z === 12) return M.P2;
+      if ((y === 3 || y === 14) && z % 3 === 0) return M.CHROME;
+      return x <= 5 ? M.P2 : M.P1;
+    }
+    // Kopf
+    if (box(x, y, z, 8, 11, 7, 10, 21, 23)) {
+      if (x === 11 && z === 22) return M.P3;
+      return z === 23 ? M.STEEL : M.GUN;
+    }
+    // Mörserrohre auf dem Rücken
+    for (const oy of ult ? [-3, 0, 3] : [0]) {
+      if (seg(x, y, z, [4, cy + oy, 18], [2, cy + oy, ult ? 27 : 25]) < 1.6) return segT > 0.9 ? M.DARK : segT > 0.75 ? M.HAZARD : M.GUN;
+    }
+    // Schultern
+    if (z >= 19 && z <= 21 && x >= 5 && x <= 11 && ((y >= 0 && y <= 3) || (y >= 14 && y <= 17))) return z === 21 ? M.P1 : M.P2;
+    // rechter Arm: Turmkanone
+    if (box(x, y, z, 7, 10, 15, 17, 13, 18)) return M.GUN;
+    if (box(x, y, z, 9, 12, 14, 17, 10, 13)) return z === 13 ? M.P1 : M.P2;
+    if (box(x, y, z, 13, 17, 15, 16, 11, 12)) return x === 17 ? M.P3 : M.DARK;
+    // linker Arm: Schildplatte
+    if (box(x, y, z, 7, 10, 0, 2, 13, 18)) return M.GUN;
+    const sz0 = ult ? 4 : 6,
+      sz1 = ult ? 19 : 16;
+    if (x >= 11 && x <= 12 && y >= (ult ? -1 : 0) && y <= 3 && z >= sz0 && z <= sz1) {
+      if (x === 12 && (z === sz0 + 2 || z === sz1 - 2)) return ult ? M.P3 : M.CHROME;
+      return x === 12 ? M.P1 : M.P2;
+    }
+    return 0;
+  };
+}
+
+/** Kryo: schlank, Kufen statt Füsse, Eiskern in der Brust, Kältetank auf dem Rücken, Frostlanze rechts.
+ *  Verwandlung: Eiskristalle wachsen aus Schultern und Rücken, der Tank leuchtet. */
+function cryo(s: number, ult: boolean): Voxel {
+  const cy = 7,
+    lx = 7 + s * 2,
+    rx = 7 - s * 2;
+  return (x, y, z) => {
+    for (const [cx, y0] of [
+      [lx, 3],
+      [rx, 9],
+    ] as const) {
+      if (y < y0 || y > y0 + 1) continue;
+      if (z === 0 && x >= cx - 3 && x <= cx + 3) return x === cx + 3 ? M.GLASS : M.CHROME;
+      if (z === 1 && x >= cx - 1 && x <= cx + 1) return M.DARK;
+      if (z >= 2 && z <= 6 && x >= cx - 1 && x <= cx) return z === 4 ? M.P3 : M.GUN;
+      if (z >= 7 && z <= 11 && x >= cx - 1 && x <= cx + 1) return x === cx + 1 ? M.P1 : M.P2;
+    }
+    if (box(x, y, z, 5, 9, 3, 10, 11, 12)) return M.GUN;
+    // Rumpf: nach oben breiter, Eiskern in der Brust
+    if (z >= 13 && z <= 21) {
+      const hw = 2.5 + (z - 13) * 0.4;
+      if (Math.abs(y - cy) <= hw && x >= 4 && x <= 10) {
+        if (x === 10 && Math.abs(y - cy) <= 1 && z >= 16 && z <= 18) return M.GLASS;
+        if (x === 10 && Math.abs(y - cy) <= 2 && z >= 15 && z <= 19) return M.CHROME;
+        if (z === 15) return M.P2;
+        return M.P1;
+      }
+    }
+    // Kopf mit Kamm
+    if (box(x, y, z, 6, 9, 5, 9, 22, 24)) return x === 9 && z === 23 ? M.P3 : z === 24 && y === 7 ? M.CHROME : M.P2;
+    if (box(x, y, z, 5, 8, 7, 7, 25, 25)) return M.CHROME;
+    // Kältetank
+    if (ell(x, y, z, 2.5, cy, 17, 1.6, 2.4, 4) <= 1) return ult || (z + y) % 3 ? M.GLASS : M.CHROME;
+    // Eiskristalle (Verwandlung): Schultern und Rücken
+    if (ult)
+      for (const [a, b] of [
+        [[6, 0, 21], [5, -2, 26]],
+        [[6, 14, 21], [5, 16, 26]],
+        [[3, cy - 2, 20], [-1, cy - 3, 27]],
+        [[3, cy + 2, 20], [-1, cy + 3, 27]],
+        [[3, cy, 21], [0, cy, 28]],
+      ] as [V3, V3][])
+        if (seg(x, y, z, a, b) < 1.4 - segT * 1.1) return segT > 0.6 ? M.WHITE : M.GLASS;
+    // Schulterplatten
+    if (z >= 20 && z <= 21 && x >= 5 && x <= 9 && (y <= 1 || y >= 13) && y >= 0 && y <= 14) return z === 21 ? M.CHROME : M.P1;
+    // rechter Arm: Frostlanze
+    if (box(x, y, z, 6, 8, 12, 13, 15, 19)) return M.GUN;
+    if (seg(x, y, z, [8, 12.5, 15], [16, 12.5, 14]) < 0.8) return segT > 0.75 ? M.GLASS : M.CHROME;
+    // linker Arm: Splitterwerfer
+    if (box(x, y, z, 6, 8, 0, 1, 15, 19)) return M.GUN;
+    if (box(x, y, z, 9, 12, 0, 2, 13, 15)) return x === 12 ? M.GLASS : M.P2;
+    return 0;
+  };
+}
+
+/** Prisma: schwebender Kristall in einem Chromring, zwei Linsenarme, Schwebedüse unten.
+ *  Verwandlung: Lichtkrone aus Kristallspitzen über dem Körper, Flossen aus Licht am Ring. */
+function prism(_s: number, ult: boolean): Voxel {
+  const c = 8;
+  return (x, y, z) => {
+    // Schwebedüse
+    if (z <= 5) {
+      const r = Math.hypot(x - c, y - c);
+      if (z <= 1 && r <= 2.2) return M.P3;
+      if (r <= 1.5 + z * 0.4) return z === 5 ? M.CHROME : M.GUN;
+      return 0;
+    }
+    // Kristallkörper: Doppelpyramide, Kanten Chrom, Kern leuchtet
+    const o = Math.abs(x - c) / 4.2 + Math.abs(y - c) / 4.2 + Math.abs(z - 12.5) / 7;
+    if (o <= 1) {
+      if (o < 0.45) return M.P3;
+      if (o > 0.86) return Math.abs(x - c) < 0.6 || Math.abs(y - c) < 0.6 ? M.CHROME : M.GLASS;
+      return M.GLASS;
+    }
+    // Ring
+    const rr = Math.hypot(x - c, y - c);
+    if (Math.abs(z - 12) <= 0.6 && rr >= 6 && rr <= 7.3) return Math.round(Math.atan2(y - c, x - c) * 3) % 2 ? M.P1 : M.CHROME;
+    // Lichtflossen am Ring (Verwandlung)
+    if (ult && z >= 11 && z <= 13 && rr > 7.3 && rr <= 10) {
+      const a = Math.atan2(y - c, x - c);
+      if (Math.abs(((a * 3) / Math.PI + 6.5) % 1 - 0.5) < 0.12) return M.P3;
+    }
+    // Linsenarme
+    for (const ay of [2, 14]) {
+      if (seg(x, y, z, [c, ay, 11], [14, ay, 11]) < 0.9) return segT > 0.85 ? M.GLASS : M.P2;
+      if (ell(x, y, z, 14.5, ay, 11, 1, 1.6, 1.6) <= 1) return x >= 15 ? M.GLASS : M.CHROME;
+    }
+    // Lichtkrone (Verwandlung)
+    if (ult)
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        if (seg(x, y, z, [c + Math.cos(a) * 2, c + Math.sin(a) * 2, 18], [c + Math.cos(a) * 4, c + Math.sin(a) * 4, 25]) < 1 - segT * 0.7) return segT > 0.6 ? M.P3 : M.GLASS;
+      }
+    return 0;
+  };
+}
+
 export const HERO: Record<MechId, HeroDef> = {
   android: { w: 15, d: 13, h: 30, ox: 0, oy: 3, uh: 30, vox: android },
   rover: { w: 21, d: 15, h: 16, ox: 0, oy: 0, uh: 16, vox: rover },
@@ -403,4 +624,8 @@ export const HERO: Record<MechId, HeroDef> = {
   falcon: { w: 22, d: 23, h: 10, ox: 2, oy: 3, uh: 10, fly: true, vox: falcon },
   weaver: { w: 22, d: 22, h: 13, ox: 0, oy: 0, uh: 15, vox: weaver },
   breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, slim: [0.85, 0.64, 0.86], vox: breaker },
+  driller: { w: 22, d: 18, h: 18, ox: 2, oy: 2, uh: 22, slim: [0.82, 0.7, 0.9], vox: driller },
+  bastion: { w: 18, d: 18, h: 26, ox: 0, oy: 2, uh: 28, slim: [0.85, 0.66, 0.86], vox: bastion },
+  cryo: { w: 17, d: 15, h: 26, ox: 2, oy: 3, uh: 29, vox: cryo },
+  prism: { w: 17, d: 17, h: 22, ox: 3, oy: 3, uh: 26, fly: true, slim: [0.8, 0.8, 0.86], vox: prism },
 };

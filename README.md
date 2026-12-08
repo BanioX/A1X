@@ -2,13 +2,14 @@
 
 Mech-Shooter ohne Ende, fürs Handy und später für PC. Du wählst einen Mech, räumst Räume, schiesst Kisten auf und findest die Schleuse zum nächsten Raum. Nach dem Tod kehrst du in den Hangar zurück. Dort rüstest du auf und startest den nächsten Einsatz. Was du gesammelt hast, bleibt.
 
-- 6 Mechs mit eigener Bewegung (laufen, rollen, schweben, fliegen, krabbeln, stampfen) und Mech-Stufen 1–10 mit sichtbaren Panzerteilen
+- 10 Mechs mit eigener Bewegung (laufen, rollen, schweben, fliegen, krabbeln, stampfen, graben, schlittern, gleiten), Mech-Stufen 1–10 mit sichtbaren Panzerteilen und Mech-Meisterschaft bis Stufe 20
 - 9 Waffen-Slots: Slot 1–6 sind Waffenklassen (Pistole, Flinte, MG, Gewehr, Scharfschütze, Schwere Waffe) mit späten Varianten, Slot 7–9 sind je Mech eigen. Es feuert immer nur die gewählte Waffe.
 - Jede Waffe hat drei Formen: Basis, Erweitert ab Stufe 5, Augmentiert auf Stufe 10 (eines von 2 Augmenten, bezahlt mit Fragmenten).
-- Nach jedem Raum sofort 1 Modul, nur für diesen Einsatz
+- Nach jedem Raum sofort 1 Modul, nur für diesen Einsatz. Im Lauf sammeln Waffen Sterne und verschmelzen zu neuen Waffen.
+- Härtegrade vor dem Lauf, Ereignisse im Raum (Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss)
 - Kisten in drei Stufen bis zum Tresor, Minimap mit Kisten und Weg zum Ausgang
 - Werkstatt, Übertaktung (freiwillig schwerer, mehr Beute), Tageslauf, Erfolge mit Freischaltungen und Sammlung, Lackierungen
-- Elite-Gegner, Raum-Lagen, 3 Bosse im Wechsel, jeder Einsatz neu erzeugt
+- Elite-Gegner, Raum-Lagen, 4 Bosse im Wechsel, End-Boss in Raum 50, jeder Einsatz neu erzeugt
 
 ## Wiki
 

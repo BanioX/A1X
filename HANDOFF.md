@@ -51,8 +51,12 @@ Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die 
 | **Falke** | fliegt mit Trägheit | sehr schnell, Düsenstoss als Ausweichen | wenig Panzerung | Überschall: Schwingen klappen aus, Nadelsalven |
 | **Weber** | krabbelt auf 6 Beinen | säurefest, springt beim Ausweichen über Abgründe | mittleres Tempo | Brutmutter: Brutsack, laufend Spinnlinge |
 | **Brecher** | stampft, mit Lenkung | 210 Leben, 15 % weniger Schaden, Ausweichen ist ein Stampfer | langsam | Bollwerk: Panzerplatten, Glutofen, jeder Schritt bebt |
+| **Bohrer** | gräbt | gräbt sich beim Ausweichen ein, am Ende ein Beben mit Felsstacheln; Bohrkopf, Erdstachel, Tunnelmine | kurze Reichweite | Beben: Felsstacheln brechen laufend unter Gegnern aus |
+| **Bastion** | stapft | 190 Leben; steht er kurz still, geht er in Stellung (+30 % Schaden, −30 % erlittener Schaden); Wachturm, Mörser, Schutzwall | langsam | Festung: Stützen fahren aus, Mörser feuern von selbst, Türme doppelt so schnell |
+| **Kryo** | schlittert | Kälte friert Gegner ein, Eingefrorene nehmen mehr Schaden und zerspringen; Frostlanze, Eissplitter, Kältefeld | wenig Leben, rutscht | Eiszeit: Kältewellen und Eissplitter rundum |
+| **Prisma** | gleitet | Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um; Lichtstrahl, Spiegelscheibe, Brennglas | wenig Leben | Lichtkrone: Strahlen auf die nächsten 3 Gegner, Spiegel lenken mit |
 
-Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen in `docs/ROADMAP.md`.
+Falke, Weber, Brecher, Bohrer, Bastion, Kryo und Prisma werden über Erfolge kaufbar. Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen in `docs/ROADMAP.md`.
 
 ## 4. Waffen: 6 Klassen und 3 eigene Waffen
 
@@ -130,7 +134,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 ## 6. Gegner und Abwechslung
 
-- **Typen:** Android-Soldat, Schild-Android, schwerer Android, Jagddrohne, Plasmadrohne, Spinnen-Bot, Raketenpanzer, Selbstzerstörer, Geschützturm, Scharfschütze (Laservisier), Werkstattdrohne (repariert andere), Störsender (ab Raum 10).
+- **Typen:** Android-Soldat, Schild-Android, schwerer Android, Jagddrohne, Plasmadrohne, Spinnen-Bot, Raketenpanzer, Selbstzerstörer, Geschützturm, Scharfschütze (Laservisier), Werkstattdrohne (repariert andere), Störsender (ab Raum 10), Splitterträger (ab Raum 6, zerfällt in 3 Splitterlinge), Schirmdrohne (ab Raum 14, gibt anderen eine Barriere).
 - **Störungen** (`DEBUFF` in `foes.ts`), jede mit Vorwarnung, Ausweichen oder Schild verhindert sie, Betäuben oder Zerstören des Gegners bricht sie ab:
   - Betäubung: Stampfer des schweren Androiden (ab Raum 7, jeder 2. Angriff, 0,7 s), erster Einschlag der Koloss-Salve ab Raum 15.
   - Gestört: Störimpuls des Störsenders, Waffen laden 2,5 s halb so schnell.
@@ -213,13 +217,18 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 | System | Datei | Kurz |
 |---|---|---|
-| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 19 Module in 3 Seltenheiten, nach Bossen seltenere. Kühlmantel, Sprungfeder und Reflexpanzer kommen erst mit einem Erfolg in den Vorrat. |
+| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 21 Module in 3 Seltenheiten, nach Bossen seltenere. Kühlmantel, Sprungfeder und Reflexpanzer kommen erst mit einem Erfolg in den Vorrat. |
 | **Werkstatt** | `src/workshop.ts` | Dauerhafte Verbesserungen für Credits. Kampf-Systeme: Zweitarm (spät), Wandlungskern, Dynamo, Zwillingskammer, Schulterwerfer, Zielprozessor, Nanoreparatur, Schildnova. Beute und Lauf: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Startmodul, Reserve-Kern. |
-| **Themenwelten und Relikte** | `src/themes.ts` | 11 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht, dazu Kühlwerk und Giesserei aus Erfolgen), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
+| **Themenwelten und Relikte** | `src/themes.ts` | 12 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht, dazu Kühlwerk, Giesserei und Kristallgrube aus Erfolgen), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
 | **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
 | **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
-| **Erfolge** | `src/feats.ts` | 58 Ziele in 5 Gruppen (Kampf, Tiefe und Können, Bosse, Mechs, Sammeln). Sie schalten frei: Falke, Weber und Brecher (zum Kauf), die Welten Kühlwerk und Giesserei, drei Lauf-Module, 8 Lackierungen, 16 Titel; dazu Credits und Fragmente. Freischaltungen wirken, sobald der Erfolg erreicht ist; Belohnungen gibt es beim Abholen. Später Steam-Achievements. |
-| **Sammlung** | `src/meta.ts` (`collection`) | Das grosse Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen und Relikt-Stufen, in Prozent. |
+| **Erfolge** | `src/feats.ts` | 71 Ziele in 5 Gruppen (Kampf, Tiefe und Können, Bosse, Mechs, Sammeln). Sie schalten frei: sieben Mechs (zum Kauf), die Welten Kühlwerk, Giesserei und Kristallgrube, drei Lauf-Module, die Härtegrade, 8 Lackierungen, 16 Titel; dazu Credits und Fragmente. Freischaltungen wirken, sobald der Erfolg erreicht ist; Belohnungen gibt es beim Abholen. Später Steam-Achievements. |
+| **Sammlung** | `src/meta.ts` (`collection`) | Das grosse Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen, Verschmelzungen und Relikt-Stufen, in Prozent. |
+| **Sterne und Waffenfunde** | `src/arsenal.ts` (`STAR`), `src/game.ts` | Im Lauf sammelt jede Waffe Sterne (bis 5, aus Abschüssen oder Waffenkernen). Waffenfunde geben eine Waffe nur für diesen Lauf. |
+| **Verschmelzungen** | `src/arsenal.ts` (`EVOS`) | 22 Rezepte: Waffe mit 5 Sternen und Zutat mit 2 Sternen wird beim Räumen zu einer neuen Waffe, nur für diesen Lauf. Entdeckte zählen zur Sammlung. |
+| **Härtegrade** | `src/heat.ts` | 8 Erschwernisse vor dem Lauf, je Härte-Punkt +6 % Credits und EXP. Frei über Erfolge, nicht im Tageslauf. |
+| **Ereignisse** | `src/events.ts` | Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss: im Raum, durch kurzes Hineinstellen, ohne Pause. |
+| **Mech-Meisterschaft** | `src/mastery.ts` | Stufe 1 bis 20 je Mech: Meisterlack, Titel, Stern auf den eigenen Waffen, schnellere Verwandlung, Credits und Fragmente. |
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 

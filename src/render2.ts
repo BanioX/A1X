@@ -6,6 +6,9 @@ import { HERO_TAG, M, MATS, Q, Z, hsh, type Model, type RGB } from './models';
 import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
+import { RARE, WEAPONS, rareOf } from './arsenal';
+import { EVENT, EVENTS, WARES } from './events';
+import { save } from './meta';
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -605,6 +608,21 @@ export class PixelRenderer {
         }
       }
     }
+    // Bastion verankert: fester Ring mit vier Stützen
+    if (g.braced()) {
+      const [x, y] = P(g.hero.x, g.hero.y, 0.5);
+      ctx.strokeStyle = 'rgba(150,255,130,0.7)';
+      ctx.lineWidth = lw;
+      ell(x, y, 13);
+      ctx.stroke();
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2 + Math.PI / 4;
+        ctx.moveTo(x + Math.cos(a) * 13 * K, y + Math.sin(a) * 13 * K * Q);
+        ctx.lineTo(x + Math.cos(a) * 17 * K, y + Math.sin(a) * 17 * K * Q);
+      }
+      ctx.stroke();
+    }
     // Verwandlung: gestrichelter Ring dreht sich unter dem Mech
     if (g.hero.ult > 0 && g.phase === 'play') {
       const [x, y] = P(g.hero.x, g.hero.y, 0.5);
@@ -702,6 +720,58 @@ export class PixelRenderer {
     }
     ctx.shadowBlur = 0;
 
+    // Ereignisse: Ring am Boden, Ladung als Bogen, Name; Händler mit Feldern und Preisen
+    const tag = (s: string, x: number, y: number, c: string) => {
+      ctx.font = `700 ${Math.round(9 * this.dpr)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3 * this.dpr;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.strokeText(s, x, y);
+      ctx.fillStyle = c;
+      ctx.fillText(s, x, y);
+    };
+    for (const e of g.events) {
+      const c = EVENTS[e.kind].c;
+      if (e.pads) {
+        for (const p of e.pads) {
+          const [x, y] = P(p.x, p.y, 1);
+          ctx.strokeStyle = col(c, p.sold ? 0.2 : 0.8);
+          ctx.lineWidth = lw * 1.4;
+          ctx.strokeRect(x - 6 * K, y - 6 * K * Q, 12 * K, 12 * K * Q);
+          if (p.q > 0 && !p.sold) {
+            ctx.fillStyle = col(c, 0.35);
+            ctx.fillRect(x - 6 * K, y - 6 * K * Q, 12 * K * Math.min(1, p.q / EVENT.hold), 12 * K * Q);
+          }
+          if (!p.sold) {
+            tag(WARES[p.ware].name, x, y - 9 * K * Q, col(c));
+            tag(`${p.price} ¢`, x, y + 3 * K * Q, save.credits >= p.price ? '#ffffff' : '#ff6a5a');
+          }
+        }
+        if (!e.done) {
+          const [x, y] = P(e.x, e.y, 30);
+          tag(EVENTS[e.kind].name, x, y, col(c));
+        }
+        continue;
+      }
+      if (e.done) continue;
+      const [x, y] = P(e.x, e.y, 1);
+      glow(c, 10);
+      ctx.strokeStyle = col(c, 0.5 + 0.2 * Math.sin(g.time * 4));
+      ctx.lineWidth = lw * 1.4;
+      ell(x, y, EVENT.r);
+      ctx.stroke();
+      if (e.q > 0) {
+        ctx.strokeStyle = col(c);
+        ctx.lineWidth = lw * 2.4;
+        ctx.beginPath();
+        ctx.ellipse(x, y, EVENT.r * K, EVENT.r * K * Q, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, e.q / EVENT.hold));
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      const [tx, ty] = P(e.x, e.y, e.kind === 'shrine' ? 32 : 20);
+      tag(EVENTS[e.kind].name, tx, ty, col(c));
+    }
+
     // Minen
     for (const m of g.mines) {
       const [x, y] = m.stick ? P(m.x, m.y, m.stick.def.ht) : P(m.x, m.y, 1);
@@ -734,6 +804,37 @@ export class PixelRenderer {
         ctx.fill();
         continue;
       }
+      if (p.kind === 'gun' && p.w) {
+        // Waffenfund: Strahl und drehender Rahmen in der Farbe der Seltenheit, Name darüber
+        const hex = RARE[rareOf(p.w)]!.c;
+        const rc: RGB = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+        const [bx, by] = P(p.x, p.y, 46);
+        const gr = ctx.createLinearGradient(x, y, bx, by);
+        gr.addColorStop(0, col(rc, 0.5));
+        gr.addColorStop(1, col(rc, 0));
+        ctx.fillStyle = gr;
+        ctx.fillRect(x - 1 * K, by, 2 * K, y - by);
+        glow(rc, 12);
+        const a = g.time * 2;
+        ctx.strokeStyle = col(rc);
+        ctx.lineWidth = lw * 1.3;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) ctx.lineTo(x + Math.cos(a + (k * Math.PI) / 2) * 3.4 * K, y + Math.sin(a + (k * Math.PI) / 2) * 2.6 * K);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = col(rc);
+        ctx.fillRect(x - 1.2 * K, y - 0.5 * K, 2.4 * K, 1 * K);
+        ctx.shadowBlur = 0;
+        ctx.font = `700 ${Math.round(9 * this.dpr)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3 * this.dpr;
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        const name = WEAPONS[p.w].name;
+        ctx.strokeText(name, x, y - 5 * K);
+        ctx.fillStyle = hex;
+        ctx.fillText(name, x, y - 5 * K);
+        continue;
+      }
       glow(c, 12);
       ctx.fillStyle = col(c);
       if (p.kind === 'frag' || p.kind === 'core' || p.kind === 'relic') {
@@ -747,7 +848,7 @@ export class PixelRenderer {
         ctx.fillStyle = col(c);
       }
       ctx.beginPath();
-      if (p.kind === 'sp') {
+      if (p.kind === 'sp' || p.kind === 'star') {
         for (let k = 0; k < 10; k++) {
           const a = (k / 10) * Math.PI * 2 - Math.PI / 2,
             r = (k % 2 ? 1.1 : 2.6) * K;
@@ -873,6 +974,65 @@ export class PixelRenderer {
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
+    // Kryo: gefrorene Gegner in einer Eishülle, Kälte als Bogen darunter
+    for (const f of g.foes) {
+      if (f.dead || (!f.frz && !f.chill)) continue;
+      const [x, y] = P(f.x, f.y, f.def.ht * 0.5 + (f.def.float ?? 0));
+      if ((f.frz ?? 0) > 0) {
+        ctx.fillStyle = 'rgba(170,230,255,0.22)';
+        ctx.strokeStyle = 'rgba(220,245,255,0.85)';
+        ctx.lineWidth = lw * 0.7;
+        ctx.beginPath();
+        ctx.ellipse(x, y, (f.def.r + 2) * K, (f.def.ht * 0.6 + 3) * K, 0, 0, 7);
+        ctx.fill();
+        ctx.stroke();
+      } else if ((f.chill ?? 0) > 0.05) {
+        const [bx, by] = P(f.x, f.y, 0.5);
+        ctx.strokeStyle = 'rgba(170,230,255,0.8)';
+        ctx.lineWidth = lw * 0.8;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, (f.def.r + 3) * K, (f.def.r + 3) * K * Q, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, f.chill!));
+        ctx.stroke();
+      }
+    }
+    // Bastion: Schutzwälle als leuchtende Fläche
+    for (const w of g.walls) {
+      const nx = Math.cos(w.a),
+        ny = Math.sin(w.a),
+        hl = w.len / 2,
+        x1 = w.x + ny * hl,
+        y1 = w.y - nx * hl,
+        x2 = w.x - ny * hl,
+        y2 = w.y + nx * hl,
+        al = Math.min(1, w.t) * (0.75 + 0.1 * Math.sin(g.time * 8));
+      const [ax, ay] = P(x1, y1, 0),
+        [bx, by] = P(x2, y2, 0),
+        [cx, cy] = P(x2, y2, 16),
+        [dx, dy] = P(x1, y1, 16);
+      const c: RGB = w.aug === 2 ? [150, 230, 255] : w.aug === 1 ? [255, 200, 120] : [150, 255, 130];
+      ctx.fillStyle = col(c, 0.18 * al);
+      ctx.strokeStyle = col(c, 0.9 * al);
+      ctx.lineWidth = lw * 0.8;
+      glow(c, 10);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(dx, dy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = col(c, 0.35 * al);
+      ctx.beginPath();
+      for (const q of [0.33, 0.66]) {
+        const [px, py] = P(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q, 0),
+          [qx, qy] = P(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q, 16);
+        ctx.moveTo(px, py);
+        ctx.lineTo(qx, qy);
+      }
+      ctx.stroke();
+    }
     // Barrieren der Elite
     for (const f of g.foes) {
       if (f.dead || f.bar <= 0) continue;

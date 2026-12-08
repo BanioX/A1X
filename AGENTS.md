@@ -49,6 +49,7 @@ Ebenso tabu: neue Farben, Partikel, Sprites, Voxel-Modelle, Animationen, Schrift
 - Waffen, Mechs, Pilot-Skills und Grundwerte: `src/arsenal.ts`, z. B. `PLAYER` oder Preise.
 - Gegner, Beute und Räume: `src/foes.ts`, `src/loot.ts`, `src/gen.ts`, `src/rooms.ts`.
 - Spielstand (`src/meta.ts`), Käufe (`src/store.ts`, `src/platform.ts`) und Erfolge (`src/feats.ts`).
+- Härtegrade (`src/heat.ts`), Ereignisse (`src/events.ts`) und Meisterschaft (`src/mastery.ts`).
 - Gar nicht: Veröffentlichen, Deploy (`.cf/`, `wrangler.jsonc`, `scripts/cf-embed.mjs`), `CLAUDE.md`, `.claude/`, `.github/`.
 
 ## Arbeitsweise

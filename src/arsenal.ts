@@ -4,9 +4,10 @@
 // Es feuert immer nur eine Waffe. Zwei zugleich nur in der Verwandlung oder mit dem späten Zweitarm.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
 
-export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'liquid';
+export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'driller' | 'bastion' | 'cryo' | 'prism' | 'liquid';
 
-export type WeaponId =
+export type WeaponId = BaseWeaponId | EvoId;
+export type BaseWeaponId =
   // Klassen-Basis
   | 'pistol'
   | 'slug'
@@ -44,6 +45,22 @@ export type WeaponId =
   | 'hammer'
   | 'anchor'
   | 'meteor'
+  // Bohrer
+  | 'drill'
+  | 'spike'
+  | 'tmine'
+  // Bastion
+  | 'turret'
+  | 'mortar'
+  | 'wall'
+  // Kryo
+  | 'frost'
+  | 'shard'
+  | 'cold'
+  // Prisma
+  | 'beam'
+  | 'mirror'
+  | 'lens'
   // Flüssigmetall
   | 'staff'
   | 'sbolt'
@@ -68,6 +85,8 @@ export interface WeaponDef {
   pack: number;
   /** Freischalten in Credits, 0 = von Anfang an */
   price: number;
+  /** Verschmelzung: entsteht im Lauf aus Waffe a (5 Sterne) und Zutat b */
+  evo?: { a: WeaponId; b: WeaponId };
 }
 
 const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, string], b: [string, string], range: number, cd: number, dmg: number, pack: number, price: number): WeaponDef => ({
@@ -86,7 +105,7 @@ const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, st
   price,
 });
 
-export const WEAPONS: Record<WeaponId, WeaponDef> = {
+const BASE_W: Record<BaseWeaponId, WeaponDef> = {
   // Klassen-Basis: klein anfangen
   pistol: W('pistol', 'Pistole', 'Einzelschuss, mittlere Reichweite', 'Doppelschuss: zwei Kugeln kurz nacheinander', ['Salvenpistole', '3 Kugeln nacheinander'], ['Panzerbrecher', 'Kugeln durchschlagen 2 Gegner und lassen sie taumeln'], 110, 0.45, 16, 0, 0),
   slug: W('slug', 'Leichte Flinte', 'Einzelschuss, kurz, mehr Wucht als die Pistole', 'Schrotkern: 3 Kugeln im engen Fächer, Gegner taumeln', ['Wuchtgeschoss', 'ein schweres Geschoss, wirft weit zurück'], ['Brandladung', 'Kugeln setzen in Brand'], 70, 0.75, 34, 0, 400),
@@ -123,7 +142,91 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   hammer: W('hammer', 'Rammhammer', 'schwerer Schlag nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Erdspalte', 'reisst den Boden vor dir auf'], ['Doppelschlag', 'zweiter Schlag gleich hinterher'], 30, 0.85, 30, 40, 4000),
   anchor: W('anchor', 'Kettenanker', 'Anker trifft und reisst den Gegner zu dir', 'reisst auch Gegner um das Ziel mit', ['Abrissbirne', 'Anker kreist 1 s um dich'], ['Widerhaken', 'Gezogene bluten 3 s'], 110, 1.8, 26, 20, 6500),
   meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel rollt durch alles, Brandspur, Explosion am Ende', 'grösser, längere Brandspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 12, 9000),
+  // Bohrer
+  drill: W('drill', 'Bohrkopf', 'Bohrer vorn, Dauerschaden, bremst', 'länger und breiter, bricht Panzer (Getroffene nehmen kurz mehr Schaden)', ['Spiralbohrer', 'jeder 5. Stoss schleudert einen Bohrkopf durch alles'], ['Glutbohrer', 'setzt in Brand'], 28, 0.12, 6, 40, 4000),
+  spike: W('spike', 'Erdstachel', 'Reihe aus Felsstacheln bis zum Ziel, wirft hoch und lähmt', 'zwei Reihen im Fächer', ['Stachelkranz', 'Stacheln brechen in zwei Ringen um dich aus'], ['Felsgrab', 'am Ende ein grosser Felsen, der 3 s festhält'], 110, 1.1, 22, 30, 6500),
+  tmine: W('tmine', 'Tunnelmine', 'gräbt sich zum nächsten Gegner und bricht unter ihm aus', 'zwei Minen, grössere Explosion', ['Minenkette', 'bricht dreimal hintereinander aus'], ['Erdsog', 'zieht Gegner zusammen, bevor sie bricht'], 140, 1.6, 34, 20, 9000),
+  // Bastion
+  turret: W('turret', 'Wachturm', 'stellt einen Turm auf, der 12 s lang auf Gegner feuert (2 gleichzeitig)', '3 Türme, feuern schneller', ['Flakturm', 'Türme feuern Sprenggeschosse'], ['Lenkturm', 'Türme feuern zielsuchende Raketen'], 110, 2, 9, 30, 4000),
+  mortar: W('mortar', 'Mörser', 'schwere Granate im hohen Bogen, grosse Explosion', '3 Granaten verteilt', ['Brandmörser', 'Einschläge hinterlassen Feuer'], ['Sperrfeuer', '8 kleine Granaten über die Fläche'], 170, 1.8, 36, 20, 6500),
+  wall: W('wall', 'Schutzwall', 'Energiewand vor dir hält 6 s lang Gegner und ihre Schüsse auf', 'breiter, hält 9 s', ['Stachelwall', 'Gegner an der Wand nehmen Schaden'], ['Spiegelwall', 'Schüsse prallen zu den Gegnern zurück'], 40, 3.2, 10, 12, 9000),
+  // Kryo
+  frost: W('frost', 'Frostlanze', 'Eisspeer durchschlägt 2 Gegner und kühlt stark', 'durchschlägt alle, fliegt schneller', ['Eisdorn', 'Gefrorene nehmen dreifachen Schaden'], ['Gletscherspalte', 'Speer hinterlässt eine Eisspur'], 150, 0.9, 20, 40, 4000),
+  shard: W('shard', 'Eissplitter', 'Fächer aus 7 Eissplittern, kurz, jeder kühlt', '11 Splitter, prallen einmal ab', ['Hagelsturm', 'zwei Fächer kurz nacheinander'], ['Frostbiss', 'Splitter kühlen doppelt'], 70, 0.8, 7, 30, 6500),
+  cold: W('cold', 'Kältefeld', 'Feld am Ziel kühlt und bremst alles darin 4 s lang', 'grösser, hält 6 s', ['Schneesturm', 'das Feld wandert mit dir'], ['Dauerfrost', 'am Ende friert alles im Feld ein'], 130, 2.6, 8, 16, 9000),
+  // Prisma
+  beam: W('beam', 'Lichtstrahl', 'gerader Lichtstrahl bis zum ersten Gegner, Spiegel lenken ihn auf weitere um', 'durchschlägt alle, Spiegel lenken stärker um', ['Doppelstrahl', 'zwei parallele Strahlen'], ['Blendstrahl', 'Getroffene sind 1 s geblendet'], 160, 0.55, 15, 40, 4000),
+  mirror: W('mirror', 'Spiegelscheibe', 'Spiegeldrohne kreist 10 s um dich und lenkt deine Strahlen um (2 gleichzeitig)', '3 Drohnen, sie schneiden Gegner beim Kreisen', ['Prismenfächer', 'jede Drohne lenkt auf 2 Gegner um'], ['Spiegelbruch', 'Drohne zerspringt am Ende in Lichtsplitter'], 60, 2.2, 14, 20, 6500),
+  lens: W('lens', 'Brennglas', 'gebündelter Strahl, wird auf demselben Ziel immer heisser (bis dreifach)', 'heizt schneller auf, setzt in Brand', ['Sonnenfleck', 'am Ziel brennt der Boden'], ['Linsenkette', 'Strahl springt auf einen zweiten Gegner'], 120, 0.1, 4, 30, 9000),
 };
+
+/** Bohrer: unter der Erde beim Ausweichen, Beben beim Auftauchen (Radius, Grundschaden, Lähmung) */
+export const BURROW = { r: 40, dmg: 18, stun: 0.6 };
+/** Bastion: nach t Sekunden Stillstand verankert, dann mehr Schaden und weniger Schaden genommen. Türme: Lebenszeit, Anzahl, Feuerpause, Reichweite. */
+export const BRACE = { t: 0.6, dmg: 1.3, taken: 0.7 };
+export const TURRET = { life: 12, max: 2, maxExt: 3, cd: 0.6, cdExt: 0.45, range: 110 };
+/**
+ * Kryo: Kälte baut sich je Treffer auf, bei 1 friert der Gegner ein (Bosse nur kurz und langsamer).
+ * Gefrorene nehmen mehr Schaden und zerspringen beim Zerstören in Eissplitter, die weiter kühlen.
+ */
+export const FROST = { freeze: 1.6, brittle: 1.25, boss: 0.35, bossFreeze: 0.8, shards: 6, shardDmg: 14, shardChill: 0.4 };
+/** Prisma: Weite des Lichtsprungs, Spiegel: Abstand, Drehtempo, Lebenszeit, Anteil des umgelenkten Schadens */
+export const PRISM = { blink: 64, orbit: 22, spin: 2.2, life: 10, max: 2, maxExt: 3, redirect: 0.55, redirectExt: 0.75, heat: 0.15, heatExt: 0.25, heatMax: 3 };
+
+/**
+ * Lauf-Sterne: Waffen werden im Lauf stärker, je mehr Gegner du mit ihnen zerstörst (gezählt wird die gewählte Waffe).
+ * kills = nötige Zerstörungen bis Stern 1 bis 5, je Stern +dmg Schaden und +rate Feuertempo. need = Sterne der Zutat für eine Verschmelzung.
+ */
+export const STAR = { max: 5, kills: [6, 14, 26, 42, 62], dmg: 0.08, rate: 0.04, need: 2 };
+
+/**
+ * Verschmelzungen: Hat Waffe a 5 Sterne und die Zutat b mindestens STAR.need Sterne, verschmilzt a beim Räumen des Raums zu einer neuen Waffe.
+ * Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe von a. Zutaten sind immer Klassen-Basiswaffen: so bleiben alte Waffen wichtig.
+ */
+export type EvoId = 'hail' | 'thunder' | 'storm' | 'eagle' | 'lance' | 'shredder' | 'dragon' | 'sun' | 'inferno' | 'hive' | 'rift' | 'front' | 'cluster' | 'minefield' | 'tempest' | 'snare' | 'quake' | 'mercury' | 'mill' | 'battery' | 'glacier' | 'spectrum';
+export interface EvoDef {
+  id: EvoId;
+  name: string;
+  info: string;
+  a: WeaponId;
+  b: WeaponId;
+  range: number;
+  cd: number;
+  dmg: number;
+}
+const E = (id: EvoId, name: string, info: string, a: BaseWeaponId, b: BaseWeaponId, range: number, cd: number, dmg: number): EvoDef => ({ id, name, info, a, b, range, cd, dmg });
+export const EVOS: EvoDef[] = [
+  // Klassen: für alle Mechs
+  E('hail', 'Kugelhagel', '4 Kugeln in schneller Folge, suchen ihr Ziel und durchschlagen 1 Gegner', 'pistol', 'rifle', 130, 0.42, 12),
+  E('thunder', 'Donnerbüchse', 'schweres Geschoss, explodiert am Ziel und streut Splitter, wirft weit zurück', 'slug', 'lmg', 90, 0.75, 48),
+  E('storm', 'Sturmkanone', 'Dauerfeuer ohne Streuung, durchschlägt 2 Gegner, jeder 8. Schuss ist eine Rakete', 'lmg', 'pistol', 125, 0.11, 9),
+  E('eagle', 'Adlerauge', 'schnelle Schüsse durchschlagen 3 Gegner, jeder 5. trifft dreifach', 'rifle', 'sniper', 175, 0.25, 17),
+  E('lance', 'Sternenlanze', 'Strahl durch den ganzen Raum, durchschlägt alles, hinterlässt eine Brandspur', 'sniper', 'slug', 240, 1.3, 120),
+  E('shredder', 'Reisswolf', 'breite Doppelsäge, dazu kreisen 2 Sägeblätter um dich', 'saw', 'rifle', 30, 0.1, 8),
+  E('dragon', 'Drachenatem', 'Fächer aus 10 Brandkugeln, lässt Feuer am Boden', 'shotgun', 'pistol', 70, 0.6, 8),
+  E('sun', 'Plasmasonne', 'langsame Plasmakugel blitzt laufend auf 2 Gegner und explodiert am Ende', 'plasma', 'sniper', 130, 1.1, 28),
+  E('inferno', 'Glutwalze', 'Doppellauf ohne Überhitzen, Strahlen durchschlagen 2 und setzen in Brand', 'gatling', 'lmg', 130, 0.07, 7),
+  E('hive', 'Schwarmwerfer', 'Salve aus 6 Raketen, die ihr Ziel suchen', 'rocket', 'slug', 170, 1, 16),
+  E('rift', 'Spaltstrahl', 'Schienenstrahl fächert in 3 Strahlen auf, alle durchschlagen alles', 'rail', 'lmg', 210, 1.1, 70),
+  // Mechs: die erste eigene Waffe mit einer Klassen-Basiswaffe
+  E('front', 'Sturmfront', 'Blitz springt auf 8 Gegner und lässt an den ersten 3 ein Tesla-Feld', 'tesla', 'lmg', 100, 0.5, 15),
+  E('cluster', 'Splitterhagel', 'Granate mit Brandfläche, zerplatzt in 6 Nachexplosionen', 'grenade', 'slug', 125, 0.75, 34),
+  E('minefield', 'Minenteppich', 'wirft 5 Minen im Ring um das Ziel, sie ziehen Gegner an', 'mines', 'pistol', 90, 1.1, 34),
+  E('tempest', 'Nadelorkan', '12 Nadeln rundum, stecken fest und zünden', 'needle', 'rifle', 110, 0.75, 10),
+  E('snare', 'Todesnetz', 'grosses Stromnetz fesselt 2,5 s, Gefesselte nehmen doppelten Schaden', 'net', 'sniper', 130, 1, 16),
+  E('quake', 'Erdbrecher', 'Schlag reisst eine Erdspalte weit nach vorn auf, alles darin wird betäubt', 'hammer', 'slug', 34, 0.85, 40),
+  E('mercury', 'Silbersturm', 'Hieb rundum, dazu 6 Silberbolzen in alle Richtungen', 'staff', 'rifle', 40, 0.6, 28),
+  E('mill', 'Gesteinsfräse', 'breiter Doppelbohrer, schleudert laufend Gesteinsbrocken nach vorn', 'drill', 'lmg', 34, 0.1, 9),
+  E('battery', 'Geschützstellung', 'schwerer Doppelturm feuert 16 s lang durchschlagende Salven', 'turret', 'rifle', 140, 2.2, 14),
+  E('glacier', 'Eiskern', 'Eisstrahl durch den ganzen Raum, friert alles sofort ein', 'frost', 'sniper', 220, 1.2, 60),
+  E('spectrum', 'Spektralstrahl', 'Strahl fächert am ersten Ziel in 3 Strahlen auf, Spiegel lenken alle um', 'beam', 'pistol', 170, 0.45, 18),
+];
+export const EVO = Object.fromEntries(EVOS.map((e) => [e.id, e])) as Record<EvoId, EvoDef>;
+export const isEvo = (id: WeaponId): id is EvoId => id in EVO;
+const evoW = (e: EvoDef): WeaponDef => ({ id: e.id, name: e.name, info: e.info, ext: '', aug: [{ name: '', info: '' }, { name: '', info: '' }], range: e.range, cd: e.cd, dmg: e.dmg, pack: 0, price: 0, evo: { a: e.a, b: e.b } });
+export const WEAPONS: Record<WeaponId, WeaponDef> = { ...BASE_W, ...(Object.fromEntries(EVOS.map((e) => [e.id, evoW(e)])) as Record<EvoId, WeaponDef>) };
+/** Waffen ohne Verschmelzungen (Hangar, Sammlung, Wiki) */
+export const BASE_IDS = Object.keys(BASE_W) as BaseWeaponId[];
 
 export interface MechDef {
   id: MechId;
@@ -202,6 +305,22 @@ export const MECHS: Record<MechId, MechDef> = {
     id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 20000, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
     ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 5.5, cd: 37, tick: 0.7 },
   },
+  driller: {
+    id: 'driller', name: 'Bohrer', info: 'gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem Beben wieder aus', move: 'gräbt', hp: 150, speed: 56, turn: Infinity, grip: 1, dashCD: 1.3, dash: 0.5, shield: 3, hover: false, price: 18000, uniq: ['drill', 'spike', 'tmine'],
+    ult: { name: 'Beben', info: 'Felsstacheln brechen laufend unter Gegnern in der Nähe aus', dur: 5, cd: 35, tick: 0.5 },
+  },
+  bastion: {
+    id: 'bastion', name: 'Bastion', info: 'langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen', move: 'stapft', hp: 190, speed: 48, turn: Infinity, grip: 1, dashCD: 1.2, dash: 0.25, shield: 3.6, hover: false, price: 19000, uniq: ['turret', 'mortar', 'wall'],
+    ult: { name: 'Festung', info: 'Mörser feuern von selbst auf die nächsten Gegner, Türme schiessen doppelt so schnell', dur: 5.5, cd: 37, tick: 0.6 },
+  },
+  cryo: {
+    id: 'cryo', name: 'Kryo', info: 'schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur', move: 'schlittert', hp: 115, speed: 60, turn: Infinity, grip: 0.5, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 18000, uniq: ['frost', 'shard', 'cold'],
+    ult: { name: 'Eiszeit', info: 'Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum', dur: 5, cd: 35, tick: 0.5 },
+  },
+  prism: {
+    id: 'prism', name: 'Prisma', info: 'schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'gleitet', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, hover: false, price: 20000, uniq: ['beam', 'mirror', 'lens'],
+    ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
+  },
   liquid: {
     id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
     ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
@@ -261,6 +380,7 @@ export const W_RARE: Partial<Record<WeaponId, number>> = { pistol: 0, slug: 0, l
 export const UNIQ_RARE = [1, 2, 3];
 /** Grundseltenheit einer Waffe */
 export function rareOf(id: WeaponId): number {
+  if (isEvo(id)) return RARE.length - 1;
   const k = W_RARE[id];
   if (k !== undefined) return k;
   const m = Object.values(MECHS).find((d) => d.uniq.includes(id));

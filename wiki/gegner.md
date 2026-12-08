@@ -2,7 +2,7 @@
 
 # Gegner
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.
 
@@ -23,7 +23,10 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 | **Geschützturm** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, Säure am Boden |
 | **Scharfschütze** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
 | **Störsender** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
-| **Werkstattdrohne** | repariert Verbündete, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
+| **Werkstattdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
+| **Splitterträger** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
+| **Splitterling** | umkreist dich, greift einzeln an | 12 | 4,8 | 72 | 1 | 1 |  |
+| **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 52 | – | 38 | 7 | 8 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
 
 ## Härte mit der Tiefe
 

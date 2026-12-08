@@ -2,7 +2,7 @@
 
 # Beute
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · **Beute** · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · **Beute** · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Kisten, was in ihnen steckt und was Gegner fallen lassen.
 
@@ -53,3 +53,5 @@ Ein Boost ist zufällig Overdrive, Turbo oder Nanoschild.
 | **Skillpunkt** | Skillpunkt für den Piloten |
 | **Modul-Kern** | gibt sofort ein Modul |
 | **Relikt** | Relikt-Stufe der Welt, dauerhaft |
+| **Waffenfund** | Waffe für diesen Lauf: drüberlaufen tauscht sie gegen die Waffe ihrer Klasse, die alte bleibt liegen |
+| **Waffenkern** | +1 Stern für die gewählte Waffe |

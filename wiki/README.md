@@ -2,7 +2,7 @@
 
 # A1X Wiki
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 ![Spielszene](img/spiel.png)
 
@@ -20,6 +20,7 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 | [Gegner](gegner.md) | Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe |
 | [Beute](beute.md) | Kisten, Beutetabellen, Fundstücke |
 | [Welten](welten.md) | Themenwelten und Relikte |
+| [Läufe](laeufe.md) | Sterne, Verschmelzungen, Härtegrade, Ereignisse, Mech-Meisterschaft |
 | [Erfolge](erfolge.md) | Erfolge, Freischaltungen, Sammlung und Lackierungen |
 | [Kampfregeln](kampf.md) | Formeln für Schaden, Feuertempo, Reichweite, Leben |
 

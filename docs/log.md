@@ -120,3 +120,17 @@ Rückmeldung: Es fehlt ein grosses Ziel, und alles gibt nur Credits. Gewählt: �
 - Sammlung in Prozent als grosses Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen, Relikten.
 - End-Boss Leitkern in Raum 50 (danach alle 50 Räume), vier Phasen mit den Angriffen aller vier Bosse, Störimpuls bei jedem Wechsel. Danach endlos.
 - Neue Mechs und neue Waffen als Freischaltung kommen, sobald F16 (Waffen-Richtung) entschieden ist.
+
+## [2026-12-08] entscheidung | Mehr Wiederspielwert: Lauf-Waffen, Härtegrade, Ereignisse, Meisterschaft, vier Mechs
+
+Rückmeldung: „Mehr Mechs, mehr von allem, mehr Wiederspielwert.“ Gewählt: F16 Mischung, dazu Härtegrade, Ereignisse im Lauf, Mech-Meisterschaft und die Mechs Bohrer, Bastion, Kryo, Prisma. Nicht gewählt: Wochen-Herausforderung.
+
+- **Lauf-Waffen (F16 Mischung):** Die gekauften Waffen bleiben die feste Ausrüstung. Im Lauf sammelt jede Waffe Sterne (bis 5, je Stern +8 % Schaden, +4 % Feuertempo), Waffenfunde geben eine Waffe nur für diesen Lauf. 22 Verschmelzungen: Waffe mit 5 Sternen und Zutat mit 2 Sternen wird beim Räumen zu einer neuen Waffe. Zutaten sind Klassen-Basiswaffen, so bleiben die alten Waffen wichtig.
+- **Härtegrade:** 8 Erschwernisse vor dem Lauf (zähe, harte, schnelle Gegner, Elite-Pflicht, knappe Reparatur, frühe Störungen, hoher Druck, ohne Deckung), höchstens 18 Punkte, je Punkt +6 % Credits und EXP. Sie schalten sich über Erfolge frei, im Tageslauf gelten sie nicht.
+- **Ereignisse:** Ab Raum 3 hat ein Raum mit 35 % Chance ein Ereignis, ausgelöst durch kurzes Hineinstellen, ohne Pause: Kraftschrein (Segen), Fluch-Altar (Elite-Truppe gegen epischen Fund), Händler-Drohne (kaufen mit Credits), Zeitschloss (Kisten, die sich selbst zerstören).
+- **Mech-Meisterschaft:** Stufe 1 bis 20 je Mech. Stufe 5 Meisterlack, 10 Titel, 15 ein Stern auf den eigenen Waffen zu Beginn, 20 Verwandlung lädt 15 % schneller, dazwischen Credits und Fragmente. Neues Feld `mxp` im Spielstand, alte Stände starten bei 0.
+- **Vier Mechs** mit je 3 eigenen Waffen, 2 Augmenten und einer Verschmelzung, freigeschaltet über Erfolge: Bohrer (Raum 30, gräbt sich beim Ausweichen ein), Bastion (5 Bosse, Stellung beim Stillstehen, Wachtürme und Schutzwall), Kryo (100 Elite, Kälte friert ein, Eingefrorene zerspringen), Prisma (5 Mechs, Lichtsprung, Spiegeldrohnen lenken Strahlen um).
+- **Mehr von allem:** Gegner Splitterträger (ab Raum 6, zerfällt in 3 Splitterlinge) und Schirmdrohne (ab Raum 14, gibt anderen eine Barriere von 30 % ihres Lebens, bei Bossen 10 %). Lauf-Module Kältespule (6 % je Stufe, Treffer kühlen) und Gnadenstoss (+20 % je Stufe gegen Gegner unter 30 % Leben). Welt Kristallgrube mit Relikt Fokuskristall (+3 % Reichweite je Stufe), frei über den Erfolg Meisterhand.
+- 13 neue Erfolge (jetzt 71), die Sammlung zählt Verschmelzungen als siebten Bereich.
+- Nebenbei: Die Barriere lädt sich nur noch bei der Elite-Eigenschaft Barriere selbst auf, nicht nach einer Schirmdrohne.
+- Nachjustieren nach dem Ausprobieren: Stärke der neuen Mechs, Kältespule, Preise der Händler-Drohne.

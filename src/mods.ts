@@ -19,7 +19,9 @@ export type ModId =
   | 'second'
   | 'cool'
   | 'dash'
-  | 'reflex';
+  | 'reflex'
+  | 'frost'
+  | 'exec';
 
 export type Rarity = 0 | 1 | 2;
 export const RARITY = ['Standard', 'Selten', 'Episch'] as const;
@@ -58,6 +60,8 @@ export const MODS: Record<ModId, ModDef> = {
   cool: D('cool', 'Kühlmantel', 'Betäubung und Störung 25 % kürzer', 2, 1),
   dash: D('dash', 'Sprungfeder', 'Ausweichen lädt 15 % schneller', 3, 0),
   reflex: D('reflex', 'Reflexpanzer', 'nach dem Ausweichen 1,5 s lang +20 % Schaden', 3, 2),
+  frost: D('frost', 'Kältespule', '6 % Chance je Treffer: Gegner kühlt ab, beim vierten Mal friert er ein', 3, 1),
+  exec: D('exec', 'Gnadenstoss', '+20 % Schaden gegen Gegner unter 30 % Leben', 3, 0),
 };
 export const MOD_IDS = Object.keys(MODS) as ModId[];
 

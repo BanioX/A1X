@@ -2,6 +2,7 @@
 // Antippen schaltet zwischen klein und gross. Lange Karten zeigen einen Ausschnitt um den Mech, der mitläuft.
 import type { Game } from './game';
 import { CRATE_C, SIG_C, isCrate } from './loot';
+import { EVENTS } from './events';
 import { AFFIXES } from './foes';
 import type { Terrain } from './terrain';
 
@@ -131,8 +132,23 @@ export class MiniMap {
       if (oy > 0) c.fillRect(0, 0, W, 1);
       if (oy + vh < H) c.fillRect(0, vh - 1, W, 1);
     }
-    // Beute am Boden
+    // Beute am Boden, Waffenfunde gross in Pink
     for (const p of g.pickups) if (p.kind === 'cr' || p.kind === 'frag' || p.kind === 'sp') dot(p.x, p.y, 1, p.kind === 'cr' ? '#ffc23a' : p.kind === 'frag' ? '#c88cff' : '#fff2a0');
+    for (const p of g.pickups) if (p.kind === 'gun') dot(p.x, p.y, 2.5, '#ff5fb4', '#fff');
+    // Ereignisse: Raute in ihrer Farbe
+    for (const e of g.events) {
+      if (e.done && !e.pads) continue;
+      const [r, gg, b] = EVENTS[e.kind].c;
+      const x = e.x * k,
+        y = e.y * k - oy;
+      c.fillStyle = blink ? '#fff' : `rgb(${r},${gg},${b})`;
+      c.beginPath();
+      c.moveTo(x, y - 4);
+      c.lineTo(x + 4, y);
+      c.lineTo(x, y + 4);
+      c.lineTo(x - 4, y);
+      c.fill();
+    }
     // Kisten und Gegner
     for (const f of g.foes) {
       if (f.dead) continue;

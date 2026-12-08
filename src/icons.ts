@@ -4,6 +4,11 @@ import type { WeaponId } from './arsenal';
 
 const P: Record<string, string> = {
   // Waffen
+  pistol: '<path d="M4 8h15v4H11l-1 3H7l1 5H4z"/><path d="M19 9h2"/>',
+  slug: '<path d="M2 11h14v3H9l-2 5H4l1-5H2z"/><path d="M16 11h5v3h-5M19 9v2"/>',
+  lmg: '<path d="M2 10h17v3H2zM19 11h3"/><path d="M8 13v4M5 13l-1 5h3M12 13h3v3h-3"/>',
+  rifle: '<path d="M2 12l4-2h16v2H9l-3 4H3z"/><path d="M12 10V8h4v2"/>',
+  sniper: '<path d="M2 13h20M5 13l-2 5h4l1-5"/><rect x="9" y="8" width="7" height="3"/><path d="M12 13v5M10 18h4"/>',
   saw: '<circle cx="12" cy="12" r="2.2"/><path d="M12 3l2 2.6 3.1-.8.3 3.2 3 1.2-1.9 2.6 1.9 2.6-3 1.2-.3 3.2-3.1-.8L12 21l-2-2.6-3.1.8-.3-3.2-3-1.2L5.5 12 3.6 9.4l3-1.2.3-3.2 3.1.8z"/>',
   shotgun: '<path d="M3 12h4M7 12l13-6M7 12h14M7 12l13 6"/><path d="M20 6h.1M21 12h.1M20 18h.1" stroke-width="3"/>',
   plasma: '<circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.4"/>',

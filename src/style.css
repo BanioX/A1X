@@ -1299,3 +1299,51 @@ button.small {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Waffenklassen: Klassenname, Varianten zum Ausrüsten */
+.cls {
+  font: 800 9px 'JetBrains Mono', monospace;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  padding: 0 4px;
+}
+.vars {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.var {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.var.own {
+  opacity: 1;
+}
+.var > .ic {
+  font-size: 18px;
+  color: var(--steel);
+}
+.var em {
+  font-style: normal;
+  color: var(--cyan);
+}
+.var button {
+  min-height: 30px !important;
+  padding: 0 10px !important;
+}
+#hBody .small,
+.small {
+  font-size: 11px;
+}
+.mlvl {
+  margin-top: 8px;
+}

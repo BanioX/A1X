@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, COMBO_BASE, COMBO_MAX, MAX_LVL, MECHS, POOL, SKILLS, SLOT_REQ, WEAPONS, ammoPrice, lvlCap, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, CLASSES, MAX_LVL, MECHS, MECH_LVL, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { QUESTS, type Quest, type StatId } from './quests';
 import { has } from './store';
@@ -47,13 +47,15 @@ export interface Save {
   daily: { d: string; best: number };
   /** Elite ohne Fragment in Folge (Garantie) */
   pity: number;
-  /** Kombinator: gekoppelte Slots je Mech, der letzte ist die Hauptwaffe */
-  combo: Partial<Record<MechId, number[]>>;
+  /** ausgerüstete Waffe je Klasse (Slot 1-6) */
+  equip: Partial<Record<ClassId, WeaponId>>;
+  /** Stufe je Mech (1 = Grundform) */
+  mlvl: Partial<Record<MechId, number>>;
   /** Relikte je Themenwelt (Stufe) */
   relics: Record<string, number>;
 }
 
-export const SAVE_V = 2;
+export const SAVE_V = 3;
 
 const KEY = 'a1x-save-v1';
 
@@ -66,7 +68,7 @@ function fresh(): Save {
     skills: { armor: 0, speed: 0, shield: 0, power: 0 },
     mech: 'android',
     mechs: [],
-    wlvl: { saw: 1, shotgun: 1, plasma: 1 },
+    wlvl: { pistol: 1 },
     ammo: {},
     augOwn: {},
     aug: {},
@@ -83,7 +85,8 @@ function fresh(): Save {
     pool: { dur: 0, rad: 0, spike: 0 },
     daily: { d: '', best: 0 },
     pity: 0,
-    combo: {},
+    equip: {},
+    mlvl: {},
     relics: {},
   };
 }
@@ -95,8 +98,25 @@ const RENAMED: [string, WeaponId][] = [
   ['spears', 'sbolt'],
   ['flood', 'chain'],
 ];
-function migrate(o: Partial<Save>): Save {
+/** Kombinator-Stufen aus Stand 2: Preise wie damals, kommen als Credits zurück */
+const comboRefund = (l: number): number => {
+  let c = 0;
+  for (let k = 0; k < l; k++) c += Math.round(900 * Math.pow(2.3, k));
+  return c;
+};
+function migrate(o: Partial<Save> & { combo?: unknown }): Save {
   const f = fresh();
+  // Stand 2 -> 3: Waffenklassen, keine Kopplung mehr. Pistole ist frei, Kombinator wird erstattet.
+  if ((o.v ?? 0) < 3) {
+    o.wlvl = { ...o.wlvl, pistol: Math.max(1, o.wlvl?.pistol ?? 0) };
+    const up = (o.up ?? {}) as Record<string, number>;
+    if (up.combo) {
+      o.credits = (o.credits ?? 0) + comboRefund(up.combo);
+      delete up.combo;
+    }
+    o.up = up;
+    delete o.combo;
+  }
   for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[])
     if (m)
       for (const [a, b] of RENAMED)
@@ -112,7 +132,8 @@ function migrate(o: Partial<Save>): Save {
     pool: { ...f.pool, ...o.pool },
     daily: { ...f.daily, ...o.daily },
     up: { ...o.up },
-    combo: { ...o.combo },
+    equip: { ...o.equip },
+    mlvl: { ...o.mlvl },
     relics: { ...o.relics },
     v: SAVE_V,
   };
@@ -158,13 +179,32 @@ export const augOf = (id: WeaponId): number => (wl(id) >= MAX_LVL ? (save.aug[id
 /** besiegte Bosse (jeder 5. Raum) */
 export const bossesBeaten = (): number => Math.floor(save.bossBest / 5);
 
+/** Ausgerüstete Waffe einer Klasse: die gewählte, wenn freigeschaltet, sonst die erste freie, sonst die Basiswaffe */
+export function equipped(c: ClassId): WeaponId {
+  const C = CLASSES.find((k) => k.id === c)!,
+    e = save.equip[c];
+  return e && C.list.includes(e) && wl(e) > 0 ? e : (C.list.find((w) => wl(w) > 0) ?? C.list[0]!);
+}
+/** Die 9 Slots eines Mechs: 6 Klassen, dann seine 3 eigenen Waffen */
+export const slotsOf = (m: MechId): WeaponId[] => [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq];
+/** Waffe in ihrer Klasse ausrüsten */
+export function equip(id: WeaponId): boolean {
+  const c = classOf(id);
+  if (!c || wl(id) < 1) return false;
+  save.equip[c] = id;
+  store();
+  return true;
+}
+
 /** Was zum Freischalten fehlt: jede Bedingung mit Text und erfüllt ja/nein. Admin braucht nichts. */
 export function reqOf(id: WeaponId): { ok: boolean; parts: { t: string; ok: boolean }[] } {
-  let slots = MECHS[save.mech].slots;
-  if (!slots.includes(id)) slots = Object.values(MECHS).find((m) => m.slots.includes(id))?.slots ?? slots;
-  const R = SLOT_REQ[slots.indexOf(id)];
+  // eigene Waffe: Verweise 0-2 meinen die Waffen des Mechs, dem sie gehört
+  const own = MECHS[save.mech].uniq.includes(id) ? MECHS[save.mech] : Object.values(MECHS).find((m) => m.uniq.includes(id));
+  const pos = own ? own.uniq.indexOf(id) : -1;
+  const R: Unlock | undefined = pos >= 0 ? UNIQ_UNLOCK[pos] : UNLOCK[id];
   if (!R || save.admin) return { ok: true, parts: [] };
-  const parts = R.need.map(([s, l]) => ({ t: `${WEAPONS[slots[s]!].name} Stufe ${l}`, ok: wl(slots[s]!) >= l }));
+  const ref = (r: WeaponId | number): WeaponId => (typeof r === 'number' ? own!.uniq[r]! : r);
+  const parts = R.need.map(([r, l]) => ({ t: `${WEAPONS[ref(r)].name} Stufe ${l}`, ok: wl(ref(r)) >= l }));
   if (R.pilot) parts.push({ t: `Pilot ${R.pilot}`, ok: pilot().lvl >= R.pilot });
   if (R.bosses) parts.push({ t: `Boss in Raum ${R.bosses * 5} besiegt`, ok: bossesBeaten() >= R.bosses });
   return { ok: parts.every((p) => p.ok), parts };
@@ -178,6 +218,9 @@ export function buyWeapon(id: WeaponId): boolean {
   save.credits -= w.price;
   save.wlvl[id] = 1;
   save.ammo[id] = (save.ammo[id] ?? 0) + w.pack;
+  // neue Klassenwaffe gleich ausrüsten
+  const c = classOf(id);
+  if (c) save.equip[c] = id;
   store();
   return true;
 }
@@ -239,31 +282,16 @@ export function skillUp(id: SkillId): boolean {
 // ---------- Werkstatt ----------
 export const upl = (id: UpId): number => save.up[id] ?? 0;
 
-// ---------- Kombinator ----------
-/** Wie viele Waffen gleichzeitig feuern */
-export const comboMax = (): number => Math.min(COMBO_MAX, COMBO_BASE + upl('combo'));
-/** Gekoppelte Slots des Mechs: nur freigeschaltete, höchstens comboMax, mindestens einer */
-export function getCombo(m: MechId): number[] {
-  const slots = MECHS[m].slots;
-  let c = (save.combo[m] ?? [1, 2]).filter((i, k, a) => i >= 0 && i < 9 && wl(slots[i]!) > 0 && a.indexOf(i) === k);
-  if (c.length > comboMax()) c = c.slice(c.length - comboMax());
-  if (!c.length) {
-    const first = slots.findIndex((w) => wl(w) > 0);
-    c = [Math.max(0, first)];
-  }
-  return c;
-}
-/** Slot an- oder abkoppeln. Volle Kopplung: die älteste fällt raus. Eine bleibt immer. */
-export function toggleCombo(m: MechId, i: number): number[] {
-  let c = getCombo(m);
-  if (c.includes(i)) {
-    if (c.length > 1) c = c.filter((x) => x !== i);
-  } else {
-    c.push(i);
-    while (c.length > comboMax()) c.shift();
-  }
-  save.combo[m] = c;
-  return c;
+// ---------- Mech-Stufen ----------
+export const ml = (m: MechId): number => save.mlvl[m] ?? 1;
+export function buyMechLvl(m: MechId): boolean {
+  const l = ml(m),
+    p = MECH_LVL.price(l);
+  if (!save.mechs.includes(m) || l >= MECH_LVL.max || save.credits < p) return false;
+  save.credits -= p;
+  save.mlvl[m] = l + 1;
+  store();
+  return true;
 }
 
 // ---------- Relikte ----------
@@ -272,7 +300,7 @@ export const relicLvl = (theme: string): number => Math.min(RELIC_MAX, save.reli
 export function buyUp(id: UpId): boolean {
   const l = upl(id),
     p = upPrice(id, l);
-  if (l >= UPGRADES[id].max || save.credits < p) return false;
+  if (l >= UPGRADES[id].max || save.credits < p || bossesBeaten() < (UPGRADES[id].bosses ?? 0)) return false;
   save.credits -= p;
   save.up[id] = l + 1;
   store();

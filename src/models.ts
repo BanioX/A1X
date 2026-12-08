@@ -534,10 +534,8 @@ export interface FoeModels {
 }
 
 export interface Models {
-  /** Spieler-Mechs: 3 Schrittbilder je 16 Richtungen, erst beim ersten Zugriff gebaut */
-  mech: Record<MechId, Model[][]>;
-  /** Verwandlungs-Form, ebenfalls erst bei Bedarf gebaut */
-  ult(id: MechId): Model[][];
+  /** Spieler-Mech: 3 Schrittbilder je 16 Richtungen, normal oder verwandelt, je Ausbaustufe; erst bei Bedarf gebaut */
+  hero(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
   spike: Model;
   /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
   puddle: Model[][];
@@ -568,13 +566,121 @@ const still = (m: Model): FoeModels => {
   return { walk: [all, all, all], up: all };
 };
 
+/** Voxel-Gitter: x vorn, y seitlich, z hoch */
+interface Grid {
+  w: number;
+  d: number;
+  h: number;
+  g: Uint8Array;
+}
+/** Schlank und klein: Skalierung je Achse. Seitlich am stärksten, damit kein Mech breit und klobig wirkt. */
+const SLIM: [number, number, number] = [0.85, 0.72, 0.86];
+/**
+ * Modell in ein kleineres Gitter neu abtasten. Eine Zelle ist gefüllt, wenn ein Drittel ihrer Quellen gefüllt ist:
+ * so bleiben dünne Teile (Antennen, Kanten) erhalten. Leuchtlack gewinnt, sonst das häufigste Material.
+ */
+function resample(w: number, d: number, h: number, f: Voxel, [kx, ky, kz]: [number, number, number]): Grid {
+  const W = Math.max(1, Math.round(w * kx)),
+    D = Math.max(1, Math.round(d * ky)),
+    H = Math.max(1, Math.round(h * kz));
+  const g = new Uint8Array(W * D * H);
+  const span = (i: number, k: number, n: number): [number, number] => {
+    const a = Math.min(n - 1, Math.floor(i / k));
+    return [a, Math.max(a + 1, Math.min(n, Math.floor((i + 1) / k)))];
+  };
+  const ms: number[] = [];
+  for (let z = 0; z < H; z++) {
+    const [z0, z1] = span(z, kz, h);
+    for (let y = 0; y < D; y++) {
+      const [y0, y1] = span(y, ky, d);
+      for (let x = 0; x < W; x++) {
+        const [x0, x1] = span(x, kx, w);
+        let n = 0,
+          lit = false;
+        ms.length = 0;
+        for (let sz = z0; sz < z1; sz++)
+          for (let sy = y0; sy < y1; sy++)
+            for (let sx = x0; sx < x1; sx++) {
+              n++;
+              const m = f(sx, sy, sz);
+              if (!m) continue;
+              if (m === M.P3) lit = true;
+              ms.push(m);
+            }
+        if (!ms.length || ms.length * 3 < n) continue;
+        let best = ms[0]!,
+          bc = 0;
+        for (const a of ms) {
+          let c = 0;
+          for (const b of ms) if (a === b) c++;
+          if (c > bc) (best = a), (bc = c);
+        }
+        g[(z * D + y) * W + x] = lit ? M.P3 : best;
+      }
+    }
+  }
+  return { w: W, d: D, h: H, g };
+}
+/**
+ * Panzerteile der Mech-Stufe: eine Schale aussen an den Seiten (Stufe 4), dazu am Rücken und weiter nach unten (Stufe 8).
+ * Nur an den äussersten Flächen, damit Lücken zwischen Beinen frei bleiben.
+ */
+function plate(G: Grid, tier: 0 | 1 | 2, mat: number = M.P2): Grid {
+  if (!tier) return G;
+  const W = G.w + 2,
+    D = G.d + 2,
+    H = G.h;
+  const g = new Uint8Array(W * D * H);
+  const at = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= G.w || y >= G.d ? 0 : G.g[(z * G.d + y) * G.w + x]!);
+  for (let z = 0; z < H; z++) for (let y = 0; y < G.d; y++) for (let x = 0; x < G.w; x++) g[(z * D + y + 1) * W + x + 1] = at(x, y, z);
+  const z0 = Math.floor(H * (tier === 2 ? 0.22 : 0.48)),
+    z1 = Math.ceil(H * (tier === 2 ? 0.86 : 0.8));
+  const put = (x: number, y: number, z: number, top: boolean, mid: boolean) => {
+    const i = (z * D + y) * W + x;
+    if (!g[i]) g[i] = top ? M.CHROME : mid && tier === 2 ? M.P3 : mat;
+  };
+  const zm = Math.round((z0 + z1) / 2);
+  for (let z = z0; z <= Math.min(H - 1, z1); z++) {
+    // Seiten: je Zeile die äusserste Fläche links und rechts
+    for (let x = 0; x < G.w; x++) {
+      let lo = -1,
+        hi = -1;
+      for (let y = 0; y < G.d; y++)
+        if (at(x, y, z)) {
+          if (lo < 0) lo = y;
+          hi = y;
+        }
+      if (lo < 0) continue;
+      const top = z === z1 || !at(x, lo, z + 1);
+      put(x + 1, lo, z, top && z === z1, z === zm);
+      put(x + 1, hi + 2, z, top && z === z1, z === zm);
+    }
+    // Rücken: nur auf Stufe 8
+    if (tier === 2)
+      for (let y = 0; y < G.d; y++) {
+        let lo = -1;
+        for (let x = 0; x < G.w; x++)
+          if (at(x, y, z)) {
+            lo = x;
+            break;
+          }
+        if (lo >= 0) put(lo, y + 1, z, z === z1, false);
+      }
+  }
+  return { w: W, d: D, h: H, g };
+}
+
 /** Schrittbilder eines Spieler-Mechs; Schwebende haben nur ein Bild */
-function heroSet(id: MechId, ult: boolean): Model[][] {
+function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] {
   const H = HERO[id];
+  // Verwandlung: Rand auf beiden Seiten, damit die Drehachse gleich bleibt
+  const w = ult ? H.w + 2 * H.ox : H.w,
+    d = ult ? H.d + 2 * H.oy : H.d,
+    h = ult ? H.uh : H.h;
   const sets = (H.fly ? [0] : [-1, 0, 1]).map((s) => {
     const v = H.vox(s, ult);
-    // Verwandlung: Rand auf beiden Seiten, damit die Drehachse gleich bleibt
-    return ult ? rot(H.w + 2 * H.ox, H.d + 2 * H.oy, H.uh, (x, y, z) => v(x - H.ox, y - H.oy, z), HERO_TAG) : rot(H.w, H.d, H.h, v, HERO_TAG);
+    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), tier, H.plate ? M[H.plate] : M.P2);
+    return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, HERO_TAG);
   });
   return H.fly ? [sets[0]!, sets[0]!, sets[0]!] : sets;
 }
@@ -582,17 +688,14 @@ function heroSet(id: MechId, ult: boolean): Model[][] {
 export function buildModels(): Models {
   const B = 1.4;
   const cache = new Map<string, Model[][]>();
-  const hero = (id: MechId, ult: boolean): Model[][] => {
-    const key = ult ? id + '+' : id;
+  const hero = (id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] => {
+    const key = `${id}${ult ? '+' : ''}${tier}`;
     let s = cache.get(key);
-    if (!s) cache.set(key, (s = heroSet(id, ult)));
+    if (!s) cache.set(key, (s = heroSet(id, ult, tier)));
     return s;
   };
-  const mech = {} as Record<MechId, Model[][]>;
-  for (const id of Object.keys(HERO) as MechId[]) Object.defineProperty(mech, id, { get: () => hero(id, false), enumerable: true });
   return {
-    mech,
-    ult: (id) => hero(id, true),
+    hero,
     foe: {
       soldier: set(12, 10, 24, (s) => androidVox(s, M.REDPAINT, M.RED, M.RED)),
       guard: set(12, 10, 24, (s) => androidVox(s, M.WHITE, M.CYAN, M.CYAN, true, true)),

@@ -1,6 +1,6 @@
 // Werkstatt: dauerhafte Verbesserungen für Credits, wie ein PowerUp-Laden. Jede Stufe wird teurer.
 // Alles ist erspielbar. Nichts davon wird je verkauft (siehe docs/MONETARISIERUNG.md).
-export type UpId = 'combo' | 'ultCore' | 'ultCharge' | 'twin' | 'pod' | 'crit' | 'repair' | 'nova' | 'magnet' | 'credit' | 'luck' | 'ammo' | 'salvage' | 'start' | 'revive';
+export type UpId = 'arm' | 'ultCore' | 'ultCharge' | 'twin' | 'pod' | 'crit' | 'repair' | 'nova' | 'magnet' | 'credit' | 'luck' | 'ammo' | 'salvage' | 'start' | 'revive';
 
 export interface UpDef {
   name: string;
@@ -10,11 +10,13 @@ export interface UpDef {
   base: number;
   /** jede Stufe kostet so viel mal mehr */
   mul: number;
+  /** erst nach so vielen Boss-Siegen kaufbar */
+  bosses?: number;
 }
 
 export const UPGRADES: Record<UpId, UpDef> = {
   // Kampf-Systeme
-  combo: { name: 'Kombinator', info: '+1 Waffe, die gleichzeitig feuert (Start: 2)', max: 4, base: 900, mul: 2.3 },
+  arm: { name: 'Zweitarm', info: 'die zuletzt gewählte Waffe feuert mit, beide 30 % langsamer', max: 1, base: 40000, mul: 1, bosses: 3 },
   ultCore: { name: 'Wandlungskern', info: 'Verwandlung +0,5 s länger, −1,5 s Abklingzeit', max: 6, base: 600, mul: 1.6 },
   ultCharge: { name: 'Dynamo', info: 'jeder Abschuss: −0,3 s Abklingzeit der Verwandlung', max: 4, base: 700, mul: 1.7 },
   twin: { name: 'Zwillingskammer', info: '+6 % Chance, dass ein Schuss sofort nachgeladen ist', max: 5, base: 650, mul: 1.6 },

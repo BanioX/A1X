@@ -1,11 +1,19 @@
 // Waffen, Mechs, Verwandlungen, Skills als Daten.
-// Slots 1-4, 6 und 8 haben alle Mechs gemeinsam. Slots 5, 7 und 9 sind je Mech eigene Spezialwaffen.
+// Slots 1-6 sind Waffenklassen für alle Mechs (Pistole, Flinte, MG, Gewehr, Scharfschütze, Schwer).
+// Je Klasse rüstest du eine Waffe aus: die Basiswaffe oder eine spätere Variante. Slots 7-9 sind je Mech eigene Waffen.
+// Es feuert immer nur eine Waffe. Zwei zugleich nur in der Verwandlung oder mit dem späten Zweitarm.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
-// Dazu hat jeder Mech eine Verwandlung: eine Kampfform auf Zeit mit eigener Dauerattacke.
 
 export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'liquid';
 
 export type WeaponId =
+  // Klassen-Basis
+  | 'pistol'
+  | 'slug'
+  | 'lmg'
+  | 'rifle'
+  | 'sniper'
+  // Varianten (und Gatling als Basis der schweren Klasse)
   | 'saw'
   | 'shotgun'
   | 'plasma'
@@ -56,7 +64,7 @@ export interface WeaponDef {
   cd: number;
   /** Grundschaden auf Stufe 1 */
   dmg: number;
-  /** Schuss je Munitionspaket, 0 = unendlich (Slots 1-3) */
+  /** Schuss je Munitionspaket, 0 = unendlich */
   pack: number;
   /** Freischalten in Credits, 0 = von Anfang an */
   price: number;
@@ -79,36 +87,42 @@ const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, st
 });
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
-  saw: W('saw', 'Kettensäge', 'Nahkampf, Dauerschaden', 'Doppelblatt: breiter, bremst Gegner', ['Funkensturm', 'Funken springen auf 2 Gegner über'], ['Häcksler', 'zieht Gegner heran, jeder Treffer repariert dich'], 24, 0.1, 6, 0, 0),
-  shotgun: W('shotgun', 'Streuflinte', 'kurz, Fächer aus 6 Kugeln', '9 Kugeln, Gegner taumeln', ['Querschläger', 'Kugeln prallen ab und durchschlagen'], ['Brandschrot', 'Kugeln setzen in Brand'], 60, 0.6, 7, 0, 0),
-  plasma: W('plasma', 'Plasma-Laser', 'grüner Bolzen, mittel', 'Doppelschuss, durchschlägt 1 Gegner', ['Säurekern', 'Treffer hinterlassen Säure'], ['Überladung', 'jeder 4. Schuss: grosse Plasmakugel'], 115, 0.32, 13, 0, 0),
-  gatling: W('gatling', 'Laser-Gatling', 'Dauerfeuer, wird heiss', 'Doppellauf, weniger Hitze', ['Hitzestau', 'je heisser, desto mehr Schaden'], ['Kühlschleife', 'überhitzt nie, Strahlen durchschlagen'], 120, 0.08, 5, 300, 250),
-  rocket: W('rocket', 'Raketenwerfer', 'weit, zielsuchend', 'Salve aus 3 Raketen', ['Schwarmsalve', '7 kleine Raketen'], ['Bunkerbrecher', 'eine schwere Rakete, riesige Explosion'], 160, 1.1, 24, 30, 600),
-  rail: W('rail', 'Schienenkanone', 'sehr weit, durchschlägt alles', 'lädt schneller, bricht Schilde', ['Doppelschiene', 'zwei parallele Strahlen'], ['Glutspur', 'reisst eine brennende Spur auf'], 200, 1.3, 55, 20, 1000),
-  grenade: W('grenade', 'Granatwerfer', 'Bogenwurf, Explosion', 'Splitter: 3 kleine Nachexplosionen', ['Napalm', 'hinterlässt eine Brandfläche'], ['Magnetkern', 'zieht Gegner vor der Explosion zusammen'], 115, 0.8, 28, 30, 400),
-  shock: W('shock', 'Schockwelle', 'Ring um dich, stösst weg', 'grösserer Ring, lähmt', ['Nachbeben', 'zwei weitere Wellen'], ['Reflektor', 'Ring wirft Geschosse auf Gegner zurück'], 48, 1.6, 26, 20, 800),
-  acid: W('acid', 'Säure-Plasmabombe', 'fliegt durch Wände, Säurepfütze', 'grössere Pfütze, hält länger', ['Kettenreaktion', 'wer in der Säure stirbt, explodiert'], ['Ätzregen', 'teilt sich in 4 Bomben'], 140, 2.2, 20, 12, 1500),
-  tesla: W('tesla', 'Tesla-Bogen', 'Blitz springt auf 2 Gegner', '4 Sprünge, lähmt kurz', ['Gewitter', '8 Sprünge'], ['Tesla-Feld', 'Feld am Ziel, blitzt 3 s'], 85, 0.55, 15, 60, 400),
-  blades: W('blades', 'Klingensturm', 'Klingen kreisen 3 s um dich', 'grösserer Kreis, 5 s', ['Schnitter', 'Klingen zerschneiden Geschosse'], ['Wurfklingen', 'am Ende fliegen die Klingen los'], 32, 3, 9, 15, 800),
-  orbital: W('orbital', 'Orbitalschlag', 'Laser aus dem All, durch Wände', '2 Einschläge', ['Lanze', 'Strahl folgt dem Ziel 2 s'], ['Bombardement', '6 kleine Einschläge'], 150, 2.5, 50, 12, 1500),
-  mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Gegner an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird geworfen und haftet am Gegner'], 60, 0.9, 32, 30, 400),
-  emp: W('emp', 'EMP-Puls', 'lähmt alle nah, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 12, 800),
-  staff: W('staff', 'Silberstab', 'weiter Hieb im Halbkreis, stösst Gegner zurück', 'grösserer Bogen, jeder dritte Hieb wirbelt rundum', ['Wirbelstab', '3 Wirbel rundum hintereinander'], ['Doppelstab', 'nach dem Hieb ein Stoss nach vorn, durchschlägt alles'], 36, 0.55, 24, 40, 400),
-  sbolt: W('sbolt', 'Silberbolzen', '3 Chrombolzen, durchschlagen 2 Gegner', 'durchschlagen 4, Treffer nageln kurz fest', ['Bolzensturm', '6 Bolzen im Fächer'], ['Splitterbolzen', 'Bolzen zerspringen beim Treffer in 3 Splitter'], 140, 0.4, 11, 30, 800),
-  chain: W('chain', 'Zugkette', 'Kette hakt das Ziel ein und reisst es heran', 'hakt bis zu 3 Ziele ein', ['Kettensturm', '6 Ketten rundum'], ['Kettenschlag', 'Herangerissene schlagen mit einer Druckwelle auf'], 120, 1.6, 26, 16, 1500),
-  swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen, durch Wände', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 1500),
+  // Klassen-Basis: klein anfangen
+  pistol: W('pistol', 'Pistole', 'Einzelschuss, mittlere Reichweite', 'Doppelschuss: zwei Kugeln kurz nacheinander', ['Salvenpistole', '3 Kugeln nacheinander'], ['Panzerbrecher', 'Kugeln durchschlagen 2 Gegner und lassen sie taumeln'], 110, 0.45, 16, 0, 0),
+  slug: W('slug', 'Leichte Flinte', 'Einzelschuss, kurz, mehr Wucht als die Pistole', 'Schrotkern: 3 Kugeln im engen Fächer, Gegner taumeln', ['Wuchtgeschoss', 'ein schweres Geschoss, wirft weit zurück'], ['Brandladung', 'Kugeln setzen in Brand'], 70, 0.75, 34, 0, 400),
+  lmg: W('lmg', 'Leichtes MG', 'Dauerfeuer, kurze Reichweite, streut', 'Gurtzufuhr: streut weniger, durchschlägt 1 Gegner', ['Leuchtspur', 'jeder 4. Schuss setzt in Brand'], ['Schwerer Lauf', '+40 % Schaden, Treffer bremsen'], 85, 0.15, 7, 0, 1000),
+  rifle: W('rifle', 'Gewehr', 'weit, schnelle Einzelschüsse', 'durchschlägt 1 Gegner, feuert schneller', ['Splittermantel', 'Treffer zerspringen in 3 Splitter'], ['Durchschlag', 'durchschlägt 3 Gegner, +20 % Schaden'], 150, 0.3, 12, 0, 1500),
+  sniper: W('sniper', 'Scharfschützengewehr', 'sehr weit, langsam, schwerer Einzelschuss', 'durchschlägt 3 Gegner, lädt schneller', ['Kopfschuss', '25 % Chance auf dreifachen Schaden'], ['Sprenggeschoss', 'Explosion am ersten Ziel'], 210, 1.5, 80, 24, 3000),
+  saw: W('saw', 'Kettensäge', 'Nahkampf, Dauerschaden', 'Doppelblatt: breiter, bremst Gegner', ['Funkensturm', 'Funken springen auf 2 Gegner über'], ['Häcksler', 'zieht Gegner heran, jeder Treffer repariert dich'], 24, 0.1, 6, 0, 3500),
+  shotgun: W('shotgun', 'Streuflinte', 'kurz, Fächer aus 6 Kugeln', '9 Kugeln, Gegner taumeln', ['Querschläger', 'Kugeln prallen ab und durchschlagen'], ['Brandschrot', 'Kugeln setzen in Brand'], 60, 0.6, 7, 0, 5000),
+  plasma: W('plasma', 'Plasma-Laser', 'grüner Bolzen, mittel', 'Doppelschuss, durchschlägt 1 Gegner', ['Säurekern', 'Treffer hinterlassen Säure'], ['Überladung', 'jeder 4. Schuss: grosse Plasmakugel'], 115, 0.32, 13, 0, 6000),
+  gatling: W('gatling', 'Laser-Gatling', 'Dauerfeuer, wird heiss', 'Doppellauf, weniger Hitze', ['Hitzestau', 'je heisser, desto mehr Schaden'], ['Kühlschleife', 'überhitzt nie, Strahlen durchschlagen'], 120, 0.08, 5, 300, 5000),
+  rocket: W('rocket', 'Raketenwerfer', 'weit, zielsuchend', 'Salve aus 3 Raketen', ['Schwarmsalve', '7 kleine Raketen'], ['Bunkerbrecher', 'eine schwere Rakete, riesige Explosion'], 160, 1.1, 24, 30, 9000),
+  rail: W('rail', 'Schienenkanone', 'sehr weit, durchschlägt alles', 'lädt schneller, bricht Schilde', ['Doppelschiene', 'zwei parallele Strahlen'], ['Glutspur', 'reisst eine brennende Spur auf'], 200, 1.3, 55, 20, 12000),
+  grenade: W('grenade', 'Granatwerfer', 'Bogenwurf, Explosion', 'Splitter: 3 kleine Nachexplosionen', ['Napalm', 'hinterlässt eine Brandfläche'], ['Magnetkern', 'zieht Gegner vor der Explosion zusammen'], 115, 0.8, 28, 30, 4000),
+  shock: W('shock', 'Schockwelle', 'Ring um dich, stösst weg', 'grösserer Ring, lähmt', ['Nachbeben', 'zwei weitere Wellen'], ['Reflektor', 'Ring wirft Geschosse auf Gegner zurück'], 48, 1.6, 26, 20, 6500),
+  acid: W('acid', 'Säure-Plasmabombe', 'fliegt durch Wände, Säurepfütze', 'grössere Pfütze, hält länger', ['Kettenreaktion', 'wer in der Säure stirbt, explodiert'], ['Ätzregen', 'teilt sich in 4 Bomben'], 140, 2.2, 20, 12, 9000),
+  tesla: W('tesla', 'Tesla-Bogen', 'Blitz springt auf 2 Gegner', '4 Sprünge, lähmt kurz', ['Gewitter', '8 Sprünge'], ['Tesla-Feld', 'Feld am Ziel, blitzt 3 s'], 85, 0.55, 15, 60, 4000),
+  blades: W('blades', 'Klingensturm', 'Klingen kreisen 3 s um dich', 'grösserer Kreis, 5 s', ['Schnitter', 'Klingen zerschneiden Geschosse'], ['Wurfklingen', 'am Ende fliegen die Klingen los'], 32, 3, 9, 15, 6500),
+  orbital: W('orbital', 'Orbitalschlag', 'Laser aus dem All, durch Wände', '2 Einschläge', ['Lanze', 'Strahl folgt dem Ziel 2 s'], ['Bombardement', '6 kleine Einschläge'], 150, 2.5, 50, 12, 9000),
+  mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Gegner an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird geworfen und haftet am Gegner'], 60, 0.9, 32, 30, 4000),
+  emp: W('emp', 'EMP-Puls', 'lähmt alle nah, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 12, 6500),
+  staff: W('staff', 'Silberstab', 'weiter Hieb im Halbkreis, stösst Gegner zurück', 'grösserer Bogen, jeder dritte Hieb wirbelt rundum', ['Wirbelstab', '3 Wirbel rundum hintereinander'], ['Doppelstab', 'nach dem Hieb ein Stoss nach vorn, durchschlägt alles'], 36, 0.55, 24, 40, 4000),
+  sbolt: W('sbolt', 'Silberbolzen', '3 Chrombolzen, durchschlagen 2 Gegner', 'durchschlagen 4, Treffer nageln kurz fest', ['Bolzensturm', '6 Bolzen im Fächer'], ['Splitterbolzen', 'Bolzen zerspringen beim Treffer in 3 Splitter'], 140, 0.4, 11, 30, 6500),
+  chain: W('chain', 'Zugkette', 'Kette hakt das Ziel ein und reisst es heran', 'hakt bis zu 3 Ziele ein', ['Kettensturm', '6 Ketten rundum'], ['Kettenschlag', 'Herangerissene schlagen mit einer Druckwelle auf'], 120, 1.6, 26, 16, 9000),
+  swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen, durch Wände', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 9000),
   // Falke: Luft, Tempo, Bomben von oben
-  needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 400),
-  gust: W('gust', 'Windhose', 'Wirbel am Ziel, saugt Gegner 2 s an', '3 s, stärkerer Sog', ['Sturmzelle', 'zwei Wirbel'], ['Blitzwirbel', 'der Wirbel blitzt um sich'], 120, 2.2, 14, 16, 800),
-  carpet: W('carpet', 'Bombenteppich', '5 Bomben fallen in einer Linie bis zum Ziel', '8 Bomben, breiter', ['Brandteppich', 'Bomben lassen Feuer zurück'], ['Streubomben', 'jede Bombe zerfällt in 3'], 150, 2.4, 30, 12, 1500),
+  needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 4000),
+  gust: W('gust', 'Windhose', 'Wirbel am Ziel, saugt Gegner 2 s an', '3 s, stärkerer Sog', ['Sturmzelle', 'zwei Wirbel'], ['Blitzwirbel', 'der Wirbel blitzt um sich'], 120, 2.2, 14, 16, 6500),
+  carpet: W('carpet', 'Bombenteppich', '5 Bomben fallen in einer Linie bis zum Ziel', '8 Bomben, breiter', ['Brandteppich', 'Bomben lassen Feuer zurück'], ['Streubomben', 'jede Bombe zerfällt in 3'], 150, 2.4, 30, 12, 9000),
   // Weber: Fallen, Brut, Gift
-  net: W('net', 'Fangnetz', 'Netz am Ziel, fesselt Gegner 1,5 s', 'grösseres Netz, Gefesselte nehmen +50 % Schaden', ['Klebenetz', 'Netz bleibt 4 s liegen und bremst'], ['Stromnetz', 'Netz steht unter Strom'], 100, 1.1, 10, 30, 400),
-  brood: W('brood', 'Brutkapseln', '3 Kapseln, aus jeder krabbelt ein Spinnling zum Gegner und platzt', '5 Kapseln', ['Giftbrut', 'Spinnlinge hinterlassen Säure'], ['Mutterkapsel', 'ein grosser Spinnling, der 6 s lang beisst'], 120, 2.4, 22, 16, 800),
-  venom: W('venom', 'Giftstachel', 'langer Stachel durchschlägt alle, vergiftet', '3 Stacheln im Fächer', ['Lähmgift', 'Getroffene erstarren 1 s'], ['Seuche', 'Gift springt auf 2 Gegner in der Nähe über'], 170, 1.6, 34, 12, 1500),
+  net: W('net', 'Fangnetz', 'Netz am Ziel, fesselt Gegner 1,5 s', 'grösseres Netz, Gefesselte nehmen +50 % Schaden', ['Klebenetz', 'Netz bleibt 4 s liegen und bremst'], ['Stromnetz', 'Netz steht unter Strom'], 100, 1.1, 10, 30, 4000),
+  brood: W('brood', 'Brutkapseln', '3 Kapseln, aus jeder krabbelt ein Spinnling zum Gegner und platzt', '5 Kapseln', ['Giftbrut', 'Spinnlinge hinterlassen Säure'], ['Mutterkapsel', 'ein grosser Spinnling, der 6 s lang beisst'], 120, 2.4, 22, 16, 6500),
+  venom: W('venom', 'Giftstachel', 'langer Stachel durchschlägt alle, vergiftet', '3 Stacheln im Fächer', ['Lähmgift', 'Getroffene erstarren 1 s'], ['Seuche', 'Gift springt auf 2 Gegner in der Nähe über'], 170, 1.6, 34, 12, 9000),
   // Brecher: Wucht, Ketten, Glut
-  hammer: W('hammer', 'Rammhammer', 'schwerer Schlag nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Erdspalte', 'reisst den Boden vor dir auf'], ['Doppelschlag', 'zweiter Schlag gleich hinterher'], 30, 0.85, 30, 40, 400),
-  anchor: W('anchor', 'Kettenanker', 'Anker trifft und reisst den Gegner zu dir', 'reisst auch Gegner um das Ziel mit', ['Abrissbirne', 'Anker kreist 1 s um dich'], ['Widerhaken', 'Gezogene bluten 3 s'], 110, 1.8, 26, 20, 800),
-  meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel rollt durch alles, Brandspur, Explosion am Ende', 'grösser, längere Brandspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 12, 1500),
+  hammer: W('hammer', 'Rammhammer', 'schwerer Schlag nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Erdspalte', 'reisst den Boden vor dir auf'], ['Doppelschlag', 'zweiter Schlag gleich hinterher'], 30, 0.85, 30, 40, 4000),
+  anchor: W('anchor', 'Kettenanker', 'Anker trifft und reisst den Gegner zu dir', 'reisst auch Gegner um das Ziel mit', ['Abrissbirne', 'Anker kreist 1 s um dich'], ['Widerhaken', 'Gezogene bluten 3 s'], 110, 1.8, 26, 20, 6500),
+  meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel rollt durch alles, Brandspur, Explosion am Ende', 'grösser, längere Brandspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 12, 9000),
 };
 
 export interface MechDef {
@@ -129,8 +143,8 @@ export interface MechDef {
   /** schwebt über Abgründe */
   hover: boolean;
   price: number;
-  /** 9 Slots */
-  slots: WeaponId[];
+  /** eigene Waffen auf Slot 7, 8, 9 */
+  uniq: [WeaponId, WeaponId, WeaponId];
   /** Spezialfähigkeit statt Schild */
   special?: 'pool';
   /** nur mit Admin-Freischaltung */
@@ -161,44 +175,43 @@ export const OVER = { t: 6, dmg: 2, rate: 1.4 };
 /** Grund-Feuertempo aller Waffen */
 export const FIRE_PACE = 0.88;
 
-const shared = (s5: WeaponId, s7: WeaponId, s9: WeaponId): WeaponId[] => ['saw', 'shotgun', 'plasma', 'gatling', s5, 'rocket', s7, 'rail', s9];
-
 export const MECHS: Record<MechId, MechDef> = {
   android: {
-    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 2000, slots: shared('tesla', 'blades', 'orbital'),
+    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 12000, uniq: ['tesla', 'blades', 'orbital'],
     ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 5, cd: 34, tick: 0.45 },
   },
   rover: {
-    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 2000, slots: shared('grenade', 'shock', 'acid'),
+    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 12000, uniq: ['grenade', 'shock', 'acid'],
     ult: { name: 'Belagerung', info: 'fährt Werfer aus, Granaten hageln auf alles in Reichweite', dur: 5, cd: 36, tick: 0.5 },
   },
   hover: {
-    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 2000, slots: shared('mines', 'emp', 'swarm'),
+    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 14000, uniq: ['mines', 'emp', 'swarm'],
     ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 5, cd: 35, tick: 0.55 },
   },
   falcon: {
-    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, price: 2500, slots: shared('needle', 'gust', 'carpet'),
+    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, price: 16000, uniq: ['needle', 'gust', 'carpet'],
     ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 5, cd: 34, tick: 0.4 },
   },
   weaver: {
-    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 2500, slots: shared('net', 'brood', 'venom'), acidProof: true,
+    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 17000, uniq: ['net', 'brood', 'venom'], acidProof: true,
     ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Spinnlinge', dur: 5, cd: 36, tick: 0.5 },
   },
   breaker: {
-    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 3000, slots: shared('hammer', 'anchor', 'meteor'), armor: 0.85,
+    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 20000, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
     ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 5.5, cd: 37, tick: 0.7 },
   },
   liquid: {
-    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, slots: shared('staff', 'sbolt', 'chain'), special: 'pool', admin: true,
+    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
     ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
   },
 };
 
-/** Kombinator: so viele Waffen feuern zugleich (Werkstatt +1 je Stufe) */
-export const COMBO_BASE = 2;
-export const COMBO_MAX = 6;
-/** Jede gekoppelte Waffe feuert langsamer: Abklingzeit +25 % je weitere Waffe. Feuerkraft gesamt: 2 Waffen 1,6-fach, 6 Waffen 2,7-fach einer einzelnen. */
-export const COMBO_SLOW = 0.25;
+/** Dein Mech: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
+export const PLAYER = { dmg: 0.5, hp: 0.5 };
+/** Zweitarm (Werkstatt, spät): die zuletzt gewählte Waffe feuert mit, beide langsamer */
+export const TWIN = { slow: 0.3 };
+/** Reichweite wächst mit der Waffenstufe: Stufe 1 75 %, Stufe 10 100 % */
+export const rangeK = (L: number): number => 0.75 + (0.25 * (Math.max(1, L) - 1)) / 9;
 /** Kill-Kombo: Zeitfenster zwischen zwei Abschüssen, Bonus je 10er-Stufe */
 export const KILL_WINDOW = 2.5;
 export const KILL_STEP = 10;
@@ -216,34 +229,63 @@ export const formOf = (lvl: number, aug: number): 0 | 1 | 2 => (lvl >= MAX_LVL &
 /** +15 % Schaden je Stufe */
 export const lvlMul = (l: number): number => 1 + 0.15 * (l - 1);
 
+/** Waffenklassen auf Slot 1-6: Basiswaffe zuerst, dann die späten Varianten */
+export type ClassId = 'pistol' | 'shotgun' | 'mg' | 'rifle' | 'sniper' | 'heavy';
+export const CLASSES: { id: ClassId; name: string; list: WeaponId[] }[] = [
+  { id: 'pistol', name: 'Pistole', list: ['pistol', 'plasma'] },
+  { id: 'shotgun', name: 'Flinte', list: ['slug', 'saw', 'shotgun'] },
+  { id: 'mg', name: 'Maschinengewehr', list: ['lmg'] },
+  { id: 'rifle', name: 'Gewehr', list: ['rifle'] },
+  { id: 'sniper', name: 'Scharfschütze', list: ['sniper', 'rail'] },
+  { id: 'heavy', name: 'Schwere Waffe', list: ['gatling', 'rocket'] },
+];
+export const classOf = (id: WeaponId): ClassId | null => CLASSES.find((c) => c.list.includes(id))?.id ?? null;
+
 /**
- * Freischalt-Kette je Slot (0 = Slot 1). Vorgänger als Slot-Nummer, damit Slot 5, 7, 9
- * bei jedem Mech dessen eigene Waffe meinen. Dazu Mindest-Pilotstufe und besiegte Bosse.
- * Jede Starter-Waffe wird irgendwo gebraucht: niemand kommt weiter, ohne sie aufzurüsten.
+ * Freischalt-Kette: Vorgänger auf Mindeststufe, Pilotstufe, besiegte Bosse. Preis steht an der Waffe.
+ * Ein Verweis ist eine feste Waffe oder die eigene Waffe des Mechs (0, 1, 2 = Slot 7, 8, 9).
  */
-export interface SlotReq {
-  /** [Slot, Mindeststufe] */
-  need: [number, number][];
+export type Ref = WeaponId | 0 | 1 | 2;
+export interface Unlock {
+  need: [Ref, number][];
   pilot: number;
   bosses: number;
 }
-export const SLOT_REQ: (SlotReq | null)[] = [
-  null, // 1 Kettensäge: von Anfang an
-  null, // 2 Streuflinte
-  null, // 3 Plasma-Laser
-  { need: [[2, 3]], pilot: 2, bosses: 0 }, // 4 Laser-Gatling: Plasma 3
-  { need: [[3, 3], [0, 3]], pilot: 4, bosses: 0 }, // 5 Mech-Waffe: Gatling 3, Säge 3
-  { need: [[1, 5]], pilot: 6, bosses: 1 }, // 6 Raketenwerfer: Streuflinte 5
-  { need: [[5, 3], [4, 4]], pilot: 9, bosses: 1 }, // 7 Mech-Waffe: Raketen 3, Slot 5 auf 4
-  { need: [[2, 7], [3, 5]], pilot: 12, bosses: 2 }, // 8 Schienenkanone: Plasma 7, Gatling 5
-  { need: [[7, 3], [6, 4]], pilot: 15, bosses: 3 }, // 9 Mech-Waffe: Schiene 3, Slot 7 auf 4
+export const UNLOCK: Partial<Record<WeaponId, Unlock>> = {
+  slug: { need: [], pilot: 1, bosses: 0 },
+  lmg: { need: [['pistol', 3]], pilot: 2, bosses: 0 },
+  rifle: { need: [['pistol', 4]], pilot: 3, bosses: 0 },
+  sniper: { need: [['rifle', 4]], pilot: 6, bosses: 1 },
+  gatling: { need: [['lmg', 5]], pilot: 8, bosses: 1 },
+  // Varianten: spät und teuer
+  saw: { need: [['slug', 5]], pilot: 7, bosses: 1 },
+  shotgun: { need: [['slug', 7]], pilot: 11, bosses: 2 },
+  plasma: { need: [['pistol', 7]], pilot: 12, bosses: 2 },
+  rocket: { need: [['gatling', 5]], pilot: 16, bosses: 3 },
+  rail: { need: [['sniper', 7]], pilot: 20, bosses: 4 },
+};
+/** eigene Waffen je Position (Slot 7, 8, 9) */
+export const UNIQ_UNLOCK: Unlock[] = [
+  { need: [['slug', 3], ['lmg', 3]], pilot: 5, bosses: 0 },
+  { need: [[0, 4]], pilot: 10, bosses: 2 },
+  { need: [[1, 4], ['sniper', 4]], pilot: 14, bosses: 3 },
 ];
+
+/** Mech-Stufen: Leben und Tempo, Panzerteile sichtbar ab Stufe 4 und 8 */
+export const MECH_LVL = {
+  max: 10,
+  hp: 0.08,
+  speed: 0.015,
+  price: (l: number): number => Math.round(400 * Math.pow(1.6, l - 1)),
+};
+/** Ausbaustufe des Modells: 0 schlank, 1 erste Panzerteile, 2 volle Panzerung */
+export const tierOf = (lvl: number): 0 | 1 | 2 => (lvl >= 8 ? 2 : lvl >= 4 ? 1 : 0);
 
 /** Höchste Waffenstufe: ohne Boss-Sieg 4, jeder besiegte Boss +2 (Stufe 5 = erweiterte Form nach dem ersten Boss) */
 export const lvlCap = (bosses: number): number => Math.min(MAX_LVL, 4 + 2 * bosses);
-/** Preis der nächsten Stufe: am Anfang billig, dann jede Stufe gut die Hälfte teurer */
-export const upgradePrice = (w: WeaponDef, l: number): number => Math.round((40 + w.price * 0.12) * Math.pow(1.55, l - 1));
-export const ammoPrice = (w: WeaponDef): number => Math.round(15 + w.price * 0.03);
+/** Preis der nächsten Stufe: die ersten Stufen billig, dann jede 60 % teurer; teure Waffen kosten mehr */
+export const upgradePrice = (w: WeaponDef, l: number): number => Math.round((40 + w.price * 0.03) * Math.pow(1.6, l - 1));
+export const ammoPrice = (w: WeaponDef): number => Math.round(15 + w.price * 0.008);
 
 /** Pfütze des Flüssigmetall-Mechs: Stufen je Wert, Preise in Credits */
 export const POOL = {

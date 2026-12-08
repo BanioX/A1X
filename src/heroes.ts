@@ -17,6 +17,10 @@ export interface HeroDef {
   uh: number;
   /** fliegt oder schwebt: ein Bild statt drei Schritte */
   fly?: boolean;
+  /** eigene Schlankheit je Achse (x vorn, y seitlich, z hoch), sonst die gemeinsame */
+  slim?: [number, number, number];
+  /** Material der Panzerteile ab Mech-Stufe 4 (Name aus M, wegen der gegenseitigen Importe), sonst der Lack */
+  plate?: keyof typeof M;
   vox: (step: number, ult: boolean) => Voxel;
 }
 
@@ -394,9 +398,9 @@ function breaker(s: number, ult: boolean): Voxel {
 export const HERO: Record<MechId, HeroDef> = {
   android: { w: 15, d: 13, h: 30, ox: 0, oy: 3, uh: 30, vox: android },
   rover: { w: 21, d: 15, h: 16, ox: 0, oy: 0, uh: 16, vox: rover },
-  hover: { w: 18, d: 15, h: 16, ox: 3, oy: 4, uh: 16, fly: true, vox: hover },
-  liquid: { w: 15, d: 13, h: 32, ox: 2, oy: 3, uh: 32, vox: liquid },
+  hover: { w: 18, d: 15, h: 16, ox: 3, oy: 4, uh: 16, fly: true, slim: [0.8, 0.8, 0.86], vox: hover },
+  liquid: { w: 15, d: 13, h: 32, ox: 2, oy: 3, uh: 32, plate: 'STEEL', vox: liquid },
   falcon: { w: 22, d: 23, h: 10, ox: 2, oy: 3, uh: 10, fly: true, vox: falcon },
   weaver: { w: 22, d: 22, h: 13, ox: 0, oy: 0, uh: 15, vox: weaver },
-  breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, vox: breaker },
+  breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, slim: [0.85, 0.64, 0.86], vox: breaker },
 };

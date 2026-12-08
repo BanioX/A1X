@@ -41,7 +41,7 @@ Regeln:
 
 ## 3. Die Mechs
 
-Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die Voxel-Modelle (normal und verwandelt) stehen in `src/heroes.ts`.
+Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die Voxel-Modelle (normal und verwandelt) stehen in `src/heroes.ts`. Beim Bauen werden sie schlank und klein neu abgetastet (seitlich 72 %, `SLIM` in `src/models.ts`), Panzerteile kommen mit der Mech-Stufe dazu.
 
 | Mech | Fortbewegung | Stärken | Schwächen | Verwandlung |
 |---|---|---|---|---|
@@ -54,32 +54,47 @@ Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die 
 
 Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen in `docs/ROADMAP.md`.
 
-## 4. Waffen: 9 Slots, Reichweite von kurz bis weit
+## 4. Waffen: 6 Klassen und 3 eigene Waffen
 
 - **Leiste:** horizontal oben links, in einer Linie **1 2 3 4 5 6 7 8 9**. Am Handy tippen, am PC die Tasten 1–9.
-- **Gemeinsam:** Slot 1–4, 6 und 8 haben alle Mechs.
-- **Pro Mech einzigartig:** Slot 5, 7 und 9.
-- **Start:** Slot 1–3 sind frei und haben **unendlich Munition**. Ab Slot 4 im Hangar mit Credits freischalten, Munition kaufen.
-- **Stufen 1–10** pro Waffe. Jede Stufe gibt **+15 % Schaden**. Am Anfang billig, jede Stufe kostet etwa 1,55-mal so viel wie die vorige.
+- **Es feuert immer nur eine Waffe.** Antippen wählt sie. Zwei zugleich gibt es nur in der Verwandlung (die zuvor gewählte feuert mit) oder mit dem späten Werkstatt-Upgrade Zweitarm.
+- **Slot 1–6 sind Waffenklassen** für alle Mechs. Je Klasse rüstet man im Hangar eine Waffe aus: die Basiswaffe oder eine spätere, teure Variante.
+- **Slot 7–9** sind die eigenen Waffen des Mechs.
+- **Start:** nur die Pistole. Alles andere kostet Credits und braucht Vorgänger-Stufen, Pilotstufe und Boss-Siege (`UNLOCK`, `UNIQ_UNLOCK` in `src/arsenal.ts`).
+- **Stufen 1–10** pro Waffe. Jede Stufe gibt **+15 % Schaden**, die Reichweite wächst von 75 % (Stufe 1) auf 100 % (Stufe 10). Die ersten Stufen sind billig, jede weitere kostet 1,6-mal so viel.
 - **Drei Formen pro Waffe:**
   - **Basis:** Stufe 1–4.
   - **Erweitert:** ab Stufe 5, neues Verhalten.
   - **Augmentiert:** auf Stufe 10. Man wählt eines von **2 Augmenten**. Jedes kostet 6 **Fragmente** (Beute). Hat man beide, wechselt man kostenlos.
 
-**Gemeinsame Waffen**
+**Waffenklassen (Slot 1–6)**
 
-| Slot | Waffe | Basis | Erweitert (ab 5) | Augment A | Augment B |
-|---|---|---|---|---|---|
-| 1 | Kettensäge | Nahkampf, Dauerschaden | Doppelblatt: breiter, bremst | Funkensturm: springt auf 2 Gegner | Häcksler: zieht heran, repariert dich |
-| 2 | Streuflinte | 6 Kugeln im Fächer | 9 Kugeln, Gegner taumeln | Querschläger: prallen ab, durchschlagen | Brandschrot: setzt in Brand |
-| 3 | Plasma-Laser | grüner Bolzen | Doppelschuss, durchschlägt 1 | Säurekern: Treffer lassen Säure | Überladung: jeder 4. Schuss grosse Kugel |
-| 4 | Laser-Gatling | Dauerfeuer, wird heiss | Doppellauf, weniger Hitze | Hitzestau: heisser = mehr Schaden | Kühlschleife: überhitzt nie, durchschlägt |
-| 6 | Raketenwerfer | zielsuchend | Salve 3 | Schwarmsalve: 7 kleine | Bunkerbrecher: eine schwere, riesige Explosion |
-| 8 | Schienenkanone | Linie, durchschlägt alles | lädt schneller, bricht Schilde | Doppelschiene | Glutspur: brennende Spur |
+| Slot | Klasse | Basiswaffe | Erweitert (ab 5) | Augment A | Augment B | Varianten (spät) |
+|---|---|---|---|---|---|---|
+| 1 | Pistole | Pistole: Einzelschuss, mittlere Reichweite | Doppelschuss kurz nacheinander | Salvenpistole: 3 Kugeln | Panzerbrecher: durchschlägt 2, Taumeln | Plasma-Laser |
+| 2 | Flinte | Leichte Flinte: Einzelschuss, kurz, mehr Wucht | Schrotkern: 3 Kugeln eng | Wuchtgeschoss: wirft weit zurück | Brandladung | Kettensäge, Streuflinte |
+| 3 | Maschinengewehr | Leichtes MG: Dauerfeuer, kurz, streut | streut weniger, durchschlägt 1 | Leuchtspur: jeder 4. brennt | Schwerer Lauf: +40 %, bremst | – |
+| 4 | Gewehr | Gewehr: weit, schnelle Einzelschüsse | durchschlägt 1, schneller | Splittermantel: 3 Splitter | Durchschlag: durchschlägt 3 | – |
+| 5 | Scharfschütze | Scharfschützengewehr: sehr weit, schwerer Einzelschuss | durchschlägt 3, lädt schneller | Kopfschuss: 25 % dreifach | Sprenggeschoss | Schienenkanone |
+| 6 | Schwere Waffe | Laser-Gatling: Dauerfeuer, wird heiss | Doppellauf | Hitzestau | Kühlschleife | Raketenwerfer |
 
-**Eigene Waffen je Mech (Slot 5 / 7 / 9)**
+**Preise (Credits)**
 
-| Mech | Slot 5 | Slot 7 | Slot 9 |
+| Was | Preis |
+|---|---|
+| Leichte Flinte, Leichtes MG, Gewehr | 400, 1 000, 1 500 |
+| Scharfschützengewehr, Laser-Gatling | 3 000, 5 000 |
+| Eigene Waffen Slot 7, 8, 9 | 4 000, 6 500, 9 000 |
+| Varianten: Kettensäge, Streuflinte, Plasma-Laser, Raketenwerfer, Schienenkanone | 3 500, 5 000, 6 000, 9 000, 12 000 |
+| Mechs (der erste ist geschenkt) | 12 000 bis 20 000 |
+| Mech-Stufe 2 bis 10 | 400, dann jede 1,6-mal so viel |
+| Zweitarm (ab 3 Boss-Siegen) | 40 000 |
+
+Ein Lauf bis Raum 10 bringt etwa 3 000 Credits (Stand vor dieser Änderung gemessen).
+
+**Eigene Waffen je Mech (Slot 7 / 8 / 9)**
+
+| Mech | Slot 7 | Slot 8 | Slot 9 |
 |---|---|---|---|
 | Android | Tesla-Bogen (Blitz springt) | Klingensturm (Klingen kreisen) | Orbitalschlag (Laser aus dem All) |
 | Radpanzer | Granatwerfer | Schockwelle | Säure-Plasmabombe (durch Wände) |
@@ -93,14 +108,17 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
 ## 4b. Kampf-Systeme
 
-Alle Werte stehen als Konstanten in `src/arsenal.ts` (`COMBO_SLOW`, `FIRE_PACE`, `KILL_*`, `OVER`, `ULT`) und `src/foes.ts` (`FOE_HP`, `FOE_DMG`).
+Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PACE`, `KILL_*`, `OVER`, `ULT`, `MECH_LVL`) und `src/foes.ts` (`FOE_HP`, `FOE_DMG`).
 
-- **Kombinator:** Antippen koppelt eine Waffe an oder ab, alle gekoppelten feuern zugleich. Start 2, über die Werkstatt bis 6. Jede weitere Waffe macht alle langsamer: Abklingzeit +25 % je weitere Waffe. Die Feuerkraft zusammen ist bei 2 Waffen 1,6-fach, bei 6 Waffen 2,7-fach einer einzelnen. So bleibt der volle Kombinator stark, aber nicht übermächtig.
+- **Klein anfangen:** Dein Mech macht 50 % des Datenblatt-Schadens und hat 50 % Leben (`PLAYER`). Stärker wird er über Waffenstufen, Mech-Stufen, Pilot-Skills und Werkstatt.
+- **Eine Waffe zugleich.** Der Kombinator ist weg (alte Stufen wurden als Credits erstattet).
+- **Zweitarm** (Werkstatt, ab 3 Boss-Siegen, 40 000 Credits): die zuvor gewählte Waffe feuert dauerhaft mit, beide 30 % langsamer (`TWIN`).
+- **Mech-Stufen 1–10:** je Stufe +8 % Leben und +1,5 % Tempo. Auf Stufe 4 kommen seitliche Panzerteile ans Modell, auf Stufe 8 die volle Panzerung mit Rückenplatten.
 - **Grundtempo:** alle Waffen feuern mit 88 % des Datenblatt-Tempos (`FIRE_PACE`).
 - **Kill-Kombo:** Abschüsse innerhalb von 2,5 s zählen weiter. Je 10 Abschüsse +3 % Schaden, höchstens +15 %.
-- **Verwandlung** (Slot 10, Taste R oder eigener Knopf): 5 s doppeltes Feuertempo, +50 % Schaden, 40 % weniger erlittener Schaden, +20 % Tempo und ein eigenes Modell. Abklingzeit 34 bis 37 s je Mech.
+- **Verwandlung** (Slot 10, Taste R oder eigener Knopf): 5 s doppeltes Feuertempo, +50 % Schaden, 40 % weniger erlittener Schaden, +20 % Tempo und ein eigenes Modell. Die zuvor gewählte Waffe feuert mit. Abklingzeit 34 bis 37 s je Mech.
 - **Overdrive** (Boost aus der Beute): 6 s +100 % Schaden und +40 % Feuertempo.
-- **Gegner** haben 30 % mehr Leben und machen 20 % mehr Schaden als vor dem Kombinator.
+- **Gegner** haben 30 % mehr Leben und machen 20 % mehr Schaden als im ersten Entwurf (`FOE_HP`, `FOE_DMG`).
 - **Pause:** Knopf oben rechts, Escape oder P. Das Spiel hält auch an, wenn die App in den Hintergrund geht. „Runde beenden“ führt zurück in den Hangar, die Beute bleibt.
 
 ## 5. Schild
@@ -171,7 +189,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`COMBO_SLOW`, `FIRE_PACE`,
 ## 9. Bedienung
 
 - **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf. Leiste oben: Waffe 1–9. Minimap antippen = gross.
-- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffen koppeln, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, Escape oder P Pause.
+- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffe wählen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, Escape oder P Pause.
 - **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B/X Schild, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
 
 ## 10. Räume und Wegfindung
@@ -185,7 +203,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`COMBO_SLOW`, `FIRE_PACE`,
 | System | Datei | Kurz |
 |---|---|---|
 | **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 16 Module in 3 Seltenheiten, nach Bossen seltenere. |
-| **Werkstatt** | `src/workshop.ts` | Dauerhafte Verbesserungen für Credits. Kampf-Systeme: Kombinator, Wandlungskern, Dynamo, Zwillingskammer, Schulterwerfer, Zielprozessor, Nanoreparatur, Schildnova. Beute und Lauf: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Startmodul, Reserve-Kern. |
+| **Werkstatt** | `src/workshop.ts` | Dauerhafte Verbesserungen für Credits. Kampf-Systeme: Zweitarm (spät), Wandlungskern, Dynamo, Zwillingskammer, Schulterwerfer, Zielprozessor, Nanoreparatur, Schildnova. Beute und Lauf: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Startmodul, Reserve-Kern. |
 | **Themenwelten und Relikte** | `src/themes.ts` | 9 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
 | **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
 | **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
@@ -198,7 +216,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`COMBO_SLOW`, `FIRE_PACE`,
 - **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.
 - Pfütze aufrüsten im Hangar unter „Mechs“: Dauer, Radius, Dornen.
 - **Nahkampf-Monster in Silber und Chrom.** Alle eigenen Schüsse ziehen ins Silber, beim Laufen tropft Chrom, Treffer sprühen Silberfunken.
-- **Waffen** (Slot 5, 7, 9):
+- **Waffen** (Slot 7, 8, 9):
   - Silberstab: weiter Hieb im Halbkreis, stösst zurück. Erweitert: grösserer Bogen, jeder dritte Hieb rundum. Augmente: Wirbelstab (3 Wirbel rundum), Doppelstab (Stoss nach vorn, durchschlägt alles).
   - Silberbolzen: 3 Chrombolzen, durchschlagen 2 Gegner. Erweitert: durchschlagen 4, nageln kurz fest. Augmente: Bolzensturm (6 im Fächer), Splitterbolzen (3 Splitter beim Treffer).
   - Zugkette: hakt das Ziel ein und reisst es heran. Erweitert: bis zu 3 Ziele. Augmente: Kettensturm (6 Ketten rundum), Kettenschlag (Herangerissene schlagen mit einer Druckwelle auf).

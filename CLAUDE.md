@@ -14,7 +14,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Mechs mit 9 Slots und Verwandlung, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (Kombinator, Kill-Kombo, Overdrive) |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Aufträge, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
@@ -27,7 +27,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
 | `src/minimap.ts` | Minimap mit Kisten, Gegnern, Pfad zum Ausgang |
-| `src/models.ts` | Voxel-Modelle (Gegner, Kisten, Deko), Modell-Cache |
+| `src/models.ts` | Voxel-Modelle (Gegner, Kisten, Deko), Modell-Cache, Verschlanken der Mechs und Panzerteile je Mech-Stufe |
 | `src/heroes.ts` | Voxel-Modelle der Mechs, normal und verwandelt |
 | `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
 | `src/icons.ts` | SVG-Icons, keine Emojis |

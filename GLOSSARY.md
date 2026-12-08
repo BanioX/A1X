@@ -10,9 +10,11 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Schleuse** | Der Ausgang eines Raums. Öffnet, wenn alle Gegner zerstört sind. | `gateX`, `gateOpen` |
 | **Raum-Lage** | Sonderregel eines Raums, z. B. Stromausfall, Schwarm, Lager | `gen.ts` |
 | **Hangar** | Menü zwischen den Einsätzen | `main.ts` |
-| **Mech** | Spielfigur mit eigener Bewegung, eigenen Waffen (Slot 5, 7, 9) und Schild oder Spezial | `MECHS` |
-| **Slot** | Platz 1 bis 9 in der Waffenleiste | `slots` |
-| **Basis, Erweitert, Augment** | Die drei Formen einer Waffe: Stufe 1–4, ab Stufe 5, auf Stufe 10 mit einem von 2 Augmenten | `arsenal.ts` |
+| **Mech** | Spielfigur mit eigener Bewegung, eigenen Waffen (Slot 7, 8, 9) und Schild oder Spezial | `MECHS` |
+| **Mech-Stufe** | Stufe 1 bis 10 je Mech: mehr Leben und mehr Tempo | `save.mlvl`, `MECH_LVL` |
+| **Panzerteile** | Sichtbare Platten am Mech ab Stufe 4 und 8 | `tierOf`, `plate` |
+| **Slot** | Platz 1 bis 9 in der Waffenleiste. Es feuert immer nur die gewählte Waffe. | `slots`, `cur` |
+| **Basis, Erweitert, Augment** | Die drei Formen einer Waffe: Stufe 1–4, ab Stufe 5, auf Stufe 10 mit einem von 2 Augmenten. Reichweite wächst mit der Stufe von 75 % auf 100 %. | `arsenal.ts`, `rangeK` |
 | **Credits** | Hauptwährung, nur aus dem Spiel | `save.credits` |
 | **Fragmente** | Seltene Währung für Augmente | `save.frags` |
 | **EXP, Skillpunkte** | Pilot-Stufe und Punkte für Pilot-Skills | `save.exp` |
@@ -26,10 +28,13 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Tageslauf** | Einsatz mit dem Startwert des Tages, für alle gleich | `dailySeed()` |
 | **Auftrag** | Langzeit-Ziel mit Belohnung, später ein Achievement | `quests.ts` |
 | **Lackierung** | Farbschema für alle Mechs, reine Optik | `paints.ts` |
-| **Kombinator** | Mehrere Waffen feuern zugleich (Start 2, bis 6). Jede weitere macht alle etwas langsamer. | `combo`, `COMBO_SLOW` |
-| **Koppeln** | Eine Waffe in der Leiste an- oder abschalten | `select`, `toggleCombo` |
+| **Waffenklasse** | Slot 1 bis 6: Pistole, Flinte, Maschinengewehr, Gewehr, Scharfschütze, Schwere Waffe | `CLASSES` |
+| **Variante** | Spätere Waffe einer Klasse, z. B. Kettensäge bei der Flinte. Ersetzt die Startwaffe im Slot. | `CLASSES[i].list` |
+| **Ausrüsten** | Eine gekaufte Variante in den Slot ihrer Klasse legen | `equip`, `save.equip` |
+| **Eigene Waffen** | Slot 7, 8, 9: drei Waffen je Mech | `MechDef.uniq` |
+| **Zweitarm** | Werkstatt-Stufe ab 3 Boss-Siegen: die zuvor gewählte Waffe feuert mit, beide 30 % langsamer | `UPGRADES.arm`, `TWIN` |
 | **Kill-Kombo** | Abschüsse kurz hintereinander, je 10 +3 % Schaden, höchstens +15 % | `hero.kc`, `KILL_*` |
-| **Verwandlung** | Slot 10: kurze Überladung mit eigenem Modell, eigener Name je Mech (Klingenform, Belagerung …) | `ult`, `ULT` |
+| **Verwandlung** | Slot 10: kurze Überladung mit eigenem Modell, eigener Name je Mech (Klingenform, Belagerung …). Die zuvor gewählte Waffe feuert mit. | `ult`, `ULT` |
 | **Overdrive** | Boost aus der Beute: 6 s doppelter Schaden, schnelleres Feuer | `hero.over`, `OVER` |
 | **Themenwelt** | Aussehen und Licht eines Abschnitts, z. B. Reaktor oder Brutnest | `themes.ts` |
 | **Relikt** | Dauerhafte Stufe aus einer Themenwelt, fällt vom Boss | `relicLvl` |

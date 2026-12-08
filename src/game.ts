@@ -1,10 +1,10 @@
-// Spielzustand und Regeln: Mech, 9 Waffen mit Kombinator, Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
+// Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { COMBO_SLOW, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, OVER, POOL, ULT, WEAPONS, formOf, lvlMul, type MechDef, type MechId, type WeaponId } from './arsenal';
+import { FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, TWIN, ULT, WEAPONS, formOf, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
 import { AFFIXES, AFFIX_IDS, FOE_DMG, FOE_HP, FOES, SHOT_C, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt } from './gen';
 import type { RoomDef } from './rooms';
-import { RELIC_MAX, augOf, bossBeaten, comboMax, getCombo, packSize, relicLvl, save, store, toggleCombo, upl, wl } from './meta';
+import { RELIC_MAX, augOf, bossBeaten, ml as mechLvl, packSize, relicLvl, save, slotsOf, store, upl, wl } from './meta';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
 import { MODS, offer, type ModId } from './mods';
 import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
@@ -93,6 +93,9 @@ export interface Proj {
   bleed?: boolean;
   /** Zugkette: Herangerissener schlägt mit Druckwelle auf */
   slam?: boolean;
+  /** Rückstoss beim Treffer (Standard 50), Bremse */
+  kb?: number;
+  slow?: number;
   /** Spinnling: Säure beim Platzen, Bisse statt Platzen */
   acid?: boolean;
   bite?: number;
@@ -343,16 +346,19 @@ export class Game {
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
   hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
-  slots: WeaponId[] = MECHS.android.slots;
-  /** Hauptwaffe (zuletzt gekoppelt): Feuerknopf-Icon, Hitze-Anzeige */
-  cur = 2;
-  /** Kombinator: alle gekoppelten Slots feuern zugleich */
-  combo: number[] = [2];
+  slots: WeaponId[] = slotsOf('android');
+  /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
+  cur = 0;
+  /** zuvor gewählte Waffe: feuert in der Verwandlung und mit dem Zweitarm mit (-1 = keine) */
+  prev = -1;
+  /** Slots, die gerade feuern: sonst nur die gewählte */
+  combo: number[] = [0];
   cds = new Array<number>(9).fill(0);
   dashCD = 0;
   heat = 0;
   overheat = false;
   plasmaN = 0;
+  lmgN = 0;
   blades: { t: number; max: number; r: number; n: number; a: number; dmg: number; aug: number; hitCD: Map<number, number> } | null = null;
   lance: { t: number; foe: Foe; dmg: number; tick: number } | null = null;
   delayed: { t: number; fn: () => void }[] = [];
@@ -435,9 +441,8 @@ export class Game {
     this.spikes = [];
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
-    this.slots = this.mech.slots;
-    this.combo = getCombo(this.mechId);
-    this.cur = this.combo[this.combo.length - 1]!;
+    this.slots = slotsOf(this.mechId);
+    this.pickStart();
     this.hero.ult = 0;
     this.seed = (Math.random() * 1e9) | 0;
     this.enterRoom(0);
@@ -449,9 +454,9 @@ export class Game {
   startRun(startIdx: number, daily = false): void {
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
-    this.slots = this.mech.slots;
+    this.slots = slotsOf(this.mechId);
     // Verwandlung vorab bauen, sonst stockt das erste Auslösen
-    this.md.ult(this.mechId);
+    this.md.hero(this.mechId, true, tierOf(mechLvl(this.mechId)));
     this.seed = daily ? dailySeed() : (Math.random() * 1e9) | 0;
     if (daily) startIdx = 0;
     this.run = freshRun(startIdx, daily);
@@ -474,8 +479,7 @@ export class Game {
     this.cds.fill(0);
     this.heat = 0;
     this.overheat = false;
-    this.combo = getCombo(this.mechId);
-    this.cur = this.combo[this.combo.length - 1]!;
+    this.pickStart();
     this.enterRoom(startIdx);
     this.phase = 'play';
     if (upl('start')) this.delayed.push({ t: 1.2, fn: () => this.grantMod(false, 'Startmodul') });
@@ -486,7 +490,7 @@ export class Game {
     return this.mods[id] ?? 0;
   }
   maxHp(): number {
-    return Math.round((this.mech.hp + 10 * relicLvl('fabrik')) * (1 + 0.1 * save.skills.armor) * (1 + 0.15 * this.mk('hp')));
+    return Math.round((this.mech.hp * PLAYER.hp + 10 * relicLvl('fabrik')) * (1 + MECH_LVL.hp * (mechLvl(this.mechId) - 1)) * (1 + 0.1 * save.skills.armor) * (1 + 0.15 * this.mk('hp')));
   }
   /** Verwandlung: Dauer und Abklingzeit mit Wandlungskern und Brennstab */
   ultDur(): number {
@@ -1102,7 +1106,13 @@ export class Game {
   ammo(id: WeaponId): number {
     return WEAPONS[id].pack ? (save.ammo[id] ?? 0) : Infinity;
   }
-  /** Antippen koppelt eine Waffe an oder ab. Ist die Kopplung voll, fällt die älteste raus. */
+  /** Startwaffe: die zuletzt gewählte, wenn noch frei, sonst der erste freie Slot */
+  private pickStart(): void {
+    if (!(wl(this.slots[this.cur]) > 0)) this.cur = Math.max(0, this.slots.findIndex((w) => wl(w) > 0));
+    if (this.prev === this.cur || !(this.prev >= 0 && wl(this.slots[this.prev]) > 0)) this.prev = -1;
+    this.combo = [this.cur];
+  }
+  /** Antippen wählt die Waffe. Die vorige merkt sich der Mech für das Doppelfeuer. */
   select(i: number): void {
     if (i < 0 || i > 8 || this.phase !== 'play') return;
     const id = this.slots[i];
@@ -1110,31 +1120,46 @@ export class Game {
       this.say(`${WEAPONS[id].name}: im Hangar freischalten`, 1.4);
       return;
     }
-    if (comboMax() < 2) {
-      this.combo = [i];
-    } else {
-      this.combo = toggleCombo(this.mechId, i);
-      const names = this.combo.map((s) => WEAPONS[this.slots[s]].name).join(' + ');
-      this.say(`Gekoppelt ${this.combo.length}/${comboMax()}: ${names}`, 1.6);
+    if (i !== this.cur) {
+      this.prev = this.cur;
+      this.cur = i;
     }
-    this.cur = this.combo.includes(i) ? i : this.combo[this.combo.length - 1]!;
+    this.combo = this.fireSlots();
     sfx.click();
+  }
+  /** Zweitarm aus der Werkstatt: die vorige Waffe feuert dauerhaft mit */
+  private twinArm(): boolean {
+    return upl('arm') > 0;
+  }
+  /** Was gerade feuert: die gewählte Waffe; in der Verwandlung oder mit Zweitarm auch die vorige */
+  private fireSlots(): number[] {
+    const p = this.prev;
+    if ((this.hero.ult > 0 || this.twinArm()) && p >= 0 && p !== this.cur && wl(this.slots[p]) > 0 && this.ammo(this.slots[p]) > 0) return [p, this.cur];
+    return [this.cur];
+  }
+  /** Reichweite wächst mit der Stufe */
+  rangeOf(id: WeaponId): number {
+    return WEAPONS[id].range * rangeK(wl(id));
+  }
+  /** Waffenkern-Skill und der Grundfaktor deines Mechs */
+  private pw(): number {
+    return (1 + 0.05 * save.skills.power) * PLAYER.dmg;
   }
   /** Schilddauer mit Skill und Sternenkompass */
   shieldDur(): number {
     return this.mech.shield + 0.3 * save.skills.shield + 0.2 * relicLvl('orbit');
   }
-  /** Zielhilfe: weiteste gekoppelte Waffe */
+  /** Zielhilfe: weiteste feuernde Waffe */
   private aimRange(): number {
     let r = 0;
-    for (const s of this.combo) r = Math.max(r, WEAPONS[this.slots[s]].range);
+    for (const s of this.combo) r = Math.max(r, this.rangeOf(this.slots[s]));
     return r || 100;
   }
   /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten Waffe */
   private autoDmg(base: number): number {
     let L = 1;
     for (const w of this.slots) L = Math.max(L, wl(w));
-    return base * lvlMul(L) * (1 + 0.05 * save.skills.power) * (1 + 0.12 * this.mk('dmg'));
+    return base * lvlMul(L) * this.pw() * (1 + 0.12 * this.mk('dmg'));
   }
   /** Leuchtfarbe der Verwandlung je Mech */
   ultC(): RGB {
@@ -1232,7 +1257,7 @@ export class Game {
     sfx.rocket();
   }
 
-  /** gekoppelt und feuerbereit */
+  /** feuert gerade mit */
   coupled(id: WeaponId): boolean {
     return this.combo.some((s) => this.slots[s] === id);
   }
@@ -1240,7 +1265,7 @@ export class Game {
     const s = this.wstate(id),
       h = this.hero;
     const kc = 1 + KILL_DMG * this.kcLvl();
-    return WEAPONS[id].dmg * lvlMul(s.L) * (1 + 0.05 * save.skills.power) * (1 + 0.12 * this.mk('dmg')) * (h.over > 0 ? OVER.dmg : 1) * kc * (h.ult > 0 ? ULT.dmg : 1);
+    return WEAPONS[id].dmg * lvlMul(s.L) * this.pw() * (1 + 0.12 * this.mk('dmg')) * (h.over > 0 ? OVER.dmg : 1) * kc * (h.ult > 0 ? ULT.dmg : 1);
   }
 
   /** Ziel: Maus, Zug am Knopf oder nächster sichtbarer Gegner */
@@ -1318,7 +1343,7 @@ export class Game {
     // Quecksilber: alle eigenen Schüsse ziehen ins Silber
     if (this.mechId === 'liquid' && c !== SILVER) c = [(c[0] + SILVER[0] * 2) / 3, (c[1] + SILVER[1] * 2) / 3, (c[2] + SILVER[2] * 2) / 3];
     const p: Proj = { kind, x: h.x + Math.cos(a) * 6 + px, y: h.y + Math.sin(a) * 6 + py, z: this.hz + 12, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, t: 1, dmg, c, foe: false, ...o };
-    // Obergrenze: mit 6 gekoppelten Waffen in der Verwandlung bleibt das Bild flüssig
+    // Obergrenze für eigene Schüsse, damit das Bild flüssig bleibt
     if (this.ownShots++ < 220) this.projs.push(p);
     return p;
   }
@@ -1333,7 +1358,7 @@ export class Game {
       h = this.hero;
     const { form, A } = this.wstate(id);
     if (this.ammo(id) < 1) {
-      // gekoppelt, aber leer: nur melden, wenn sie die Hauptwaffe ist
+      // leer: nur melden, wenn sie die gewählte Waffe ist
       if (slot !== this.cur) return;
       if (this.noAmmoT <= 0) {
         this.say(`${W.name}: keine Munition. Im Hangar kaufen.`, 1.6);
@@ -1344,16 +1369,74 @@ export class Game {
     }
     if (id === 'gatling' && this.overheat) return;
     const ext = form >= 1;
-    // gekoppelte Waffen teilen sich die Leistung: jede feuert langsamer
+    // mit Zweitarm feuern beide Waffen langsamer, in der Verwandlung nicht
     const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server'));
-    let cd = (W.cd * (h.turbo > 0 ? 0.55 : 1) * (1 - 0.07 * this.mk('rate')) * (1 + COMBO_SLOW * (this.combo.length - 1))) / rate;
-    const dmg = this.dmgOf(id);
-    const tg = this.target(W.range, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket' || id === 'carpet' || id === 'gust' || id === 'brood');
+    let cd = (W.cd * (h.turbo > 0 ? 0.55 : 1) * (1 - 0.07 * this.mk('rate')) * (this.combo.length > 1 && h.ult <= 0 ? 1 + TWIN.slow : 1)) / rate;
+    const dmg = this.dmgOf(id),
+      RG = this.rangeOf(id);
+    const tg = this.target(RG, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket' || id === 'carpet' || id === 'gust' || id === 'brood');
     this.aimPt = tg;
     h.a = tg.a;
     h.firing = 0.25;
     const a = tg.a;
     switch (id) {
+      // ---------- Klassen-Basis ----------
+      case 'pistol': {
+        // Basis 1 Kugel; erweitert 2 kurz nacheinander; Salvenpistole 3
+        const n = A === 1 ? 3 : ext ? 2 : 1,
+          k = n === 3 ? 0.7 : n === 2 ? 0.8 : 1;
+        const o = (): Partial<Proj> => ({ t: RG / 240, pierce: A === 2 ? 2 : 0, stun: A === 2 ? 0.2 : 0, hit: [] });
+        const C: RGB = [255, 226, 150];
+        this.shoot('bolt', a, 240, dmg * k, C, o());
+        for (let j = 1; j < n; j++) this.delayed.push({ t: j * 0.09, fn: () => (this.shoot('bolt', this.hero.a, 240, dmg * k, C, o()), sfx.shot(0)) });
+        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 22, i: 0.6, c: [1.2, 1, 0.6] });
+        sfx.shot(0);
+        break;
+      }
+      case 'slug': {
+        // Einzelschuss mit Wucht; erweitert 3 Kugeln eng; Wuchtgeschoss; Brandladung
+        const C: RGB = A === 2 ? [255, 140, 50] : [255, 214, 140];
+        if (A === 1) this.shoot('pellet', a, 230, dmg * 1.6, C, { t: RG / 230, kb: 260, stun: 0.4, sz: 2, hit: [] });
+        else if (ext) for (const d of [-0.12, 0, 0.12]) this.shoot('pellet', a + d, rnd(220, 240), dmg * 0.55, C, { t: RG / 230, kb: 110, stun: 0.25, burn: A === 2 ? dmg * 0.3 : 0, hit: [] });
+        else this.shoot('pellet', a, 230, dmg, C, { t: RG / 230, kb: 140, hit: [] });
+        h.vx -= Math.cos(a) * 22;
+        h.vy -= Math.sin(a) * 22;
+        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 32, i: 0.8, c: [1.2, 0.9, 0.5] });
+        sfx.shot(1);
+        break;
+      }
+      case 'lmg': {
+        // streut; erweitert weniger Streuung und durchschlägt 1; Leuchtspur jeder 4. brennt; Schwerer Lauf bremst
+        this.lmgN++;
+        const sp = ext ? 0.04 : 0.09,
+          tr = A === 1 && this.lmgN % 4 === 0;
+        this.shoot('gat', a + rnd(-sp, sp), 250, dmg * (A === 2 ? 1.4 : 1), tr ? [255, 120, 50] : [255, 206, 120], { t: RG / 250, pierce: ext ? 1 : 0, burn: tr ? dmg * 1.5 : 0, slow: A === 2 ? 0.6 : 0, hit: [] });
+        sfx.shot(2);
+        break;
+      }
+      case 'rifle': {
+        // weit und schnell; erweitert durchschlägt 1 und feuert schneller; Splittermantel; Durchschlag
+        if (ext) cd *= 0.85;
+        this.shoot('bolt', a, 330, dmg * (A === 2 ? 1.2 : 1), [255, 240, 190], { t: RG / 330, pierce: A === 2 ? 3 : ext ? 1 : 0, split: A === 1, hit: [] });
+        this.flashes.push({ x: h.x + Math.cos(a) * 9, y: h.y + Math.sin(a) * 9, r: 20, i: 0.5, c: [1.2, 1, 0.7] });
+        sfx.shot(0);
+        break;
+      }
+      case 'sniper': {
+        // ein schwerer Schuss mit Leuchtspur; erweitert durchschlägt 3; Kopfschuss; Sprenggeschoss
+        if (ext) cd *= 0.8;
+        const crit = A === 1 && Math.random() < 0.25;
+        const p = this.shoot('bolt', a, 560, dmg * (crit ? 3 : 1), crit ? [255, 120, 90] : [200, 240, 255], { t: RG / 560, pierce: A === 2 ? 0 : ext ? 3 : 0, rad: A === 2 ? 24 : 0, stun: 0.3, kb: 120, hit: [] });
+        this.bolts.push({ pts: [[p.x, p.y, this.hz + 12], [h.x + Math.cos(a) * RG, h.y + Math.sin(a) * RG, this.hz + 12]], t: 0.08, life: 0.08, c: crit ? [255, 140, 110] : [210, 240, 255], w: 1 });
+        if (crit) this.texts.push({ x: h.x, y: h.y, z: 40, s: 'KOPFSCHUSS', t: 0.9, c: [255, 140, 110] });
+        h.vx -= Math.cos(a) * 30;
+        h.vy -= Math.sin(a) * 30;
+        this.flashes.push({ x: h.x + Math.cos(a) * 10, y: h.y + Math.sin(a) * 10, r: 40, i: 1, c: [1, 1.1, 1.3] });
+        this.shake = Math.max(this.shake, 0.1);
+        sfx.rail();
+        break;
+      }
+      // ---------- Varianten ----------
       case 'saw': {
         const R = ext ? 30 : 24,
           arc = ext ? 1.1 : 0.75;
@@ -1394,7 +1477,7 @@ export class Game {
         const n = ext ? 9 : 6;
         for (let k = 0; k < n; k++) {
           const aa = a + (k / (n - 1) - 0.5) * 0.55 + rnd(-0.04, 0.04);
-          this.shoot('pellet', aa, rnd(220, 250), dmg, A === 2 ? [255, 140, 50] : [255, 230, 160], { t: W.range / 230, stun: ext ? 0.3 : 0, bounce: A === 1 ? 1 : 0, pierce: A === 1 ? 1 : 0, burn: A === 2 ? dmg * 0.5 : 0, hit: [] });
+          this.shoot('pellet', aa, rnd(220, 250), dmg, A === 2 ? [255, 140, 50] : [255, 230, 160], { t: RG / 230, stun: ext ? 0.3 : 0, bounce: A === 1 ? 1 : 0, pierce: A === 1 ? 1 : 0, burn: A === 2 ? dmg * 0.5 : 0, hit: [] });
         }
         h.vx -= Math.cos(a) * 30;
         h.vy -= Math.sin(a) * 30;
@@ -1406,11 +1489,11 @@ export class Game {
         this.plasmaN++;
         const G: RGB = [110, 255, 90];
         if (A === 2 && this.plasmaN % 4 === 0) {
-          this.shoot('orb', a, 140, dmg * 2.5, G, { t: W.range / 140, pierce: 99, rad: 24, fx: 'boom', sz: 2.4, hit: [] });
+          this.shoot('orb', a, 140, dmg * 2.5, G, { t: RG / 140, pierce: 99, rad: 24, fx: 'boom', sz: 2.4, hit: [] });
           sfx.zap(2);
           break;
         }
-        const o: Partial<Proj> = { t: W.range / 200, pierce: ext ? 1 : 0, fx: A === 1 ? 'acid' : '', hit: [] };
+        const o: Partial<Proj> = { t: RG / 200, pierce: ext ? 1 : 0, fx: A === 1 ? 'acid' : '', hit: [] };
         if (ext) {
           this.shoot('bolt', a, 200, dmg * 0.75, G, o, -2.2);
           this.shoot('bolt', a, 200, dmg * 0.75, G, { ...o, hit: [] }, 2.2);
@@ -1420,7 +1503,7 @@ export class Game {
       }
       case 'gatling': {
         const k = A === 1 ? 1 + this.heat * 1.2 : 1;
-        const o: Partial<Proj> = { t: W.range / 260, pierce: A === 2 ? 2 : 0, hit: [] };
+        const o: Partial<Proj> = { t: RG / 260, pierce: A === 2 ? 2 : 0, hit: [] };
         const sp = rnd(-0.06, 0.06);
         if (ext) {
           this.shoot('gat', a + sp, 260, dmg * 0.7 * k, [255, 60, 50], o, -2);
@@ -1458,7 +1541,7 @@ export class Game {
         break;
       }
       case 'grenade': {
-        const d = Math.min(W.range, Math.hypot(tg.x - h.x, tg.y - h.y));
+        const d = Math.min(RG, Math.hypot(tg.x - h.x, tg.y - h.y));
         this.lob(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 0.55, dmg, [255, 170, 80], `gren${ext ? 'x' : ''}${A}`, 22);
         sfx.thump();
         break;
@@ -1475,7 +1558,7 @@ export class Game {
         break;
       }
       case 'acid': {
-        const d = Math.min(W.range, Math.hypot(tg.x - h.x, tg.y - h.y));
+        const d = Math.min(RG, Math.hypot(tg.x - h.x, tg.y - h.y));
         const x = h.x + Math.cos(a) * d,
           y = h.y + Math.sin(a) * d;
         if (A === 2)
@@ -1488,7 +1571,7 @@ export class Game {
         break;
       }
       case 'tesla': {
-        const first = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < W.range * 1.15 ? tg.foe : null;
+        const first = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < RG * 1.15 ? tg.foe : null;
         if (!first) {
           this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [tg.x, tg.y, this.gz(tg.x, tg.y) + 2], [140, 200, 255], 0.2));
           sfx.zap(0);
@@ -1525,7 +1608,7 @@ export class Game {
       }
       case 'mines': {
         if (A === 2) {
-          const f = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < W.range * 1.5 ? tg.foe : null;
+          const f = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < RG * 1.5 ? tg.foe : null;
           this.mines.push({ x: f ? f.x : tg.x, y: f ? f.y : tg.y, t: 1.2, arm: 0, dmg: dmg * 1.2, r: 24, pull: false, split: false, stick: f });
         } else {
           const n = ext ? 2 : 1;
@@ -1554,21 +1637,21 @@ export class Game {
       }
       case 'sbolt': {
         const n = A === 1 ? 6 : 3;
-        for (let k = 0; k < n; k++) this.shoot('bolt', a + (k / (n - 1) - 0.5) * (A === 1 ? 0.5 : 0.22), 330, dmg, SILVER, { t: W.range / 330, pierce: ext ? 4 : 2, stun: ext ? 0.3 : 0, split: A === 2, hit: [] });
+        for (let k = 0; k < n; k++) this.shoot('bolt', a + (k / (n - 1) - 0.5) * (A === 1 ? 0.5 : 0.22), 330, dmg, SILVER, { t: RG / 330, pierce: ext ? 4 : 2, stun: ext ? 0.3 : 0, split: A === 2, hit: [] });
         sfx.shot(1);
         break;
       }
       case 'chain': {
         // Ketten zu den nächsten Zielen vor dem Mech, sonst geradeaus
-        if (A === 1) for (let k = 0; k < 6; k++) this.shoot('anchor', a + (k * Math.PI) / 3, 260, dmg, SILVER, { t: W.range / 260, pull: 1, hit: [] });
+        if (A === 1) for (let k = 0; k < 6; k++) this.shoot('anchor', a + (k * Math.PI) / 3, 260, dmg, SILVER, { t: RG / 260, pull: 1, hit: [] });
         else {
           const n = ext ? 3 : 1;
-          const near = this.nearFoes(h.x, h.y, W.range)
+          const near = this.nearFoes(h.x, h.y, RG)
             .filter((f) => !f.def.loot && (f === tg.foe || angDiff(Math.atan2(f.y - h.y, f.x - h.x), a) < 0.9))
             .sort((p, q) => (p === tg.foe ? -1 : q === tg.foe ? 1 : Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)))
             .slice(0, n);
-          if (!near.length) this.shoot('anchor', a, 260, dmg, SILVER, { t: W.range / 260, pull: 1, slam: A === 2, hit: [] });
-          for (const f of near) this.shoot('anchor', Math.atan2(f.y - h.y, f.x - h.x), 260, dmg, SILVER, { t: W.range / 260, pull: 1, slam: A === 2, hit: [] });
+          if (!near.length) this.shoot('anchor', a, 260, dmg, SILVER, { t: RG / 260, pull: 1, slam: A === 2, hit: [] });
+          for (const f of near) this.shoot('anchor', Math.atan2(f.y - h.y, f.x - h.x), 260, dmg, SILVER, { t: RG / 260, pull: 1, slam: A === 2, hit: [] });
         }
         sfx.shot(0);
         break;
@@ -1587,7 +1670,7 @@ export class Game {
         const n = ext ? 7 : 5;
         const salvo = () => {
           const b = this.hero.a;
-          for (let k = 0; k < n; k++) this.shoot('needle', b + (k / (n - 1) - 0.5) * 0.6, 240, dmg, [255, 236, 150], { t: W.range / 240, fuse: 0.8, rad: ext ? 16 : 12, split: A === 2, hit: [] });
+          for (let k = 0; k < n; k++) this.shoot('needle', b + (k / (n - 1) - 0.5) * 0.6, 240, dmg, [255, 236, 150], { t: RG / 240, fuse: 0.8, rad: ext ? 16 : 12, split: A === 2, hit: [] });
           sfx.shot(1);
         };
         salvo();
@@ -1595,7 +1678,7 @@ export class Game {
         break;
       }
       case 'gust': {
-        const d = Math.min(W.range, Math.max(30, Math.hypot(tg.x - h.x, tg.y - h.y)));
+        const d = Math.min(RG, Math.max(30, Math.hypot(tg.x - h.x, tg.y - h.y)));
         const x = h.x + Math.cos(a) * d,
           y = h.y + Math.sin(a) * d;
         const add = (xx: number, yy: number) => this.zones.push({ x: xx, y: yy, r: ext ? 30 : 24, t: ext ? 3 : 2, max: ext ? 3 : 2, dps: dmg * 0.7, c: [200, 230, 255], kind: 'wind', tick: 0, pull: ext ? 170 : 110, zap: A === 2 });
@@ -1608,7 +1691,7 @@ export class Game {
       }
       case 'carpet': {
         const n = ext ? 8 : 5;
-        const d = Math.min(W.range, Math.max(50, Math.hypot(tg.x - h.x, tg.y - h.y)));
+        const d = Math.min(RG, Math.max(50, Math.hypot(tg.x - h.x, tg.y - h.y)));
         for (let k = 0; k < n; k++) {
           const q = (k + 1) / n,
             side = ext ? (k % 2 ? 7 : -7) : 0;
@@ -1619,7 +1702,7 @@ export class Game {
       }
       // ---------- Weber ----------
       case 'net': {
-        const d = Math.min(W.range, Math.hypot(tg.x - h.x, tg.y - h.y));
+        const d = Math.min(RG, Math.hypot(tg.x - h.x, tg.y - h.y));
         this.lob(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 0.4, dmg, [225, 228, 240], `net${ext ? 'x' : ''}${A}`, ext ? 28 : 22);
         sfx.swish();
         break;
@@ -1636,7 +1719,7 @@ export class Game {
       }
       case 'venom': {
         const n = ext ? 3 : 1;
-        for (let k = 0; k < n; k++) this.shoot('blade', a + (n > 1 ? (k / (n - 1) - 0.5) * 0.4 : 0), 260, dmg, [150, 255, 110], { t: W.range / 260, pierce: 99, burn: dmg * 0.5, stun: A === 1 ? 1 : 0, plague: A === 2, hit: [] });
+        for (let k = 0; k < n; k++) this.shoot('blade', a + (n > 1 ? (k / (n - 1) - 0.5) * 0.4 : 0), 260, dmg, [150, 255, 110], { t: RG / 260, pierce: 99, burn: dmg * 0.5, stun: A === 1 ? 1 : 0, plague: A === 2, hit: [] });
         sfx.shot(0);
         break;
       }
@@ -1678,13 +1761,13 @@ export class Game {
       }
       case 'anchor': {
         if (A === 1) this.blades = { t: 1, max: 1, r: 28, n: 1, a, dmg: dmg * 0.9, aug: 0, hitCD: new Map() };
-        else this.shoot('anchor', a, 230, dmg, [190, 200, 215], { t: W.range / 230, pull: ext ? 24 : 1, bleed: A === 2, hit: [] });
+        else this.shoot('anchor', a, 230, dmg, [190, 200, 215], { t: RG / 230, pull: ext ? 24 : 1, bleed: A === 2, hit: [] });
         sfx.shot(2);
         break;
       }
       case 'meteor': {
         const offs = A === 2 ? [-0.35, 0, 0.35] : [0];
-        for (const o of offs) this.shoot('meteor', a + o, 70, A === 2 ? dmg * 0.6 : dmg, [255, 120, 40], { t: W.range / 70, pierce: 99, rad: A === 1 ? 48 : ext ? 30 : 24, sz: A === 2 ? 1.6 : ext ? 2.6 : 2.2, trail: 0, burn: dmg * 0.3, hit: [] });
+        for (const o of offs) this.shoot('meteor', a + o, 70, A === 2 ? dmg * 0.6 : dmg, [255, 120, 40], { t: RG / 70, pierce: 99, rad: A === 1 ? 48 : ext ? 30 : 24, sz: A === 2 ? 1.6 : ext ? 2.6 : 2.2, trail: 0, burn: dmg * 0.3, hit: [] });
         sfx.rocket();
         break;
       }
@@ -1718,7 +1801,7 @@ export class Game {
     P.tick -= dt;
     if (P.tick <= 0) {
       P.tick = 0.25;
-      const dmg = POOL.dps * 0.25 * lvlMul(1 + save.pool.spike) * (1 + 0.05 * save.skills.power) * (1 + 0.12 * this.mk('dmg'));
+      const dmg = POOL.dps * 0.25 * lvlMul(1 + save.pool.spike) * this.pw() * (1 + 0.12 * this.mk('dmg'));
       let dealt = 0;
       for (const f of this.foes) {
         if (f.dead || f.def.loot || Math.hypot(f.x - h.x, (f.y - h.y) / 0.85) > P.r + f.def.r * 0.4) continue;
@@ -1736,7 +1819,7 @@ export class Game {
     if (P.t <= 0) {
       this.pool = null;
       this.poolCD = POOL.cd * this.shieldK();
-      this.ironSpikes(h.x, h.y, P.r + 6, POOL.spikeDmg * POOL.spike(save.pool.spike) * lvlMul(1 + save.pool.spike) * (1 + 0.05 * save.skills.power), 1.2 + 0.1 * save.pool.spike);
+      this.ironSpikes(h.x, h.y, P.r + 6, POOL.spikeDmg * POOL.spike(save.pool.spike) * lvlMul(1 + save.pool.spike) * this.pw(), 1.2 + 0.1 * save.pool.spike);
       h.inv = Math.max(h.inv, 0.3);
     }
   }
@@ -2571,7 +2654,7 @@ export class Game {
             p.t = 0;
             continue;
           }
-        } else this.hitFoe(f, p.dmg, Math.cos(a) * 50, Math.sin(a) * 50, { stun: p.stun, burn: p.burn, from: a, pierce: p.kind === 'orb' || (p.pierce ?? 0) > 50 });
+        } else this.hitFoe(f, p.dmg, Math.cos(a) * (p.kb ?? 50), Math.sin(a) * (p.kb ?? 50), { stun: p.stun, burn: p.burn, slow: p.slow, from: a, pierce: p.kind === 'orb' || (p.pierce ?? 0) > 50 });
         if (p.fx === 'acid') this.zones.push({ x: f.x, y: f.y, r: 10, t: 2, max: 2, dps: p.dmg * 0.5, c: [120, 255, 90], kind: 'acid', tick: 0 });
         // Seuche: Gift springt über
         if (p.plague)
@@ -2581,12 +2664,12 @@ export class Game {
             this.bolts.push(this.makeBolt([f.x, f.y, f.def.ht], [n.x, n.y, n.def.ht], [150, 255, 110], 0.2));
           }
         (p.hit ??= []).push(f.id);
-        // Splitterbolzen: beim Treffer 3 Splitter nach vorn
+        // Splitterbolzen und Splittermantel: beim Treffer 3 Splitter nach vorn
         if (p.split && p.kind === 'bolt') {
           p.split = false;
           for (let k = -1; k <= 1; k++) {
             const sa = a + k * 0.5;
-            this.projs.push({ kind: 'pellet', x: p.x, y: p.y, z: p.z, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, t: 0.25, dmg: p.dmg * 0.4, c: SILVER, foe: false, hit: [f.id] });
+            this.projs.push({ kind: 'pellet', x: p.x, y: p.y, z: p.z, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, t: 0.25, dmg: p.dmg * 0.4, c: p.c, foe: false, hit: [f.id] });
           }
         }
         if (this.mechId === 'liquid' && Math.random() < 0.6) this.chrome(p.x, p.y, 2);
@@ -2971,17 +3054,13 @@ export class Game {
         if (Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-3, 3), y: h.y, z: this.hz + 12, vx: 0, vy: 0, vz: 20, t: 0.4, ch: '^', c: [120, 255, 80], fl: true });
         if (h.hp <= 0) this.die();
       }
-      // Waffen koppeln: Antippen, Zifferntasten; Vor/Zurück wechselt die Hauptwaffe
+      // Waffe wählen: Antippen, Zifferntasten; Vor/Zurück wechselt
       if (inp.slot >= 0) this.select(inp.slot);
       if (inp.cycle) {
         for (let k = 1; k < 9; k++) {
           const i = (this.cur + inp.cycle * k + 9) % 9;
           if (wl(this.slots[i]) > 0) {
-            this.combo = this.combo.filter((s) => s !== this.cur);
-            if (!this.combo.includes(i)) this.combo.push(i);
-            while (this.combo.length > comboMax()) this.combo.shift();
-            if (!this.combo.length) this.combo = [i];
-            save.combo[this.mechId] = this.combo;
+            this.prev = this.cur;
             this.cur = i;
             sfx.click();
             break;
@@ -3007,21 +3086,22 @@ export class Game {
         h.shieldCD = h.shield + Math.max(4, 12 - 0.6 * save.skills.shield) * this.shieldK();
         // Schildnova: Druckwelle beim Einschalten
         const nv = upl('nova');
-        if (nv) this.wave2(h.x, h.y, 36 + 6 * nv, (14 + 8 * nv) * (1 + 0.05 * save.skills.power), 0.4, true);
+        if (nv) this.wave2(h.x, h.y, 36 + 6 * nv, (14 + 8 * nv) * this.pw(), 0.4, true);
         sfx.shield();
       } else if (inp.shield && h.shieldCD > 0 && h.shield <= 0) this.say(`Schild lädt: ${Math.ceil(h.shieldCD)} s`, 0.8);
       this.move(dt, inp);
       this.updatePool(dt);
-      // Feuern: der Kombinator feuert alle gekoppelten Waffen, jede mit eigener Nachladezeit (nicht als Pfütze)
+      // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit (nicht als Pfütze)
       this.ownShots = 0;
       for (const p of this.projs) if (!p.foe) this.ownShots++;
+      this.combo = this.fireSlots();
       if (inp.fire && !this.pool)
         for (const s of this.combo) {
           if (this.cds[s] > 0) continue;
           const w = this.slots[s];
           if (w === 'blades' && this.blades) continue;
           // Flächenwaffen nur, wenn jemand in Reichweite ist (sonst verpufft die Munition)
-          if (this.combo.length > 1 && (w === 'shock' || w === 'emp' || w === 'hammer' || w === 'staff') && !this.nearFoes(h.x, h.y, WEAPONS[w].range * 1.15).length) continue;
+          if (this.combo.length > 1 && (w === 'shock' || w === 'emp' || w === 'hammer' || w === 'staff') && !this.nearFoes(h.x, h.y, this.rangeOf(w) * 1.15).length) continue;
           this.fire(s, inp);
         }
       if (!(inp.fire && this.coupled('gatling'))) this.heat = Math.max(0, this.heat - dt * 0.45);
@@ -3181,7 +3261,7 @@ export class Game {
       M = this.mech;
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
-    const sp = M.speed * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1);
+    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1);
     if (inp.dash && this.dashCD <= 0 && !this.pool) {
       h.da = this.mechId === 'rover' ? h.b : ml > 0.12 ? moveA : h.a + Math.PI;
       if (this.mechId === 'falcon') for (let k = 0; k < 8; k++) this.part(h.x, h.y, this.hz + 8, 40, '.', [255, 220, 140]);
@@ -3215,7 +3295,7 @@ export class Game {
       // Radpanzer rammt
       if (this.mechId === 'rover')
         for (const f of this.nearFoes(h.x, h.y, 16))
-          if (f.hitT > 0.4) this.hitFoe(f, 25 * (1 + 0.05 * save.skills.power) * lvlMul(Math.max(1, this.wstate('saw').L)), Math.cos(h.da) * 200, Math.sin(h.da) * 200, { stun: 0.6 });
+          if (f.hitT > 0.4) this.hitFoe(f, 25 * this.pw() * lvlMul(mechLvl('rover')), Math.cos(h.da) * 200, Math.sin(h.da) * 200, { stun: 0.6 });
       h.mvx = tvx;
       h.mvy = tvy;
     } else if (this.mechId === 'rover' || this.mechId === 'breaker') {
@@ -3308,7 +3388,7 @@ export class Game {
     } else if (this.phase === 'play' || this.phase === 'hangar' || (this.phase === 'dead' && this.phaseT > 1.6)) {
       const id = this.mechId,
         ult = h.ult > 0 && this.phase === 'play';
-      const set = ult ? md.ult(id) : md.mech[id];
+      const set = md.hero(id, ult, tierOf(mechLvl(id)));
       const fly = id === 'hover' || id === 'falcon';
       const step = fly ? 0 : Math.round(Math.sin(h.walk / (id === 'rover' ? 2 : id === 'weaver' ? 2.2 : 3)));
       const a = h.firing > 0 || this.aimPt ? h.a : id === 'rover' || id === 'breaker' ? h.b : h.a;

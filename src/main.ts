@@ -4,7 +4,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, formOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, CLASSES, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, SKILLS, WEAPONS, ammoPrice, formOf, rangeK, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminUnlock,
@@ -12,14 +12,17 @@ import {
   bossesBeaten,
   buyAmmo,
   buyMech,
+  buyMechLvl,
   buyPool,
   buyUp,
   buyWeapon,
   capNow,
   claim,
-  comboMax,
+  equip,
+  equipped,
   exportSave,
   importSave,
+  ml,
   packSize,
   paintOwned,
   pilot,
@@ -420,8 +423,15 @@ function mechTab(): string {
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
     if (m.admin && !save.admin) continue;
-    const sp = [4, 6, 8].map((i) => `<span class="w">${icon(m.slots[i]!)} ${WEAPONS[m.slots[i]!].name}</span>`).join('');
-    const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${m.price} ${CR}</button>`;
+    const sp = m.uniq.map((w) => `<span class="w">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
+    const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
+    // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
+    const lv = ml(id),
+      lp = MECH_LVL.price(lv);
+    const lvl = own
+      ? `<div class="up mlvl"><span>Stufe <b>${lv}</b></span><div class="pips">${Array.from({ length: MECH_LVL.max }, (_, i) => `<i class="${i < lv ? 'on' : ''} ${i + 1 === 4 || i + 1 === 8 ? 'mile' : ''}"></i>`).join('')}</div>${lv < MECH_LVL.max ? `<button data-mlvl="${id}" ${save.credits < lp ? 'disabled' : ''}>${fmt(lp)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>
+        <p class="dim small">Je Stufe +${Math.round(MECH_LVL.hp * 100)} % Leben, +${(MECH_LVL.speed * 100).toFixed(1).replace('.', ',')} % Tempo. Auf Stufe 4 und 8 kommen Panzerteile dazu.</p>`
+      : '';
     let extra = '';
     if (m.special === 'pool') {
       const P = save.pool;
@@ -436,9 +446,9 @@ function mechTab(): string {
         ${row('dur', 'Dauer', `${POOL.dur(P.dur)} s`)}${row('rad', 'Radius', `${POOL.rad(P.rad)}`)}${row('spike', 'Dornen', `×${POOL.spike(P.spike).toFixed(1)}`)}</div>`;
     }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
-      <div class="stats"><span>Leben<b>${m.hp}</b></span><span>Tempo<b>${m.speed}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
-      <div class="dim own">Eigene Waffen (Slot 5, 7, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s.</span></div>${extra}${btn}</div>`;
+      <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
+      <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {
@@ -451,39 +461,59 @@ function mechTab(): string {
   return h;
 }
 
+/** Eine Waffe im Detail: Stufe, Formen, Augmente, Munition; gesperrt: Bedingungen und Preis */
+function weaponBody(id: WeaponId, cap: number): string {
+  const w = WEAPONS[id],
+    L = wl(id),
+    A = augOf(id),
+    f = formOf(L, A),
+    own = save.augOwn[id] ?? 0;
+  if (!L) {
+    const R = reqOf(id);
+    const list = R.parts.length ? `<ul class="req">${R.parts.map((p) => `<li class="${p.ok ? 'ok' : ''}">${icon(p.ok ? 'ok' : 'lock')} ${p.t}</li>`).join('')}</ul>` : '';
+    return `<p>${w.info}</p>${list}<button data-buy="${id}" ${!R.ok || save.credits < w.price ? 'disabled' : ''}>${R.ok ? `Freischalten ${fmt(w.price)} ${CR}` : `gesperrt · ${fmt(w.price)} ${CR}`}</button>`;
+  }
+  const forms = [
+    `<li class="${f === 0 ? 'on' : ''}"><b>Basis</b> ${w.info}</li>`,
+    `<li class="${f >= 1 ? 'on' : 'lock'}"><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
+    ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}"><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
+  ].join('');
+  const pr = upgradePrice(w, L);
+  return `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
+    ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Raum ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
+    <p class="dim small">Reichweite ${Math.round(rangeK(L) * 100)} %</p>
+    <ul class="forms">${forms}</ul>
+    ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${packSize(id)} für ${ammoPrice(w)} ${CR}</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
+}
+const wCard = (id: WeaponId, n: number, tag: string, cap: number, extra = ''): string => {
+  const L = wl(id),
+    f = formOf(L, augOf(id));
+  return `<div class="card wpn ${!L ? 'off' : `f${f}`}"><h2><u>${n}</u> ${icon(id)} ${WEAPONS[id].name} ${tag}<small>${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${weaponBody(id, cap)}${extra}</div>`;
+};
+
 function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
-  let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>
-  <p class="dim pad">Kombinator: Im Einsatz koppelst du mit Antippen bis zu <b>${comboMax()}</b> Waffen, sie feuern alle zugleich, jede etwas langsamer. Mehr in der Werkstatt.</p>
-  <p class="dim pad">Jede Waffe braucht ihren Vorgänger auf einer bestimmten Stufe und eine Pilotstufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
-  m.slots.forEach((id: WeaponId, i: number) => {
-    const w = WEAPONS[id],
-      L = wl(id),
-      A = augOf(id),
-      f = formOf(L, A),
-      own = save.augOwn[id] ?? 0;
-    const cls = !L ? 'off' : `f${f}`;
-    let body = '';
-    if (!L) {
-      const R = reqOf(id);
-      const list = R.parts.length ? `<ul class="req">${R.parts.map((p) => `<li class="${p.ok ? 'ok' : ''}">${icon(p.ok ? 'ok' : 'lock')} ${p.t}</li>`).join('')}</ul>` : '';
-      body = `<p>${w.info}</p>${list}<button data-buy="${id}" ${!R.ok || save.credits < w.price ? 'disabled' : ''}>${R.ok ? `Freischalten ${w.price} ${CR}` : `gesperrt · ${w.price} ${CR}`}</button>`;
-    } else {
-      const forms = [
-        `<li class="${f === 0 ? 'on' : ''}"><b>Basis</b> ${w.info}</li>`,
-        `<li class="${f >= 1 ? 'on' : 'lock'}"><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
-        ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}"><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
-      ].join('');
-      const pr = upgradePrice(w, L);
-      body = `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
-        ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Raum ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
-        <ul class="forms">${forms}</ul>
-        ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${packSize(id)} für ${ammoPrice(w)} ${CR}</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
-    }
-    const tag = i === 4 || i === 6 || i === 8 ? '<em class="uniq">MECH</em>' : '';
-    h += `<div class="card wpn ${cls}"><h2><u>${i + 1}</u> ${icon(id)} ${w.name} ${tag}<small>${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${body}</div>`;
+  let h = `<p class="dim pad">Slot 1–6 sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus, später kommen stärkere Varianten dazu. Slot 7–9 sind die eigenen Waffen von ${m.name}.</p>
+  <p class="dim pad">Im Einsatz feuert immer nur die gewählte Waffe. In der Verwandlung feuert die zuvor gewählte mit${upl('arm') ? ', mit dem Zweitarm immer' : ''}.</p>
+  <p class="dim pad">Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}). Die Reichweite wächst mit der Stufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
+  CLASSES.forEach((c, i) => {
+    const cur = equipped(c.id);
+    const vars = c.list
+      .filter((w) => w !== cur)
+      .map((w) => {
+        const L = wl(w),
+          R = reqOf(w);
+        const act = L
+          ? `<button data-equip="${w}">Ausrüsten</button>`
+          : `<button data-buy="${w}" ${!R.ok || save.credits < WEAPONS[w].price ? 'disabled' : ''}>${R.ok ? `${fmt(WEAPONS[w].price)} ${CR}` : `${icon('lock')} ${fmt(WEAPONS[w].price)} ${CR}`}</button>`;
+        const req = !L && !R.ok ? `<span class="dim small">${R.parts.filter((p) => !p.ok).map((p) => p.t).join(' · ')}</span>` : '';
+        return `<div class="var ${L ? 'own' : ''}">${icon(w)}<span><b>${WEAPONS[w].name}</b>${L ? ` <em>Stufe ${L}</em>` : ''}<br><span class="dim">${WEAPONS[w].info}</span>${req ? `<br>${req}` : ''}</span>${act}</div>`;
+      })
+      .join('');
+    h += wCard(cur, i + 1, WEAPONS[cur].name === c.name ? '' : `<em class="cls">${c.name}</em>`, cap, vars ? `<div class="vars">${vars}</div>` : '');
   });
+  m.uniq.forEach((id, k) => (h += wCard(id, 7 + k, '<em class="uniq">MECH</em>', cap)));
   return h;
 }
 
@@ -495,7 +525,7 @@ function shopTab(): string {
       pr = upPrice(id, l);
     h += `<div class="card up"><h2>${u.name}<small>${l} / ${u.max}</small></h2><p class="dim">${u.info}</p>
       <div class="lvl"><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div>
-      ${l < u.max ? `<button data-shop="${id}" ${save.credits < pr ? 'disabled' : ''}>${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div></div>`;
+      ${l >= u.max ? '<span class="max">MAX</span>' : bossesBeaten() < (u.bosses ?? 0) ? `<span class="cap">${icon('lock')} ab ${u.bosses} Boss-Siegen</span>` : `<button data-shop="${id}" ${save.credits < pr ? 'disabled' : ''}>${fmt(pr)} ${CR}</button>`}</div></div>`;
   }
   return h;
 }
@@ -550,6 +580,13 @@ hBody.addEventListener('click', (e) => {
     ok = buyMech(d.mech as MechId);
     if (ok) game.preview();
   } else if (d.buy) ok = buyWeapon(d.buy as WeaponId);
+  else if (d.equip) {
+    ok = equip(d.equip as WeaponId);
+    if (ok) game.preview();
+  } else if (d.mlvl) {
+    ok = buyMechLvl(d.mlvl as MechId);
+    if (ok) game.preview();
+  }
   else if (d.up) ok = upgrade(d.up as WeaponId);
   else if (d.ammo) ok = buyAmmo(d.ammo as WeaponId);
   else if (d.aug) {

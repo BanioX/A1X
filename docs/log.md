@@ -50,3 +50,27 @@ Klingenarm, Quecksilberspeere und Metallflut werden zu Silberstab, Silberbolzen 
 ## [2026-12-08] entscheidung | Pause und Runde beenden, keine Modul-Wahl
 
 Pause-Knopf oben rechts (dazu Escape, P und automatisch im Hintergrund). „Runde beenden“ führt in den Hangar, Beute bleibt. Module kommen sofort ohne Wahl.
+
+## [2026-12-08] balance | Eine Waffe zugleich, halbe Werte für den Spieler
+
+Rückmeldung: immer noch deutlich zu stark. Entschieden:
+- Kombinator gestrichen. Es feuert nur die gewählte Waffe. Alte Kombinator-Stufen kommen als Credits zurück.
+- Spieler-Schaden und Mech-Leben je −50 % (`PLAYER`).
+- Verwandlung: die zuvor gewählte Waffe feuert mit.
+- Zweitarm in der Werkstatt (40 000 Credits, ab 3 Boss-Siegen): die vorige Waffe feuert dauerhaft mit, beide 30 % langsamer.
+- Reichweite jeder Waffe beginnt bei 75 % und wächst mit ihrer Stufe auf 100 % (Stufe 10).
+
+## [2026-12-08] entscheidung | Waffenklassen mit Varianten
+
+Slot 1 bis 6 sind Klassen: Pistole, Flinte, Maschinengewehr, Gewehr, Scharfschütze, Schwere Waffe. Neu sind Pistole (Upgrade Doppelschuss), Leichte Flinte, Leichtes MG, Gewehr und Scharfschützengewehr. Die alten Waffen sind späte Varianten ihrer Klasse (Kettensäge und Schrotflinte bei der Flinte, Plasma bei der Pistole, Schienenkanone beim Scharfschützen, Gatling und Raketen bei den schweren Waffen). Slot 7 bis 9 bleiben die eigenen Waffen des Mechs. Superwaffen je Klasse folgen in der nächsten Runde.
+
+## [2026-12-08] balance | Preise etwa 4-fach
+
+- Klassen-Startwaffen 0 bis 3000, Varianten 3500 bis 12 000, eigene Waffen 4000 / 6500 / 9000.
+- Mechs 12 000 bis 20 000.
+- Erste Waffenstufen bleiben billig (Pistole Stufe 2 für 40 Credits).
+- Ein Lauf bis Raum 10 bringt etwa 3000 Credits.
+
+## [2026-12-08] entscheidung | Schlanke Mechs, Mech-Stufen mit Panzerteilen
+
+Alle Mechs etwa 15 % kleiner und schmaler. Mech-Stufe 1 bis 10 je Mech: +8 % Leben und +1,5 % Tempo je Stufe, Panzerplatten ab Stufe 4, volle Panzerung ab Stufe 8.

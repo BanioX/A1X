@@ -1,6 +1,6 @@
 // Playtest: Hangar und Spiel im Browser öffnen, Screenshots machen, FPS messen.
 // Aufruf: node scripts/playtest.mjs <name> <raum> <mech> [land]
-// Misst die FPS zweimal: normal und unter Last (6 Waffen gekoppelt, Verwandlung aktiv).
+// Misst die FPS zweimal: normal und unter Last (Verwandlung aktiv, zwei Waffen feuern).
 // Vorher: npm run build && npx vite preview --port 4173
 // Braucht Playwright (npm i -D playwright, oder global installiert).
 import { mkdirSync } from 'node:fs';
@@ -36,8 +36,9 @@ await p.waitForTimeout(500);
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('a1x-save-v1') || '{}');
   Object.assign(s, { mechs: ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker'], mech: 'android', credits: 25000, frags: 40, exp: 5000 });
-  s.wlvl = { saw: 6, shotgun: 5, plasma: 10, gatling: 4, rocket: 6, rail: 3, tesla: 5, blades: 2, orbital: 1 };
-  s.ammo = { gatling: 200, rocket: 50, rail: 30, tesla: 60, blades: 20, orbital: 12 };
+  s.wlvl = { pistol: 6, slug: 5, lmg: 4, rifle: 5, sniper: 3, gatling: 4, plasma: 10, rocket: 6, tesla: 5, blades: 2, orbital: 1 };
+  s.ammo = { sniper: 30, gatling: 200, rocket: 50, tesla: 60, blades: 20, orbital: 12 };
+  s.mlvl = { android: 4, rover: 8 };
   localStorage.setItem('a1x-save-v1', JSON.stringify(s));
 });
 // Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet den Flüssigmetall-Mech frei.
@@ -52,9 +53,6 @@ await p.evaluate((m) => {
     a.save.wlvl[w] = 5;
     a.save.ammo[w] = 99;
   }
-  // Kombinator voll ausgebaut: sechs Waffen feuern zusammen
-  a.save.up.combo = 4;
-  a.save.combo[m] = [0, 1, 2, 3, 4, 5];
 }, mech);
 
 for (const t of ['run', 'mech', 'wpn', 'shop', 'skill', 'quest']) {
@@ -68,7 +66,11 @@ await p.evaluate((r) => {
   document.getElementById('game').classList.remove('hangar');
   window.a1x.game.startRun(r);
 }, room);
-await p.waitForTimeout(1200);
+await p.waitForTimeout(400);
+// zuerst Slot 2 wählen, dann Slot 7: in der Verwandlung feuern beide
+await p.keyboard.press('Digit2');
+await p.keyboard.press('Digit7');
+await p.waitForTimeout(800);
 await shot(p, 'play');
 
 const measure = () =>

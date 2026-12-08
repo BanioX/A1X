@@ -451,6 +451,10 @@ button {
   text-shadow: 0 0 6px #000;
   pointer-events: none;
 }
+/* Silver: unter dem Ring-Knopf sitzt der Stufen-Knopf, die Boosts rücken darunter */
+#boosts.lv {
+  top: calc(var(--safe-t) + 184px);
+}
 /* Kill-Kombo: Zahl, Bonus, Balken läuft ab (--t) */
 #kc {
   --t: 0;
@@ -1785,6 +1789,7 @@ button.small {
 /* ---------- Silver: Mana, Ringmenü, Zauberkugeln ---------- */
 #wbar[hidden],
 #bRing[hidden],
+#bLv[hidden],
 #ring[hidden],
 .mana[hidden] {
   display: none;
@@ -1810,14 +1815,14 @@ button.small {
   box-shadow: 0 0 10px rgba(var(--oc), 0.75), inset 0 0 6px rgba(0, 0, 0, 0.5);
 }
 .orbi {
-  width: 14px;
-  height: 14px;
-  vertical-align: -2px;
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
   margin-right: 6px;
 }
 #bFire .orbi {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   margin: 0;
 }
 #bRing {
@@ -1837,8 +1842,8 @@ button.small {
   box-shadow: 0 0 0 3px rgba(9, 12, 18, 0.5), 0 0 14px rgba(var(--oc, 95, 232, 255), 0.35);
 }
 #bRing i {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
 }
 #bRing.wpn i {
   background: none;
@@ -1949,8 +1954,8 @@ button.small {
   color: var(--steel);
 }
 .rorb i {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   transition: transform 0.1s;
 }
 .rorb b {
@@ -2158,10 +2163,10 @@ button.small {
 }
 .rreact .orbi,
 .rlist .orbi {
-  width: 9px;
-  height: 9px;
+  width: 13px;
+  height: 13px;
   margin-right: 3px;
-  vertical-align: -1px;
+  vertical-align: -2px;
 }
 .rlist {
   display: grid;

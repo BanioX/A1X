@@ -91,6 +91,7 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Ringmenü** | Auswahl von Kugel, Wirkweise und Waffe für Silver, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |
 | **Opus** | Silvers Verwandlung mit allen acht Kugeln: Zaubern ohne Kosten im schnellen Takt, füllt das Werk. Hiess zuerst Sphärensturm | `OPUS`, `game.opus()` |
 | **Werk**, **Grosses Werk** | Leiste im Opus (Nigredo, Albedo, Rubedo). Voll treffen alle acht Kugeln rundum, schwache Gegner werden zu Silber | `game.werk`, `magnum()`, `stats.transmute` |
+| **Kugel-Zeichen** | Sinnbild einer Zauberkugel (Flamme, Fels, Kreuz, Blitz, Eiswürfel, Tropfen, Stern, Sanduhr), im Ring, in der Anzeige und im Spiel | `src/orbart.ts`, `orbSprite()` |
 | **Wirkstufe** | Stufe, auf der Silver eine Kugel wirkt: jede gefundene Stufe ist wählbar, tiefere kosten weniger Mana | `save.orbSel`, `spellLv()`, `magic.lv` |
 | **Reaktion**, **Markierung** | Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus; die erste Kugel markiert ihn dafür | `REACTS`, `RV`, `foe.mark`, `stats.reacts` |
 | **Parade** | Schild kurz vor dem Treffer: Geschoss fliegt zurück, kurze Zeitlupe | `PARRY`, `hero.parry` |

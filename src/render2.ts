@@ -9,7 +9,8 @@ import { SIG_C } from './loot';
 import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
 import { EVENT, EVENTS, WARES } from './events';
 import { save } from './meta';
-import { OPUS, ORB_IDS, ORBS } from './orbs';
+import { OPUS, ORB_IDS, ORBS, type OrbId } from './orbs';
+import { orbSprite } from './orbart';
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -543,6 +544,13 @@ export class PixelRenderer {
       return [a * S, b * S];
     };
     const col = (c: RGB, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
+    /** Zeichen einer Kugel mittig auf x,y in Grösse px; false, solange es noch lädt */
+    const sprite = (id: OrbId, px: number, x: number, y: number): boolean => {
+      const im = orbSprite(id, px);
+      if (!im) return false;
+      ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2));
+      return true;
+    };
     const lw = 2 * this.dpr;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -712,6 +720,7 @@ export class PixelRenderer {
       ctx.stroke();
       for (let k = 0; k < ORB_IDS.length; k++) {
         const [px, py] = sp(t * 0.8 + (k / ORB_IDS.length) * Math.PI * 2, R1);
+        if (sprite(ORB_IDS[k]!, 2.7 * K, px, py)) continue;
         ctx.fillStyle = col(ORBS[ORB_IDS[k]!].c, 0.95);
         ctx.beginPath();
         ctx.arc(px, py, 1.1 * K, 0, 7);
@@ -1067,10 +1076,12 @@ export class PixelRenderer {
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
-    // Silver: Zauberkugeln kreisen um den Mech, mit Glanzpunkt
-    for (const [ox, oy, oz, c] of g.orbPos()) {
+    // Silver: Zauberkugeln kreisen um den Mech, als Zeichen ihrer Kugel (Glanzkugel, solange das Bild lädt)
+    const orbs = g.orbPos();
+    for (const [ox, oy, oz, c, id] of orbs) {
       const [x, y] = PA(ox, oy, oz),
         r = 1.5 * K;
+      if (sprite(id, (orbs.length > 1 ? 3.3 : 4.3) * K, x, y)) continue;
       glow(c, 10);
       const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r);
       gr.addColorStop(0, '#ffffff');
@@ -1144,7 +1155,8 @@ export class PixelRenderer {
     // Silver: Markierung einer Kugel über dem Gegner, blinkt kurz vor dem Ablaufen
     for (const f of g.foes) {
       if (f.dead || !f.mark || !((f.markT ?? 0) > 0) || ((f.markT ?? 0) < 0.8 && Math.floor(g.time * 10) % 2)) continue;
-      const [x, y] = P(f.x, f.y, f.def.top + 5 + (f.def.float ?? 0));
+      const [x, y] = P(f.x, f.y, f.def.top + 7 + (f.def.float ?? 0));
+      if (sprite(f.mark, 3 * K, x, y)) continue;
       ctx.fillStyle = col(ORBS[f.mark].c, 0.95);
       ctx.strokeStyle = 'rgba(8,10,16,0.85)';
       ctx.lineWidth = lw * 0.5;
@@ -1246,8 +1258,8 @@ export class PixelRenderer {
           ca = Math.cos(a),
           sa = Math.sin(a);
         if (p.spell === 'ice') {
-          glow([150, 220, 255], 10);
-          ctx.fillStyle = 'rgba(190,235,255,0.92)';
+          glow(ORBS.ice.c, 10);
+          ctx.fillStyle = 'rgba(232,240,250,0.94)';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = lw * 0.5;
           ctx.beginPath();
@@ -1259,7 +1271,7 @@ export class PixelRenderer {
           ctx.fill();
           ctx.stroke();
           ctx.shadowBlur = 0;
-          ctx.fillStyle = 'rgba(150,220,255,0.5)';
+          ctx.fillStyle = col(ORBS.ice.c, 0.55);
           for (let n = 1; n <= 2; n++) ctx.fillRect(x - ca * r * (2 + n * 1.3) - lw * 0.4, y - sa * r * (2 + n * 1.3) - lw * 0.4, lw * 0.8, lw * 0.8);
         } else if (p.spell === 'earth') {
           const sp = g.time * 9 + p.x * 0.1;
@@ -1279,14 +1291,14 @@ export class PixelRenderer {
           ctx.fillStyle = 'rgba(230,190,130,0.7)';
           ctx.fillRect(x - r * 0.5, y - r * 0.6, r * 0.6, r * 0.35);
         } else if (p.spell === 'acid') {
-          glow([140, 255, 90], 10);
+          glow(ORBS.acid.c, 10);
           const w = 1 + 0.15 * Math.sin(g.time * 18 + p.x);
-          ctx.fillStyle = 'rgba(150,255,100,0.9)';
+          ctx.fillStyle = 'rgba(130,232,80,0.92)';
           ctx.beginPath();
           ctx.ellipse(x, y, r * 1.1 * w, (r * 1.1) / w, a, 0, 7);
           ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.fillStyle = 'rgba(110,220,70,0.75)';
+          ctx.fillStyle = col(ORBS.acid.c, 0.75);
           for (let n = 1; n <= 3; n++) {
             ctx.beginPath();
             ctx.arc(x - ca * r * (1 + n * 0.9), y - sa * r * (1 + n * 0.9) + n * lw * 0.5, r * (0.45 - n * 0.1), 0, 7);
@@ -1296,7 +1308,7 @@ export class PixelRenderer {
           ctx.fillRect(x - r * 0.4, y - r * 0.5, lw * 0.7, lw * 0.7);
         } else {
           // Feuer (auch die kleinen aus dem Zerplatzen)
-          glow([255, 120, 40], 14);
+          glow(ORBS.fire.c, 14);
           for (let n = 3; n >= 1; n--) {
             const d = r * (0.8 + n * 0.75) + Math.sin(g.time * 24 + n + p.x) * K * 0.3;
             ctx.fillStyle = `rgba(255,${150 - n * 30},40,${0.55 - n * 0.12})`;

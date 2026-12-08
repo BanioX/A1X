@@ -33,6 +33,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/rivals.ts` | Rivalen-Duelle: Angriffe je Waffe (`RIVAL_ATK`), Werte (`RIVAL`), Arsenal und Wahl des Rivalen |
 | `src/chips.ts` | Chips: Regeln für einen Lauf, Vorteil mit Haken, Preis in Bauplänen |
 | `src/orbs.ts` | Silver: 8 Zauberkugeln mit je 3 Wirkweisen und Stufen-Wendungen, Mana, Werte je Stufe (`SPELL`), Reaktionen (`REACTS`, `RV`), Opus mit Grossem Werk (`OPUS`), Fundreihenfolge |
+| `src/orbart.ts` | Zeichen der Zauberkugeln: eigene SVG-Zeichnungen je Kugel, CSS für `<i data-o>`, vorgerenderte Sprites fürs Spiel |
 | `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text) |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |

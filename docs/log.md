@@ -226,3 +226,11 @@ Wunsch vom Nutzer: „Bei den Zaubern kann man Level hin und her wechseln, wegen
 - Damit Stufe 1 nicht wie Stufe 3 wirkt: Selbst-Zauber merken sich ihre Stufe (`magic.lv`), Flächen (`zone.lv`), Markierungen (`foe.markL`) und Zeitschuld (`foe.debtK`) auch. Reaktionen wachsen mit den Stufen beider Treffer statt mit den gefundenen.
 - Im Opus wirkt immer die volle Stufe, Zaubern kostet dort nichts.
 
+## [2026-12-08] umsetzung | Silver: Farben und Zeichen der Kugeln
+
+Wunsch vom Nutzer, mit einem Farbblatt der acht Kugeln: „Farbe der Magiekugeln in Silver. Wäre cool, wenn du die Zeichen setzt.“
+
+- **Farben** nach dem Blatt: Feuer orange, Eis silberweiss (vorher hellblau), Heilung rot (vorher rosa), Blitz blau (vorher violett), Erde braun, Säure grün, Zeit kupfer (vorher gelb), Licht weiss. Partikel, Flächen, Reaktionen und Geschosse folgen der neuen Farbe.
+- **Zeichen** (`src/orbart.ts`): Flamme, Eiswürfel, Kreuz mit Funken, Blitz, Felsbrocken mit zwei Steinen, Säuretropfen mit Blasen, Sanduhr, Strahlenstern. Selbst gezeichnet als SVG mit dunklem Umriss. Die Bilder aus dem Blatt sind nicht übernommen: das Blatt zeigt neben den Mastern auch die Original-Sprites des Vorbilds, und fremde Assets sind tabu. Das Kreuz steht nie rot auf Weiss, damit es nicht wie das geschützte Rotkreuz-Zeichen aussieht.
+- **Wo:** Ringmenü, Ring- und Feuerknopf, Reaktionslisten, Silver-Karte im Hangar (CSS über `<i data-o>`), im Spiel als vorgerenderte Sprites: die kreisende Kugel um Silver, die Markierung über getroffenen Gegnern und die acht Punkte im Opus-Bodenkreis. Solange ein Bild noch lädt, zeichnet das Spiel die alte Glanzkugel.
+- **Korrektur aus v23:** Der Stufen-Knopf blieb sichtbar, auch wenn er versteckt sein sollte (bei anderen Mechs als leeres Kästchen), weil `display: grid` das `hidden` überstimmte. Jetzt in der Liste der versteckbaren Knöpfe; die Boost-Anzeige rückt unter den Stufen-Knopf, statt darunter zu liegen.

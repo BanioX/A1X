@@ -2797,16 +2797,16 @@ export class Game {
     return this.magic.haste > 0 ? SPELL.haste(this.bL('time')).cool : 1;
   }
   /** Kugeln, die um Silver kreisen: im Opus alle gefundenen, sonst die gewählte (für den Renderer) */
-  orbPos(): [number, number, number, RGB][] {
+  orbPos(): [number, number, number, RGB, OrbId][] {
     if (!this.silver() || this.phase !== 'play') return [];
     const h = this.hero,
       op = this.opus(),
       own = op ? ORB_IDS.filter((o) => orbLv(o) > 0) : this.spell ? [this.spell.o] : [];
-    const out: [number, number, number, RGB][] = [];
+    const out: [number, number, number, RGB, OrbId][] = [];
     for (let k = 0; k < own.length; k++) {
       const an = this.time * (own.length > 1 ? 4 : 2.5) + (k * Math.PI * 2) / own.length,
         R = own.length > 1 ? 18 : 11;
-      out.push([h.x + Math.cos(an) * R, h.y + Math.sin(an) * R * 0.8, this.hz + 14 + Math.sin(this.time * 5 + k) * 3, ORBS[own[k]!].c]);
+      out.push([h.x + Math.cos(an) * R, h.y + Math.sin(an) * R * 0.8, this.hz + 14 + Math.sin(this.time * 5 + k) * 3, ORBS[own[k]!].c, own[k]!]);
     }
     return out;
   }

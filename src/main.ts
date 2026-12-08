@@ -90,6 +90,7 @@ import { FEATS, GROUPS, featFor, type Feat, type FeatGroup } from './feats';
 import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
+import { orbCss, orbPreload } from './orbart';
 import { initPlatform } from './platform';
 import { RELIC_MAX, THEMES } from './themes';
 import { MODS, type ModId } from './mods';
@@ -217,6 +218,11 @@ const ring = $('ring'),
 let ringSel: OrbId = 'fire';
 const lastMode: Partial<Record<OrbId, CastMode>> = {};
 const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')}`;
+/** Kugel mit ihrem Zeichen (Bild kommt aus orbCss) */
+const orbI = (id: OrbId) => `<i class="orbi" data-o="${id}" style="${orbStyle(id)}"></i>`;
+// Zeichen der Kugeln als CSS, Sprites fürs Spiel vorladen
+document.head.insertAdjacentHTML('beforeend', `<style>${orbCss()}</style>`);
+orbPreload();
 const dots = (L: number, mx: number) => Array.from({ length: mx }, (_, i) => `<s class="${i < L ? 'on' : ''}"></s>`).join('');
 /** Stufe 2 und 3 einer Wirkweise: gewählte hell, gefundene aber abgewählte halb, kommende gedämpft */
 const lvList = (id: OrbId, m: CastMode, L: number, own: number): string => {
@@ -238,7 +244,7 @@ const reactLine = (id: OrbId): string => {
     const partner = r.a === id ? r.b : r.b === id || r.b === '*' ? r.a : null;
     if (!partner || partner === id) continue;
     const any = partner === '*';
-    items.push(`<span title="${t(r.info)}"><i class="orbi" style="--oc:${any ? '255,255,255' : ORBS[partner].c.join(',')}"></i>${any ? t('jede Kugel') : t(ORBS[partner].name)}: <b>${t(r.name)}</b></span>`);
+    items.push(`<span title="${t(r.info)}">${any ? '<i class="orbi" style="--oc:255,255,255"></i>' : orbI(partner)}${any ? t('jede Kugel') : t(ORBS[partner].name)}: <b>${t(r.name)}</b></span>`);
   }
   return `<div class="rreact"><small>${t('Reaktionen auf demselben Ziel')}</small>${items.join('')}</div>`;
 };
@@ -256,7 +262,7 @@ function drawRing(): void {
   const orbs = ORB_IDS.map((id, k) => {
     const L = orbLv(id),
       O = ORBS[id];
-    return `<button class="rorb ${L ? '' : 'off'} ${id === ringSel ? 'sel' : ''} ${cur?.o === id ? 'cur' : ''}" data-orb="${id}" style="--a:${-90 + k * 45}deg;${orbStyle(id)}"><i></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span></button>`;
+    return `<button class="rorb ${L ? '' : 'off'} ${id === ringSel ? 'sel' : ''} ${cur?.o === id ? 'cur' : ''}" data-orb="${id}" style="--a:${-90 + k * 45}deg;${orbStyle(id)}"><i data-o="${id}"></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span></button>`;
   }).join('');
   const ws = game.slots.map((w, i) => ({ w, i })).filter((x) => game.lv(x.w) > 0);
   const wpn = ws.map(({ w, i }, k) => `<button class="rwpn ${!cur && game.cur === i ? 'cur' : ''}" data-rw="${i}" style="--a:${-90 + (k * 360) / ws.length}deg" aria-label="${WEAPONS[w].name}">${icon(w)}</button>`).join('');
@@ -272,7 +278,7 @@ function drawRing(): void {
       : '';
   ringInfo.setAttribute('style', orbStyle(ringSel));
   ringInfo.innerHTML = own
-    ? `<h3><i class="orbi"></i>${t(O.name)} <small>${t('Stufe')} ${own} / ${O.max}</small></h3>${lvSel}
+    ? `<h3>${orbI(ringSel)}${t(O.name)} <small>${t('Stufe')} ${own} / ${O.max}</small></h3>${lvSel}
       <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`).join('')}</div>${reactLine(ringSel)}`
     : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
 }
@@ -411,6 +417,7 @@ function hud(): void {
   wbar.hidden = sv;
   bRing.hidden = !sv;
   if (!sv) bLv.hidden = true;
+  $('boosts').classList.toggle('lv', !bLv.hidden);
   $('manaWrap').hidden = !sv;
   if (sv) {
     // im Opus zeigt die Leiste das Werk statt Mana
@@ -428,6 +435,8 @@ function hud(): void {
       bRing.setAttribute('style', sp ? orbStyle(sp.o) : '');
       bRing.classList.toggle('wpn', !sp);
       $('ringOrb').innerHTML = sp ? '' : icon(id);
+      if (sp) $('ringOrb').dataset.o = sp.o;
+      else delete $('ringOrb').dataset.o;
       set('ringMode', sp ? `${t(MODE_NAME[sp.m])}${op ? '' : ` · ${orbCost(sp.o, sp.m, sL)}`}` : '');
       bLv.hidden = !sp || own < 2 || op;
       bLv.setAttribute('style', sp ? orbStyle(sp.o) : '');
@@ -435,7 +444,7 @@ function hud(): void {
     }
     if (game.ringOpen && game.phase !== 'play') ringShow(false);
   }
-  set('fireIc', sv && game.spell ? `<i class="orbi" style="${orbStyle(game.spell.o)}"></i>` : icon(id), 'html');
+  set('fireIc', sv && game.spell ? orbI(game.spell.o) : icon(id), 'html');
   for (let i = 0; i < 9; i++) {
     const w = game.slots[i]!,
       L = game.lv(w),
@@ -837,10 +846,10 @@ function mechTab(): string {
         <div class="olist">${ORB_IDS.map((o) => {
           const L = orbLv(o),
             O = ORBS[o];
-          return `<div class="orow ${L ? '' : 'off'}" style="${orbStyle(o)}"><i class="orbi"></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span><small>${L ? `${t(O.foe).split(':')[0]} · ${t(O.self).split(':')[0]} · ${t(O.area).split(':')[0]}` : t('nicht gefunden')}</small></div>`;
+          return `<div class="orow ${L ? '' : 'off'}" style="${orbStyle(o)}">${orbI(o)}<b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span><small>${L ? `${t(O.foe).split(':')[0]} · ${t(O.self).split(':')[0]} · ${t(O.area).split(':')[0]}` : t('nicht gefunden')}</small></div>`;
         }).join('')}</div>
         <p class="dim small">${t('Jede Stufe bringt eine neue Wendung. Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus:')}</p>
-        <div class="rlist">${REACTS.map((r) => `<span title="${t(r.info)}"><i class="orbi" style="${orbStyle(r.a)}"></i>${r.b === '*' ? '' : `<i class="orbi" style="${orbStyle(r.b)}"></i>`}<b>${t(r.name)}</b><small>${t(r.info)}</small></span>`).join('')}</div>
+        <div class="rlist">${REACTS.map((r) => `<span title="${t(r.info)}">${orbI(r.a)}${r.b === '*' ? '' : orbI(r.b)}<b>${t(r.name)}</b><small>${t(r.info)}</small></span>`).join('')}</div>
         <p class="dim small">${orbsAll() ? `<b>${t(OPUS.name)}</b>: ${t('Die Verwandlung lässt alle Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, schwache Gegner werden zu Silber und geben doppelte Credits.')}` : `<b>${t(OPUS.name)}</b>: ${t('kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts, und das Werk vollendet sich zum Grossen Werk.')}`}</p></div>`;
     }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>

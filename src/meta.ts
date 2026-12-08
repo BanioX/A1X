@@ -75,6 +75,8 @@ export interface Save {
   spRoom: number;
   /** höchster Wächter-Raum mit Skillpunkt */
   spWard: number;
+  /** schon gezeigte Erklärungen (einmal je Spielstand) */
+  tips: string[];
 }
 
 export const SAVE_V = 3;
@@ -120,6 +122,7 @@ function fresh(): Save {
     comp2: false,
     spRoom: -1,
     spWard: -1,
+    tips: [],
   };
 }
 
@@ -178,6 +181,7 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     comp: { ...o.comp },
     compSel: [o.compSel?.[0] ?? '', o.compSel?.[1] ?? ''],
     evos: [...(o.evos ?? [])],
+    tips: [...(o.tips ?? [])],
     v: SAVE_V,
   };
 }
@@ -264,6 +268,14 @@ export function bossSp(idx: number, warden = false): boolean {
   if (warden) save.spWard = idx;
   else save.spRoom = idx;
   save.spBonus += BOSS_SP;
+  store();
+  return true;
+}
+
+/** Erklärung nur beim ersten Mal: true, wenn sie jetzt gezeigt werden soll */
+export function tipOnce(id: string): boolean {
+  if (save.tips.includes(id)) return false;
+  save.tips.push(id);
   store();
   return true;
 }

@@ -4,7 +4,7 @@ import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
-import { addMxp, augOf, bossBeaten, bossSp, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, upl, wl, worldOpen } from './meta';
+import { addMxp, augOf, bossBeaten, bossSp, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -167,6 +167,8 @@ export interface Pickup {
   /** Waffenfund: welche Waffe, Sekunden bis man sie aufnehmen kann */
   w?: WeaponId;
   wait?: number;
+  /** abgelegte Waffe: erst aufnehmbar, wenn du einmal weg warst */
+  away?: boolean;
 }
 /** Eisendorn, steigt auf und sinkt wieder */
 export interface Spike {
@@ -1714,6 +1716,15 @@ export class Game {
     const w = pool[Math.floor(Math.random() * pool.length)];
     if (!w) return;
     this.pickups.push({ kind: 'gun', x, y, t: GUN.life, w, wait: 0.6, vx: rnd(-25, 25), vy: rnd(10, 30) });
+    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberlaufen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
+  }
+  /** Was ein Waffenfund bringt, für die Schrift unter dem Namen */
+  gunTag(w: WeaponId): string {
+    const i = this.slotFor(w);
+    if (i < 0) return '';
+    const old = this.slots[i]!;
+    if (old === w || isEvo(old)) return '+1 Stern';
+    return !wl(w) && !this.loan.has(w) ? 'leihen, nur dieser Lauf' : `statt ${WEAPONS[old].name}`;
   }
   /** Waffenfund aufnehmen: gleiche Waffe = +1 Stern, sonst tauschen; die alte bleibt liegen */
   private takeGun(p: Pickup): void {
@@ -1738,7 +1749,7 @@ export class Game {
     // die alte Waffe bleibt liegen, wenn sie benutzbar war
     if (this.lv(old) > 0) {
       const a = Math.random() * Math.PI * 2;
-      this.pickups.push({ kind: 'gun', x: h.x, y: h.y, t: GUN.life, w: old, wait: GUN.wait, vx: Math.cos(a) * 60, vy: Math.sin(a) * 45 });
+      this.pickups.push({ kind: 'gun', x: h.x, y: h.y, t: GUN.life, w: old, wait: GUN.wait, away: true, vx: Math.cos(a) * 60, vy: Math.sin(a) * 45 });
     }
     if (this.cur === i || this.lv(this.weapon()) < 1) this.cur = i;
     this.combo = this.fireSlots();
@@ -5391,11 +5402,27 @@ export class Game {
       this.updateTele(dt);
       // Beute: rollt aus, Wertsachen kommen per Magnet
       const mag = this.magnet();
-      this.pickups = this.pickups.filter((p) => {
+      // was beim Aufnehmen neu dazukommt (abgelegte Waffe), hängt hinten an der alten Liste und bleibt erhalten
+      const pk = this.pickups,
+        pn = pk.length;
+      this.pickups = pk.filter((p) => {
         p.t -= dt;
         if (p.vx || p.vy) {
+          const ox = p.x,
+            oy = p.y;
           p.x += (p.vx ?? 0) * dt;
           p.y += (p.vy ?? 0) * dt;
+          // nicht in Mauern, Abgründe oder auf unerreichbare Kanten rollen
+          const T = this.terr;
+          if (T) {
+            const a = T.cell(ox, oy),
+              b = T.cell(p.x, p.y);
+            if (b !== a && (T.isWall(b) || T.isPit(b) || !T.pass(a, b))) {
+              p.x = ox;
+              p.y = oy;
+              p.vx = p.vy = 0;
+            }
+          }
           const k = Math.exp(-6 * dt);
           p.vx = (p.vx ?? 0) * k;
           p.vy = (p.vy ?? 0) * k;
@@ -5405,11 +5432,13 @@ export class Game {
         const val = VALUABLE.includes(p.kind);
         // abgelegte Waffe: erst nach kurzer Zeit wieder aufnehmbar, und erst wenn du einmal weg warst
         if (p.wait !== undefined) {
-          if (p.wait > 0 || d < 12) {
+          if (p.wait > 0) {
             p.wait = Math.max(0, p.wait - dt);
-            if (d < 12) p.wait = Math.max(p.wait, 0.05);
+            if (d < 12 && p.away) p.wait = Math.max(p.wait, 0.05);
             return p.t > 0;
           }
+          // Sperre vorbei und du stehst nicht mehr drauf: ab jetzt normal aufnehmbar
+          delete p.wait;
         }
         if (val && (p.vac || d < mag)) {
           p.s = (p.s ?? 40) + 520 * dt;
@@ -5423,6 +5452,7 @@ export class Game {
         }
         return p.t > 0;
       });
+      if (pk.length > pn) this.pickups.push(...pk.slice(pn));
       // gesammelte Credits als eine Zahl zeigen
       if (this.crAcc > 0) {
         this.crAccT -= dt;

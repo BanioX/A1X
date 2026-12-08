@@ -135,6 +135,26 @@
       <div id="dbg" hidden></div>
       <pre id="err" hidden></pre>
     </div>
+    <!-- Studio-Zeichen beim Start: liegt über dem Spiel, solange es lädt, antippen überspringt -->
+    <div id="splash" aria-label="ONESTRAND STUDIO">
+      <img src="./onestrand.svg" alt="" width="200" height="132" />
+      <p><b>ONESTRAND</b><i>|</i><em>STUDIO</em></p>
+    </div>
+    <script>
+      (function () {
+        var s = document.getElementById('splash');
+        function off() {
+          if (!s || s.classList.contains('out')) return;
+          s.classList.add('out');
+          setTimeout(function () {
+            s.remove();
+          }, 450);
+        }
+        s.addEventListener('pointerdown', off);
+        addEventListener('keydown', off, { once: true });
+        setTimeout(off, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 2600);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

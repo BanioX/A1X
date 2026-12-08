@@ -829,10 +829,19 @@ export class PixelRenderer {
         ctx.textAlign = 'center';
         ctx.lineWidth = 3 * this.dpr;
         ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        const name = WEAPONS[p.w].name;
-        ctx.strokeText(name, x, y - 5 * K);
+        const name = WEAPONS[p.w].name,
+          tag = g.gunTag(p.w),
+          ny = y - 5 * K - (tag ? 9 * this.dpr : 0);
+        ctx.strokeText(name, x, ny);
         ctx.fillStyle = hex;
-        ctx.fillText(name, x, y - 5 * K);
+        ctx.fillText(name, x, ny);
+        // was der Fund bringt: Stern, Leihgabe oder Tausch
+        if (tag) {
+          ctx.font = `600 ${Math.round(7 * this.dpr)}px "JetBrains Mono", monospace`;
+          ctx.strokeText(tag, x, y - 5 * K);
+          ctx.fillStyle = 'rgba(235,242,250,0.9)';
+          ctx.fillText(tag, x, y - 5 * K);
+        }
         continue;
       }
       glow(c, 12);

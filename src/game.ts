@@ -1,6 +1,6 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
+import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
@@ -339,6 +339,8 @@ export interface InputState {
 type FoeState = 'idle' | 'lurk' | 'approach' | 'windup' | 'recover' | 'stagger' | 'charge';
 export interface Foe {
   id: number;
+  /** Nummer des Ausweichschritts, der ihn zuletzt gestossen hat */
+  shoved?: number;
   kind: FoeKind;
   def: FoeDef;
   x: number;
@@ -629,6 +631,8 @@ export class Game {
   private podCD = 0;
   /** Ausweichen lief im letzten Bild (Weber-Sprung, Brecher-Stampfer) */
   private wasDash = false;
+  /** zählt Ausweichschritte, damit ein Rammstoss je Schritt nur einmal wirkt */
+  private dashN = 0;
   /** Welt des letzten normalen Raums: deren Relikt fällt beim Boss */
   private world = 'fabrik';
   /** eigene Geschosse in der Luft (Obergrenze für flüssige Bilder) */
@@ -3988,7 +3992,11 @@ export class Game {
     }
     if (!f.def.float) {
       if (this.collide(f, f.def.r - 2, false, f.st === 'stagger' || f.stun > 0)) {
-        this.texts.push({ x: f.x, y: f.y, z: 10, s: 'ABSTURZ', t: 1, c: [200, 200, 230] });
+        this.texts.push({ x: f.x, y: f.y, z: 14, s: 'ABSTURZ', t: 1.2, c: [255, 220, 120], big: true });
+        // Bonus beim Helden abwerfen, damit er nicht im Schacht landet
+        const h = this.hero;
+        if (f.def.cr) this.dropCr(Math.round(f.def.cr * crMul(this.roomIndex) * this.crK() * SHOVE.fallCr), h.x, h.y);
+        save.stats.falls++;
         f.hp = 0;
         this.kill(f);
       }
@@ -5938,6 +5946,7 @@ export class Game {
         sfx.thump();
       }
       h.dash = M.dash;
+      this.dashN++;
       h.inv = Math.max(h.inv, M.dash + 0.08);
       this.dashCD = M.dashCD * (1 - 0.03 * relicLvl('eis')) * (1 - 0.15 * this.mk('dash')) * (1 - CV.hook.dash(this.compLv('hook')));
       if (this.mk('reflex')) h.reflex = 1.5;
@@ -5983,6 +5992,22 @@ export class Game {
       tvx = Math.cos(h.da) * ds;
       tvy = Math.sin(h.da) * ds;
       if (Math.random() < 0.7) this.parts.push({ x: h.x, y: h.y, z: this.hz + 2 + Math.random() * 10, vx: 0, vy: 0, vz: 0, t: 0.25, ch: ':', c: this.mechId === 'liquid' ? (Math.random() < 0.5 ? SILVER : CHROME) : [120, 200, 255], fl: true });
+      // Rammstoss: wer im Weg steht, wird weggestossen und taumelt; am Schacht fällt er hinein
+      for (const f of this.foes) {
+        if (f.dead || f.def.loot || f.def.ai === 'boss' || f.shoved === this.dashN) continue;
+        if (Math.hypot(f.x - h.x, f.y - h.y) > SHOVE.r + f.def.r) continue;
+        f.shoved = this.dashN;
+        const k = (f.kind === 'heavy' ? SHOVE.heavy : 1) * (this.has(f, 'armored') ? 0.7 : 1);
+        f.vx += Math.cos(h.da) * SHOVE.v * k;
+        f.vy += Math.sin(h.da) * SHOVE.v * k;
+        if (f.st !== 'charge') {
+          f.st = 'stagger';
+          f.t = SHOVE.t;
+        }
+        this.rings.push({ x: f.x, y: f.y, r: f.def.r + 4, t: 0.25, life: 0.25, c: [255, 220, 120] });
+        this.texts.push({ x: f.x, y: f.y, z: f.def.top + 4, s: 'STOSS', t: 0.6, c: [255, 220, 120] });
+        this.shake = Math.max(this.shake, 0.06);
+      }
       // Radpanzer rammt
       if (this.mechId === 'rover')
         for (const f of this.nearFoes(h.x, h.y, 16))

@@ -113,7 +113,7 @@ function fresh(): Save {
     up: {},
     oc: 0,
     ocMax: 0,
-    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0 },
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0, falls: 0, parries: 0, horde: 0, villains: 0, jackpots: 0 },
     quests: [],
     mbest: {},
     title: '',
@@ -697,6 +697,34 @@ export function adminFill(): void {
     save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
     if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
   }
+  store();
+}
+
+/** Admin-Werkzeuge zum Testen: Stufen und Währungen direkt geben */
+export type AdminGive = 'pilot' | 'pilot10' | 'sp' | 'bp' | 'skills' | 'mlvl' | 'mast' | 'wpn' | 'boss';
+export function adminGive(k: AdminGive): void {
+  if (!save.admin) return;
+  const m = save.mech;
+  if (k === 'pilot' || k === 'pilot10')
+    for (let i = 0; i < (k === 'pilot' ? 1 : 10); i++) {
+      const p = pilot();
+      save.exp += p.need - p.cur;
+    }
+  else if (k === 'sp') save.spBonus += 10;
+  else if (k === 'bp') save.bp += 5;
+  else if (k === 'skills') {
+    for (const id of Object.keys(SKILLS) as SkillId[]) {
+      const add = SKILLS[id].max - save.skills[id];
+      save.skills[id] = SKILLS[id].max;
+      save.spBonus += Math.max(0, add);
+    }
+  } else if (k === 'mlvl') save.mlvl[m] = MECH_LVL.max;
+  else if (k === 'mast') {
+    const L = Math.min(MASTERY.max, mastLv(m) + 5);
+    save.mxp[m] = Math.max(save.mxp[m] ?? 0, MASTERY.need(L));
+  } else if (k === 'wpn') {
+    for (const w of [...BASE_IDS, ...MECHS[m].uniq]) save.wlvl[w] = MAX_LVL;
+  } else if (k === 'boss') save.bossBest += 5;
   store();
 }
 

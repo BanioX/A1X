@@ -278,6 +278,8 @@ export const ULT = { rate: 2, dmg: 1.5, taken: 0.6, speed: 1.2 };
 export const OVER = { t: 6, dmg: 2, rate: 1.4 };
 /** Schild: Abklingzeit nach dem Schild (Sekunden), je Skillpunkt kürzer, nie unter min */
 export const SHIELD = { cd: 12, skill: 0.6, min: 4 };
+/** Rammstoss: Ausweichen in einen Gegner (kein Boss) stösst ihn weg und lässt ihn taumeln. Fällt er in einen Schacht, gibt es Bonus-Credits (Anteil seiner Credits). */
+export const SHOVE = { r: 12, v: 340, t: 0.6, heavy: 0.55, fallCr: 0.6 };
 /** Grund-Feuertempo aller Waffen */
 export const FIRE_PACE = 0.88;
 

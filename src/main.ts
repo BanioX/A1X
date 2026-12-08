@@ -8,7 +8,9 @@ import { MiniMap } from './minimap';
 import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
+  adminGive,
   adminUnlock,
+  type AdminGive,
   augOf,
   bossesBeaten,
   buyAmmo,
@@ -552,6 +554,26 @@ function setTab(): string {
     `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : isDuel(i) ? ' · Duell' : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
   );
+  if (save.admin)
+    h += card(
+      `${icon('lock')} ${t('Admin-Werkzeuge')}`,
+      `<p class="dim">${t('Nur zum Testen. Gilt für den gewählten Mech, wo es um einen Mech geht.')}</p>
+      <div class="chips">${(
+        [
+          ['pilot', 'Pilot +1'],
+          ['pilot10', 'Pilot +10'],
+          ['sp', '+10 Skillpunkte'],
+          ['skills', 'Pilot-Skills voll'],
+          ['bp', '+5 Baupläne'],
+          ['mlvl', 'Mech-Stufe max'],
+          ['mast', 'Meisterschaft +5'],
+          ['wpn', 'Waffen Stufe 10'],
+          ['boss', 'Boss-Fortschritt +5 Räume'],
+        ] as const
+      )
+        .map(([k, l]) => `<button data-give="${k}">${t(l)}</button>`)
+        .join('')}</div>`,
+    );
   h += card(
     'Steuerung',
     `<p>Handy: Joystick unten links = fahren (in den Einstellungen unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
@@ -929,6 +951,10 @@ hBody.addEventListener('click', (e) => {
     if (v.trim()) void tryAdmin(v);
     return;
   } else if (d.admin === 'fill') adminFill();
+  else if (d.give) {
+    adminGive(d.give as AdminGive);
+    game.preview();
+  }
   else if (d.save === 'export') {
     const code = exportSave();
     void navigator.clipboard?.writeText(code).catch(() => prompt('Code kopieren:', code));

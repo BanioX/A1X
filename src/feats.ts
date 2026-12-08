@@ -40,7 +40,13 @@ export type StatId =
   | 'augs'
   | 'mlvl'
   | 'worlds'
-  | 'collect';
+  | 'collect'
+  /** Gegner in Schächte gestossen, Paraden, beste Horden-Punkte, besiegte Superschurken, Jackpots (5 Belohnungen) */
+  | 'falls'
+  | 'parries'
+  | 'horde'
+  | 'villains'
+  | 'jackpots';
 
 export type FeatGroup = 'kampf' | 'tiefe' | 'bosse' | 'mechs' | 'sammeln';
 export const GROUPS: Record<FeatGroup, string> = { kampf: 'Kampf', tiefe: 'Tiefe und Können', bosse: 'Bosse', mechs: 'Mechs', sammeln: 'Sammeln' };

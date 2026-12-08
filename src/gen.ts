@@ -280,7 +280,7 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
       : guards.some((g) => g.kind === 'sniper')
         ? 'Scharfschütze: die rote Linie zeigt, wohin er zielt.'
         : nPit && R() < 0.5
-          ? 'Gegner, die taumeln, kannst du in den Schacht stossen.'
+          ? 'Ausweichen in einen Gegner stösst ihn weg. Am Schacht fällt er hinein: weg und Bonus-Credits.'
           : pick(['Zerstöre alle Einheiten. Dann öffnet sich die Schleuse.', 'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.']),
     theme: TH.id,
     ...(mini ? { mini } : {}),

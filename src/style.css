@@ -180,13 +180,83 @@ button {
     opacity: 0.3;
   }
 }
+#hud .right {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-right: 26px;
+}
 .cash {
   display: grid;
   justify-items: end;
   gap: 1px;
   font: 800 14px 'JetBrains Mono', monospace;
-  margin-right: 30px;
   text-shadow: 0 0 4px #000;
+}
+#bMenu {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line2);
+  background: rgba(9, 12, 18, 0.86);
+  color: var(--steel);
+  font-size: 18px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+#bMenu span {
+  display: grid;
+  pointer-events: none;
+}
+/* Pause: weiter oder Runde beenden */
+#menu {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 6, 10, 0.78);
+  touch-action: manipulation;
+}
+#menu[hidden] {
+  display: none;
+}
+#menu .mwrap {
+  display: grid;
+  gap: 10px;
+  width: min(84vw, 320px);
+  text-align: center;
+}
+#menu b {
+  font: 900 24px Orbitron, sans-serif;
+  letter-spacing: 0.2em;
+  color: var(--hi);
+}
+#menu small {
+  font: 700 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+#menu button {
+  min-height: 48px;
+  font: 800 14px Orbitron, sans-serif;
+  letter-spacing: 0.14em;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--steel);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+#mGo {
+  border-color: var(--cyan) !important;
+  color: #fff !important;
+  background: rgba(20, 70, 96, 0.9) !important;
+}
+#mEnd {
+  border-color: rgba(255, 58, 48, 0.6) !important;
+  color: #ffd0c8 !important;
 }
 #cr {
   color: var(--gold);

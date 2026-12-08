@@ -14,11 +14,11 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Mechs mit 9 Slots, Preise, Skills, Pfütze (`POOL`) |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Mechs mit 9 Slots und Verwandlung, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (Kombinator, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Aufträge, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
-| `src/mods.ts` | Lauf-Module (1 aus 3 nach jedem Raum) |
+| `src/mods.ts` | Lauf-Module (nach jedem Raum sofort eins, ohne Wahl) |
 | `src/workshop.ts` | Werkstatt, Übertaktung |
 | `src/quests.ts`, `src/paints.ts` | Aufträge, Lackierungen |
 | `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
@@ -27,7 +27,9 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
 | `src/minimap.ts` | Minimap mit Kisten, Gegnern, Pfad zum Ausgang |
-| `src/models.ts` | Voxel-Modelle |
+| `src/models.ts` | Voxel-Modelle (Gegner, Kisten, Deko), Modell-Cache |
+| `src/heroes.ts` | Voxel-Modelle der Mechs, normal und verwandelt |
+| `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |

@@ -37,9 +37,9 @@ export type WeaponId =
   | 'anchor'
   | 'meteor'
   // Flüssigmetall
-  | 'lblade'
-  | 'spears'
-  | 'flood';
+  | 'staff'
+  | 'sbolt'
+  | 'chain';
 
 export interface WeaponDef {
   id: WeaponId;
@@ -93,9 +93,9 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   orbital: W('orbital', 'Orbitalschlag', 'Laser aus dem All, durch Wände', '2 Einschläge', ['Lanze', 'Strahl folgt dem Ziel 2 s'], ['Bombardement', '6 kleine Einschläge'], 150, 2.5, 50, 12, 1500),
   mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Gegner an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird geworfen und haftet am Gegner'], 60, 0.9, 32, 30, 400),
   emp: W('emp', 'EMP-Puls', 'lähmt alle nah, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 12, 800),
-  lblade: W('lblade', 'Klingenarm', 'Stoss nach vorn, schneidet alles auf dem Weg', 'längerer Stoss, Schnitte bluten', ['Sichelsturm', '3 Stösse hintereinander'], ['Spiegelklinge', 'ein Abbild schneidet 0,4 s später noch einmal'], 46, 0.9, 30, 40, 400),
-  spears: W('spears', 'Quecksilberspeere', '5 Speere im Fächer, durchschlagen 1 Gegner', '7 Speere, Treffer nageln fest', ['Splitterregen', '11 Speere'], ['Rückruf', 'Speere kehren zurück und treffen erneut'], 130, 0.75, 14, 30, 800),
-  flood: W('flood', 'Metallflut', 'Dornenreihe bricht vom Mech bis zum Ziel aus', 'breiter, hebt Gegner aus (1 s gelähmt)', ['Dornenfeld', 'Dornen bleiben 3 s stehen'], ['Eiserne Jungfrau', 'Dornenkäfig um das Ziel, grosser Schaden'], 120, 2.4, 34, 12, 1500),
+  staff: W('staff', 'Silberstab', 'weiter Hieb im Halbkreis, stösst Gegner zurück', 'grösserer Bogen, jeder dritte Hieb wirbelt rundum', ['Wirbelstab', '3 Wirbel rundum hintereinander'], ['Doppelstab', 'nach dem Hieb ein Stoss nach vorn, durchschlägt alles'], 36, 0.55, 24, 40, 400),
+  sbolt: W('sbolt', 'Silberbolzen', '3 Chrombolzen, durchschlagen 2 Gegner', 'durchschlagen 4, Treffer nageln kurz fest', ['Bolzensturm', '6 Bolzen im Fächer'], ['Splitterbolzen', 'Bolzen zerspringen beim Treffer in 3 Splitter'], 140, 0.4, 11, 30, 800),
+  chain: W('chain', 'Zugkette', 'Kette hakt das Ziel ein und reisst es heran', 'hakt bis zu 3 Ziele ein', ['Kettensturm', '6 Ketten rundum'], ['Kettenschlag', 'Herangerissene schlagen mit einer Druckwelle auf'], 120, 1.6, 26, 16, 1500),
   swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen, durch Wände', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 1500),
   // Falke: Luft, Tempo, Bomben von oben
   needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 400),
@@ -154,51 +154,55 @@ export interface UltDef {
   /** Sekunden zwischen den Schlägen der Dauerattacke */
   tick: number;
 }
-/** Feuertempo, Schaden, erlittener Schaden und Tempo während der Verwandlung */
-export const ULT = { rate: 1.7, dmg: 1.25, taken: 0.6, speed: 1.2 };
+/** Verwandlung ist eine kurze Überladung: Feuertempo, Schaden, erlittener Schaden, Tempo */
+export const ULT = { rate: 2, dmg: 1.5, taken: 0.6, speed: 1.2 };
+/** Overdrive-Pickup: kurz und heftig. Dauer, Schaden, Feuertempo */
+export const OVER = { t: 6, dmg: 2, rate: 1.4 };
+/** Grund-Feuertempo aller Waffen */
+export const FIRE_PACE = 0.88;
 
 const shared = (s5: WeaponId, s7: WeaponId, s9: WeaponId): WeaponId[] => ['saw', 'shotgun', 'plasma', 'gatling', s5, 'rocket', s7, 'rail', s9];
 
 export const MECHS: Record<MechId, MechDef> = {
   android: {
     id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 2000, slots: shared('tesla', 'blades', 'orbital'),
-    ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 8, cd: 26, tick: 0.45 },
+    ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 5, cd: 34, tick: 0.45 },
   },
   rover: {
     id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 2000, slots: shared('grenade', 'shock', 'acid'),
-    ult: { name: 'Belagerung', info: 'fährt Werfer aus, Granaten hageln auf alles in Reichweite', dur: 8, cd: 28, tick: 0.5 },
+    ult: { name: 'Belagerung', info: 'fährt Werfer aus, Granaten hageln auf alles in Reichweite', dur: 5, cd: 36, tick: 0.5 },
   },
   hover: {
     id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 2000, slots: shared('mines', 'emp', 'swarm'),
-    ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 8, cd: 27, tick: 0.55 },
+    ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 5, cd: 35, tick: 0.55 },
   },
   falcon: {
     id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, price: 2500, slots: shared('needle', 'gust', 'carpet'),
-    ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 7.5, cd: 26, tick: 0.4 },
+    ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 5, cd: 34, tick: 0.4 },
   },
   weaver: {
     id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 2500, slots: shared('net', 'brood', 'venom'), acidProof: true,
-    ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Spinnlinge', dur: 8, cd: 28, tick: 0.5 },
+    ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Spinnlinge', dur: 5, cd: 36, tick: 0.5 },
   },
   breaker: {
     id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 3000, slots: shared('hammer', 'anchor', 'meteor'), armor: 0.85,
-    ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 8.5, cd: 29, tick: 0.7 },
+    ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 5.5, cd: 37, tick: 0.7 },
   },
   liquid: {
-    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, slots: shared('lblade', 'spears', 'flood'), special: 'pool', admin: true,
-    ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 8, cd: 26, tick: 0.5 },
+    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, slots: shared('staff', 'sbolt', 'chain'), special: 'pool', admin: true,
+    ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
   },
 };
 
 /** Kombinator: so viele Waffen feuern zugleich (Werkstatt +1 je Stufe) */
 export const COMBO_BASE = 2;
 export const COMBO_MAX = 6;
-/** Schaden je zusätzlich gekoppelter Waffe */
-export const COMBO_DMG = 0.04;
+/** Jede gekoppelte Waffe feuert langsamer: Abklingzeit +25 % je weitere Waffe. Feuerkraft gesamt: 2 Waffen 1,6-fach, 6 Waffen 2,7-fach einer einzelnen. */
+export const COMBO_SLOW = 0.25;
 /** Kill-Kombo: Zeitfenster zwischen zwei Abschüssen, Bonus je 10er-Stufe */
 export const KILL_WINDOW = 2.5;
 export const KILL_STEP = 10;
-export const KILL_DMG = 0.05;
+export const KILL_DMG = 0.03;
 export const KILL_MAX = 5;
 
 export const MAX_LVL = 10;

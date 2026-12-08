@@ -32,3 +32,21 @@ Eine Akzentfarbe (Cyan), feste Datenfarben (Credits gelb, Fragmente violett, Gef
 ## [2026-12-07] recherche | XBlaster als grösstes Vorbild
 
 XBlaster (Bigpoint, 2006 bis 2014): 3 Mech-Klassen mit Spezial- und Konterwaffe, Kisten in der Arena, Hangar mit Waffen und Aufrüstung, PvP in Echtzeit. A1X hat die Hangar- und Kisten-Schleife schon. Es fehlen Konter-System, Beutewaffen, Raum-Aufträge und später die Arena. Details in `VORBILD-XBLASTER.md`, Entscheidungen in `OFFENE-FRAGEN.md` F12 bis F15.
+
+## [2026-12-08] balance | Ruhigeres Grundtempo, kurze starke Überladungen
+
+Rückmeldung: zu schnell, Gegner zu leicht, in jedem Lauf übermächtig, aber kurze Überladungen sind das Beste. Entschieden (Variante „Deutlich“):
+- Kombinator: statt Schadensbonus jetzt Abklingzeit +25 % je weitere Waffe. Feuerkraft zusammen: 2 Waffen 1,6-fach, 6 Waffen 2,7-fach einer einzelnen.
+- Grundtempo aller Waffen −12 % (`FIRE_PACE` 0,88).
+- Kill-Kombo höchstens +15 % (3 % je 10 Abschüsse).
+- Gegner +30 % Leben, +20 % Schaden (`FOE_HP`, `FOE_DMG`).
+- Verwandlung 5 s mit doppeltem Feuertempo und +50 % Schaden, Abklingzeit 34 bis 37 s.
+- Overdrive 6 s mit +100 % Schaden und +40 % Feuertempo.
+
+## [2026-12-08] entscheidung | Quecksilber wird Nahkampf-Monster in Silber
+
+Klingenarm, Quecksilberspeere und Metallflut werden zu Silberstab, Silberbolzen und Zugkette. Alle eigenen Schüsse silbern, Chrom-Funken beim Laufen und bei Treffern. Pfütze und Eisendornen bleiben. Alte Spielstände werden umgeschrieben.
+
+## [2026-12-08] entscheidung | Pause und Runde beenden, keine Modul-Wahl
+
+Pause-Knopf oben rechts (dazu Escape, P und automatisch im Hintergrund). „Runde beenden“ führt in den Hangar, Beute bleibt. Module kommen sofort ohne Wahl.

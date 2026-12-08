@@ -25,7 +25,7 @@ Diese Dateien als Startpunkt kopieren und anpassen:
 
 Regeln:
 - Vor jedem Commit `npx tsc --noEmit && npm run build` ausführen; nur committen, wenn beides fehlerfrei durchläuft.
-- Keine fremden Assets, Namen oder Figuren aus Spielen oder Filmen. Der Stil darf an Terminator erinnern, kopiert wird nichts.
+- Keine fremden Assets, Namen oder Figuren aus Spielen oder Filmen. Der Stil darf an Mecha- und Cyborg-Filme erinnern, kopiert wird nichts.
 - Datengetrieben: Waffen, Gegner, Mechs und Räume stehen als Daten in eigenen Dateien.
 - Mobil 60 FPS.
 
@@ -39,17 +39,20 @@ Regeln:
 
 **Startpunkt (Vorschlag):** Raum 1 oder der Anfang jedes Abschnitts, dessen Boss schon besiegt ist (Raum 6, 11, 16 …). So kann man dort farmen, wo es sich lohnt.
 
-## 3. Die 3 Mechs
+## 3. Die Mechs
 
-Am Anfang wählt man einen Mech. Die beiden anderen schaltet man mit Credits frei.
+Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die Voxel-Modelle (normal und verwandelt) stehen in `src/heroes.ts`.
 
-| Mech | Fortbewegung | Stärken | Schwächen |
-|---|---|---|---|
-| **Radpanzer** | rollt auf Rädern, Schwung, driftet | schnell geradeaus, viel Panzerung | träge Kurven |
-| **Android** | läuft wie ein Mensch | wendig, schnelle Ausweichschritte | wenig Panzerung |
-| **Schwebe-Mech** | gleitet wie auf einer Magnetbahn | schwebt über kleine Abgründe, präzise | schwächerer Schild |
+| Mech | Fortbewegung | Stärken | Schwächen | Verwandlung |
+|---|---|---|---|---|
+| **Android** | läuft wie ein Mensch | wendig, schnelle Ausweichschritte | wenig Panzerung | Klingenform: Lichtklingen am Rücken, Blitze springen auf Gegner |
+| **Radpanzer** | rollt auf Rädern, Schwung, driftet | schnell geradeaus, viel Panzerung, rammt | träge Kurven | Belagerung: Werfer fahren aus, Granatenhagel |
+| **Schwebe-Mech** | gleitet wie auf einer Magnetbahn | schwebt über kleine Abgründe, präzise | schwächerer Schild | Schwarmträger: Ring aus Drohnenbuchten |
+| **Falke** | fliegt mit Trägheit | sehr schnell, Düsenstoss als Ausweichen | wenig Panzerung | Überschall: Schwingen klappen aus, Nadelsalven |
+| **Weber** | krabbelt auf 6 Beinen | säurefest, springt beim Ausweichen über Abgründe | mittleres Tempo | Brutmutter: Brutsack, laufend Spinnlinge |
+| **Brecher** | stampft, mit Lenkung | 210 Leben, 15 % weniger Schaden, Ausweichen ist ein Stampfer | langsam | Bollwerk: Panzerplatten, Glutofen, jeder Schritt bebt |
 
-Dazu kommt ein vierter Mech nur für den Admin, siehe Abschnitt 12. Weitere Mechs stehen in `docs/ROADMAP.md`.
+Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen in `docs/ROADMAP.md`.
 
 ## 4. Waffen: 9 Slots, Reichweite von kurz bis weit
 
@@ -81,8 +84,24 @@ Dazu kommt ein vierter Mech nur für den Admin, siehe Abschnitt 12. Weitere Mech
 | Android | Tesla-Bogen (Blitz springt) | Klingensturm (Klingen kreisen) | Orbitalschlag (Laser aus dem All) |
 | Radpanzer | Granatwerfer | Schockwelle | Säure-Plasmabombe (durch Wände) |
 | Schwebe-Mech | Magnetminen | EMP-Puls | Drohnenschwarm |
+| Falke | Nadelwerfer (Nadeln zünden nach 0,8 s) | Windhose (saugt an) | Bombenteppich (Linie bis zum Ziel) |
+| Weber | Fangnetz (fesselt) | Brutkapseln (Spinnlinge platzen) | Giftstachel (durchschlägt, vergiftet) |
+| Brecher | Rammhammer (wirft zurück) | Kettenanker (reisst heran) | Glutkugel (rollt durch alles) |
+| Quecksilber | Silberstab (Hieb im Halbkreis) | Silberbolzen (Chrombolzen durchschlagen) | Zugkette (hakt ein, reisst heran) |
 
 Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
+
+## 4b. Kampf-Systeme
+
+Alle Werte stehen als Konstanten in `src/arsenal.ts` (`COMBO_SLOW`, `FIRE_PACE`, `KILL_*`, `OVER`, `ULT`) und `src/foes.ts` (`FOE_HP`, `FOE_DMG`).
+
+- **Kombinator:** Antippen koppelt eine Waffe an oder ab, alle gekoppelten feuern zugleich. Start 2, über die Werkstatt bis 6. Jede weitere Waffe macht alle langsamer: Abklingzeit +25 % je weitere Waffe. Die Feuerkraft zusammen ist bei 2 Waffen 1,6-fach, bei 6 Waffen 2,7-fach einer einzelnen. So bleibt der volle Kombinator stark, aber nicht übermächtig.
+- **Grundtempo:** alle Waffen feuern mit 88 % des Datenblatt-Tempos (`FIRE_PACE`).
+- **Kill-Kombo:** Abschüsse innerhalb von 2,5 s zählen weiter. Je 10 Abschüsse +3 % Schaden, höchstens +15 %.
+- **Verwandlung** (Slot 10, Taste R oder eigener Knopf): 5 s doppeltes Feuertempo, +50 % Schaden, 40 % weniger erlittener Schaden, +20 % Tempo und ein eigenes Modell. Abklingzeit 34 bis 37 s je Mech.
+- **Overdrive** (Boost aus der Beute): 6 s +100 % Schaden und +40 % Feuertempo.
+- **Gegner** haben 30 % mehr Leben und machen 20 % mehr Schaden als vor dem Kombinator.
+- **Pause:** Knopf oben rechts, Escape oder P. Das Spiel hält auch an, wenn die App in den Hintergrund geht. „Runde beenden“ führt zurück in den Hangar, die Beute bleibt.
 
 ## 5. Schild
 
@@ -134,7 +153,7 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 | Elite | dreifache Credits, 35 % Fragment (Raum-Lage Elite-Trupp 50 %). Spätestens nach 5 Elite-Kills ohne Fragment kommt eins. |
 | **Kiste** | 15–40 Credits, 1 Wurf auf die Beutetabelle |
 | **Verstärkte Kiste** (blau) | 45–95 Credits, 2 Würfe |
-| **Tresor** (gold, selten) | 140–260 Credits, 3 Würfe, immer 2 Fragmente und ein Kern (sofortige Modul-Wahl) |
+| **Tresor** (gold, selten) | 140–260 Credits, 3 Würfe, immer 2 Fragmente und ein Kern (sofort ein Modul) |
 | Boss | viel Credits und EXP, mehrere Fragmente, Kern, Reparatur und Munition |
 
 - Die Kistenstufe hängt von Raumtiefe, Glück (Werkstatt) und Raum-Lage ab. Alle Tabellen stehen in `src/loot.ts`.
@@ -152,7 +171,7 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 ## 9. Bedienung
 
 - **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf. Leiste oben: Waffe 1–9. Minimap antippen = gross.
-- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen.
+- **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffen koppeln, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, Escape oder P Pause.
 - **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B/X Schild, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
 
 ## 10. Räume und Wegfindung
@@ -165,8 +184,9 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
 | System | Datei | Kurz |
 |---|---|---|
-| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum 1 aus 3, nur für diesen Lauf. 16 Module in 3 Seltenheiten, nach Bossen seltenere. Neuwurf über die Werkstatt. |
-| **Werkstatt** | `src/workshop.ts` | 8 dauerhafte Verbesserungen für Credits: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Neuwahl, Startpaket, Reserve-Kern |
+| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 16 Module in 3 Seltenheiten, nach Bossen seltenere. |
+| **Werkstatt** | `src/workshop.ts` | Dauerhafte Verbesserungen für Credits. Kampf-Systeme: Kombinator, Wandlungskern, Dynamo, Zwillingskammer, Schulterwerfer, Zielprozessor, Nanoreparatur, Schildnova. Beute und Lauf: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Startmodul, Reserve-Kern. |
+| **Themenwelten und Relikte** | `src/themes.ts` | 9 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
 | **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
 | **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
 | **Aufträge** | `src/quests.ts` | 14 Langzeit-Ziele mit Credits, Fragmenten oder Lackierungen. Später Steam-Achievements. |
@@ -177,7 +197,12 @@ Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 - Ein Unikat, nicht kaufbar. Freischalten: 7-mal auf das Logo tippen und den Code eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`).
 - **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.
 - Pfütze aufrüsten im Hangar unter „Mechs“: Dauer, Radius, Dornen.
-- **Waffen** (Slot 5, 7, 9): Klingenarm (Ausfall nach vorn), Quecksilberspeere (Fächer), Metallflut (Dornenlinie). Je 2 Augmente.
+- **Nahkampf-Monster in Silber und Chrom.** Alle eigenen Schüsse ziehen ins Silber, beim Laufen tropft Chrom, Treffer sprühen Silberfunken.
+- **Waffen** (Slot 5, 7, 9):
+  - Silberstab: weiter Hieb im Halbkreis, stösst zurück. Erweitert: grösserer Bogen, jeder dritte Hieb rundum. Augmente: Wirbelstab (3 Wirbel rundum), Doppelstab (Stoss nach vorn, durchschlägt alles).
+  - Silberbolzen: 3 Chrombolzen, durchschlagen 2 Gegner. Erweitert: durchschlagen 4, nageln kurz fest. Augmente: Bolzensturm (6 im Fächer), Splitterbolzen (3 Splitter beim Treffer).
+  - Zugkette: hakt das Ziel ein und reisst es heran. Erweitert: bis zu 3 Ziele. Augmente: Kettensturm (6 Ketten rundum), Kettenschlag (Herangerissene schlagen mit einer Druckwelle auf).
+- Alte Spielstände: Klingenarm, Quecksilberspeere und Metallflut werden beim Laden zu Silberstab, Silberbolzen und Zugkette (Stufen, Munition und Augmente bleiben).
 - Schwäche: Ohne Konten kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Für den Release: siehe `docs/OFFENE-FRAGEN.md` F7.
 
 ## 13. Bezahlen (vorbereitet, nicht aktiv)

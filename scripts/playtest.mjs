@@ -48,7 +48,7 @@ await p.evaluate((m) => {
   const a = window.a1x;
   if (m === 'liquid' && !a.save.mechs.includes('liquid')) return;
   a.save.mech = m;
-  for (const w of ['lblade', 'spears', 'flood', 'grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
+  for (const w of ['staff', 'sbolt', 'chain', 'grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
     a.save.wlvl[w] = 5;
     a.save.ammo[w] = 99;
   }

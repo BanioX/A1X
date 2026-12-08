@@ -73,9 +73,12 @@
             <div class="bar heat" id="heatWrap" aria-label="Hitze"><i id="heat"></i></div>
           </div>
         </div>
-        <div class="cash">
-          <span id="cr"></span>
-          <span id="fr"></span>
+        <div class="right">
+          <div class="cash">
+            <span id="cr"></span>
+            <span id="fr"></span>
+          </div>
+          <button id="bMenu" aria-label="Pause"><span data-ic="pause"></span></button>
         </div>
       </div>
       <div id="wbar"></div>
@@ -85,6 +88,15 @@
       <div id="kc"></div>
       <div id="msg"></div>
       <div id="dead"><b>MECH ZERSTÖRT</b><small>Beute gesichert</small></div>
+      <div id="menu" hidden>
+        <div class="mwrap">
+          <b>PAUSE</b>
+          <small id="menuInfo"></small>
+          <button id="mGo">WEITER</button>
+          <button id="mEnd">RUNDE BEENDEN</button>
+          <small>Zurück zum Hangar. Gesammelte Beute bleibt gesichert.</small>
+        </div>
+      </div>
 
       <div id="joyzone"></div>
       <div id="joy"><div id="knob"></div></div>

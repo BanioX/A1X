@@ -89,8 +89,21 @@ function fresh(): Save {
 }
 
 /** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
+/** Umbenannte Waffen: Stufen, Munition und Augmente wandern mit */
+const RENAMED: [string, WeaponId][] = [
+  ['lblade', 'staff'],
+  ['spears', 'sbolt'],
+  ['flood', 'chain'],
+];
 function migrate(o: Partial<Save>): Save {
   const f = fresh();
+  for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[])
+    if (m)
+      for (const [a, b] of RENAMED)
+        if (a in m) {
+          m[b] ??= m[a]!;
+          delete m[a];
+        }
   return {
     ...f,
     ...o,

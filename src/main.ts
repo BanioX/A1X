@@ -4,7 +4,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, EXT_LVL, FORMS, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, formOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, formOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminUnlock,
@@ -108,6 +108,29 @@ input.setFixed(joyFixed);
 const mini = new MiniMap($<HTMLCanvasElement>('mm'));
 
 document.querySelectorAll<HTMLElement>('[data-ic]').forEach((el) => (el.innerHTML = icon(el.dataset.ic as IconId)));
+
+// Pause: hält das Spiel an; von dort weiter oder Runde beenden
+let paused = false;
+const menu = $('menu');
+function pause(on: boolean): void {
+  if (on && (game.phase !== 'play' || !hangar.hidden)) return;
+  paused = on;
+  menu.hidden = !on;
+  if (on) menu.querySelector<HTMLElement>('#menuInfo')!.textContent = `Raum ${game.roomIndex + 1} · ${game.room?.name ?? ''}`;
+}
+$('bMenu').addEventListener('click', () => pause(true));
+$('mGo').addEventListener('click', () => pause(false));
+$('mEnd').addEventListener('click', () => {
+  pause(false);
+  game.endRun();
+});
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' || e.code === 'KeyP') pause(!paused);
+});
+// App im Hintergrund: automatisch anhalten
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause(true);
+});
 $('dashIc').innerHTML = icon('dash');
 
 // ---------- Handy: langes Drücken, Doppeltipp und Zwei-Finger-Zoom sperren ----------
@@ -207,7 +230,7 @@ function hud(): void {
   set('boosts', st.join('  ·  '));
   // Kill-Kombo: Zähler und ablaufende Zeit
   const kl = game.kcLvl();
-  set('kc', h.kc >= 3 ? `<b>${h.kc}</b> KOMBO${kl ? ` <em>+${kl * 5} %</em>` : ''}` : '', 'html');
+  set('kc', h.kc >= 3 ? `<b>${h.kc}</b> KOMBO${kl ? ` <em>+${Math.round(kl * KILL_DMG * 100)} %</em>` : ''}` : '', 'html');
   $('kc').style.setProperty('--t', String(Math.max(0, h.kcT / 2.5)));
   // Verwandlung: Ladering, bereit, aktiv
   const uq = h.ult > 0 ? h.ult / h.ultMax : h.ultCD > 0 ? 1 - h.ultCD / h.ultCDMax : 1;
@@ -432,7 +455,7 @@ function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
   let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>
-  <p class="dim pad">Kombinator: Im Einsatz koppelst du mit Antippen bis zu <b>${comboMax()}</b> Waffen, sie feuern alle zugleich. Mehr in der Werkstatt.</p>
+  <p class="dim pad">Kombinator: Im Einsatz koppelst du mit Antippen bis zu <b>${comboMax()}</b> Waffen, sie feuern alle zugleich, jede etwas langsamer. Mehr in der Werkstatt.</p>
   <p class="dim pad">Jede Waffe braucht ihren Vorgänger auf einer bestimmten Stufe und eine Pilotstufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
   m.slots.forEach((id: WeaponId, i: number) => {
     const w = WEAPONS[id],
@@ -634,7 +657,7 @@ function loop(now: number): void {
   const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
-  game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, slot: -1, cycle: 0, mx: 0, my: 0 });
+  if (!paused) game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, slot: -1, cycle: 0, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
     if (hangar.hidden) mini.draw(game);
@@ -693,4 +716,4 @@ document.addEventListener('visibilitychange', () => void checkUpdate());
 setInterval(() => void checkUpdate(), 120000);
 
 // Testen im Browser: window.a1x
-(window as unknown as { a1x: unknown }).a1x = { game, save };
+(window as unknown as { a1x: unknown }).a1x = { game, save, renderer };

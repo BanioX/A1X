@@ -49,7 +49,7 @@ export const THEMES: Theme[] = [
   {
     id: 'reaktor',
     world: 'Reaktor',
-    relic: { name: 'Brennstab', info: 'Verwandlung +0,4 s je Stufe' },
+    relic: { name: 'Brennstab', info: 'Verwandlung +0,25 s je Stufe' },
     cols: ['#4a5a52', '#2e3a34', '#24302a', '#62766a'],
     amb: [0.16, 0.28, 0.2],
     light: [0.5, 1.2, 0.5],

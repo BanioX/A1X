@@ -18,17 +18,25 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **EXP, Skillpunkte** | Pilot-Stufe und Punkte für Pilot-Skills | `save.exp` |
 | **Elite** | Gegner mit Eigenschaft (Gepanzert, Getarnt …), mehr Beute | `ELITES` |
 | **Kiste, Verstärkte Kiste, Tresor** | Drei Kistenstufen mit steigender Beute. Der Tresor gibt immer Fragmente und einen Kern. | `CrateKind`, `CRATE_LOOT` |
-| **Kern** | Beute aus Tresoren und Bossen. Öffnet sofort eine Modul-Wahl. | `PickKind 'core'` |
+| **Kern** | Beute aus Tresoren und Bossen. Gibt sofort ein Modul. | `PickKind 'core'` |
 | **Pity** | Zähler, der nach erfolglosen Elite-Kills ein Fragment erzwingt | `save.pity` |
-| **Modul** | Verbesserung nur für diesen Lauf. Nach jedem gesäuberten Raum 1 aus 3. | `mods.ts` |
-| **Neuwurf** | Neue Auswahl bei der Modul-Wahl | `rerolls` |
+| **Modul** | Verbesserung nur für diesen Lauf. Kommt nach jedem gesäuberten Raum sofort, ohne Wahl. | `mods.ts`, `grantMod` |
 | **Werkstatt** | Dauerhafte Verbesserungen für Credits | `workshop.ts` |
 | **Übertaktung** | Freiwillige Schwierigkeit 0 bis 10: Gegner härter, mehr Beute | `save.oc` |
 | **Tageslauf** | Einsatz mit dem Startwert des Tages, für alle gleich | `dailySeed()` |
 | **Auftrag** | Langzeit-Ziel mit Belohnung, später ein Achievement | `quests.ts` |
 | **Lackierung** | Farbschema für alle Mechs, reine Optik | `paints.ts` |
+| **Kombinator** | Mehrere Waffen feuern zugleich (Start 2, bis 6). Jede weitere macht alle etwas langsamer. | `combo`, `COMBO_SLOW` |
+| **Koppeln** | Eine Waffe in der Leiste an- oder abschalten | `select`, `toggleCombo` |
+| **Kill-Kombo** | Abschüsse kurz hintereinander, je 10 +3 % Schaden, höchstens +15 % | `hero.kc`, `KILL_*` |
+| **Verwandlung** | Slot 10: kurze Überladung mit eigenem Modell, eigener Name je Mech (Klingenform, Belagerung …) | `ult`, `ULT` |
+| **Overdrive** | Boost aus der Beute: 6 s doppelter Schaden, schnelleres Feuer | `hero.over`, `OVER` |
+| **Themenwelt** | Aussehen und Licht eines Abschnitts, z. B. Reaktor oder Brutnest | `themes.ts` |
+| **Relikt** | Dauerhafte Stufe aus einer Themenwelt, fällt vom Boss | `relicLvl` |
+| **Pause**, **Runde beenden** | Spiel anhalten; zurück in den Hangar, Beute bleibt | `pause`, `endRun` |
 | **Pfütze** | Spezial des Flüssigmetall-Mechs: unverwundbar, Schaden im Radius, heilt | `melt`, `updatePool` |
 | **Eisendornen** | Ende der Pfütze: Dornen schiessen hoch, betäuben und treffen hart | `ironSpikes` |
+| **Silberstab**, **Silberbolzen**, **Zugkette** | Eigene Waffen des Quecksilber-Mechs | `staff`, `sbolt`, `chain` |
 | **Unikat** | Mech, den es nur einmal gibt (Admin) | `admin: true` |
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |

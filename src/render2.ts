@@ -22,6 +22,15 @@ export class PixelRenderer {
   private soft = !matchMedia('(pointer: coarse)').matches;
   /** Fertig gestapelte Modelle je Auflösung: ein drawImage statt eines je Schicht */
   private stacks = new WeakMap<Model, { k: number; cv: HTMLCanvasElement; top: number }>();
+  /** Zeichen-Bündel je Farbe, jedes Bild wiederverwendet */
+  private lineB = new Map<number, number[]>();
+  private dotB = new Map<number, number[]>();
+  private rectB = new Map<number, number[]>();
+  private partB = new Map<number, number[]>();
+  private tipB: number[] = [];
+  /** Rauch und Feuer in Puffer-Auflösung */
+  private fxc = document.createElement('canvas');
+  private fx = this.fxc.getContext('2d')!;
   cols = 1;
   rows = 1;
   ms = [0, 0, 0, 0];
@@ -125,6 +134,44 @@ export class PixelRenderer {
     return { k, cv, top };
   }
 
+  /** Brandflecken einmal in die gebackenen Bodenreihen stempeln: nur die Helligkeit (G) sinkt, unregelmässiger Rand */
+  private scorch(g: Game, rows: { cv: HTMLCanvasElement; y0: number }[]): void {
+    const k = this.k,
+      kq = k * Q,
+      kz = k * Z;
+    for (const s of g.scorchQ) {
+      const gz = g.gz(s.x, s.y);
+      for (let r = Math.max(0, Math.floor((s.y - s.r) / C)); r <= Math.floor((s.y + s.r) / C); r++) {
+        const R = rows[r];
+        if (!R) continue;
+        const cx = k * s.x,
+          cy = kq * s.y - gz * kz - R.y0,
+          rx = s.r * k,
+          ry = s.r * kq;
+        const x0 = Math.max(0, Math.floor(cx - rx)),
+          x1 = Math.min(R.cv.width, Math.ceil(cx + rx)),
+          y0 = Math.max(0, Math.floor(cy - ry)),
+          y1 = Math.min(R.cv.height, Math.ceil(cy + ry));
+        if (x1 <= x0 || y1 <= y0) continue;
+        const c2 = R.cv.getContext('2d', { willReadFrequently: true })!,
+          im = c2.getImageData(x0, y0, x1 - x0, y1 - y0),
+          d = im.data;
+        for (let yy = y0; yy < y1; yy++)
+          for (let xx = x0; xx < x1; xx++) {
+            const u = (xx + 0.5 - cx) / rx,
+              v = (yy + 0.5 - cy) / ry,
+              e = u * u + v * v + (hsh(xx >> 1, yy >> 1, 11) - 0.5) * 0.5;
+            if (e >= 1) continue;
+            const q = ((yy - y0) * (x1 - x0) + xx - x0) * 4;
+            if (d[q + 3] === 0 || d[q + 2] !== 200) continue;
+            d[q + 1] = d[q + 1]! * (0.45 + 0.5 * Math.max(0, e));
+          }
+        c2.putImageData(im, x0, y0);
+      }
+    }
+    g.scorchQ.length = 0;
+  }
+
   draw(g: Game): void {
     const t0 = performance.now();
     const { cols, rows, k, bx } = this,
@@ -142,6 +189,7 @@ export class PixelRenderer {
     if (T) {
       if (!this.baked || this.baked.t !== T || this.baked.k !== k || this.baked.m !== g.th.mats[0]) this.baked = { t: T, k, m: g.th.mats[0], rows: T.bake(k, g.th.mats) };
       const rows = this.baked.rows;
+      if (g.scorchQ.length) this.scorch(g, rows);
       spr.sort((p, q) => p.y - q.y);
       let si = 0;
       const ex = Math.round(e),
@@ -247,6 +295,10 @@ export class PixelRenderer {
     const RIM = MATS[M.P3]!.c,
       fo = g.th.fog,
       gl = g.th.glow;
+    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende
+    const hs = g.hero.shield,
+      coat = hs > 0 && g.phase === 'play' && !(hs < 0.6 && Math.floor(g.time * 16) % 2),
+      cw = 0.85 + 0.15 * Math.sin(g.time * 9);
     for (let j = 0; j < rows; j++) {
       const wy = (j + 0.5 - f) / d,
         lrow = (j >> 1) * LW;
@@ -284,6 +336,18 @@ export class PixelRenderer {
                 r += RIM[0] * 0.6;
                 gg += RIM[1] * 0.6;
                 b += RIM[2] * 0.6;
+              }
+            }
+            if (coat && bt === HERO_TAG) {
+              if (edge) {
+                r = 150 * cw;
+                gg = 232 * cw;
+                b = 255;
+              } else {
+                const L = (r * 0.3 + gg * 0.5 + b * 0.2) * cw;
+                r = r * 0.3 + L * 0.2 + 25;
+                gg = gg * 0.3 + L * 0.55 + 70;
+                b = b * 0.3 + L * 0.85 + 125;
               }
             }
             for (let di = 0; di < nd; di++) {
@@ -597,6 +661,7 @@ export class PixelRenderer {
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
+
     // Minen
     for (const m of g.mines) {
       const [x, y] = m.stick ? P(m.x, m.y, m.stick.def.ht) : P(m.x, m.y, 1);
@@ -745,8 +810,8 @@ export class PixelRenderer {
     if (h.shield > 0 && g.phase === 'play') {
       const [x, y] = PA(h.x, h.y, g.hz + 9);
       const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
-      ctx.strokeStyle = `rgba(120,220,255,${0.8 * fl})`;
-      ctx.fillStyle = `rgba(70,170,255,${0.14 * fl})`;
+      ctx.strokeStyle = `rgba(120,220,255,${0.45 * fl})`;
+      ctx.fillStyle = `rgba(70,170,255,${0.07 * fl})`;
       ctx.lineWidth = lw;
       glow([90, 200, 255], 14);
       ctx.beginPath();
@@ -778,119 +843,207 @@ export class PixelRenderer {
       ctx.ellipse(x, y, (f.def.r + 4) * K, (f.def.r + 4) * K * 0.9, 0, 0, 7);
       ctx.stroke();
     }
-    // Geschosse
+    // Pixel-Ebene in Puffer-Auflösung: Rauch, Feuer, Geschosse und Partikel. Zehnmal weniger Pixel als der
+    // Bildschirm, am Ende ein scharfes Hochskalieren. Darum bleiben auch über tausend Schüsse flüssig.
+    const fc = this.fxc,
+      fx = this.fx,
+      iS = 1 / S;
+    if (fc.width !== this.cols || fc.height !== this.rows) {
+      fc.width = this.cols;
+      fc.height = this.rows;
+    }
+    fx.setTransform(1, 0, 0, 1, 0, 0);
+    fx.clearRect(0, 0, fc.width, fc.height);
+    fx.lineCap = 'round';
+    if (g.puffs.length) {
+      fx.setTransform(1, 0, 0, 1, 0, 0);
+      // Rauch: dunkler Kern, hellere Kappe oben links, wächst und verblasst
+      for (const tone of [0, 1] as const) {
+        for (const s of g.puffs) {
+          if (s.k !== tone) continue;
+          const q = s.t / s.life,
+            [x, y] = PA(s.x, s.y, s.z),
+            r = (s.r * K) * iS;
+          fx.globalAlpha = (1 - q) * 0.55 * Math.min(1, s.t * 10);
+          fx.fillStyle = tone ? '#4c4c54' : '#24242a';
+          fx.beginPath();
+          fx.arc(x * iS, y * iS, r, 0, 7);
+          fx.fill();
+          fx.fillStyle = tone ? '#77777f' : '#3c3c44';
+          fx.beginPath();
+          fx.arc(x * iS - r * 0.25, y * iS - r * 0.3, r * 0.6, 0, 7);
+          fx.fill();
+        }
+      }
+      // Feuerball: additiv, von Weissgelb über Orange zu Dunkelrot
+      fx.globalCompositeOperation = 'lighter';
+      for (const s of g.puffs) {
+        if (s.k !== 2) continue;
+        const q = s.t / s.life,
+          [x, y] = PA(s.x, s.y, s.z);
+        fx.globalAlpha = (1 - q) * 0.9;
+        fx.fillStyle = q < 0.3 ? '#ffe7a0' : q < 0.6 ? '#ff9636' : '#b03c18';
+        fx.beginPath();
+        fx.arc(x * iS, y * iS, s.r * K * iS, 0, 7);
+        fx.fill();
+      }
+      fx.globalCompositeOperation = 'source-over';
+      fx.globalAlpha = 1;
+    }
+    // Geschosse: gleiche Farbe und Stärke in einem Pfad; Leuchten als breite, schwache Linie darunter.
+    // So bleiben auch Hunderte Schüsse billig.
+    const LB = this.lineB,
+      DB = this.dotB,
+      RB = this.rectB;
+    for (const a of LB.values()) a.length = 0;
+    for (const a of DB.values()) a.length = 0;
+    for (const a of RB.values()) a.length = 0;
+    const tips = this.tipB;
+    tips.length = 0;
+    const add = (m: Map<number, number[]>, key: number): number[] => {
+      let a = m.get(key);
+      if (!a) m.set(key, (a = []));
+      return a;
+    };
     for (const p of g.projs) {
       const [x, y] = PA(p.x, p.y, p.z);
-      const sz = (p.sz ?? 1) * K;
-      if (p.kind === 'bolt' || p.kind === 'gat' || p.kind === 'pellet' || p.kind === 'e' || p.kind === 'blade') {
-        const tl = p.kind === 'gat' ? 0.05 : p.kind === 'pellet' ? 0.025 : 0.035;
+      const sz = (p.sz ?? 1) * K,
+        ck = (p.c[0] << 16) | (p.c[1] << 8) | p.c[2];
+      const kd = p.kind;
+      if (kd === 'bolt' || kd === 'gat' || kd === 'pellet' || kd === 'e' || kd === 'blade' || kd === 'needle') {
+        const tl = kd === 'gat' ? 0.05 : kd === 'pellet' ? 0.025 : kd === 'needle' ? 0.02 : 0.035;
         const [x1, y1] = PA(p.x - p.vx * tl, p.y - p.vy * tl, p.z);
-        glow(p.c, p.kind === 'pellet' ? 4 : 10);
-        ctx.strokeStyle = col(p.c);
-        ctx.lineWidth = p.kind === 'pellet' ? lw * 0.8 : p.kind === 'e' ? lw * 1.6 : lw * 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        if (p.kind === 'e') {
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(x - lw * 0.4, y - lw * 0.4, lw * 0.8, lw * 0.8);
-        }
-      } else if (p.kind === 'rocket' || p.kind === 'erocket') {
-        glow([255, 150, 60], 12);
-        ctx.fillStyle = p.kind === 'erocket' ? '#ff7a50' : '#ffd27a';
-        ctx.fillRect(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
-      } else if (p.kind === 'needle') {
-        const [x1, y1] = PA(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.z);
-        glow(p.c, 6);
-        ctx.strokeStyle = col(p.c);
-        ctx.lineWidth = lw * 0.7;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(x - lw * 0.35, y - lw * 0.35, lw * 0.7, lw * 0.7);
-      } else if (p.kind === 'crawl') {
-        // Spinnling: dunkler Körper, sechs zappelnde Beine, Auge in Waffenfarbe
-        const a = Math.atan2(p.vy, p.vx),
-          wig = Math.sin(g.time * 30 + p.x) * 0.4,
-          s2 = p.sz ?? 1;
-        ctx.strokeStyle = '#1c1f28';
-        ctx.lineWidth = lw * 0.6;
-        ctx.beginPath();
-        for (const sd of [-1, 1])
-          for (const o of [-0.6, 0, 0.6]) {
-            const la = a + sd * (Math.PI / 2 + o + wig * sd);
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + Math.cos(la) * 1.7 * K * s2, y + Math.sin(la) * 1.7 * K * s2 * Q);
+        add(LB, ck * 4 + (kd === 'pellet' || kd === 'needle' ? 0 : kd === 'e' ? 2 : 1)).push(x1, y1, x, y);
+        if (kd === 'e' || kd === 'needle') tips.push(x, y);
+      } else if (kd === 'rocket' || kd === 'erocket') add(RB, kd === 'erocket' ? 0xff7a50 : 0xffd27a).push(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
+      else if (kd === 'drone') add(RB, ck).push(x - sz, y - sz * 0.5, sz * 2, sz);
+      else if (kd === 'crawl' || kd === 'anchor' || kd === 'meteor') {
+        if (p.kind === 'crawl') {
+          // Spinnling: dunkler Körper, sechs zappelnde Beine, Auge in Waffenfarbe
+          const a = Math.atan2(p.vy, p.vx),
+            wig = Math.sin(g.time * 30 + p.x) * 0.4,
+            s2 = p.sz ?? 1;
+          ctx.strokeStyle = '#1c1f28';
+          ctx.lineWidth = lw * 0.6;
+          ctx.beginPath();
+          for (const sd of [-1, 1])
+            for (const o of [-0.6, 0, 0.6]) {
+              const la = a + sd * (Math.PI / 2 + o + wig * sd);
+              ctx.moveTo(x, y);
+              ctx.lineTo(x + Math.cos(la) * 1.7 * K * s2, y + Math.sin(la) * 1.7 * K * s2 * Q);
+            }
+          ctx.stroke();
+          ctx.fillStyle = '#2a2e3a';
+          ctx.beginPath();
+          ctx.ellipse(x, y, K * s2, 0.8 * K * s2, 0, 0, 7);
+          ctx.fill();
+          ctx.fillStyle = col(p.c);
+          ctx.fillRect(x + Math.cos(a) * 0.6 * K * s2 - lw * 0.4, y + Math.sin(a) * 0.5 * K * s2 - lw * 0.4, lw * 0.8, lw * 0.8);
+        } else if (p.kind === 'anchor') {
+          // Kettenanker: Kette zum Mech, Kopf mit zwei Flunken
+          const [hx, hy] = PA(h.x, h.y, g.hz + 11);
+          ctx.strokeStyle = 'rgba(200,210,225,0.85)';
+          ctx.lineWidth = lw * 0.7;
+          ctx.setLineDash([lw * 1.2, lw * 0.8]);
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const a = Math.atan2(y - hy, x - hx);
+          ctx.fillStyle = '#cfd6e2';
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * 2 * K, y + Math.sin(a) * 2 * K);
+          ctx.lineTo(x + Math.cos(a + 2.4) * 1.7 * K, y + Math.sin(a + 2.4) * 1.7 * K);
+          ctx.lineTo(x - Math.cos(a) * 0.5 * K, y - Math.sin(a) * 0.5 * K);
+          ctx.lineTo(x + Math.cos(a - 2.4) * 1.7 * K, y + Math.sin(a - 2.4) * 1.7 * K);
+          ctx.closePath();
+          ctx.fill();
+        } else if (p.kind === 'meteor') {
+          // Glutkugel: heller Kern, glühender Rand, Funken dahinter
+          const r = (p.sz ?? 2) * 1.3 * K;
+          glow([255, 120, 40], 16);
+          const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
+          gr.addColorStop(0, '#fff2c0');
+          gr.addColorStop(0.45, '#ffa040');
+          gr.addColorStop(1, 'rgba(190,40,10,0.85)');
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, 7);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255,170,70,0.8)';
+          const L = Math.hypot(p.vx, p.vy) || 1;
+          for (let n = 1; n <= 3; n++) {
+            const d = r * (0.9 + n * 0.7) + Math.sin(g.time * 20 + n) * K * 0.4;
+            ctx.fillRect(x - (p.vx / L) * d - lw * 0.5, y - (p.vy / L) * d * Q - lw * 0.5, lw, lw);
           }
-        ctx.stroke();
-        ctx.fillStyle = '#2a2e3a';
-        ctx.beginPath();
-        ctx.ellipse(x, y, K * s2, 0.8 * K * s2, 0, 0, 7);
-        ctx.fill();
-        ctx.fillStyle = col(p.c);
-        ctx.fillRect(x + Math.cos(a) * 0.6 * K * s2 - lw * 0.4, y + Math.sin(a) * 0.5 * K * s2 - lw * 0.4, lw * 0.8, lw * 0.8);
-      } else if (p.kind === 'anchor') {
-        // Kettenanker: Kette zum Mech, Kopf mit zwei Flunken
-        const [hx, hy] = PA(h.x, h.y, g.hz + 11);
-        ctx.strokeStyle = 'rgba(200,210,225,0.85)';
-        ctx.lineWidth = lw * 0.7;
-        ctx.setLineDash([lw * 1.2, lw * 0.8]);
-        ctx.beginPath();
-        ctx.moveTo(hx, hy);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        const a = Math.atan2(y - hy, x - hx);
-        ctx.fillStyle = '#cfd6e2';
-        ctx.beginPath();
-        ctx.moveTo(x + Math.cos(a) * 2 * K, y + Math.sin(a) * 2 * K);
-        ctx.lineTo(x + Math.cos(a + 2.4) * 1.7 * K, y + Math.sin(a + 2.4) * 1.7 * K);
-        ctx.lineTo(x - Math.cos(a) * 0.5 * K, y - Math.sin(a) * 0.5 * K);
-        ctx.lineTo(x + Math.cos(a - 2.4) * 1.7 * K, y + Math.sin(a - 2.4) * 1.7 * K);
-        ctx.closePath();
-        ctx.fill();
-      } else if (p.kind === 'meteor') {
-        // Glutkugel: heller Kern, glühender Rand, Funken dahinter
-        const r = (p.sz ?? 2) * 1.3 * K;
-        glow([255, 120, 40], 16);
-        const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
-        gr.addColorStop(0, '#fff2c0');
-        gr.addColorStop(0.45, '#ffa040');
-        gr.addColorStop(1, 'rgba(190,40,10,0.85)');
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, 7);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = 'rgba(255,170,70,0.8)';
-        const L = Math.hypot(p.vx, p.vy) || 1;
-        for (let n = 1; n <= 3; n++) {
-          const d = r * (0.9 + n * 0.7) + Math.sin(g.time * 20 + n) * K * 0.4;
-          ctx.fillRect(x - (p.vx / L) * d - lw * 0.5, y - (p.vy / L) * d * Q - lw * 0.5, lw, lw);
         }
-      } else if (p.kind === 'drone') {
-        glow(p.c, 8);
-        ctx.fillStyle = col(p.c);
-        ctx.fillRect(x - sz, y - sz * 0.5, sz * 2, sz);
-      } else {
-        glow(p.c, 14);
-        ctx.fillStyle = col(p.c);
-        ctx.beginPath();
-        ctx.arc(x, y, (p.kind === 'orb' ? 1.4 : 1.2) * sz, 0, 7);
-        ctx.fill();
+      } else add(DB, ck).push(x, y, (kd === 'orb' ? 1.4 : 1.2) * sz);
+    }
+    const rgb = (ck: number): RGB => [(ck >> 16) & 255, (ck >> 8) & 255, ck & 255];
+    fx.setTransform(iS, 0, 0, iS, 0, 0);
+    const LW = [Math.max(S, lw * 0.75), Math.max(S, lw * 1.2), Math.max(S, lw * 1.6)];
+    // Detailstufe: bei sehr vielen Schüssen ohne Schimmer, im Getümmel fällt er nicht auf
+    const shine = g.projs.length < 350;
+    for (const [key, a] of LB) {
+      if (!a.length) continue;
+      const c = rgb(Math.floor(key / 4)),
+        w = LW[key % 4]!;
+      fx.beginPath();
+      for (let n = 0; n < a.length; n += 4) {
+        fx.moveTo(a[n]!, a[n + 1]!);
+        fx.lineTo(a[n + 2]!, a[n + 3]!);
+      }
+      if (shine) {
+        fx.strokeStyle = col(c, 0.25);
+        fx.lineWidth = w * 3;
+        fx.stroke();
+      }
+      fx.strokeStyle = col(c);
+      fx.lineWidth = w;
+      fx.stroke();
+    }
+    for (const [ck, a] of DB) {
+      if (!a.length) continue;
+      const c = rgb(ck);
+      for (const [f, al] of [
+        [2, 0.22],
+        [1, 1],
+      ] as const) {
+        if (f === 2 && !shine) continue;
+        fx.beginPath();
+        for (let n = 0; n < a.length; n += 3) {
+          fx.moveTo(a[n]! + a[n + 2]! * f, a[n + 1]!);
+          fx.arc(a[n]!, a[n + 1]!, a[n + 2]! * f, 0, 7);
+        }
+        fx.fillStyle = col(c, al);
+        fx.fill();
       }
     }
-    ctx.shadowBlur = 0;
-    // Partikel
+    for (const [ck, a] of RB) {
+      if (!a.length) continue;
+      fx.fillStyle = col(rgb(ck));
+      for (let n = 0; n < a.length; n += 4) fx.fillRect(a[n]!, a[n + 1]!, a[n + 2]!, a[n + 3]!);
+    }
+    fx.fillStyle = '#fff';
+    for (let n = 0; n < tips.length; n += 2) fx.fillRect(tips[n]! - lw * 0.4, tips[n + 1]! - lw * 0.4, lw * 0.8, lw * 0.8);
+    // Partikel: nach Farbe und Deckkraft gebündelt
+    const PB = this.partB;
+    for (const a of PB.values()) a.length = 0;
     for (const p of g.parts) {
       const [x, y] = P(p.x, p.y, p.z);
-      ctx.fillStyle = col(p.c, Math.min(1, p.t * 2));
-      const sz = 2.5 * this.dpr;
-      ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      add(PB, (((p.c[0] << 16) | (p.c[1] << 8) | p.c[2]) * 4) + Math.min(3, Math.floor(p.t * 8))).push(x, y);
     }
+    const ps = Math.max(S, 2.5 * this.dpr);
+    for (const [key, a] of PB) {
+      if (!a.length) continue;
+      fx.globalAlpha = ((key % 4) + 1) / 4;
+      fx.fillStyle = col(rgb(Math.floor(key / 4)));
+      for (let n = 0; n < a.length; n += 2) fx.fillRect(a[n]! - ps / 2, a[n + 1]! - ps / 2, ps, ps);
+    }
+    fx.globalAlpha = 1;
+    ctx.drawImage(fc, 0, 0, this.cols * S, this.rows * S);
     // Leben beschädigter Gegner, Namen der Elite
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

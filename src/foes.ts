@@ -15,6 +15,9 @@ export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spid
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
+/** Grundhärte aller Gegner: Leben und Schaden (Balance gegen zu leichte Läufe) */
+export const FOE_HP = 1.3;
+export const FOE_DMG = 1.2;
 export const SHOT_C: Record<Shot, RGB> = { red: [255, 70, 60], green: [110, 255, 90], blue: [90, 160, 255], violet: [200, 110, 255] };
 
 export interface FoeDef {

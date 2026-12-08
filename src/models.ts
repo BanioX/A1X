@@ -365,6 +365,72 @@ const nexusVox =
     return 0;
   };
 
+/** Kreuzer: schwebendes Kanonenschiff, Rumpf mit Kanzel, Flügel mit Positionslichtern, zwei Triebwerke. Ausholen: Kanzel rot. Grundmass 20 x 16 x 9, doppelt gross gebaut. */
+const cruiserVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const dy = y - 7.5;
+    // Triebwerke
+    for (const ey of [2, 13]) {
+      const r = Math.hypot(y - ey, z - 3.5);
+      if (r <= 1.8 && x >= 1 && x <= 8) return x <= 1 ? M.FLAME : x === 8 ? M.STEEL : M.DARK;
+    }
+    // Kanzel
+    if (x >= 15 && x <= 18 && Math.abs(dy) <= 1.6 && z >= 4 && z <= 6) return up ? M.RED : M.GLASS;
+    // Rumpf
+    const e = ((x - 10) / 9.5) ** 2 + (dy / 3.6) ** 2 + ((z - 4) / 2.6) ** 2;
+    if (e <= 1) return z >= 6 ? M.GUN : x === 7 || x === 8 ? M.HAZARD : M.STEEL;
+    // Flügel
+    if (z >= 3 && z <= 4 && x >= 5 && x <= 12 - Math.max(0, Math.abs(dy) - 4) && Math.abs(dy) >= 3.5 && Math.abs(dy) <= 7.5) return Math.abs(dy) >= 7 && x <= 6 ? M.RED : z === 4 ? M.GUN : M.DARK;
+    // Geschütz unten
+    if (z === 1 && Math.abs(dy) < 0.8 && x >= 11 && x <= 18) return M.DARK;
+    return 0;
+  };
+
+/** Kristallherz: Sockel, grosser Doppelkristall mit glühendem Herz, vier Splitter rundum. Grundmass 16 x 16 x 22, doppelt gross gebaut. */
+const quartzVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const dx = x - 7.5,
+      dy = y - 7.5,
+      r = Math.hypot(dx, dy);
+    if (z <= 1 && r <= 7.5) return r > 6.5 || (x + y) % 4 === 0 ? M.DARK : M.GUN;
+    // Herz
+    if (Math.hypot(dx, dy, z - 11) <= 2.3) return up ? M.FLAME : M.RED;
+    // Doppelkristall: Rauten-Querschnitt, oben und unten spitz
+    const t = z < 11 ? (z - 2) / 9 : (21 - z) / 10,
+      w = 4.6 * Math.max(0, t);
+    if (z >= 2 && z <= 21 && Math.abs(dx) + Math.abs(dy) * 0.9 <= w) return Math.abs(dx) + Math.abs(dy) * 0.9 > w - 1.1 ? (dx > 0 ? M.GLASS : M.VIOLET) : M.VIOLET;
+    // Splitter rundum, nach aussen geneigt
+    for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const lean = (z - 2) * 0.25,
+        cx = 7.5 + ax * (5.2 + lean),
+        cy = 7.5 + ay * (5.2 + lean),
+        tt = 1 - (z - 2) / 9;
+      if (z >= 2 && z <= 10 && Math.abs(x - cx) + Math.abs(y - cy) <= 1.6 * tt + 0.3) return z >= 8 ? M.GLASS : M.VIOLET;
+    }
+    return 0;
+  };
+
+/** Kristallsäule: schirmt das Kristallherz, leuchtendes Band in der Mitte */
+const pylonVox: Voxel = (x, y, z) => {
+  const dx = x - 4,
+    dy = y - 4,
+    m = Math.abs(dx) + Math.abs(dy);
+  if (z <= 1) return m <= 4 ? (z === 0 ? M.DARK : M.GUN) : 0;
+  const w = z < 14 ? 2.4 : 2.4 * (1 - (z - 14) / 4);
+  if (m > w) return 0;
+  if (z === 8 || z === 9) return M.CYAN;
+  return m > w - 1 && dx > 0 ? M.GLASS : M.VIOLET;
+};
+
+/** Kristallstachel aus dem Boden */
+const cspikeVox: Voxel = (x, y, z) => {
+  const m = Math.abs(x - 1.5) + Math.abs(y - 1.5),
+    w = 2.2 * (1 - z / 14);
+  return m <= w ? (z > 9 || x > 1 ? M.GLASS : M.VIOLET) : 0;
+};
+
 /** Begleiter: kleine Schwebe-Drohne, Hülle und Leuchtfarbe je Art, dazu ein eigenes Merkmal */
 const compVox =
   (id: CompId): Voxel =>
@@ -806,6 +872,8 @@ export interface Models {
   spike: Model;
   /** Felsstachel (Bohrer), Wachturm (Bastion, 16 Richtungen), Spiegeldrohne (Prisma) */
   rspike: Model;
+  /** Kristallstachel (Kristallherz) */
+  cspike: Model;
   pturret: Model[];
   mirror: Model;
   /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
@@ -993,6 +1061,9 @@ export function buildModels(): Models {
       ram: set(21, 19, 29, (s, up) => ramVox(s, up)),
       howitzer: set(22, 18, 21, (s, up) => howitzerVox(s, up)),
       nexus: set(20, 20, 15, (_, up) => nexusVox(up)),
+      pylon: still(mk(9, 9, 18, pylonVox)),
+      cruiser: set(40, 32, 18, (_, up) => grow(2, cruiserVox(up))),
+      quartz: set(32, 32, 44, (_, up) => grow(2, quartzVox(up))),
       crate: still(mk(10, 8, 8, crateVox)),
       crate2: still(mk(11, 9, 9, crate2Vox)),
       vault: still(mk(14, 12, 12, vaultVox)),
@@ -1023,6 +1094,7 @@ export function buildModels(): Models {
     },
     spike: mk(4, 4, 16, spikeVox),
     rspike: mk(4, 4, 13, rockVox),
+    cspike: mk(4, 4, 14, cspikeVox),
     pturret: rot(11, 10, 9, pturretVox, HERO_TAG),
     mirror: mk(8, 8, 6, mirrorVox, HERO_TAG),
     puddle: [22, 26, 30, 34].map((R) => [0, 1, 2].map((ph) => puddle(R, ph))),

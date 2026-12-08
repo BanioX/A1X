@@ -298,14 +298,16 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
   };
 }
 
-/** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, Abgrund-Titan, dann von vorn (stärker) */
-export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege', 'abyss'];
+/** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, Abgrund-Titan, Kreuzer, Kristallherz, dann von vorn (stärker) */
+export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege', 'abyss', 'cruiser', 'quartz'];
 /** Hinweis beim Betreten der Boss-Arena */
 export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
   titan: 'Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.',
   queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
   siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
   abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
+  cruiser: 'Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er landet, sind seine Triebwerke offen: doppelter Schaden.',
+  quartz: 'Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann bricht der Schild.',
   core: 'Der Leitkern steuert alle Bosse. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.',
 };
 /** Wächter (Zwischenboss) in Raum 3 jedes Abschnitts, der Reihe nach */
@@ -352,6 +354,14 @@ function bossRoom(idx: number): RoomDef {
           { m: 'scrap', x: 150, y: 120, a: 4, r: 5 },
           { m: 'generator', x: 104, y: 166, r: 6, light: true },
         ]
+      : kind === 'quartz'
+      ? [
+          { m: 'crystal', x: 30, y: 40, r: 5, light: true },
+          { m: 'crystal', x: 178, y: 40, r: 5, light: true },
+          { m: 'crystal', x: 22, y: 140, r: 5, light: true },
+          { m: 'crystal', x: 186, y: 140, r: 5, light: true },
+          { m: 'scrap', x: 70, y: 150, a: 1, r: 5 },
+        ]
       : kind === 'titan'
       ? [
           { m: 'generator', x: 28, y: 116, r: 6, light: true },
@@ -384,7 +394,7 @@ function bossRoom(idx: number): RoomDef {
     hmap: map,
     props,
     guards: [
-      { kind, x: 104, y: kind === 'titan' || kind === 'core' ? 50 : kind === 'abyss' ? 44 : 56 },
+      { kind, x: 104, y: kind === 'titan' || kind === 'core' ? 50 : kind === 'abyss' ? 44 : kind === 'quartz' ? 52 : 56 },
       { kind: 'crate', x: 14, y: 160 },
       { kind: 'crate', x: 194, y: 160 },
     ],

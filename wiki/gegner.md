@@ -27,6 +27,7 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 | **Splitterträger** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
 | **Splitterling** | umkreist dich, greift einzeln an | 12 | 4,8 | 72 | 1 | 1 |  |
 | **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 52 | – | 38 | 7 | 8 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
+| **Kristallsäule** | bewegt sich nicht | 156 | – | – | 10 | 12 |  |
 
 ## Härte mit der Tiefe
 
@@ -97,6 +98,8 @@ Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach 
 | 10 | [Spinnenkönigin](gegner.md#spinnenkönigin) | 2 500 | 35 | 608 | 447 | 2 |
 | 15 | [Belagerer](gegner.md#belagerer) | 4 683 | 37 | 816 | 594 | 3 |
 | 20 | [Abgrund-Titan](gegner.md#abgrund-titan) | 6 141 | 51 | 1 102 | 756 | 3 |
+| 25 | [Kreuzer](gegner.md#kreuzer) | 7 396 | 48 | 1 224 | 847 | 4 |
+| 30 | [Kristallherz](gegner.md#kristallherz) | 9 789 | 53 | 1 482 | 996 | 4 |
 
 ### Koloss
 
@@ -113,6 +116,14 @@ Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.
 ### Abgrund-Titan
 
 Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
+
+### Kreuzer
+
+Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er landet, sind seine Triebwerke offen: doppelter Schaden.
+
+### Kristallherz
+
+Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann bricht der Schild.
 
 ### Leitkern (End-Boss)
 

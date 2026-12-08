@@ -176,6 +176,8 @@ export interface Spike {
   life: number;
   /** Felsstachel des Bohrers statt Eisendorn */
   rock?: boolean;
+  /** Kristallstachel des Kristallherzens */
+  crys?: boolean;
 }
 /** Bastion: Wachturm (oder Geschützstellung aus der Verschmelzung) */
 export interface Turret {
@@ -387,6 +389,8 @@ export interface Foe {
   frz?: number;
   /** zielt gerade auf das Trugbild; Störfeld: lädt nicht nach */
   lure?: boolean;
+  /** Kreuzer: Flughöhe, sinkt beim Landen */
+  lift?: number;
   jam?: number;
 }
 
@@ -1201,7 +1205,7 @@ export class Game {
     if (f.amp > 0) dmg *= 1.5;
     // Gefrorene sind spröde
     if ((f.frz ?? 0) > 0) dmg *= FROST.brittle * (o.brit ?? 1);
-    if ((f.kind === 'abyss' || f.kind === 'core') && this.coreOpen > 0) {
+    if ((f.kind === 'abyss' || f.kind === 'core' || f.kind === 'cruiser') && this.coreOpen > 0) {
       dmg *= 2;
       this.part(f.x, f.y + 6, 40, 40, '*', [110, 220, 255]);
     }
@@ -1409,6 +1413,12 @@ export class Game {
       this.drop('star', f.x + 12, f.y - 6, 1);
       // Relikt der Welt, die der Boss bewacht hat
       if (relicLvl(this.world) < RELIC_MAX) this.pickups.push({ kind: 'relic', x: f.x, y: f.y + 12, t: 90, theme: this.world, vx: 0, vy: 30 });
+      if (f.kind === 'quartz')
+        for (const o of this.foes)
+          if (!o.dead && o.kind === 'pylon') {
+            o.dead = true;
+            for (let k = 0; k < 8; k++) this.part(o.x, o.y, 10, 40, '*', [210, 140, 255]);
+          }
       this.run.bosses++;
       save.stats.bosses++;
       this.hitStop = Math.max(this.hitStop, 0.14);
@@ -4070,7 +4080,25 @@ export class Game {
       rage = f.hp < f.max / 2,
       D = f.def;
     const adds = this.live().length - 1;
-    if (f.kind === 'titan' || f.kind === 'abyss' || f.kind === 'core') f.a = Math.PI / 2;
+    if (f.kind === 'titan' || f.kind === 'abyss' || f.kind === 'core' || f.kind === 'quartz') f.a = Math.PI / 2;
+    if (f.kind === 'cruiser') {
+      if (this.coreOpen > 0) this.coreOpen -= dt;
+      f.lift = (f.lift ?? D.float ?? 30) + ((this.coreOpen > 0 ? 5 : (D.float ?? 30)) - (f.lift ?? D.float ?? 30)) * Math.min(1, dt * 4);
+      if (this.coreOpen <= 0) {
+        const W = this.room.w,
+          tx = W / 2 + Math.sin(this.time * 0.3) * (W / 2 - 50),
+          ty = 60 + Math.sin(this.time * 0.7) * 16;
+        const dx = tx - f.x,
+          dy = ty - f.y,
+          L = Math.hypot(dx, dy),
+          v = Math.min(L, D.speed * f.spd * dt);
+        if (L > 0.5) {
+          f.x += (dx / L) * v;
+          f.y += (dy / L) * v;
+        }
+      } else if (Math.random() < dt * 20) this.part(f.x + rnd(-30, 30), f.y + rnd(-8, 12), 1, 20, '.', [200, 190, 170]);
+    }
+    if (f.kind === 'quartz') this.quartzShield(f, dt);
     else if (f.st !== 'charge') f.a = toHero;
     if (f.kind === 'core') this.corePhase(f);
     if (f.kind === 'abyss' || f.kind === 'core') {
@@ -4143,6 +4171,8 @@ export class Game {
     if (f.kind === 'core' && K === 'siege') pick = 0.2 + Math.random() * 0.8;
     if (D.mini) this.miniAttack(f, pick, rage, adds, d);
     else if (K === 'abyss') this.abyssAttack(f, pick, rage, adds);
+    else if (K === 'cruiser') this.cruiserAttack(f, pick, rage, adds);
+    else if (K === 'quartz') this.quartzAttack(f, pick, rage);
     else if (K === 'titan') {
       if (pick < 0.15 && adds < 3) {
         this.say('Der Koloss ruft Verstärkung!', 1.5);
@@ -4315,6 +4345,157 @@ export class Game {
       const n = rage ? 5 : 3,
         a0 = Math.atan2(h.y - f.y, h.x - f.x);
       for (let k = 0; k < n; k++) this.eshot(f, 'violet', a0 + (k - (n - 1) / 2) * 0.35, z);
+    }
+  }
+
+  /** Kreuzer: Bombenteppich, Laserfächer, Plasmasalve, Drohnen; jeder vierte Angriff eine Landung mit offenen Triebwerken */
+  private cruiserAttack(f: Foe, pick: number, rage: boolean, adds: number): void {
+    const h = this.hero,
+      M = f.mul,
+      W = this.room.w,
+      H = this.room.h;
+    f.n++;
+    if (f.n % 4 === 0) {
+      this.coreOpen = 3.5;
+      f.t = 3.5;
+      this.say('Der Kreuzer landet: Triebwerke offen, doppelter Schaden!', 1.6);
+      this.shake = Math.max(this.shake, 0.25);
+      this.delayed.push({ t: 0.5, fn: () => (f.dead ? undefined : this.rings.push({ x: f.x, y: f.y, r: 40, t: 0.4, life: 0.4, c: [255, 200, 120] })) });
+      sfx.thump();
+      return;
+    }
+    if (pick < 0.15 && adds < 3) {
+      this.say('Der Kreuzer setzt Drohnen ab!', 1.4);
+      for (const s of [-1, 1]) {
+        const k = this.spawn(rage ? 'sdrone' : 'drone', Math.max(24, Math.min(W - 24, f.x + s * 30)), Math.min(H - 20, f.y + 20));
+        k.st = 'lurk';
+      }
+      sfx.alarm();
+    } else if (pick < 0.55) {
+      // Bombenteppich: eine Linie durch deine Stelle, Bombe um Bombe
+      const n = rage ? 11 : 8,
+        a = Math.random() * Math.PI,
+        c = Math.cos(a),
+        s = Math.sin(a) * 0.85;
+      let k2 = 0;
+      for (let k = 0; k < n; k++) {
+        const o = (k - (n - 1) / 2) * 20,
+          x = h.x + c * o,
+          y = h.y + s * o;
+        if (x < 10 || x > W - 10 || y < 14 || y > H - 8) continue;
+        const t = 0.9 + k2++ * 0.09;
+        this.tele.push({ kind: 'rocket', x, y, tx: f.x, ty: f.y, t, max: t, r: 15, dmg: 15 * M, c: [255, 120, 40] });
+        this.projs.push({ kind: 'erocket', x: f.x, y: f.y, z: 34, vx: 0, vy: 0, t, t0: t, sx: f.x, sy: f.y, tx: x, ty: y, dmg: 0, c: [255, 170, 80], foe: true, ghost: true });
+      }
+      sfx.rocket();
+    } else if (pick < 0.85) {
+      // Laserfächer: Strahlen schwenken nacheinander über die Halle
+      const n = rage ? 7 : 5,
+        a0 = Math.atan2(h.y - f.y, h.x - f.x),
+        sg = Math.random() < 0.5 ? 1 : -1;
+      for (let k = 0; k < n; k++) {
+        const a = a0 + (k - (n - 1) / 2) * 0.24 * sg,
+          t = 1 + k * 0.16;
+        this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: f.x + Math.cos(a) * 190, ty: f.y + Math.sin(a) * 190, t, max: t, r: 8, dmg: 20 * M, c: [255, 90, 60] });
+      }
+      sfx.charge();
+    } else {
+      const n = rage ? 7 : 5,
+        a0 = Math.atan2(h.y - f.y, h.x - f.x);
+      for (let k = 0; k < n; k++) this.eshot(f, 'red', a0 + (k - (n - 1) / 2) * 0.28, (f.lift ?? 30) + 4);
+    }
+  }
+
+  /** Kristallherz: Säulen schirmen es ab. Beim Start drei, bei 66 und 33 % Leben neue, und 15 s nachdem alle zerstört sind zwei. */
+  private quartzShield(f: Foe, dt: number): void {
+    const py = this.foes.filter((o) => !o.dead && o.kind === 'pylon');
+    const q = f.hp / f.max,
+      ph = q > 0.66 ? 0 : q > 0.33 ? 1 : 2;
+    let grow = 0;
+    if (!f.done) {
+      f.done = true;
+      grow = 3;
+    } else if (ph > f.n) {
+      f.n = ph;
+      grow = 2 + ph;
+    } else if (!py.length) {
+      f.tp += dt;
+      if (f.tp > 15) grow = 2;
+    }
+    if (grow) {
+      f.tp = 0;
+      const spots: [number, number][] = [
+        [34, 84],
+        [174, 84],
+        [104, 104],
+        [62, 120],
+        [146, 120],
+      ];
+      const free = spots.filter(([x, y]) => !py.some((o) => Math.hypot(o.x - x, o.y - y) < 10));
+      for (const [x, y] of free.sort(() => Math.random() - 0.5).slice(0, Math.max(0, Math.min(grow, 4 - py.length)))) {
+        const o = this.spawn('pylon', x, y);
+        o.st = 'lurk';
+        this.rings.push({ x, y, r: 16, t: 0.5, life: 0.5, c: [210, 140, 255] });
+        for (let k = 0; k < 10; k++) this.part(x, y, 4, 40, '*', [210, 140, 255]);
+      }
+      if (f.n || py.length) this.say('Neue Kristallsäulen wachsen!', 1.4);
+      sfx.chime();
+    }
+    const n = this.foes.filter((o) => !o.dead && o.kind === 'pylon').length;
+    if (n) {
+      f.barMax = f.max * 0.3;
+      if (f.hitT > 1.5) f.bar = Math.min(f.barMax, f.bar + f.barMax * 0.25 * dt);
+      if (Math.random() < dt * 3) {
+        const o = this.foes.find((p) => !p.dead && p.kind === 'pylon' && Math.random() < 0.5) ?? this.foes.find((p) => !p.dead && p.kind === 'pylon');
+        if (o) this.bolts.push(this.makeBolt([o.x, o.y, this.gz(o.x, o.y) + 16], [f.x, f.y, this.gz(f.x, f.y) + 22], [200, 140, 255], 0.2));
+      }
+    } else if (f.bar > 0) {
+      f.bar = 0;
+      this.say('Schild gebrochen!', 1.2);
+      for (let k = 0; k < 20; k++) this.part(f.x, f.y, 22, 60, '*', k % 2 ? [210, 140, 255] : [255, 255, 255]);
+      this.flashes.push({ x: f.x, y: f.y, r: 90, i: 1.4, c: [1.1, 0.6, 1.5] });
+      sfx.zap(2);
+    }
+  }
+  /** Kristallherz: Splitterspirale, Kristallstacheln unter dir und rundum, Kristallstrahl */
+  private quartzAttack(f: Foe, pick: number, rage: boolean): void {
+    const h = this.hero,
+      M = f.mul;
+    const col: RGB = [225, 140, 255];
+    if (pick < 0.4) {
+      const arms = rage ? 4 : 3,
+        base = Math.random() * Math.PI * 2,
+        sg = Math.random() < 0.5 ? 1 : -1;
+      for (let s = 0; s < 10; s++)
+        this.delayed.push({
+          t: s * 0.12,
+          fn: () => {
+            if (f.dead) return;
+            for (let k = 0; k < arms; k++) {
+              const a = base + s * 0.21 * sg + (k * Math.PI * 2) / arms;
+              this.projs.push({ kind: 'e', x: f.x + Math.cos(a) * 12, y: f.y + 10 + Math.sin(a) * 10, z: 24, vx: Math.cos(a) * 105, vy: Math.sin(a) * 105, t: 2.6, dmg: 9 * M, c: col, foe: true, shot: 'red', home: 0 });
+            }
+            if (s % 3 === 0) sfx.eshot('violet');
+          },
+        });
+    } else if (pick < 0.75) {
+      const n = rage ? 6 : 4,
+        pts: [number, number, number][] = [[h.x + h.mvx * 0.3, h.y + h.mvy * 0.3, 1]];
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + Math.random();
+        pts.push([h.x + Math.cos(a) * 34, h.y + Math.sin(a) * 28, 1.15]);
+      }
+      for (const [x, y, t] of pts) {
+        if (x < 10 || x > this.room.w - 10 || y < 14 || y > this.room.h - 8) continue;
+        this.tele.push({ kind: 'slam', x, y, tx: 0, ty: 0, t, max: t, r: 13, dmg: 16 * M, c: [220, 130, 255] });
+        this.delayed.push({ t, fn: () => this.spikes.push({ x, y, t: 0.9, life: 0.9, crys: true }) });
+      }
+      sfx.charge();
+    } else {
+      for (let k = 0; k < (rage ? 2 : 1); k++) {
+        const off = k ? (Math.random() < 0.5 ? -26 : 26) : 0;
+        this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + off, ty: h.y, t: 1.05 + k * 0.4, max: 1.05 + k * 0.4, r: 9, dmg: 26 * M, c: [210, 120, 255] });
+      }
     }
   }
 
@@ -5344,7 +5525,7 @@ export class Game {
     this.hz += (h.gz - this.hz) * Math.min(1, dt * 14);
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 4);
     const bo = this.boss();
-    const up = bo && this.room.boss ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : 25) : 0;
+    const up = bo && this.room.boss ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : bo.kind === 'quartz' ? 50 : bo.kind === 'cruiser' ? 40 : 25) : 0;
     this.cam.y += (h.y - 20 - up - (this.hz * Z) / Q - this.cam.y) * Math.min(1, dt * 4);
   }
 
@@ -5509,7 +5690,8 @@ export class Game {
       const step = f.walk > 0 ? Math.round(Math.sin(f.walk / 3)) : 0;
       const up = f.st === 'windup' || (f.def.ai === 'flyer' && f.st === 'recover');
       const fm = md.foe[f.kind];
-      const z = f.def.float ? Math.round(f.def.float + Math.sin(this.time * 4 + f.id) * 2) : 0;
+      const fl = f.lift ?? f.def.float;
+      const z = fl ? Math.round(fl + Math.sin(this.time * 4 + f.id) * 2) : 0;
       const g0 = this.gz(f.x, f.y);
       out.push({ m: dir(up ? fm.up : fm.walk[step + 1], f.a), x: f.x, y: f.y, z: z + g0, g: g0, sh: f.def.sh });
     }
@@ -5518,7 +5700,7 @@ export class Game {
       const q = 1 - k.t / k.life,
         up = q < 0.2 ? q / 0.2 : q > 0.75 ? (1 - q) / 0.25 : 1;
       const g0 = this.gz(k.x, k.y);
-      out.push({ m: k.rock ? md.rspike : md.spike, x: k.x, y: k.y, z: g0 - Math.round((1 - up) * (k.rock ? 13 : 16)), g: g0, sh: 0 });
+      out.push({ m: k.crys ? md.cspike : k.rock ? md.rspike : md.spike, x: k.x, y: k.y, z: g0 - Math.round((1 - up) * (k.rock ? 13 : k.crys ? 14 : 16)), g: g0, sh: 0 });
     }
     for (const t of this.turrets) {
       const g0 = this.gz(t.x, t.y),
@@ -5603,6 +5785,9 @@ export class Game {
       if (f.dead) continue;
       if (f.kind === 'core') out.push({ x: f.x, y: f.y + 6, r: this.coreOpen > 0 ? 130 : 100, i: (this.coreOpen > 0 ? 1.8 : 1.1) + Math.sin(this.time * 4) * 0.2, c: [1.4, 0.5, 0.25] });
       if (f.kind === 'abyss') out.push({ x: f.x, y: f.y + 10, r: this.coreOpen > 0 ? 120 : 90, i: (this.coreOpen > 0 ? 1.6 : 0.9) + Math.sin(this.time * 3) * 0.15, c: [0.35, 0.9, 1.4] });
+      else if (f.kind === 'quartz') out.push({ x: f.x, y: f.y + 10, r: 100, i: 1 + Math.sin(this.time * 3) * 0.15, c: [1.0, 0.45, 1.4] });
+      else if (f.kind === 'cruiser') out.push({ x: f.x, y: f.y + 6, r: this.coreOpen > 0 ? 110 : 80, i: (this.coreOpen > 0 ? 1.5 : 0.9) + Math.sin(this.time * 5) * 0.1, c: [1.3, 0.75, 0.35] });
+      else if (f.kind === 'pylon') out.push({ x: f.x, y: f.y, r: 34, i: 0.8 + Math.sin(this.time * 4 + f.id) * 0.2, c: [0.9, 0.5, 1.3] });
       else if (f.def.ai === 'boss') out.push({ x: f.x, y: f.y + 10, r: 90, i: 0.9 + Math.sin(this.time * 3) * 0.15, c: [1.2, 0.35, 0.25] });
       else if (f.elite.length && this.visible(f)) {
         const c = AFFIXES[f.elite[0]].c;

@@ -53,3 +53,13 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Einstellungen** | Knopf oben rechts im Hangar: Anzeige, Geheimcode, Spielstand, Test, Steuerung | `tab === 'set'`, `setTab` |
 | **Geheimcode** | Schaltet das Unikat frei. Im Repo steht nur der Hash, nie der Code. | `ADMIN_HASH`, `adminUnlock` |
 | **Minimap-Fenster** | Bei langen Karten zeigt die Minimap nur einen Ausschnitt um den Mech, Linien am Rand zeigen, wo es weitergeht | `TALL`, `viewH` |
+| **Störung** | Wirkung eines Gegners auf dich: Betäubung, Gestört, Netz, Gift. Immer mit Vorwarnung. | `DEBUFF` |
+| **Betäubung** | Kurz nicht bewegen, nicht feuern. Danach eine Weile keine neue. | `hero.stun`, `stunImm` |
+| **Gestört** | Waffen laden halb so schnell nach, Leiste flackert cyan | `hero.jam` |
+| **Störsender** | Schwebende Drohne mit Störimpuls | `jammer` |
+| **Stampfer** | Bodenwelle des schweren Androiden, betäubt | `tele.kind === 'stomp'` |
+| **Netz (Gegner)** | Klebt am Boden und bremst, rosa | `eweb` |
+| **Giftwolke** | Grüne Wolke, Säure solange man drin steht | `gas` |
+| **Spielleiter** | Passt den Druck an: mehr, wenn es zu leicht ist, weniger, wenn es eng wird | `DIRECTOR`, `pressure()` |
+| **Druck** | Stufe des Spielleiters (0 bis 3), neben dem Raumnamen | `press` |
+| **Rudel** | Gruppe schneller Gegner, die der Spielleiter schickt | `PACK` |

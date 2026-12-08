@@ -92,3 +92,20 @@ Antigravity darf neue Werkstatt-Stufen und Lauf-Module bauen, alles Visuelle ist
 ## [2026-12-08] entscheidung | Seltenheit für Waffen und Formen
 
 Sechs Stufen mit fester Farbe: Standard, Verbessert, Selten, Episch, Legendär, Mythisch (Standard, Selten, Episch wie bei den Modulen). Jede Waffe hat eine Grundseltenheit nach ihrer Freischalt-Stufe, die erweiterte Form hebt sie um 1, ein Augment um 2. So wird aus der Pistole mit Augment eine seltene Waffe, aus der Schienenkanone eine mythische. Angezeigt am Rahmen der Waffenkarte, an jeder Form, bei den Varianten, in der Waffenleiste und im Wiki. Nur Anzeige, keine Werte geändert. Nebenbei: Augment-Knöpfe in noch nicht aktiven Formen waren gedimmt und wirkten nicht kaufbar.
+
+## [2026-12-08] entscheidung | Einstellungen, Minimap-Fenster, Geheimcode
+
+- Einstellungen hinter dem Knopf oben rechts: Anzeige, Geheimcode, Spielstand, Test, Steuerung. Das 7-fache Antippen des Logos ist weg.
+- Neuer Geheimcode für das Unikat. Im Repo steht nur der Hash. Der alte Code geht nicht mehr, wer das Unikat schon hat, behält es.
+- Minimap: bei langen Karten nur ein Ausschnitt um den Mech, der mitläuft. Gegner immer rot (Elite mit farbigem Rand), Kisten mit goldenem Rand. Im Spiel haben Gegner einen roten Bodenring, Kisten einen goldenen.
+
+## [2026-12-08] entscheidung | Störungen, klügere Gegner, Spielleiter
+
+Rückmeldung: in hohen Räumen ein Massaker, man stirbt kaum und braucht den Schild kaum. Gewählt: „Druck mit der Zeit“ und die Störungen Betäubung, Gestört, Netz und Gift (nicht: Schild brechen, Heilung blocken).
+
+- Störungen haben immer eine Vorwarnung, Ausweichen oder Schild verhindern sie: Stampfer (0,7 s Betäubung), Störsender (2,5 s halbes Nachladetempo), Netz (bremst), Giftwolke (Säure). Nach einer Betäubung 2 s Schutz vor der nächsten.
+- Neuer Gegner Störsender ab Raum 10, neue Elite-Eigenschaft Giftig.
+- Fernkämpfer weichen aus, Nahkämpfer flankieren, Schützen halten vor.
+- Spielleiter: +0,2 Druck nach einem Raum mit weniger als 20 % Lebensverlust, −0,35 bei mehr als 55 % oder Leben unter 30 %, +0,06 je Raum über dem Rekord (höchstens 0,5), höchstens 1,5. Druck bringt Elite-Chance (+12 % je 1), Angriffstempo (+30 % je 1), Vorhalten und Rudel.
+- Ziel: Läufe enden etwa 3 bis 8 Räume über dem Rekord. Nach dem Ausprobieren nachjustieren.
+- Offen: die Richtung der Waffen (siehe F16).

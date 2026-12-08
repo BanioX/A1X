@@ -1,7 +1,7 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, TWIN, ULT, WEAPONS, formOf, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
-import { AFFIXES, AFFIX_IDS, FOE_DMG, FOE_HP, FOES, SHOT_C, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
+import { AFFIXES, AFFIX_IDS, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt } from './gen';
 import type { RoomDef } from './rooms';
 import { augOf, bossBeaten, ml as mechLvl, packSize, relicLvl, save, slotsOf, store, upl, wl } from './meta';
@@ -111,7 +111,7 @@ export interface Zone {
   max: number;
   dps: number;
   c: RGB;
-  kind: 'acid' | 'fire' | 'tesla' | 'eacid' | 'wind' | 'web';
+  kind: 'acid' | 'fire' | 'tesla' | 'eacid' | 'wind' | 'web' | 'eweb' | 'gas';
   tick: number;
   chain?: boolean;
   /** Windhose: Sog, Blitze. Netz: Bremse, Strom, Verstärkung */
@@ -209,7 +209,7 @@ export interface Text {
 }
 /** Warnung vor einem Treffer: Linie (Strahl) oder Kreis. friend = dein Orbitalschlag */
 export interface Tele {
-  kind: 'beam' | 'slam' | 'rocket' | 'snipe' | 'blast' | 'spit' | 'charge' | 'strike' | 'zap';
+  kind: 'beam' | 'slam' | 'rocket' | 'snipe' | 'blast' | 'spit' | 'charge' | 'strike' | 'zap' | 'stomp' | 'emp' | 'webshot';
   x: number;
   y: number;
   tx: number;
@@ -222,6 +222,8 @@ export interface Tele {
   friend?: boolean;
   from?: Foe;
   track?: boolean;
+  /** betäubt dich beim Treffer so lange */
+  stun?: number;
 }
 export interface InputState {
   mx: number;
@@ -284,6 +286,10 @@ export interface Foe {
   /** sieht den Helden (freie Schusslinie), alle 0.3 s neu geprüft */
   sees: boolean;
   losT: number;
+  /** Angriffe gezählt (Stampfer), Fähigkeit lädt (Netz), Ausweichen lädt */
+  n: number;
+  sk: number;
+  dodge: number;
   /** Kiste: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
   drops?: Drop[];
   sig?: Sig | null;
@@ -341,7 +347,7 @@ export class Game {
   room!: RoomDef;
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
-  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
   slots: WeaponId[] = slotsOf('android');
   /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
   cur = 0;
@@ -353,6 +359,12 @@ export class Game {
   dashCD = 0;
   heat = 0;
   overheat = false;
+  /** Spielleiter: Druck, Rekord beim Start, verlorenes Leben im Raum, Ruhe seit dem letzten Treffer, Rudel im Raum */
+  press = 0;
+  best0 = 0;
+  lost = 0;
+  calmT = 0;
+  packN = 0;
   plasmaN = 0;
   lmgN = 0;
   blades: { t: number; max: number; r: number; n: number; a: number; dmg: number; aug: number; hitCD: Map<number, number> } | null = null;
@@ -473,7 +485,9 @@ export class Game {
     h.hp = h.max;
     h.shield = 0;
     h.shieldCD = 0;
-    h.over = h.turbo = h.slow = h.burn = 0;
+    h.over = h.turbo = h.slow = h.burn = h.stun = h.stunImm = h.jam = h.web = 0;
+    this.press = 0;
+    this.best0 = save.best;
     h.ult = 0;
     h.ultCD = 0;
     h.kc = h.kcT = 0;
@@ -558,7 +572,10 @@ export class Game {
     }
     const r = this.room,
       h = this.hero;
-    Object.assign(h, { x: r.start.x, y: r.start.y, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, inv: 1, dash: 0, slow: 0, burn: 0 });
+    Object.assign(h, { x: r.start.x, y: r.start.y, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, inv: 1, dash: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0 });
+    this.lost = 0;
+    this.calmT = 0;
+    this.packN = 0;
     h.gz = this.gz(h.x, h.y);
     this.projs = [];
     this.zones = [];
@@ -571,7 +588,7 @@ export class Game {
     this.lance = null;
     this.foes = [];
     this.tele = [];
-    const eliteP = eliteChance(i, ocElite(save.oc), r.anomaly === 'elite');
+    const eliteP = Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') + DIRECTOR.elite * this.pressure());
     // Bergung: zusätzliche Kisten auf freiem Boden
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
     if (!r.boss && this.terr) {
@@ -632,7 +649,7 @@ export class Game {
     if (this.room.anomaly === 'swarm' && !def.loot) hp *= SCALE.swarm;
     if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     const over = this.room.anomaly === 'overload';
-    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG, spd: over ? 1.3 : 1, chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3 };
+    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG, spd: over ? 1.3 : 1, chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
     this.foes.push(f);
     return f;
   }
@@ -833,6 +850,7 @@ export class Game {
     this.reward(f);
     if (f.def.blast) this.delayed.push({ t: 0.1, fn: () => this.barrel(f) });
     if (this.has(f, 'volatile')) this.tele.push({ kind: 'blast', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.9, max: 0.9, r: 28, dmg: 16 * f.mul, c: [255, 120, 40] });
+    if (this.has(f, 'toxic') || (f.kind === 'sapper' && this.roomIndex >= DEBUFF.gas.from)) this.gas(f.x, f.y, f.mul);
     if (this.has(f, 'splitter'))
       for (const s of [-1, 1]) {
         const c = this.spawn('spider', f.x + s * 7, f.y + s * 3);
@@ -1002,7 +1020,7 @@ export class Game {
     } else this.pickup(p);
   }
 
-  hitHero(dmg: number, kx: number, ky: number, o: { slow?: number; burn?: number; src?: Foe } = {}): void {
+  hitHero(dmg: number, kx: number, ky: number, o: { slow?: number; burn?: number; stun?: number; jam?: number; src?: Foe } = {}): void {
     const h = this.hero;
     if (this.phase !== 'play') return;
     if (h.shield > 0) {
@@ -1019,6 +1037,17 @@ export class Game {
     h.vy += ky;
     if (o.slow) h.slow = Math.max(h.slow, o.slow);
     if (o.burn) h.burn = Math.max(h.burn, o.burn);
+    if (o.stun && h.stunImm <= 0) {
+      h.stun = o.stun;
+      h.stunImm = o.stun + DEBUFF.stunImm;
+      this.texts.push({ x: h.x, y: h.y, z: 40, s: 'BETÄUBT', t: 1, c: [255, 220, 90], big: true });
+    }
+    if (o.jam) {
+      h.jam = Math.max(h.jam, o.jam);
+      this.texts.push({ x: h.x, y: h.y, z: 40, s: 'GESTÖRT', t: 1.2, c: [90, 230, 255], big: true });
+    }
+    this.lost += dmg;
+    this.calmT = 0;
     if (o.src && this.has(o.src, 'vampire')) o.src.hp = Math.min(o.src.max, o.src.hp + dmg * 3);
     this.shake = Math.max(this.shake, 0.22);
     this.texts.push({ x: h.x, y: h.y, z: 28, s: String(dmg), t: 0.9, c: [255, 100, 100] });
@@ -1191,7 +1220,7 @@ export class Game {
         this.rings.push({ x: h.x, y: h.y, r: 26, t: 0.3, life: 0.3, c: this.ultC() });
       }
     } else h.ultCD = Math.max(0, h.ultCD - dt);
-    if (!inp.ult || h.ult > 0 || this.pool) return;
+    if (!inp.ult || h.ult > 0 || this.pool || h.stun > 0) return;
     if (h.ultCD > 0) {
       this.say(`Verwandlung lädt: ${Math.ceil(h.ultCD)} s`, 0.9);
       return;
@@ -2006,6 +2035,7 @@ export class Game {
     }
     if (left === 0) {
       this.gateOpen = true;
+      this.judge();
       this.say(this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
@@ -2049,7 +2079,9 @@ export class Game {
         dy = h.y - f.y,
         d = Math.hypot(dx, dy),
         toHero = Math.atan2(dy, dx);
-      f.cd = Math.max(0, f.cd - dt * f.spd);
+      f.cd = Math.max(0, f.cd - dt * f.spd * (1 + DIRECTOR.cd * this.pressure()));
+      f.sk -= dt;
+      f.dodge -= dt;
       if (f.def.ai === 'boss') {
         this.bossAI(f, dt, d, toHero);
         continue;
@@ -2094,16 +2126,37 @@ export class Game {
             break;
           }
           if (D.ai !== 'static') {
-            away(D.want);
+            // Störsender rückt zum Impuls nah heran, sonst Abstand
+            away(D.ai === 'jammer' && f.cd <= 0 ? 45 : D.want);
             sp = D.ai === 'flyer' ? D.speed : D.ai === 'melee' ? 20 : D.speed * 0.8;
           }
-          if (D.ai !== 'melee' && f.cd <= 0 && d < D.sense * 1.4) {
+          // Spinnen-Bot spuckt ein Netz an deine Stelle
+          if (f.kind === 'spider' && this.roomIndex >= DEBUFF.web.from && f.sk <= 0 && f.sees && d > 40 && d < 120) {
+            this.webShot(f);
+            break;
+          }
+          // Ausweichen: wer im Visier steht, springt zur Seite
+          if (D.ai !== 'melee' && D.ai !== 'static' && f.dodge <= 0 && this.roomIndex >= SMART.dodgeFrom && h.firing > 0 && d < 170 && angDiff(h.a, toHero + Math.PI) < 0.22) {
+            f.dodge = SMART.dodgeCd * (this.has(f, 'fast') ? 0.6 : 1);
+            if (Math.random() < SMART.dodge + 0.3 * Math.min(1, this.pressure())) {
+              const side = Math.random() < 0.5 ? 1 : -1;
+              f.vx += (-dy / (d || 1)) * side * SMART.dodgeV;
+              f.vy += (dx / (d || 1)) * side * SMART.dodgeV;
+              for (let k = 0; k < 5; k++) this.part(f.x, f.y, 2, 25, '.', [190, 190, 200]);
+            }
+          }
+          if (D.ai !== 'melee' && f.cd <= 0 && d < (D.ai === 'jammer' ? DEBUFF.jam.r * 0.85 : D.sense * 1.4)) {
             if (D.ai === 'caster' && d < 32 && f.tp <= 0) {
               this.blink(f);
               break;
             }
             f.st = 'windup';
             f.t = D.windup * (this.has(f, 'fast') ? 0.7 : 1);
+            if (D.ai === 'jammer') {
+              f.t = DEBUFF.jam.warn;
+              this.tele.push({ kind: 'emp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: f.t, max: f.t, r: DEBUFF.jam.r, dmg: D.dmg * f.mul, c: [90, 230, 255], from: f });
+              sfx.charge();
+            }
             if (D.ai === 'sniper') this.tele.push({ kind: 'snipe', x: f.x, y: f.y, tx: h.x, ty: h.y, t: f.t, max: f.t, r: 5, dmg: D.dmg * f.mul, c: [255, 60, 60], from: f, track: true });
           }
           if (D.ai === 'caster') f.tp = Math.max(0, f.tp - dt);
@@ -2116,6 +2169,11 @@ export class Game {
           if (d < D.trig) {
             f.st = 'windup';
             f.t = D.windup * (this.has(f, 'fast') ? 0.7 : 1);
+            f.n++;
+            if (this.stomps(f)) {
+              f.t = DEBUFF.stomp.warn;
+              this.tele.push({ kind: 'stomp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: f.t, max: f.t, r: DEBUFF.stomp.r, dmg: D.dmg * f.mul * DEBUFF.stomp.dmg, c: [255, 200, 80], from: f, stun: DEBUFF.stomp.stun });
+            }
           }
           break;
         case 'windup':
@@ -2164,8 +2222,80 @@ export class Game {
           f.a = Math.atan2(my, mx);
         }
       }
+      // Nahkämpfer mit freier Sicht kommen von der Seite statt in einer Reihe
+      if (D.ai === 'melee' && f.st === 'approach' && f.sees && d > 34 && d < 140) {
+        const side = f.id % 2 ? 1 : -1,
+          k = SMART.flank * Math.min(1, (d - 34) / 60);
+        mx += (-dy / d) * side * k;
+        my += (dx / d) * side * k;
+      }
       this.moveFoe(f, mx, my, sp * slowK, dt, d, dx, dy);
     }
+    this.director(dt);
+  }
+
+  /** Schwerer Android stampft statt zu schlagen (ab Raum stomp.from, jeder zweite Angriff) */
+  private stomps(f: Foe): boolean {
+    return f.kind === 'heavy' && this.roomIndex >= DEBUFF.stomp.from && f.n % DEBUFF.stomp.every === 0;
+  }
+
+  /** Netzklumpen: fliegt im Bogen an deine Stelle und wird dort zum Netz */
+  private webShot(f: Foe): void {
+    const h = this.hero,
+      W = DEBUFF.web;
+    f.sk = W.cd + Math.random() * 2;
+    const x = h.x + h.mvx * W.warn * 0.6,
+      y = h.y + h.mvy * W.warn * 0.6;
+    this.tele.push({ kind: 'webshot', x, y, tx: f.x, ty: f.y, t: W.warn, max: W.warn, r: W.r, dmg: 0, c: [255, 205, 215] });
+    this.projs.push({ kind: 'erocket', x: f.x, y: f.y, z: this.gz(f.x, f.y) + 6, vx: 0, vy: 0, t: W.warn, t0: W.warn, sx: f.x, sy: f.y, tx: x, ty: y, dmg: 0, c: [255, 205, 215], foe: true, ghost: true });
+    sfx.swish();
+  }
+
+  /** Giftwolke am Boden */
+  private gas(x: number, y: number, mul: number): void {
+    if (this.zones.length >= 60) return;
+    const G = DEBUFF.gas;
+    this.zones.push({ x, y, r: G.r, t: G.life, max: G.life, dps: 3 * mul, c: [150, 230, 70], kind: 'gas', tick: 0 });
+  }
+
+  /** Spielleiter: Druck aus dem Lauf, dazu Druck je Raum über deinem Rekord */
+  pressure(): number {
+    const rec = Math.min(DIRECTOR.recMax, Math.max(0, this.roomIndex + 1 - this.best0) * DIRECTOR.record);
+    return Math.min(DIRECTOR.max, this.press + rec);
+  }
+  /** Lange keinen Treffer kassiert und genug Druck: ein Rudel kommt */
+  private director(dt: number): void {
+    if (this.gateOpen || this.room.boss || this.phase !== 'play') return;
+    this.calmT += dt;
+    if (this.calmT < DIRECTOR.calm || this.packN >= DIRECTOR.packs || this.pressure() < DIRECTOR.packFrom || !this.live().length) return;
+    this.calmT = 0;
+    this.packN++;
+    const r = this.room,
+      h = this.hero,
+      P = DIRECTOR.pack;
+    const n = Math.round(P[0] + (P[1] - P[0]) * Math.min(1, this.pressure() / DIRECTOR.max)) + Math.floor(this.roomIndex / 15);
+    const atGate = Math.hypot(h.x - r.gateX, h.y - 14) > 90;
+    const x0 = atGate ? r.gateX : r.start.x,
+      y0 = atGate ? 14 : r.start.y;
+    for (let k = 0; k < n; k++) {
+      const f = this.spawn(PACK[Math.floor(Math.random() * PACK.length)]!, x0 + rnd(-12, 12), y0 + (atGate ? k * 3 : -k * 3));
+      f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
+      f.spd *= 1.1;
+      this.last.set(f, [x0, y0]);
+    }
+    this.say('Ein Rudel kommt!', 2);
+    sfx.alarm();
+  }
+  /** Nach dem Räumen: Druck rauf, wenn es zu leicht war, runter, wenn es eng wurde */
+  private judge(): void {
+    const h = this.hero,
+      q = this.lost / h.max,
+      before = this.press;
+    if (q > DIRECTOR.hard || h.hp / h.max < DIRECTOR.low) this.press = Math.max(0, this.press - DIRECTOR.down);
+    else if (q < DIRECTOR.easy) this.press = Math.min(DIRECTOR.max, this.press + DIRECTOR.up);
+    const lv = (p: number) => Math.floor(p / 0.5 + 1e-6);
+    if (lv(this.press) > lv(before)) this.delayed.push({ t: 2.6, fn: () => this.say('Druck steigt: mehr Elite, Rudel, schnellere Angriffe', 2.6) });
+    else if (lv(this.press) < lv(before)) this.delayed.push({ t: 2.6, fn: () => this.say('Druck lässt nach', 2) });
   }
 
   private moveFoe(f: Foe, mx: number, my: number, sp: number, dt: number, d: number, dx: number, dy: number): void {
@@ -2243,13 +2373,14 @@ export class Game {
     const gz = this.gz(f.x, f.y);
     switch (D.ai) {
       case 'melee':
+        if (this.stomps(f)) break;
         this.slashes.push({ x: f.x, y: f.y, a: f.a, t: 0.2, life: 0.2, c: [255, 120, 90], r: D.reach * 0.72 });
         if (d < D.reach && angDiff(toHero, f.a) < 1.1) this.hitHero(D.dmg * f.mul, Math.cos(f.a) * 140, Math.sin(f.a) * 140, { src: f });
         sfx.swish();
         break;
       case 'ranged':
       case 'static':
-        this.eshot(f, D.shot ?? 'red', toHero, gz + 13);
+        this.eshot(f, D.shot ?? 'red', this.aim(f, SHOT_SP[D.shot ?? 'red']), gz + 13);
         if (this.roomIndex > 12 && D.ai === 'static') this.delayed.push({ t: 0.15, fn: () => !f.dead && this.eshot(f, D.shot ?? 'red', f.a, gz + 13) });
         break;
       case 'caster':
@@ -2291,9 +2422,17 @@ export class Game {
     }
   }
 
+  /** Zielen mit Vorhalten: tiefer und mit mehr Druck genauer auf deinen Weg */
+  private aim(f: Foe, sp: number): number {
+    const h = this.hero,
+      L = Math.min(1, (this.roomIndex >= SMART.leadFrom ? SMART.lead : 0) + DIRECTOR.lead * Math.min(1, this.pressure())),
+      t = (Math.hypot(h.x - f.x, h.y - f.y) / sp) * L;
+    return Math.atan2(h.y + h.mvy * t - f.y, h.x + h.mvx * t - f.x);
+  }
+
   /** Plasma eines Gegners: rot schnell, grün Säure, blau bremst, violett sucht */
   private eshot(f: Foe, s: Shot, a: number, z: number): void {
-    const sp = s === 'red' ? 170 : s === 'green' ? 125 : s === 'blue' ? 110 : 60;
+    const sp = SHOT_SP[s];
     this.projs.push({ kind: 'e', x: f.x + Math.cos(a) * 6, y: f.y + Math.sin(a) * 6, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: s === 'violet' ? 3.5 : 1.4, dmg: f.def.dmg * f.mul, c: SHOT_C[s], foe: true, shot: s, home: s === 'violet' ? 1.6 : 0 });
     sfx.eshot(s);
   }
@@ -2383,7 +2522,7 @@ export class Game {
         }
         sfx.alarm();
       } else if (pick < 0.55) {
-        for (let k = 0; k < n; k++) this.tele.push({ kind: 'slam', x: h.x + (k ? rnd(-25, 25) : 0), y: h.y + (k ? rnd(-15, 15) : 0), tx: 0, ty: 0, t: 1.3, max: 1.3, r: 24, dmg: 26 * M, c: [255, 90, 50] });
+        for (let k = 0; k < n; k++) this.tele.push({ kind: 'slam', x: h.x + (k ? rnd(-25, 25) : 0), y: h.y + (k ? rnd(-15, 15) : 0), tx: 0, ty: 0, t: 1.3, max: 1.3, r: 24, dmg: 26 * M, c: [255, 90, 50], stun: k === 0 && this.roomIndex >= DEBUFF.bossStun.from ? DEBUFF.bossStun.t : 0 });
       } else {
         for (let k = 0; k < n; k++) {
           const off = k ? (Math.random() < 0.5 ? -26 : 26) : 0;
@@ -2500,11 +2639,16 @@ export class Game {
     for (const w of this.tele) {
       // Scharfschütze verliert sein Ziel, wenn er stirbt oder gelähmt wird
       if (w.from && (w.from.dead || w.from.stun > 0) && w.kind !== 'rocket') {
+        if (w.kind === 'stomp' || w.kind === 'emp') this.texts.push({ x: w.x, y: w.y, z: 20, s: 'UNTERBROCHEN', t: 0.8, c: [200, 220, 255] });
         w.t = -1;
         w.dmg = 0;
         continue;
       }
       w.t -= dt;
+      if (w.kind === 'emp' && w.from) {
+        w.x = w.from.x;
+        w.y = w.from.y;
+      }
       if (w.kind === 'snipe' && w.from) {
         w.x = w.from.x;
         w.y = w.from.y;
@@ -2537,9 +2681,29 @@ export class Game {
         if (w.kind !== 'spit') this.blast(w.x, w.y, w.r, w.kind !== 'slam');
         sfx.boom(w.kind === 'slam' ? 2 : 0);
         if (w.kind === 'spit') this.zones.push({ x: w.x, y: w.y, r: w.r, t: 3, max: 3, dps: w.dmg * 0.8, c: [120, 255, 80], kind: 'eacid', tick: 0 });
-        if (Math.hypot(h.x - w.x, h.y - w.y) < w.r + 4) this.hitHero(w.dmg, (h.x - w.x) * 6, (h.y - w.y) * 6, { burn: w.kind === 'spit' ? 2 : 0 });
+        if (Math.hypot(h.x - w.x, h.y - w.y) < w.r + 4) this.hitHero(w.dmg, (h.x - w.x) * 6, (h.y - w.y) * 6, { burn: w.kind === 'spit' ? 2 : 0, stun: w.stun });
         // Explosive Elite und Raketen treffen auch andere Gegner leicht
         if (w.kind === 'blast') for (const f of this.nearFoes(w.x, w.y, w.r)) this.hitFoe(f, w.dmg * 0.5, 0, 0);
+      } else if (w.kind === 'stomp') {
+        // Stampfer: Bodenwelle, betäubt
+        for (let k = 0; k < 16; k++) {
+          const a = (k / 16) * Math.PI * 2;
+          this.parts.push({ x: w.x + Math.cos(a) * w.r * 0.8, y: w.y + Math.sin(a) * w.r * 0.7, z: 2, vx: Math.cos(a) * 50, vy: Math.sin(a) * 40, vz: 30, t: 0.45, ch: '.', c: [210, 190, 150] });
+        }
+        this.rings.push({ x: w.x, y: w.y, r: w.r, t: 0.3, life: 0.3, c: w.c });
+        this.shake = Math.max(this.shake, 0.3);
+        sfx.thump();
+        if (Math.hypot(h.x - w.x, h.y - w.y) < w.r + 4) this.hitHero(w.dmg, (h.x - w.x) * 4, (h.y - w.y) * 4, { stun: w.stun, src: w.from });
+      } else if (w.kind === 'emp') {
+        // Störimpuls: Ring um den Störsender, Waffen laden halb so schnell
+        this.rings.push({ x: w.x, y: w.y, r: w.r, t: 0.35, life: 0.35, c: w.c });
+        this.flashes.push({ x: w.x, y: w.y, r: w.r * 1.6, i: 1.1, c: [0.4, 1.1, 1.4] });
+        sfx.zap(0);
+        if (Math.hypot(h.x - w.x, h.y - w.y) < w.r + 4) this.hitHero(w.dmg, (h.x - w.x) * 2, (h.y - w.y) * 2, { jam: DEBUFF.jam.t, src: w.from });
+      } else if (w.kind === 'webshot') {
+        // Netz landet: bremst, bis es zerfällt
+        if (this.zones.filter((z) => z.kind === 'eweb').length < 6) this.zones.push({ x: w.x, y: w.y, r: w.r, t: DEBUFF.web.life, max: DEBUFF.web.life, dps: 0, c: [255, 205, 215], kind: 'eweb', tick: 0 });
+        for (let k = 0; k < 8; k++) this.part(w.x, w.y, 2, 30, '.', [255, 205, 215]);
       } else if (w.kind === 'charge') {
         const f = w.from;
         if (f && !f.dead) {
@@ -2738,8 +2902,19 @@ export class Game {
       if (z.kind === 'eacid') {
         if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.pool && !this.mech.acidProof) {
           h.hp -= z.dps * dt;
+          this.lost += z.dps * dt;
           if (h.hp <= 0) this.die();
         }
+      } else if (z.kind === 'eweb') {
+        // Gegner-Netz: bremst, solange du drin stehst. Ausweichen reisst durch, Schwebende merken nichts.
+        if (!this.mech.hover && h.dash <= 0 && !this.pool && Math.hypot(h.x - z.x, h.y - z.y) < z.r) {
+          h.slow = Math.max(h.slow, 0.15);
+          h.web = 0.15;
+        }
+      } else if (z.kind === 'gas') {
+        // Giftwolke: Säure, solange du drin stehst (Schild schützt)
+        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r && h.shield <= 0 && !this.pool && !this.mech.acidProof) h.burn = Math.max(h.burn, 0.5);
+        if (Math.random() < dt * 8) this.parts.push({ x: z.x + rnd(-z.r, z.r) * 0.6, y: z.y + rnd(-z.r, z.r) * 0.5, z: this.gz(z.x, z.y) + rnd(2, 10), vx: rnd(-6, 6), vy: 0, vz: 8, t: 0.8, ch: '.', c: [150, 230, 70], fl: true });
       } else if (z.kind === 'tesla') {
         z.tick -= dt;
         if (z.tick <= 0) {
@@ -3075,7 +3250,18 @@ export class Game {
     this.msg.t -= dt;
     const h = this.hero;
     if (this.phase === 'play') {
-      for (let i = 0; i < 9; i++) this.cds[i] -= dt;
+      // Störsender: Waffen laden langsamer nach
+      const jr = h.jam > 0 ? DEBUFF.jam.rate : 1;
+      for (let i = 0; i < 9; i++) this.cds[i] -= dt * jr;
+      h.stun = Math.max(0, h.stun - dt);
+      h.stunImm = Math.max(0, h.stunImm - dt);
+      h.jam = Math.max(0, h.jam - dt);
+      h.web = Math.max(0, h.web - dt);
+      if (h.stun > 0 && Math.random() < dt * 16) {
+        const a = this.time * 8 + Math.random() * 6.3;
+        this.parts.push({ x: h.x + Math.cos(a) * 6, y: h.y + Math.sin(a) * 4, z: this.hz + 22, vx: -Math.sin(a) * 20, vy: Math.cos(a) * 14, vz: 0, t: 0.3, ch: '*', c: [255, 220, 90], fl: true });
+      }
+      if (h.jam > 0 && Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-5, 5), y: h.y + rnd(-3, 3), z: this.hz + rnd(6, 18), vx: rnd(-20, 20), vy: 0, vz: 30, t: 0.25, ch: '/', c: [90, 230, 255], fl: true });
       this.noAmmoT -= dt;
       h.inv -= dt;
       h.dash -= dt;
@@ -3087,7 +3273,11 @@ export class Game {
       h.shieldCD = Math.max(0, h.shieldCD - dt);
       if (h.burn > 0) {
         h.burn -= dt;
-        if (h.shield <= 0 && !this.pool && !this.mech.acidProof) h.hp -= 3 * dmgMul(this.roomIndex) * FOE_DMG * dt * (h.ult > 0 ? ULT.taken : 1);
+        if (h.shield <= 0 && !this.pool && !this.mech.acidProof) {
+          const b = 3 * dmgMul(this.roomIndex) * FOE_DMG * dt * (h.ult > 0 ? ULT.taken : 1);
+          h.hp -= b;
+          this.lost += b;
+        }
         if (Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-3, 3), y: h.y, z: this.hz + 12, vx: 0, vy: 0, vz: 20, t: 0.4, ch: '^', c: [120, 255, 80], fl: true });
         if (h.hp <= 0) this.die();
       }
@@ -3132,7 +3322,7 @@ export class Game {
       this.ownShots = 0;
       for (const p of this.projs) if (!p.foe) this.ownShots++;
       this.combo = this.fireSlots();
-      if (inp.fire && !this.pool)
+      if (inp.fire && !this.pool && h.stun <= 0)
         for (const s of this.combo) {
           if (this.cds[s] > 0) continue;
           const w = this.slots[s];
@@ -3294,9 +3484,11 @@ export class Game {
   }
 
   /** Bewegung je Mech: Android und Weber direkt, Radpanzer und Brecher mit Lenkung, Schwebe-Mech und Falke mit Trägheit */
-  private move(dt: number, inp: InputState): void {
+  private move(dt: number, inp0: InputState): void {
     const h = this.hero,
       M = this.mech;
+    // Betäubt: keine Bewegung, kein Ausweichen
+    const inp = h.stun > 0 ? { ...inp0, mx: 0, my: 0, dash: false } : inp0;
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
     const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1);

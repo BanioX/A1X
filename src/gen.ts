@@ -23,6 +23,7 @@ function pool(i: number): FoeKind[] {
   const p: FoeKind[] = ['soldier', 'soldier', 'drone', 'spider'];
   if (i > 2) p.push('turret', 'sapper');
   if (i > 6) p.push('guard', 'sdrone', 'sniper');
+  if (i > 8) p.push('jammer');
   if (i > 10) p.push('tank', 'heavy', 'medic');
   if (i > 20) p.push('tank', 'heavy', 'guard', 'sdrone', 'sniper');
   return p;

@@ -130,7 +130,14 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 ## 6. Gegner und Abwechslung
 
-- **Typen:** Android-Soldat, Schild-Android, schwerer Android, Jagddrohne, Plasmadrohne, Spinnen-Bot, Raketenpanzer, Selbstzerstörer, Geschützturm, Scharfschütze (Laservisier), Werkstattdrohne (repariert andere).
+- **Typen:** Android-Soldat, Schild-Android, schwerer Android, Jagddrohne, Plasmadrohne, Spinnen-Bot, Raketenpanzer, Selbstzerstörer, Geschützturm, Scharfschütze (Laservisier), Werkstattdrohne (repariert andere), Störsender (ab Raum 10).
+- **Störungen** (`DEBUFF` in `foes.ts`), jede mit Vorwarnung, Ausweichen oder Schild verhindert sie, Betäuben oder Zerstören des Gegners bricht sie ab:
+  - Betäubung: Stampfer des schweren Androiden (ab Raum 7, jeder 2. Angriff, 0,7 s), erster Einschlag der Koloss-Salve ab Raum 15.
+  - Gestört: Störimpuls des Störsenders, Waffen laden 2,5 s halb so schnell.
+  - Netz: Spinnen-Bots spucken ab Raum 9 Netze, die bremsen.
+  - Gift: Selbstzerstörer ab Raum 13 und Elite „Giftig“ hinterlassen Giftwolken.
+- **Klügere Gegner** (`SMART`): Fernkämpfer springen zur Seite, wenn du auf sie zielst; Nahkämpfer kommen von der Seite; Schützen halten vor.
+- **Spielleiter** (`DIRECTOR`): Druck steigt nach Räumen fast ohne Schaden und je Raum über dem Rekord, sinkt nach knappen Räumen. Mehr Druck heisst mehr Elite, häufigere Angriffe, genaueres Vorhalten und Rudel (4 bis 9 schnelle Gegner) nach 9 s ohne Treffer. Die Stufe steht neben dem Raumnamen.
 - **Plasma** in vier Farben, jede Farbe hat eine eigene Wirkung:
 
 | Farbe | Wirkung |
@@ -150,6 +157,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
   - Selbstheilend
   - Getarnt
   - Saugend
+  - Giftig
 - **Raum-Lagen** (etwa jeder zweite Raum ab Raum 3):
   - Stromausfall
   - Elite-Trupp

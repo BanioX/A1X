@@ -579,7 +579,16 @@ export class PixelRenderer {
           }
           ctx.stroke();
         }
-      } else if (z.kind === 'web') {
+      } else if (z.kind === 'gas') {
+        // Giftwolke: fünf weiche Blasen, die langsam wabern
+        ctx.fillStyle = col(z.c, za * 0.16);
+        for (let n = 0; n < 5; n++) {
+          const a = n * 1.26 + g.time * 0.7,
+            rr = z.r * 0.45;
+          ell(x + Math.cos(a) * rr * K, y + Math.sin(a) * rr * K * Q, z.r * (0.45 + 0.08 * Math.sin(g.time * 2 + n)));
+          ctx.fill();
+        }
+      } else if (z.kind === 'web' || z.kind === 'eweb') {
         // Fangnetz: acht Speichen, zwei Ringe
         ctx.strokeStyle = col(z.c, za * 0.55);
         ctx.lineWidth = lw * 0.5;

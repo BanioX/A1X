@@ -255,6 +255,20 @@ const droneVox =
     return 0;
   };
 
+/** Störsender: flache Scheibe mit gelbem Warnband, Mast mit Querantennen und Leuchte */
+const jammerVox =
+  (R: number): Voxel =>
+  (x, y, z) => {
+    const c = R - 0.5,
+      r = Math.hypot(x - c, y - c);
+    if (z >= 1 && z <= 3 && r <= R * 0.62) return z === 2 && r > R * 0.45 ? M.HAZARD : M.GUN;
+    if (z === 0 && r <= R * 0.3) return M.CYAN;
+    if (z >= 4 && z <= 7 && Math.abs(x - c) < 0.8 && Math.abs(y - c) < 0.8) return M.STEEL;
+    if (z === 8 && Math.abs(x - c) < 0.8 && Math.abs(y - c) < 0.8) return M.CYAN;
+    if (z === 6 && r <= R * 0.75 && (Math.abs(x - c) < 0.6 || Math.abs(y - c) < 0.6)) return r > R * 0.6 ? M.CYAN : M.HAZARD;
+    return 0;
+  };
+
 const spiderVox =
   (step: number): Voxel =>
   (x, y, z) => {
@@ -708,6 +722,7 @@ export function buildModels(): Models {
       turret: set(12, 10, 10, () => turretVox),
       sniper: set(12, 10, 24, (s) => androidVox(s, M.OLIVE, M.HAZARD, M.GREEN)),
       medic: set(10, 10, 5, () => droneVox(M.GREEN, 5)),
+      jammer: set(12, 12, 9, () => jammerVox(6)),
       crate: still(mk(10, 8, 8, crateVox)),
       crate2: still(mk(11, 9, 9, crate2Vox)),
       vault: still(mk(14, 12, 12, vaultVox)),

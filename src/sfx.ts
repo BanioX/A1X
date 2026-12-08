@@ -97,6 +97,8 @@ export const sfx = {
   dash: () => burst(0.18, 2200, 0.8, 0.2),
   hiss: () => burst(0.6, 4000, 0.5, 0.2, 'highpass'),
   swarm: () => tone(700, 0.3, 0.06, 'square', 1.6),
+  /** Störsender lädt: steigender Summton */
+  charge: () => tone(260, 0.9, 0.07, 'square', 3),
   click: () => tone(1500, 0.04, 0.06, 'square'),
   /** Credit-Chip eingesammelt: kurz und leise, damit viele nicht nerven */
   tick: () => {

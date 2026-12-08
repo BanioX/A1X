@@ -55,6 +55,17 @@ Empfehlung: ja, aber erst nach F12 und F13.
 **F15 Arena gegen Spieler.** PvP wie in XBlaster kommt erst nach Koop, mit Konten und mit angeglichener Ausrüstung in der Arena.
 Empfehlung: ja. Grund: PvP braucht Server und Moderation, und mit ungleicher Ausrüstung gewinnt, wer am meisten gefarmt hat.
 
+## Runde 1c: Waffen und Ziele
+
+**F16 Waffen-Richtung.** Alte Waffen werden später kaum genutzt. Drei Wege:
+(a) wie Vampire Survivors: im Lauf sammelst du Waffen und Stufen, die Hangar-Waffen sind nur der Start;
+(b) Hangar bleibt, dazu Entwicklungen: zwei Waffen auf voller Stufe ergeben zusammen eine neue;
+(c) Mischung: Hangar-Waffen als feste Ausrüstung, im Lauf kommen Lauf-Waffen und Entwicklungen dazu.
+Empfehlung: (c). Die gekauften Waffen bleiben wertvoll, und jeder Lauf baut sich anders.
+
+**F17 Erfolge.** Etwa 50 Erfolge schalten Mechs, Waffen, Welten, Bosse und Lackierungen frei, die Sammlung in Prozent ist das grosse Ziel, in Raum 50 wartet ein End-Boss, danach geht es endlos weiter.
+Entschieden: ja (Dezember 2026). Umsetzung läuft.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

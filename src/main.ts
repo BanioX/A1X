@@ -191,7 +191,10 @@ function hud(): void {
   if (!r) return;
   set('roomName', r.boss ? r.name.toUpperCase() : `RAUM ${game.roomIndex + 1}`);
   const an = ANOMALY[r.anomaly];
-  set('path', r.boss ? 'Boss' : an.name ? an.name : r.name);
+  // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
+  const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
+  set('path', `${r.boss ? 'Boss' : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}`);
+  wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
   // Schild oder Pfütze: Balken und Knopf zeigen Dauer und Abklingzeit
@@ -236,7 +239,10 @@ function hud(): void {
   const st: string[] = [];
   if (h.over > 0) st.push(`${PICK_NAME.over} ${Math.ceil(h.over)} s`);
   if (h.turbo > 0) st.push(`${PICK_NAME.turbo} ${Math.ceil(h.turbo)} s`);
-  if (h.slow > 0) st.push('Verlangsamt');
+  if (h.stun > 0) st.push('Betäubt');
+  if (h.jam > 0) st.push(`Gestört ${Math.ceil(h.jam)} s`);
+  if (h.web > 0) st.push('Im Netz');
+  else if (h.slow > 0) st.push('Verlangsamt');
   if (h.burn > 0) st.push('Säure');
   if (game.pool) st.push(`Pfütze ${game.pool.t.toFixed(1)} s`);
   if (h.ult > 0) st.push(`${game.mech.ult.name} ${Math.ceil(h.ult)} s`);

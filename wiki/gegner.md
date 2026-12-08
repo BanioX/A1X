@@ -22,6 +22,7 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 | **Selbstzerstörer** | rennt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
 | **Geschützturm** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, Säure am Boden |
 | **Scharfschütze** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
+| **Störsender** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
 | **Werkstattdrohne** | repariert Verbündete, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
 
 ## Härte mit der Tiefe
@@ -52,6 +53,36 @@ Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Raum um 0,8
 | **Selbstheilend** | heilt sich und andere |
 | **Getarnt** | nur nah sichtbar |
 | **Saugend** | Treffer heilen ihn |
+| **Giftig** | hinterlässt beim Tod eine Giftwolke |
+
+## Störungen
+
+Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.
+
+| Störung | Wer | Ab Raum | Vorwarnung | Wirkung |
+|---|---|---|---|---|
+| **Betäubung** | Schwerer Android: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0.7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2.7 s keine neue Betäubung. |
+| **Betäubung** | Koloss: der erste Einschlag der Salve | 15 | roter Ring | 0.5 s |
+| **Gestört** | Störsender | 10 | cyan Ring um ihn, 1.1 s | 2.5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
+| **Netz** | Spinnen-Bot: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0.7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
+| **Gift** | Selbstzerstörer und Elite „Giftig“ | 13 (Elite immer) | grüne Wolke | Säure, solange du drin stehst, 5 s lang. Schild schützt. |
+
+## Klügere Gegner
+
+Ab Raum 5 springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance 35 %, mit Druck bis 65 %). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum 9 halten Schützen 30 % vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.
+
+## Spielleiter
+
+Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter 20 % steigt der Druck um 0.2, über 55 % (oder Leben unter 30 %) sinkt er um 0.35. Jeder Raum über deinem Rekord bringt 0.06 Druck dazu, höchstens 0.5. Höchster Druck: 1.5. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.
+
+| Druck | Elite-Chance | Angriffe | Vorhalten | Rudel |
+|---:|---:|---:|---:|---|
+| 0 | +0 % | 100 % so oft | 30 % | – |
+| 0.5 | +6 % | 115 % so oft | 70 % | nach 9 s ohne Treffer, 6 Gegner, höchstens 2 je Raum |
+| 1 | +12 % | 130 % so oft | 100 % | nach 9 s ohne Treffer, 7 Gegner, höchstens 2 je Raum |
+| 1.5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Raum |
+
+Ein Rudel besteht aus Jagddrohne, Spinnen-Bot, Selbstzerstörer, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).
 
 ## Bosse
 

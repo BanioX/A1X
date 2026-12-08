@@ -1,7 +1,7 @@
 // Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -25,7 +25,7 @@ export const eliteChance = (i: number, ocAdd: number, eliteRoom: boolean): numbe
 
 export interface FoeDef {
   name: string;
-  ai: 'melee' | 'ranged' | 'caster' | 'flyer' | 'bomber' | 'rocket' | 'sniper' | 'medic' | 'static' | 'boss';
+  ai: 'melee' | 'ranged' | 'caster' | 'flyer' | 'bomber' | 'rocket' | 'sniper' | 'medic' | 'jammer' | 'static' | 'boss';
   hp: number;
   r: number;
   ht: number;
@@ -62,6 +62,7 @@ export const AI_INFO: Record<FoeDef['ai'], string> = {
   rocket: 'hält Abstand, feuert Raketensalven mit Warnkreisen',
   sniper: 'weit weg, Laservisier, dann ein harter Strahl',
   medic: 'repariert Verbündete, flieht vor dir',
+  jammer: 'hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell',
   static: 'bewegt sich nicht',
   boss: 'eigener Ablauf',
 };
@@ -77,6 +78,7 @@ export const FOES: Record<FoeKind, FoeDef> = {
   sapper: { name: 'Selbstzerstörer', ai: 'bomber', hp: 22, r: 6, ht: 5, top: 12, sense: 90, want: 0, speed: 62, trig: 14, reach: 26, windup: 0.7, recover: 0, dmg: 24, sh: 5, cr: 3, xp: 4 },
   turret: { name: 'Geschützturm', ai: 'static', hp: 90, r: 7, ht: 8, top: 16, sense: 130, want: 0, speed: 0, trig: 0, reach: 0, windup: 0.8, recover: 1.1, dmg: 8, shot: 'green', sh: 6, cr: 6, xp: 8 },
   sniper: { name: 'Scharfschütze', ai: 'sniper', hp: 40, r: 7, ht: 14, top: 30, sense: 170, want: 130, speed: 30, trig: 0, reach: 0, windup: 1.3, recover: 2.4, dmg: 22, sh: 6, cr: 7, xp: 9 },
+  jammer: { name: 'Störsender', ai: 'jammer', hp: 48, r: 7, ht: 10, top: 22, sense: 130, want: 95, speed: 30, trig: 0, reach: 0, windup: 1.1, recover: 5, dmg: 4, float: 12, sh: 5, cr: 7, xp: 8 },
   medic: { name: 'Werkstattdrohne', ai: 'medic', hp: 34, r: 6, ht: 10, top: 20, sense: 120, want: 90, speed: 40, trig: 0, reach: 0, windup: 0, recover: 1.5, dmg: 0, float: 12, sh: 4, cr: 6, xp: 7 },
   crate: { name: 'Kiste', ai: 'static', hp: 20, r: 6, ht: 4, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
   crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
@@ -89,7 +91,7 @@ export const FOES: Record<FoeKind, FoeDef> = {
 };
 
 /** Elite-Eigenschaften: machen einen Gegner stärker, lohnender und anders */
-export type AffixId = 'armored' | 'fast' | 'barrier' | 'volatile' | 'splitter' | 'repair' | 'cloak' | 'vampire';
+export type AffixId = 'armored' | 'fast' | 'barrier' | 'volatile' | 'splitter' | 'repair' | 'cloak' | 'vampire' | 'toxic';
 export const AFFIXES: Record<AffixId, { name: string; c: RGB; info: string }> = {
   armored: { name: 'Gepanzert', c: [200, 205, 215], info: 'doppelte Panzerung' },
   fast: { name: 'Überladen', c: [255, 220, 60], info: 'schneller, feuert öfter' },
@@ -99,5 +101,51 @@ export const AFFIXES: Record<AffixId, { name: string; c: RGB; info: string }> = 
   repair: { name: 'Selbstheilend', c: [80, 255, 160], info: 'heilt sich und andere' },
   cloak: { name: 'Getarnt', c: [150, 150, 190], info: 'nur nah sichtbar' },
   vampire: { name: 'Saugend', c: [255, 60, 120], info: 'Treffer heilen ihn' },
+  toxic: { name: 'Giftig', c: [150, 230, 70], info: 'hinterlässt beim Tod eine Giftwolke' },
 };
 export const AFFIX_IDS = Object.keys(AFFIXES) as AffixId[];
+
+/** Störungen durch Gegner. Jede hat eine Vorwarnung; Ausweichen oder Schild verhindert sie.
+ * stomp: Schwerer Android stampft ab Raum `from` bei jedem `every`-ten Angriff (Ring, dann Betäubung).
+ * jam: Störsender lädt einen Ring um sich, wer drin steht, feuert `t` Sekunden mit `rate` des Tempos.
+ * web: Spinnen-Bot spuckt ab Raum `from` ein Netz an deine Stelle, das bremst. Schwebende Mechs ignorieren es.
+ * gas: Selbstzerstörer ab Raum `from` und giftige Elite hinterlassen eine Giftwolke (Schaden je Sekunde wie Säure).
+ * stunImm: nach einer Betäubung so lange keine neue. */
+export const DEBUFF = {
+  stomp: { from: 6, every: 2, warn: 1.0, r: 34, stun: 0.7, dmg: 0.8 },
+  jam: { warn: 1.1, r: 64, t: 2.5, rate: 0.5 },
+  web: { from: 8, warn: 0.7, r: 20, life: 7, cd: 6, slow: 0.55 },
+  gas: { from: 12, r: 26, life: 5 },
+  bossStun: { from: 14, t: 0.5 },
+  stunImm: 2,
+};
+
+/** Spielleiter: Druck (0 bis max) steigt, wenn du kaum Schaden nimmst, und sinkt, wenn es eng wird.
+ * up/down: je geräumtem Raum, wenn weniger als `easy` oder mehr als `hard` des Lebens verloren ging (oder Leben unter `low`).
+ * record: zusätzlicher Druck je Raum über deinem Rekord, höchstens `recMax`.
+ * calm: Sekunden ohne Treffer, dann kommt ab Druck `packFrom` ein Rudel (höchstens `packs` je Raum).
+ * elite: mehr Elite-Chance je Druck 1. cd: Gegner greifen öfter an. lead: Fernkämpfer halten vor. */
+export const DIRECTOR = {
+  max: 1.5,
+  up: 0.2,
+  down: 0.35,
+  easy: 0.2,
+  hard: 0.55,
+  low: 0.3,
+  record: 0.06,
+  recMax: 0.5,
+  calm: 9,
+  packFrom: 0.5,
+  packs: 2,
+  pack: [4, 9] as [number, number],
+  elite: 0.12,
+  cd: 0.3,
+  lead: 0.8,
+};
+/** Rudel: schnelle, schwache Gegner, die durch die Schleuse kommen */
+export const PACK: FoeKind[] = ['drone', 'spider', 'spider', 'sapper', 'drone'];
+/** Klügere Gegner: Fernkämpfer weichen ab Raum `dodgeFrom` aus, wenn du auf sie zielst (Chance `dodge`, mit Druck mehr);
+ * Nahkämpfer kommen von der Seite (`flank`); Schützen halten ab Raum `leadFrom` vor (Anteil `lead`, mit Druck mehr). */
+export const SMART = { dodgeFrom: 4, dodge: 0.35, dodgeCd: 2.2, dodgeV: 120, flank: 0.7, leadFrom: 8, lead: 0.3 };
+/** Tempo der Plasma-Schüsse */
+export const SHOT_SP: Record<Shot, number> = { red: 170, green: 125, blue: 110, violet: 60 };

@@ -1,7 +1,7 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
-import { AFFIXES, AI_INFO, ELITE, FOE_DMG, FOE_HP, FOES, SCALE, SHOT_INFO, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
+import { AFFIXES, AI_INFO, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
 import { icon } from '../src/icons';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
@@ -453,6 +453,28 @@ function foes(): string {
       ['Eigenschaft', 'Wirkung'],
       Object.values(AFFIXES).map((a) => [`**${a.name}**`, a.info]),
     ),
+    '## Störungen',
+    'Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.',
+    table(
+      ['Störung', 'Wer', 'Ab Raum', 'Vorwarnung', 'Wirkung'],
+      [
+        ['**Betäubung**', `${FOES.heavy.name}: jeder ${DEBUFF.stomp.every}. Angriff ein Stampfer`, DEBUFF.stomp.from + 1, `gelber Ring, ${DEBUFF.stomp.warn} s`, `${DEBUFF.stomp.stun} s nicht bewegen, nicht feuern, ${pct(DEBUFF.stomp.dmg)} Schaden. Danach ${DEBUFF.stomp.stun + DEBUFF.stunImm} s keine neue Betäubung.`],
+        ['**Betäubung**', `${FOES.titan.name}: der erste Einschlag der Salve`, DEBUFF.bossStun.from + 1, 'roter Ring', `${DEBUFF.bossStun.t} s`],
+        ['**Gestört**', FOES.jammer.name, '10', `cyan Ring um ihn, ${DEBUFF.jam.warn} s`, `${DEBUFF.jam.t} s laden die Waffen mit ${pct(DEBUFF.jam.rate)} Tempo nach. Schild und Verwandlung gehen.`],
+        ['**Netz**', `${FOES.spider.name}: spuckt alle ${DEBUFF.web.cd} bis ${DEBUFF.web.cd + 2} s`, DEBUFF.web.from + 1, `Ring am Boden, ${DEBUFF.web.warn} s`, `bremst auf ${pct(DEBUFF.web.slow)}, hält ${DEBUFF.web.life} s. Ausweichen reisst durch, schwebende Mechs merken nichts.`],
+        ['**Gift**', `${FOES.sapper.name} und Elite „${AFFIXES.toxic.name}“`, `${DEBUFF.gas.from + 1} (Elite immer)`, 'grüne Wolke', `Säure, solange du drin stehst, ${DEBUFF.gas.life} s lang. Schild schützt.`],
+      ],
+    ),
+    '## Klügere Gegner',
+    `Ab Raum ${SMART.dodgeFrom + 1} springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance ${pct(SMART.dodge)}, mit Druck bis ${pct(SMART.dodge + 0.3)}). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum ${SMART.leadFrom + 1} halten Schützen ${pct(SMART.lead)} vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.`,
+    '## Spielleiter',
+    `Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter ${pct(DIRECTOR.easy)} steigt der Druck um ${DIRECTOR.up}, über ${pct(DIRECTOR.hard)} (oder Leben unter ${pct(DIRECTOR.low)}) sinkt er um ${DIRECTOR.down}. Jeder Raum über deinem Rekord bringt ${DIRECTOR.record} Druck dazu, höchstens ${DIRECTOR.recMax}. Höchster Druck: ${DIRECTOR.max}. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.`,
+    table(
+      ['Druck', 'Elite-Chance', 'Angriffe', 'Vorhalten', 'Rudel'],
+      [0, 0.5, 1, 1.5].map((p) => [p, `+${pct(DIRECTOR.elite * p)}`, `${pct(1 + DIRECTOR.cd * p)} so oft`, pct(Math.min(1, SMART.lead + DIRECTOR.lead * Math.min(1, p))), p >= DIRECTOR.packFrom ? `nach ${DIRECTOR.calm} s ohne Treffer, ${Math.round(DIRECTOR.pack[0] + (DIRECTOR.pack[1] - DIRECTOR.pack[0]) * Math.min(1, p / DIRECTOR.max))} Gegner, höchstens ${DIRECTOR.packs} je Raum` : '–']),
+      [0, 1, 2, 3],
+    ),
+    `Ein Rudel besteht aus ${[...new Set(PACK)].map((k) => FOES[k].name).join(', ')}, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).`,
     '## Bosse',
     `Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ${x(SCALE.boss)} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (${bossFrags(4)}, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen.`,
     table(

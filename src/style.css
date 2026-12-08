@@ -323,21 +323,19 @@ button {
   color: #ffb860;
   text-align: center;
 }
-#wbar .f1 {
-  border-color: #3f8ff0;
-  color: #9cc8ff;
+/* Seltenheit der aktuellen Form: Rahmen, Icon und Strich unten */
+#wbar button:not(.off) {
+  border-color: color-mix(in srgb, var(--rc, var(--line2)) 60%, transparent);
+  color: var(--rc, var(--steel));
+  box-shadow: inset 0 -2px 0 var(--rc, transparent);
 }
-#wbar .f2 {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-#wbar .cur {
+#wbar .cur:not(.off) {
   background: rgba(20, 70, 96, 0.9);
   border-color: var(--cyan);
   color: #fff;
-  box-shadow: inset 0 0 12px rgba(95, 232, 255, 0.45);
+  box-shadow: inset 0 0 12px rgba(95, 232, 255, 0.45), inset 0 -2px 0 var(--rc, transparent);
 }
-#wbar .on {
+#wbar .on:not(.off) {
   background: rgba(14, 40, 58, 0.9);
   border-color: rgba(95, 232, 255, 0.55);
   color: #dff8ff;
@@ -1007,14 +1005,26 @@ button {
 .wpn.off {
   opacity: 0.75;
 }
-.wpn.f1 {
-  border-color: #2f6fc0 !important;
-}
-.wpn.f2 {
-  border-color: var(--gold) !important;
+.wpn {
+  border-color: var(--rc) !important;
+  border-color: color-mix(in srgb, var(--rc) 65%, transparent) !important;
 }
 .wpn h2 .ic {
   font-size: 18px;
+  color: var(--rc) !important;
+}
+/* Seltenheit als Schild: Standard, Verbessert, Selten, Episch, Legendär, Mythisch */
+.rt {
+  display: inline-block;
+  font: 800 9px 'JetBrains Mono', monospace;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--rc);
+  border: 1px solid var(--rc);
+  padding: 0 4px;
+  vertical-align: 1px;
 }
 .uniq {
   font: 800 9px 'JetBrains Mono', monospace;
@@ -1086,15 +1096,20 @@ button {
   border-left: 2px solid var(--line);
 }
 .forms li b {
-  color: var(--steel);
+  color: var(--rc, var(--steel));
   margin-right: 4px;
 }
 .forms li.on {
   color: var(--hi);
-  border-left-color: var(--cyan);
+  border-left-color: var(--rc, var(--cyan));
   background: var(--cyan-d);
 }
+/* noch nicht aktiv: Text gedämpft, Kauf-Knopf bleibt voll sichtbar */
 .forms li.lock {
+  color: #5a6576;
+}
+.forms li.lock b,
+.forms li.lock .rt {
   opacity: 0.6;
 }
 .forms li button {
@@ -1330,7 +1345,10 @@ button.small {
 }
 .var > .ic {
   font-size: 18px;
-  color: var(--steel);
+  color: var(--rc, var(--steel));
+}
+.var b {
+  color: var(--rc, var(--hi));
 }
 .var em {
   font-style: normal;

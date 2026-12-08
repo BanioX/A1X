@@ -1,6 +1,6 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
-import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, SHIELD, SKILLS, TWIN, ULT, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, lvlCap, lvlMul, rangeK, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, ELITE, FOE_DMG, FOE_HP, FOES, SCALE, SHOT_INFO, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
 import { icon } from '../src/icons';
@@ -66,6 +66,9 @@ const HEAD = '<!-- Erzeugt von scripts/wiki.ts aus den Spieldaten. Nicht von Han
 const page = (id: string, title: string, intro: string, body: string[]): string => [HEAD, `# ${title}`, nav(id), intro, ...body].join('\n\n') + '\n';
 
 const wIcon = (id: WeaponId, s = 20): string => `<img src="img/w-${id}.svg" width="${s}" height="${s}" alt="">`;
+/** Seltenheit als farbiges Schild (Bild, weil GitHub keine Textfarben kennt) */
+const rBadge = (k: number): string => `<img src="img/rar-${k}.svg" height="16" alt="${RARE[k]!.name}">`;
+const rBadgeW = (k: number): number => Math.round(RARE[k]!.name.length * 6.6 + 12);
 
 // ---------- Waffen: Einordnung, Werte, Freischaltung ----------
 const W_IDS = Object.keys(WEAPONS) as WeaponId[];
@@ -237,10 +240,25 @@ function weapons(): string {
       `- **Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs](mechs.md).`,
       `- **Stufen 1 bis ${MAX_LVL}.** Jede Stufe gibt +${pct(lvlMul(2) - 1)} Schaden. Die Reichweite wächst von ${pct(rangeK(1))} auf ${pct(rangeK(MAX_LVL))}.`,
       `- **Drei Formen.** Basis bis Stufe ${EXT_LVL - 1}, Erweitert ab Stufe ${EXT_LVL}, auf Stufe ${MAX_LVL} eines von 2 Augmenten (${AUG_COST} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).`,
+      `- **Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten](#seltenheit)).`,
       `- **Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe ${lvlCap(0)}, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot](pilot.md#stufen-grenze)).`,
       '- **Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.',
     ].join('\n'),
     `Alle Schadenswerte sind mit dem Spieler-Faktor ${x(PLAYER.dmg)} gerechnet, ohne Skills und Module. „Grundwert/s“ ist Schaden je Treffer mal Schüsse je Sekunde. Fächer, Salven, Flächen, Brand und Gift kommen noch dazu, die Formen beschreiben sie.`,
+    '## Seltenheit',
+    `Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der Waffenleiste am Rahmen des Slots. Die Grundseltenheit hängt an der Freischalt-Stufe, eigene Mech-Waffen nach Slot (7: ${RARE[UNIQ_RARE[0]!]!.name}, 8: ${RARE[UNIQ_RARE[1]!]!.name}, 9: ${RARE[UNIQ_RARE[2]!]!.name}). Standard, Selten und Episch haben dieselben Farben wie bei den [Modulen](module.md).`,
+    table(
+      ['', 'Seltenheit', 'Farbe', 'Grundseltenheit von', 'so viele Waffen erweitert', 'so viele mit Augment'],
+      RARE.map((r, k) => [
+        rBadge(k),
+        `**${r.name}**`,
+        `\`${r.c}\``,
+        byPlace.filter((id) => rareOf(id) === k).map((id) => wLink(id)).join(', ') || '–',
+        byPlace.filter((id) => k > 0 && formRare(id, 1) === k).length || '–',
+        byPlace.filter((id) => k > 0 && formRare(id, 2) === k).length || '–',
+      ]),
+      [4, 5],
+    ),
     '## Nach Klasse',
     table(
       ['Slot', 'Klasse', 'Startwaffe', 'Varianten'],
@@ -254,12 +272,12 @@ function weapons(): string {
     ),
     '## Alle Waffen',
     table(
-      ['', 'Waffe', 'Slot', 'Gruppe', 'Schaden je Treffer (1 → 10)', 'Schüsse/s', 'Grundwert/s (10)', 'Reichweite (1 → 10)', 'Munition', 'Preis'],
+      ['', 'Waffe', 'Seltenheit', 'Slot', 'Gruppe', 'Schaden je Treffer (1 → 10)', 'Schüsse/s', 'Grundwert/s (10)', 'Reichweite (1 → 10)', 'Munition', 'Preis'],
       byPlace.map((id) => {
         const p = placeOf(id);
-        return [wIcon(id), wLink(id), p.slot, p.group, `${r1(dmgAt(id, 1))} → ${r1(dmgAt(id, MAX_LVL))}`, perS(rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id)), `${n(rangeAt(id, 1))} → ${n(rangeAt(id, MAX_LVL))}`, WEAPONS[id].pack ? n(WEAPONS[id].pack) : '∞', WEAPONS[id].price ? cr(WEAPONS[id].price) : 'frei'];
+        return [wIcon(id), wLink(id), rBadge(rareOf(id)), p.slot, p.group, `${r1(dmgAt(id, 1))} → ${r1(dmgAt(id, MAX_LVL))}`, perS(rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id)), `${n(rangeAt(id, 1))} → ${n(rangeAt(id, MAX_LVL))}`, WEAPONS[id].pack ? n(WEAPONS[id].pack) : '∞', WEAPONS[id].price ? cr(WEAPONS[id].price) : 'frei'];
       }),
-      [2, 4, 5, 6, 7, 8, 9],
+      [3, 5, 6, 7, 8, 9, 10],
     ),
     '## Ranglisten',
     'Dieselben Waffen, anders sortiert. Werte auf Stufe 10.',
@@ -278,7 +296,7 @@ function weapons(): string {
     const p = placeOf(id);
     const prices = lvlPrices(id);
     body.push(`### ${w.name}`);
-    body.push(`${wIcon(id, 40)} **Slot ${p.slot}** · ${p.group}`);
+    body.push(`${wIcon(id, 40)} **Slot ${p.slot}** · ${p.group} · ${rBadge(rareOf(id))}`);
     body.push(
       table(
         ['Wert', 'Stufe 1', `Stufe ${EXT_LVL}`, `Stufe ${MAX_LVL}`],
@@ -293,9 +311,9 @@ function weapons(): string {
     );
     body.push(
       [
-        `- **Basis:** ${w.info}`,
-        `- **Erweitert** (ab Stufe ${EXT_LVL})**:** ${w.ext}`,
-        ...w.aug.map((a, k) => `- **Augment ${k + 1}, ${a.name}:** ${a.info}`),
+        `- **Basis** ${rBadge(formRare(id, 0))} ${w.info}`,
+        `- **Erweitert** (ab Stufe ${EXT_LVL}) ${rBadge(formRare(id, 1))} ${w.ext}`,
+        ...w.aug.map((a, k) => `- **Augment ${k + 1}, ${a.name}** ${rBadge(formRare(id, 2))} ${a.info}`),
         `- **Munition:** ${ammoOf(id)}`,
         `- **Freischalten:** ${unlockOf(id)}`,
         `- **Stufen 2 bis ${MAX_LVL}:** ${prices.map((v) => n(v)).join(' · ')} Credits, zusammen ${cr(sum(prices))}`,
@@ -351,6 +369,7 @@ function modules(): string {
   ];
   RARITY.forEach((name, r) => {
     body.push(`## ${name}`);
+    body.push(rBadge(RARE.findIndex((q) => q.name === name)));
     body.push(
       table(
         ['Modul', 'Wirkung je Stufe', 'Höchststufe', 'Hinweis'],
@@ -594,7 +613,12 @@ function combat(): string {
 // ---------- Bilder als SVG ----------
 function svgFiles(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const id of W_IDS) out[`img/w-${id}.svg`] = icon(id).replace('<svg class="ic "', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"').replaceAll('currentColor', '#5fe8ff') + '\n';
+  // Icons in der Farbe der Grundseltenheit
+  for (const id of W_IDS) out[`img/w-${id}.svg`] = icon(id).replace('<svg class="ic "', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"').replaceAll('currentColor', RARE[rareOf(id)]!.c) + '\n';
+  RARE.forEach((r, k) => {
+    const w = rBadgeW(k);
+    out[`img/rar-${k}.svg`] = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="16" viewBox="0 0 ${w} 16"><rect x="0.5" y="0.5" width="${w - 1}" height="15" fill="#0b0f16" stroke="${r.c}"/><text x="${w / 2}" y="11.5" fill="${r.c}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="0.5" text-anchor="middle">${r.name.toUpperCase()}</text></svg>\n`;
+  });
   for (const p of PAINTS)
     out[`img/lack-${p.id}.svg`] = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="20" viewBox="0 0 60 20"><rect width="30" height="20" fill="${p.a}"/><rect x="30" width="20" height="20" fill="${p.b}"/><rect x="50" width="10" height="20" fill="${p.glow}"/></svg>\n`;
   return out;

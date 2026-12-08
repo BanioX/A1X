@@ -18,6 +18,8 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 
 ## Standard
 
+<img src="img/rar-0.svg" height="16" alt="Standard">
+
 | Modul | Wirkung je Stufe | Höchststufe | Hinweis |
 |---|---|---:|---|
 | **Kampfkern** | +12 % Schaden | 5 |  |
@@ -29,6 +31,8 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 
 ## Selten
 
+<img src="img/rar-2.svg" height="16" alt="Selten">
+
 | Modul | Wirkung je Stufe | Höchststufe | Hinweis |
 |---|---|---:|---|
 | **Recycler** | 15 % Chance: Schuss kostet keine Munition | 4 |  |
@@ -39,6 +43,8 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 | **Dornenpanzer** | Nahkämpfer nehmen 40 % ihres Schadens zurück | 3 |  |
 
 ## Episch
+
+<img src="img/rar-3.svg" height="16" alt="Episch">
 
 | Modul | Wirkung je Stufe | Höchststufe | Hinweis |
 |---|---|---:|---|

@@ -244,6 +244,32 @@ export const CLASSES: { id: ClassId; name: string; list: WeaponId[] }[] = [
 export const classOf = (id: WeaponId): ClassId | null => CLASSES.find((c) => c.list.includes(id))?.id ?? null;
 
 /**
+ * Seltenheit: Standard bis Mythisch, mit fester Farbe (Standard, Selten, Episch wie bei den Modulen).
+ * Jede Waffe hat eine Grundseltenheit nach ihrer Freischalt-Stufe; die erweiterte Form hebt sie um 1, ein Augment um 2.
+ */
+export const RARE = [
+  { name: 'Standard', c: '#c8d6e6' },
+  { name: 'Verbessert', c: '#5fe07a' },
+  { name: 'Selten', c: '#6ebeff' },
+  { name: 'Episch', c: '#c88cff' },
+  { name: 'Legendär', c: '#ff9a3a' },
+  { name: 'Mythisch', c: '#ff5fb4' },
+] as const;
+/** Grundseltenheit der Klassenwaffen (Index in RARE) */
+export const W_RARE: Partial<Record<WeaponId, number>> = { pistol: 0, slug: 0, lmg: 1, rifle: 1, sniper: 2, gatling: 2, saw: 2, shotgun: 3, plasma: 3, rocket: 3, rail: 3 };
+/** Grundseltenheit der eigenen Mech-Waffen nach Slot 7, 8, 9 */
+export const UNIQ_RARE = [1, 2, 3];
+/** Grundseltenheit einer Waffe */
+export function rareOf(id: WeaponId): number {
+  const k = W_RARE[id];
+  if (k !== undefined) return k;
+  const m = Object.values(MECHS).find((d) => d.uniq.includes(id));
+  return m ? UNIQ_RARE[m.uniq.indexOf(id)]! : 0;
+}
+/** Seltenheit einer Form (0 Basis, 1 Erweitert, 2 Augmentiert) */
+export const formRare = (id: WeaponId, form: number): number => Math.min(RARE.length - 1, rareOf(id) + form);
+
+/**
  * Freischalt-Kette: Vorgänger auf Mindeststufe, Pilotstufe, besiegte Bosse. Preis steht an der Waffe.
  * Ein Verweis ist eine feste Waffe oder die eigene Waffe des Mechs (0, 1, 2 = Slot 7, 8, 9).
  */

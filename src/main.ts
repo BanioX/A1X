@@ -5,7 +5,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, CLASSES, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, SKILLS, WEAPONS, ammoPrice, formOf, rangeK, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, CLASSES, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, rangeK, rareOf, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminUnlock,
@@ -176,6 +176,9 @@ function set(id: string, v: string, prop: 'text' | 'width' | 'html' = 'text'): v
 const fmt = (n: number) => (n >= 100000 ? `${Math.floor(n / 1000)}k` : n >= 10000 ? `${(n / 1000).toFixed(1)}k` : String(Math.floor(n)));
 const CR = icon('credit', 'cr'),
   FR = icon('frag', 'fr');
+/** Farbe und Schild einer Seltenheit */
+const rc = (k: number): string => RARE[k]!.c;
+const rtag = (k: number): string => `<span class="rt" style="--rc:${rc(k)}">${RARE[k]!.name}</span>`;
 
 function hud(): void {
   const h = game.hero,
@@ -222,7 +225,8 @@ function hud(): void {
     b.querySelector('small')!.textContent = L ? String(L) : '';
     const am = game.ammo(w);
     b.querySelector('em')!.textContent = L && am !== Infinity ? String(am) : '';
-    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} f${formOf(L, augOf(w))} ${L && am === 0 ? 'empty' : ''}`;
+    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} ${L && am === 0 ? 'empty' : ''}`;
+    b.style.setProperty('--rc', L ? rc(formRare(w, formOf(L, augOf(w)))) : '');
   }
   const st: string[] = [];
   if (h.over > 0) st.push(`${PICK_NAME.over} ${Math.ceil(h.over)} s`);
@@ -443,7 +447,7 @@ function mechTab(): string {
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
     if (m.admin && !save.admin) continue;
-    const sp = m.uniq.map((w) => `<span class="w">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
+    const sp = m.uniq.map((w) => `<span class="w" style="color:${rc(rareOf(w))}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
     const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
     // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
     const lv = ml(id),
@@ -493,10 +497,11 @@ function weaponBody(id: WeaponId, cap: number): string {
     const list = R.parts.length ? `<ul class="req">${R.parts.map((p) => `<li class="${p.ok ? 'ok' : ''}">${icon(p.ok ? 'ok' : 'lock')} ${p.t}</li>`).join('')}</ul>` : '';
     return `<p>${w.info}</p>${list}<button data-buy="${id}" ${!R.ok || save.credits < w.price ? 'disabled' : ''}>${R.ok ? `Freischalten ${fmt(w.price)} ${CR}` : `gesperrt · ${fmt(w.price)} ${CR}`}</button>`;
   }
+  const fr = (k: number) => `style="--rc:${rc(formRare(id, k))}"`;
   const forms = [
-    `<li class="${f === 0 ? 'on' : ''}"><b>Basis</b> ${w.info}</li>`,
-    `<li class="${f >= 1 ? 'on' : 'lock'}"><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
-    ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}"><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
+    `<li class="${f === 0 ? 'on' : ''}" ${fr(0)}><b>Basis</b> ${rtag(formRare(id, 0))} ${w.info}</li>`,
+    `<li class="${f >= 1 ? 'on' : 'lock'}" ${fr(1)}><b>Erweitert</b> ${rtag(formRare(id, 1))} ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
+    ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}" ${fr(2)}><b>${a.name}</b> ${rtag(formRare(id, 2))} ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
   ].join('');
   const pr = upgradePrice(w, L);
   return `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
@@ -508,7 +513,8 @@ function weaponBody(id: WeaponId, cap: number): string {
 const wCard = (id: WeaponId, n: number, tag: string, cap: number, extra = ''): string => {
   const L = wl(id),
     f = formOf(L, augOf(id));
-  return `<div class="card wpn ${!L ? 'off' : `f${f}`}"><h2><u>${n}</u> ${icon(id)} ${WEAPONS[id].name} ${tag}<small>${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${weaponBody(id, cap)}${extra}</div>`;
+  const r = formRare(id, L ? f : 0);
+  return `<div class="card wpn ${!L ? 'off' : ''}" style="--rc:${rc(r)}"><h2><u>${n}</u> ${icon(id)} ${WEAPONS[id].name} ${tag}<small>${rtag(r)} ${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${weaponBody(id, cap)}${extra}</div>`;
 };
 
 function wpnTab(): string {
@@ -528,7 +534,7 @@ function wpnTab(): string {
           ? `<button data-equip="${w}">Ausrüsten</button>`
           : `<button data-buy="${w}" ${!R.ok || save.credits < WEAPONS[w].price ? 'disabled' : ''}>${R.ok ? `${fmt(WEAPONS[w].price)} ${CR}` : `${icon('lock')} ${fmt(WEAPONS[w].price)} ${CR}`}</button>`;
         const req = !L && !R.ok ? `<span class="dim small">${R.parts.filter((p) => !p.ok).map((p) => p.t).join(' · ')}</span>` : '';
-        return `<div class="var ${L ? 'own' : ''}">${icon(w)}<span><b>${WEAPONS[w].name}</b>${L ? ` <em>Stufe ${L}</em>` : ''}<br><span class="dim">${WEAPONS[w].info}</span>${req ? `<br>${req}` : ''}</span>${act}</div>`;
+        return `<div class="var ${L ? 'own' : ''}" style="--rc:${rc(rareOf(w))}">${icon(w)}<span><b>${WEAPONS[w].name}</b> ${rtag(rareOf(w))}${L ? ` <em>Stufe ${L}</em>` : ''}<br><span class="dim">${WEAPONS[w].info}</span>${req ? `<br>${req}` : ''}</span>${act}</div>`;
       })
       .join('');
     h += wCard(cur, i + 1, WEAPONS[cur].name === c.name ? '' : `<em class="cls">${c.name}</em>`, cap, vars ? `<div class="vars">${vars}</div>` : '');

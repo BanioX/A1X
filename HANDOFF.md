@@ -66,6 +66,7 @@ Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen
   - **Basis:** Stufe 1–4.
   - **Erweitert:** ab Stufe 5, neues Verhalten.
   - **Augmentiert:** auf Stufe 10. Man wählt eines von **2 Augmenten**. Jedes kostet 6 **Fragmente** (Beute). Hat man beide, wechselt man kostenlos.
+- **Seltenheit** (`RARE` in `src/arsenal.ts`): Standard (grau), Verbessert (grün), Selten (blau), Episch (violett), Legendär (orange), Mythisch (pink). Grundseltenheit nach Freischalt-Stufe: Pistole und Leichte Flinte Standard, Leichtes MG und Gewehr Verbessert, Sniper, Gatling und Kettensäge Selten, Streuflinte, Plasma, Raketen und Schiene Episch; eigene Mech-Waffen nach Slot 7/8/9 Verbessert, Selten, Episch. Erweitert hebt um 1, Augment um 2. Die Farbe steht am Rahmen der Waffenkarte, an jeder Form, in der Waffenleiste und im Wiki. Nur Anzeige, keine Werte.
 
 **Waffenklassen (Slot 1–6)**
 

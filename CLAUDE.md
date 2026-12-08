@@ -15,7 +15,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Aufträge, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |

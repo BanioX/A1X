@@ -19,6 +19,7 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Slot** | Platz 1 bis 9 in der Waffenleiste. Es feuert immer nur die gewählte Waffe. | `slots`, `cur` |
 | **Basis, Erweitert, Augment** | Die drei Formen einer Waffe: Stufe 1–4, ab Stufe 5, auf Stufe 10 mit einem von 2 Augmenten. Reichweite wächst mit der Stufe von 75 % auf 100 %. | `arsenal.ts`, `rangeK` |
 | **Credits** | Hauptwährung, nur aus dem Spiel | `save.credits` |
+| **Seltenheit** | Standard, Verbessert, Selten, Episch, Legendär, Mythisch, je mit fester Farbe. Waffen haben eine Grundseltenheit, Erweitert hebt sie um 1, ein Augment um 2. Module nutzen Standard, Selten, Episch. | `RARE`, `rareOf`, `formRare` in `arsenal.ts` |
 | **Fragmente** | Seltene Währung für Augmente | `save.frags` |
 | **EXP, Skillpunkte** | Pilot-Stufe und Punkte für Pilot-Skills | `save.exp` |
 | **Elite** | Gegner mit Eigenschaft (Gepanzert, Getarnt …), mehr Beute | `ELITES` |

@@ -88,3 +88,7 @@ Antigravity darf neue Werkstatt-Stufen und Lauf-Module bauen, alles Visuelle ist
 - Räume fühlten sich gleich an: immer ein Rechteck, Start unten Mitte, Welten in fester Reihenfolge. Jetzt 8 Grundrisse (Halle, Säulenhalle, Doppelhalle, Schlucht, Schacht, Korridor, Front, Winkel), Start unten Mitte, links oder rechts, und je Lauf eine neu gemischte Reihenfolge der Welten. Der Spielstand bleibt unberührt.
 - Gegner-Wegweiser statt Randpfeilen zu den letzten 3: erst nach 4 s ohne Gegner auf dem Bild, dann rote Bodenpfeile und ein Randpfeil „GEGNER“ zum nächsten nach Wegstrecke.
 - Gelbe Punkte an den Hangar-Tabs nur, wenn dort wirklich etwas geht: bezahlbar, freigeschaltet, nicht voll. Der Pilot-Punkt kam vorher bei freien Skillpunkten, auch wenn alle Skills voll waren. Kaufbare Knöpfe sind gelb, ihre Karte bekommt eine gelbe Eckmarke.
+
+## [2026-12-08] entscheidung | Seltenheit für Waffen und Formen
+
+Sechs Stufen mit fester Farbe: Standard, Verbessert, Selten, Episch, Legendär, Mythisch (Standard, Selten, Episch wie bei den Modulen). Jede Waffe hat eine Grundseltenheit nach ihrer Freischalt-Stufe, die erweiterte Form hebt sie um 1, ein Augment um 2. So wird aus der Pistole mit Augment eine seltene Waffe, aus der Schienenkanone eine mythische. Angezeigt am Rahmen der Waffenkarte, an jeder Form, bei den Varianten, in der Waffenleiste und im Wiki. Nur Anzeige, keine Werte geändert. Nebenbei: Augment-Knöpfe in noch nicht aktiven Formen waren gedimmt und wirkten nicht kaufbar.

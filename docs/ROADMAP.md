@@ -38,6 +38,19 @@ Details und Termine in `RELEASE.md`.
 - Voraussetzung: feste Tickrate, Gegner-KI und Beute laufen auf dem Server. Der Raum-Generator ist schon deterministisch (`roomAt(i, seed)`).
 - Crossplay Handy und PC über dieselben Server und Konten.
 
+Ideen aus den Rückmeldungen (Dezember 2026), noch nicht geplant:
+
+| Idee | Kurz | Braucht |
+|---|---|---|
+| **Koop** | 2 bis 4 Mechs im selben Lauf, Beute für alle | Server, feste Tickrate, Gegner-KI auf dem Server |
+| **1 gegen 1** | Duell-Arena gegen andere Spieler, wie die Rivalen-Duelle | Konten, angeglichene Ausrüstung, Matchmaking |
+| **2 gegen 2** | Teams in grösseren Arenen | wie 1 gegen 1, dazu Team-Wertung |
+| **Wechselnde Räume und Gegner** | Wöchentliche Regeln für alle: andere Grundrisse, Gegner-Mischungen, Chips | nur Daten und ein Wochen-Startwert, geht auch ohne Server |
+| **Clan-Kriege** | Gruppen sammeln Punkte in Wochen-Wertungen | Konten, Gruppen, Bestenlisten, Moderation |
+| **Server** | Colyseus oder Nakama für Räume, Konten, Bestenlisten | Betrieb und Kosten, siehe Phase 3 |
+
+Die Rivalen-Duelle im Einzelspieler sind die Vorstufe: Die KI des Rivalen nutzt dieselben Regeln (Schild, Ausweichen, Verwandlung) wie ein Spieler.
+
 ## Inhalte
 
 Mehr Mechs mit eigener Bewegung und eigener Fähigkeit sind der wichtigste Hebel für Wiederspielwert und der Inhalt der DLCs. Vorschläge, jeder mit 3 eigenen Waffen (Slot 5, 7, 9) und einer Spezialfähigkeit:
@@ -54,7 +67,7 @@ Mehr Mechs mit eigener Bewegung und eigener Fähigkeit sind der wichtigste Hebel
 Weitere Inhalte:
 
 - Je Abschnitt ein neuer Boss (heute 3 im Wechsel), ein Thema pro DLC.
-- „Kern-Chips“ wie die Arcanas aus Vampire Survivors: 3 pro Lauf, freigeschaltet über Bosse.
+- Chips: erster Platz ist da (`src/chips.ts`), weitere Plätze und mehr Chips folgen (F27).
 - Übertaktung je Mech statt global, mit Belohnung für den ersten Sieg je Stufe und Mech.
 - Werkstatt erstattbar machen (100 % zurück), damit Ausprobieren nichts kostet.
 - Geheime Räume und Boss-Varianten.

@@ -20,7 +20,7 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 | [Gegner](gegner.md) | Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Raum-Lagen, Härte mit der Tiefe |
 | [Beute](beute.md) | Kisten, Beutetabellen, Fundstücke |
 | [Welten](welten.md) | Themenwelten und Relikte |
-| [Läufe](laeufe.md) | Sterne, Verschmelzungen, Härtegrade, Kerne, Ereignisse, Mech-Meisterschaft |
+| [Läufe](laeufe.md) | Sterne, Verschmelzungen, Härtegrade, Chips, Ereignisse, Mech-Meisterschaft |
 | [Erfolge](erfolge.md) | Erfolge, Freischaltungen, Sammlung und Lackierungen |
 | [Kampfregeln](kampf.md) | Formeln für Schaden, Feuertempo, Reichweite, Leben |
 
@@ -40,7 +40,7 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 | Credits | Gegner, Kisten, Bosse, Erfolge | Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt |
 | Fragmente | Elite-Gegner, Kisten, Tresore, Erfolge | Augmente: 6 Fragmente je Augment auf Stufe 10 |
 | EXP und Skillpunkte | jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg | Pilot-Stufen, [Pilot-Skills](pilot.md#skills), [Begleiter](pilot.md#begleiter), danach ohne Ende die [Kalibrierung](pilot.md#kalibrierung) |
-| Baupläne | nur Siege: 1 je Boss beim ersten Mal, 1 je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal 2), 3 für den Leitkern | [Mechs](mechs.md) und [Kerne](laeufe.md#kerne) |
+| Baupläne | nur Siege: 1 je Boss beim ersten Mal, 1 je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal 2), 3 für den Leitkern | [Mechs](mechs.md) und [Chips](laeufe.md#chips) |
 
 Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).
 

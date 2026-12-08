@@ -87,14 +87,14 @@
       <div id="boosts"></div>
       <div id="kc"></div>
       <div id="msg"></div>
-      <div id="dead"><b>MECH ZERSTÖRT</b><small>Beute gesichert</small></div>
+      <div id="dead"><b data-t="MECH ZERSTÖRT">MECH ZERSTÖRT</b><small data-t="Beute gesichert">Beute gesichert</small></div>
       <div id="menu" hidden>
         <div class="mwrap">
-          <b>PAUSE</b>
+          <b data-t="PAUSE">PAUSE</b>
           <small id="menuInfo"></small>
-          <button id="mGo">WEITER</button>
-          <button id="mEnd">RUNDE BEENDEN</button>
-          <small>Zurück zum Hangar. Gesammelte Beute bleibt gesichert.</small>
+          <button id="mGo" data-t="WEITER">WEITER</button>
+          <button id="mEnd" data-t="RUNDE BEENDEN">RUNDE BEENDEN</button>
+          <small data-t="Zurück zum Hangar. Gesammelte Beute bleibt gesichert.">Zurück zum Hangar. Gesammelte Beute bleibt gesichert.</small>
         </div>
       </div>
 
@@ -102,11 +102,11 @@
       <div id="joy"><div id="knob"></div></div>
 
       <div id="btns">
-        <button id="bShield" aria-label="Schild"><span id="shieldIc"></span><b id="shieldCd"></b></button>
-        <button id="bDash" aria-label="Ausweichen"><span id="dashIc"></span></button>
-        <button id="bFire" aria-label="Feuern"><span id="fireIc"></span></button>
-        <button id="bUlt" aria-label="Verwandlung"><span data-ic="ult"></span><b id="ultCd"></b></button>
-        <button id="bComp" aria-label="Begleiter" hidden><span id="compIc"></span><b id="compCd"></b></button>
+        <button id="bShield" aria-label="Schild" data-ta="Schild"><span id="shieldIc"></span><b id="shieldCd"></b></button>
+        <button id="bDash" aria-label="Ausweichen" data-ta="Ausweichen"><span id="dashIc"></span></button>
+        <button id="bFire" aria-label="Feuern" data-ta="Feuern"><span id="fireIc"></span></button>
+        <button id="bUlt" aria-label="Verwandlung" data-ta="Verwandlung"><span data-ic="ult"></span><b id="ultCd"></b></button>
+        <button id="bComp" aria-label="Begleiter" data-ta="Begleiter" hidden><span id="compIc"></span><b id="compCd"></b></button>
       </div>
 
       <div id="hangar" hidden>
@@ -115,23 +115,23 @@
             <h1 id="logo">A1X</h1>
             <div class="hright">
               <div class="wallet"><span id="hCr"></span><span id="hFr"></span><span id="hBp"></span><span id="hLv"></span></div>
-              <button id="bSet" aria-label="Einstellungen"><span data-ic="sliders"></span></button>
+              <button id="bSet" aria-label="Einstellungen" data-ta="Einstellungen"><span data-ic="sliders"></span></button>
             </div>
           </header>
           <nav id="tabs">
-            <button data-tab="run"><span data-ic="play"></span>Einsatz</button>
-            <button data-tab="mech"><span data-ic="mech"></span>Mechs</button>
-            <button data-tab="wpn"><span data-ic="gun"></span>Waffen</button>
-            <button data-tab="shop"><span data-ic="gear"></span>Werkstatt</button>
-            <button data-tab="skill"><span data-ic="pilot"></span>Pilot</button>
-            <button data-tab="quest"><span data-ic="star"></span>Erfolge</button>
+            <button data-tab="run"><span data-ic="play"></span><em data-t="Einsatz">Einsatz</em></button>
+            <button data-tab="mech"><span data-ic="mech"></span><em data-t="Mechs">Mechs</em></button>
+            <button data-tab="wpn"><span data-ic="gun"></span><em data-t="Waffen">Waffen</em></button>
+            <button data-tab="shop"><span data-ic="gear"></span><em data-t="Werkstatt">Werkstatt</em></button>
+            <button data-tab="skill"><span data-ic="pilot"></span><em data-t="Pilot">Pilot</em></button>
+            <button data-tab="quest"><span data-ic="star"></span><em data-t="Erfolge">Erfolge</em></button>
           </nav>
           <section id="hBody"></section>
-          <footer><button id="go">EINSATZ STARTEN</button></footer>
+          <footer><button id="go" data-t="EINSATZ STARTEN">EINSATZ STARTEN</button></footer>
         </div>
       </div>
 
-      <button id="dbgBtn" aria-label="Debug-Anzeige"></button>
+      <button id="dbgBtn" aria-label="Debug-Anzeige" data-ta="Debug-Anzeige"></button>
       <div id="dbg" hidden></div>
       <pre id="err" hidden></pre>
     </div>

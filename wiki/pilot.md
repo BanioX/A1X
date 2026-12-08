@@ -60,10 +60,10 @@ Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillp
 
 | Kalibrierung | wirkt auf | 1. Punkt | nach 10 | nach 50 | nach 100 | Grenze |
 |---|---|---:|---:|---:|---:|---:|
-| **Zielrechner** | Schaden | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
+| **Feinzielung** | Schaden | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
 | **Panzerguss** | Leben | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
 | **Beutescanner** | Credits | +2 % | +18,3 % | +63,6 % | +86,7 % | +100 % |
-| **Taktgeber** | Abklingzeit von Verwandlung, Schild und Pfütze | −0,5 % | −4,5 % | −14,4 % | −18,4 % | −20 % |
+| **Kühlzyklus** | Abklingzeit von Verwandlung, Schild und Pfütze | −0,5 % | −4,5 % | −14,4 % | −18,4 % | −20 % |
 
 ## Begleiter
 

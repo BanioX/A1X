@@ -21,9 +21,9 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Grosse Presse** | Zerstöre 5000 Gegner | Titel „Schrottkönig“, 5 Fragmente |
 | **Endlose Schicht** | Zerstöre 20 000 Gegner | Lackierung Asche |
 | **Elitejäger** | Zerstöre 25 Elite-Gegner | 3 Fragmente |
-| **Spurensucher** | Zerstöre 50 Elite-Gegner | **Mech Weber kaufbar** |
+| **Spurensucher** | Zerstöre 50 Elite-Gegner | **Mech Weber baubar** |
 | **Schattenjäger** | Zerstöre 200 Elite-Gegner | Lackierung Nachtjagd |
-| **Kaltblütig** | Zerstöre 100 Elite-Gegner | **Mech Kryo kaufbar**, 4 Fragmente |
+| **Kaltblütig** | Zerstöre 100 Elite-Gegner | **Mech Kryo baubar**, 4 Fragmente |
 | **Elitebrecher** | Zerstöre 1000 Elite-Gegner | Titel „Elitebrecher“, 10 Fragmente |
 | **Kettenreaktion** | Erreiche eine Kill-Kombo von 50 | 2 000 Cr |
 | **Feuersturm** | Erreiche eine Kill-Kombo von 150 | Lackierung Funkenflug |
@@ -40,7 +40,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 |---|---|---|
 | **Tiefe 10** | Erreiche Raum 10 | 2 Fragmente |
 | **Tiefe 25** | Erreiche Raum 25 | Lackierung Tiefsee |
-| **Tiefbohrung** | Erreiche Raum 30 | **Mech Bohrer kaufbar**, 3 000 Cr |
+| **Tiefbohrung** | Erreiche Raum 30 | **Mech Bohrer baubar**, 3 000 Cr |
 | **Tiefe 40** | Erreiche Raum 40 | **Welt Kühlwerk** |
 | **Tiefe 50** | Erreiche Raum 50 | 10 Fragmente |
 | **Tiefe 75** | Erreiche Raum 75 | Titel „Tiefgänger“ |
@@ -59,8 +59,8 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | Erfolg | Ziel | Belohnung |
 |---|---|---|
 | **Erster Boss** | Besiege einen Boss | 1 000 Cr, 2 Fragmente |
-| **Bosskenner** | Besiege 3 Bosse | **Mech Falke kaufbar** |
-| **Stellung halten** | Besiege 5 Bosse | **Mech Bastion kaufbar**, 4 Fragmente |
+| **Bosskenner** | Besiege 3 Bosse | **Mech Falke baubar** |
+| **Stellung halten** | Besiege 5 Bosse | **Mech Bastion baubar**, 4 Fragmente |
 | **Bossbrecher** | Besiege 10 Bosse | Lackierung Glutkern |
 | **Bossjäger** | Besiege 50 Bosse | Titel „Bossjäger“ |
 | **Übertaktet** | Besiege einen Boss auf Übertaktung 3 | Lackierung Neon |
@@ -78,8 +78,8 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 
 | Erfolg | Ziel | Belohnung |
 |---|---|---|
-| **Fuhrpark** | Besitze 3 Mechs | **Mech Brecher kaufbar**, 2 000 Cr |
-| **Lichtblick** | Besitze 5 Mechs | **Mech Prisma kaufbar**, 3 000 Cr |
+| **Fuhrpark** | Besitze 3 Mechs | **Mech Brecher baubar**, 2 000 Cr |
+| **Lichtblick** | Besitze 5 Mechs | **Mech Prisma baubar**, 3 000 Cr |
 | **Ganze Halle** | Besitze 6 Mechs | Titel „Hallenchef“ |
 | **Vollpanzer** | Bring einen Mech auf Stufe 10 | Titel „Panzermeister“ |
 | **Meisterhand** | Bring einen Mech auf Meisterschaft 10 | **Welt Kristallgrube**, 6 Fragmente |

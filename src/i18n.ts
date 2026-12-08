@@ -1,0 +1,86 @@
+// Sprache: Deutsch ist der Quelltext, andere Sprachen übersetzen ihn (src/lang/*.ts, Schlüssel = deutscher Text).
+// Fehlt eine Übersetzung, bleibt der deutsche Text. Die Wahl gilt je Gerät, nicht im Spielstand.
+// Stand der Übersetzung: node scripts/i18n.mjs
+import { CAL, CLASSES, EVOS, MECHS, SKILLS, WEAPONS } from './arsenal';
+import { COMPS } from './companions';
+import { CHIPS } from './chips';
+import { FOES } from './foes';
+import { MODS } from './mods';
+import { THEMES } from './themes';
+import { EN } from './lang/en';
+
+export type Lang = 'de' | 'en';
+export const LANGS: { id: Lang; name: string }[] = [
+  { id: 'de', name: 'Deutsch' },
+  { id: 'en', name: 'English' },
+];
+const DICT: Record<Lang, Record<string, string>> = { de: {}, en: EN };
+const KEY = 'a1x-lang';
+/** Erst wenn Englisch vollständig ist (Release), folgt die erste Wahl der Gerätesprache. Bis dahin Deutsch, ausser man wählt selbst. */
+export const AUTO_LANG = false;
+
+function detect(): Lang {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s === 'de' || s === 'en') return s;
+  } catch {
+    /* ohne Speicher: Standard */
+  }
+  if (!AUTO_LANG) return 'de';
+  return /^de\b/i.test(typeof navigator === 'undefined' ? 'de' : navigator.language) ? 'de' : 'en';
+}
+
+export let lang: Lang = detect();
+
+/** Text in der gewählten Sprache; {name} wird aus vars ersetzt */
+export function t(de: string, vars?: Record<string, string | number>): string {
+  let s = DICT[lang][de] ?? de;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+  return s;
+}
+
+/** Felder in Datentabellen übersetzen (Namen, Kurztexte). Läuft einmal beim Start, ein Sprachwechsel lädt neu. */
+function local<T extends object>(list: Iterable<T>, keys: (keyof T)[]): void {
+  for (const o of list)
+    for (const k of keys) {
+      const v = o[k];
+      if (typeof v === 'string') (o as Record<keyof T, unknown>)[k] = t(v);
+    }
+}
+function localizeData(): void {
+  local(Object.values(MECHS), ['name']);
+  local(Object.values(WEAPONS), ['name']);
+  local(CLASSES, ['name']);
+  local(EVOS, ['name']);
+  local(Object.values(SKILLS), ['name', 'info']);
+  local(Object.values(CAL), ['name', 'what']);
+  local(Object.values(COMPS), ['name']);
+  local(Object.values(CHIPS), ['name', 'up', 'down']);
+  local(Object.values(FOES), ['name']);
+  local(Object.values(MODS), ['name']);
+  local(THEMES, ['world']);
+}
+
+/** feste Texte im HTML: data-t setzt den Text, data-ta das aria-label (Wert = deutscher Text) */
+export function applyStatic(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t!)));
+  root.querySelectorAll<HTMLElement>('[data-ta]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.ta!)));
+}
+
+/** beim Start: Daten und feste Texte in die gewählte Sprache */
+export function initLang(): void {
+  document.documentElement.lang = lang;
+  if (lang !== 'de') localizeData();
+  applyStatic();
+}
+
+/** Sprache wechseln: speichern und neu laden, damit alle Texte neu entstehen */
+export function setLang(l: Lang): void {
+  if (l === lang) return;
+  try {
+    localStorage.setItem(KEY, l);
+  } catch {
+    /* ohne Speicher nur für diese Sitzung */
+  }
+  location.reload();
+}

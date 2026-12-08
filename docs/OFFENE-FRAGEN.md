@@ -81,6 +81,41 @@ Entschieden: ja (Dezember 2026).
 **F21 Neue Bosse.** Zwei neue grosse Bosse, dann 6 im Wechsel.
 Entschieden: ja (Dezember 2026).
 
+## Runde 1e: Wiederspielwert, Währung, Sprache
+
+Ohne Rückfrage entschieden (jeweils die Empfehlung). Jede Antwort lässt sich ändern.
+
+**F22 Rivalen.** Die anderen Mechs als Gegner mit vollem Arsenal, 1 gegen 1. Wo kommen sie?
+(a) im Wechsel mit den Wächtern; (b) zusätzlich in jedem Abschnitt; (c) nur als eigener Modus.
+Empfehlung: (a). Der Takt bleibt gleich, und jeder zweite Zwischenboss ist ein Duell.
+Entschieden: (a) (Dezember 2026). Wächter in Raum 3, 13, 23, Duelle in Raum 8, 18, 28. Rivale ist zuerst ein Mech, den du noch nicht hast.
+
+**F23 Währung für Mechs.** Wer viele Credits hat, kauft alles. Was kostet ein Mech?
+(a) weiter Credits, nur teurer; (b) Baupläne, nur aus Siegen; (c) Freischaltung nur über Erfolge.
+Empfehlung: (b). Mechs fühlen sich verdient an, und Credits bleiben für Waffen und Werkstatt.
+Entschieden: (b) (Dezember 2026).
+
+**F24 Skillpunkte ohne Ziel.** Was passiert mit Punkten, wenn alles voll ist?
+(a) höhere Grenzen bei den Skills; (b) Kalibrierung ohne Ende mit abnehmendem Ertrag; (c) in Credits tauschen.
+Empfehlung: (b). Jeder Punkt bringt etwas, aber nichts wird übermächtig.
+Entschieden: (b) (Dezember 2026).
+
+**F25 Regeln vor dem Lauf.** Etwas, das jeden Lauf anders macht, wie Karten mit Vorteil und Haken.
+Empfehlung: Chips, ein Platz, mit Bauplänen gebaut, weitere Plätze später.
+Entschieden: ja (Dezember 2026). Zuerst „Kerne“ genannt, jetzt „Chips“, weil „Kern“ schon die Beute aus Tresoren ist.
+
+**F26 Englisch.** Wann und wie?
+Empfehlung: Grundlage jetzt, damit neue Texte gleich übersetzbar sind. Die volle Übersetzung als Release-Schritt.
+Entschieden: ja (Dezember 2026). `node scripts/i18n.mjs` zeigt den Stand.
+
+**F27 Mehr Chip-Plätze.** Ein zweiter und dritter Platz, freigeschaltet über Erfolge oder Baupläne?
+Empfehlung: zweiter Platz über den Erfolg „Leitkern besiegt“, dritter über 10 gewonnene Duelle.
+Offen.
+
+**F28 Mehrspieler.** Koop, 1 gegen 1, 2 gegen 2, Clan-Kriege brauchen Konten und einen Server (siehe `ROADMAP.md`, Phase 4).
+Empfehlung: erst nach dem Steam-Launch, mit Koop zu zweit als erstem Schritt.
+Offen.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

@@ -151,3 +151,26 @@ Rückmeldung: „Begleiter als kleine Helferlein, mit Skillpunkten bezahlt und a
 - **Wächter:** Rammbock, Haubitze, Schaltknoten der Reihe nach in Raum 3, 8, 13 und so weiter. Er wacht auf, wenn du nah kommst oder ihn triffst; dann erscheint der Lebensbalken und die Karte klappt ein.
 - **Kreuzer** (Boss in Raum 25) und **Kristallherz** (Raum 30). Die vier bisherigen Bosse bleiben an ihren Plätzen, danach wechseln sich alle sechs ab.
 - Nachjustieren nach dem Ausprobieren: Stärke der Fähigkeiten und Abklingzeiten, Leben der Wächter, Regeneration des Kristall-Schilds.
+
+## [2026-12-08] entscheidung | Rivalen, Baupläne, Kalibrierung, Chips, Englisch (F22 bis F26)
+
+Rückmeldung: „Wiederspielbarkeit wie in den grossen Rogue-lites, ein Kauf soll sich lohnen. Viele Skillpunkte, aber nichts mehr zum Ausgeben. Wer reich ist, hat alles voll. Die anderen Mechs als Gegner mit vollem Arsenal, 1 gegen 1. Englisch zum Release. Studio-Zeichen beim Start.“ Ohne Rückfragen entschieden (jeweils die Empfehlung), alles lässt sich ändern.
+
+- **F22 Rivalen:** Duelle wechseln sich mit den Wächtern ab: Wächter in Raum 3, 13, 23, Duelle in Raum 8, 18, 28. Rivale ist zuerst ein Mech, den du noch nicht hast.
+- **F23 Währung für Mechs:** Baupläne, nur aus Siegen (Boss, Duell, Leitkern). Credits allein reichen nicht mehr für alles.
+- **F24 Skillpunkte:** Kalibrierung, endlos kleine Boni mit abnehmendem Ertrag, sobald alle Pilot-Skills voll sind.
+- **F25 Regeln vor dem Lauf:** Chips (zuerst „Kerne“ genannt, umbenannt, weil „Kern“ schon die Beute aus Tresoren ist). Ein Platz, mit Bauplänen gebaut.
+- **F26 Englisch:** Grundlage jetzt (`t()`, Wörterbuch, Sprachwahl), die volle Übersetzung ist ein Release-Schritt.
+- Mehrspieler-Ideen (Koop, 1 gegen 1, 2 gegen 2, wechselnde Räume und Gegner, Clan-Kriege, Server) stehen als Ideen in `ROADMAP.md`, Phase 4.
+
+## [2026-12-08] umsetzung | Rivalen-Duelle, Baupläne, Kalibrierung, Chips, Sprachwahl, Studio-Zeichen
+
+- **Studio-Zeichen:** Beim Start erscheint „ONESTRAND | STUDIO“ mit dem Möbius-Zeichen, antippen überspringt.
+- **Waffenfunde (Hotfix):** Funde liessen sich nicht aufnehmen, die alte Waffe ging beim Tausch verloren, Funde rollten in Wände. Behoben. Beim ersten Fund erklärt ein Satz, was er bringt, unter dem Namen steht „+1 Stern“, „leihen, nur dieser Lauf“ oder „statt …“.
+- **Rivalen** (`src/rivals.ts`): Arena mit vier Säulen und Schächten an den Seiten. Der Rivale trägt Rivalen-Lack (rot), seine 3 eigenen Waffen und eine Klassenwaffe je Tiefe, weicht Schüssen aus, schildet ab 75 % Leben, verwandelt sich bei 50 %. Leben 400 Grundwert × (0,7 + 0,3 × Mech-Leben / 120). Getestet: Raum 8 gegen den Radpanzer etwa 50 s.
+- **Baupläne:** 1 je Boss beim ersten Mal, 1 je Duell (beim ersten Mal 2), 3 für den Leitkern. Mechs kosten 3 bis 5 Baupläne statt Credits. Beim ersten Laden zählt jeder bisher besiegte Boss einmal nach.
+- **Kalibrierung:** Feinzielung (Schaden), Panzerguss (Leben), Beutescanner (Credits), Kühlzyklus (Abklingzeit). Wert = Grenze × (1 − (1 − k)^n): erster Punkt +1 % (Credits +2 %, Abklingzeit −0,5 %), Grenzen 40 %, 40 %, 100 %, 20 %.
+- **Chips** (`src/chips.ts`): Glaskanone, Kurzschluss, Gier, Schwarm, Jagdfieber, Sternenschmiede, je 2 bis 4 Baupläne. Nicht im Tageslauf.
+- **Sprache** (`src/i18n.ts`, `src/lang/en.ts`, `scripts/i18n.mjs`): Deutsch und Englisch in den Einstellungen, Wahl je Gerät. Übersetzt: Reiter, Knöpfe, Pause, Namen von Mechs, Waffen, Gegnern, Modulen, Welten, Chips, Kalibrierung. Die Erklärtexte folgen zum Release, bis dahin startet das Spiel immer auf Deutsch.
+- **Update-Ablauf** in `docs/UPDATES.md`.
+- Nachjustieren nach dem Ausprobieren: Leben und Angriffstempo der Rivalen, Preise der Mechs und Chips, Grenzen der Kalibrierung.

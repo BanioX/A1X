@@ -41,7 +41,7 @@ Regeln:
 
 ## 3. Die Mechs
 
-Am Anfang wählt man einen Mech. Die anderen schaltet man mit Credits frei. Die Voxel-Modelle (normal und verwandelt) stehen in `src/heroes.ts`. Beim Bauen werden sie schlank und klein neu abgetastet (seitlich 72 %, `SLIM` in `src/models.ts`), Panzerteile kommen mit der Mech-Stufe dazu.
+Am Anfang wählt man einen Mech. Die anderen baut man mit Bauplänen (aus Siegen); einige brauchen vorher einen Erfolg. Die Voxel-Modelle (normal und verwandelt) stehen in `src/heroes.ts`. Beim Bauen werden sie schlank und klein neu abgetastet (seitlich 72 %, `SLIM` in `src/models.ts`), Panzerteile kommen mit der Mech-Stufe dazu.
 
 | Mech | Fortbewegung | Stärken | Schwächen | Verwandlung |
 |---|---|---|---|---|
@@ -201,8 +201,9 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 | Währung | Quelle | Wofür |
 |---|---|---|
-| **Credits** | Gegner, Kisten, Bosse, Erfolge | Mechs, Waffen 4–9, Waffenstufen, Munition, Werkstatt, Pfütze |
-| **EXP / Skillpunkte** | Gegner, Bosse, Kisten | Pilot-Skills: Panzerung, Antrieb, Schild, Waffenkern |
+| **Credits** | Gegner, Kisten, Bosse, Erfolge | Waffen 4–9, Waffenstufen, Munition, Mech-Stufen, Werkstatt, Pfütze |
+| **Baupläne** | nur Siege: Boss (erstes Mal), Duell, Leitkern | Mechs (3 bis 5), Chips (2 bis 4) |
+| **EXP / Skillpunkte** | Gegner, Kisten, erster Sieg je Boss und Wächter | Pilot-Skills, Begleiter, danach ohne Ende die Kalibrierung |
 | **Fragmente** | Elite, Bosse, Tresore, Erfolge | Augmente auf Stufe 10 |
 
 ## 9. Bedienung
@@ -228,7 +229,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Themenwelten und Relikte** | `src/themes.ts` | 12 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht, dazu Kühlwerk, Giesserei und Kristallgrube aus Erfolgen), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
 | **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
 | **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
-| **Erfolge** | `src/feats.ts` | 71 Ziele in 5 Gruppen (Kampf, Tiefe und Können, Bosse, Mechs, Sammeln). Sie schalten frei: sieben Mechs (zum Kauf), die Welten Kühlwerk, Giesserei und Kristallgrube, drei Lauf-Module, die Härtegrade, 8 Lackierungen, 16 Titel; dazu Credits und Fragmente. Freischaltungen wirken, sobald der Erfolg erreicht ist; Belohnungen gibt es beim Abholen. Später Steam-Achievements. |
+| **Erfolge** | `src/feats.ts` | 71 Ziele in 5 Gruppen (Kampf, Tiefe und Können, Bosse, Mechs, Sammeln). Sie schalten frei: sieben Mechs (zum Bauen), die Welten Kühlwerk, Giesserei und Kristallgrube, drei Lauf-Module, die Härtegrade, 8 Lackierungen, 16 Titel; dazu Credits und Fragmente. Freischaltungen wirken, sobald der Erfolg erreicht ist; Belohnungen gibt es beim Abholen. Später Steam-Achievements. |
 | **Sammlung** | `src/meta.ts` (`collection`) | Das grosse Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen, Verschmelzungen und Relikt-Stufen, in Prozent. |
 | **Sterne und Waffenfunde** | `src/arsenal.ts` (`STAR`), `src/game.ts` | Im Lauf sammelt jede Waffe Sterne (bis 5, aus Abschüssen oder Waffenkernen). Waffenfunde geben eine Waffe nur für diesen Lauf. |
 | **Verschmelzungen** | `src/arsenal.ts` (`EVOS`) | 22 Rezepte: Waffe mit 5 Sternen und Zutat mit 2 Sternen wird beim Räumen zu einer neuen Waffe, nur für diesen Lauf. Entdeckte zählen zur Sammlung. |
@@ -236,7 +237,11 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Ereignisse** | `src/events.ts` | Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss: im Raum, durch kurzes Hineinstellen, ohne Pause. |
 | **Mech-Meisterschaft** | `src/mastery.ts` | Stufe 1 bis 20 je Mech: Meisterlack, Titel, Stern auf den eigenen Waffen, schnellere Verwandlung, Credits und Fragmente. |
 | **Begleiter** | `src/companions.ts` | 6 Helfer-Bots (Sammler, Köder, Störbot, Taktgeber, Greifhaken, Frostbot), je Daueraktion und Fähigkeit, Stufen 1 bis 5 für Skillpunkte. Platz 1 mit Knopf, Platz 2 ab Pilot 12 löst von selbst aus. |
-| **Wächter** | `src/gen.ts` (`MINIS`), `src/game.ts` (`miniAttack`) | Zwischenboss in Raum 3 jedes Abschnitts, gibt beim ersten Sieg einen Skillpunkt. |
+| **Wächter** | `src/gen.ts` (`MINIS`), `src/game.ts` (`miniAttack`) | Zwischenboss in Raum 3, 13, 23 …, gibt beim ersten Sieg einen Skillpunkt. |
+| **Rivalen-Duelle** | `src/rivals.ts`, `src/game.ts` (`rivalAI`) | In Raum 8, 18, 28 … ein anderer Mech 1 gegen 1, mit eigenen Waffen, Klassenwaffe, Schild, Ausweichen und Verwandlung. Zuerst Mechs, die du noch nicht hast. Gibt Baupläne. |
+| **Baupläne** | `src/meta.ts` (`bpWin`) | Zweite Währung nur aus Siegen, für Mechs und Chips. So füllt Reichtum an Credits nicht alles auf. |
+| **Kalibrierung** | `src/arsenal.ts` (`CAL`) | Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind, mit abnehmendem Ertrag. |
+| **Chips** | `src/chips.ts` | Eine Regel für den ganzen Lauf, Vorteil mit Haken (Glaskanone, Kurzschluss, Gier, Schwarm, Jagdfieber, Sternenschmiede). Mit Bauplänen gebaut, ein Platz. |
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
@@ -263,6 +268,11 @@ Siehe `docs/MONETARISIERUNG.md`. Kurz: Produktkatalog in `src/store.ts`, Plattfo
 - Abgeschrägte Ecken (clip-path), Orbitron in Grossbuchstaben für Titel, Monospace für alle Zahlen.
 - SVG-Icons aus `src/icons.ts`, keine Emojis. Leben als Segmentleiste.
 - Nur `transform` und `opacity` animieren, `100dvh`, `prefers-reduced-motion` beachten.
+
+## 14b. Sprache und Updates
+
+- Deutsch und Englisch in den Einstellungen (`src/i18n.ts`). Englisch ist zum Release vollständig, bis dahin startet das Spiel auf Deutsch.
+- Wie neue Versionen entstehen und den Spielstand erhalten: `docs/UPDATES.md`.
 
 ## 15. Nächste Schritte
 

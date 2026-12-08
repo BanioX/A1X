@@ -68,11 +68,12 @@ import {
   calOpen,
   calUp,
   canCal,
-  buyCore,
-  canCore,
-  setCore,
+  buyChip,
+  canChip,
+  setChip,
 } from './meta';
-import { CORES, CORE_IDS, type CoreId } from './cores';
+import { CHIPS, CHIP_IDS, type ChipId } from './chips';
+import { LANGS, initLang, lang, setLang, t, type Lang } from './i18n';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
 import { MAST_PERK, MASTERY, mastReward } from './mastery';
 import { ANOMALY, bossKind, isDuel, isMini, miniKind } from './gen';
@@ -130,6 +131,7 @@ window.addEventListener('error', (e) => {
 });
 window.addEventListener('unhandledrejection', (e) => showErr(`Promise: ${String(e.reason)}`));
 
+initLang();
 initPlatform();
 applyPaint(save.paint);
 const game = new Game(buildModels());
@@ -393,7 +395,7 @@ function renderHangar(): void {
   // Gelber Punkt: dort gibt es gerade etwas abzuholen oder zu kaufen
   const dot: Record<string, boolean> = { ...buyable(), quest: featOpen().length > 0 };
   const tl = titleNow();
-  set('hLv', `${tl ? `${tl} · ` : ''}Pilot ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
+  set('hLv', `${tl ? `${tl} · ` : ''}${t('Pilot')} ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.tab === tab);
     b.classList.toggle('dot', !!dot[b.dataset.tab ?? '']);
@@ -401,7 +403,7 @@ function renderHangar(): void {
   });
   $('bSet').classList.toggle('on', tab === 'set');
   $<HTMLButtonElement>('go').disabled = !save.mechs.length;
-  $('go').textContent = daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN';
+  $('go').textContent = t(daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN');
   const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab, set: setTab }[tab]();
   hBody.innerHTML = html;
   markBuy();
@@ -412,7 +414,7 @@ function markBuy(): void {
   hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (b.disabled) return;
     const d = b.dataset;
-    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.cal || d.corebuy || d.claim || d.comp || d.comp2);
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.cal || d.chipbuy || d.claim || d.comp || d.comp2);
     if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
     if (d.aug) {
       const [id, k] = d.aug.split(':');
@@ -436,7 +438,7 @@ function runTab(): string {
       `<div class="stats">
       <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
-      ${r.bp || r.duels || r.core ? `<p class="dim">${r.core ? `Kern: ${CORES[r.core].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
+      ${r.bp || r.duels || r.chip ? `<p class="dim">${r.chip ? `Chip: ${CHIPS[r.chip].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
       ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Verschmelzungen: ${r.evos}</p>` : ''}
       ${r.mxp ? `<p class="dim">Meisterschaft: +${fmt(r.mxp)} EP${r.mup.length ? `, Stufe ${r.mup.join(', ')} erreicht` : ''}</p>` : ''}
       <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
@@ -448,25 +450,25 @@ function runTab(): string {
   for (let b = 5; b <= save.bossBest; b += 5) starts.push(b);
   if (!starts.includes(startAt)) startAt = 0;
   h += card(
-    'Startpunkt',
+    t('Startpunkt'),
     `<div class="chips">${starts.map((s) => `<button data-start="${s}" class="${s === startAt && !testRoom && !daily ? 'on' : ''}">Raum ${s + 1}</button>`).join('')}</div>
     <p class="dim">Besiege den Boss eines Abschnitts (jeder 5. Raum), dann startest du danach.</p>`,
   );
   // Übertaktung
   const oc = save.oc;
   h += card(
-    `${icon('bolt')} Übertaktung`,
+    `${icon('bolt')} ${t('Übertaktung')}`,
     `<div class="chips oc">${Array.from({ length: save.ocMax + 1 }, (_, i) => `<button data-oc="${i}" class="${i === oc ? 'on' : ''}">${i}</button>`).join('')}${save.ocMax < OC_MAX ? `<button disabled>${icon('lock')}</button>` : ''}</div>
     <p class="dim">${oc ? `Gegner +${Math.round((ocHp(oc) - 1) * 100)} % Leben, mehr Elite. Beute +${Math.round((ocLoot(oc) - 1) * 100)} %.` : 'Normal.'} Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei.</p>`,
     '',
     `${oc} / ${save.ocMax}`,
   );
   h += heatCard();
-  h += coreCard();
+  h += chipCard();
   // Tageslauf
   const best = save.daily.d === today() ? save.daily.best : 0;
   h += card(
-    `${icon('cal')} Tageslauf`,
+    `${icon('cal')} ${t('Tageslauf')}`,
     `<p class="dim">Heute für alle dieselben Räume. Start in Raum 1.</p><div class="row"><span>Heute bester Raum <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
   );
   if (updateReady)
@@ -475,22 +477,22 @@ function runTab(): string {
   return h;
 }
 
-/** Kerne: ein Regel-Chip für den Lauf, gebaut mit Bauplänen */
-function coreCard(): string {
-  const rows = CORE_IDS.map((id) => {
-    const c = CORES[id],
-      own = save.cores.includes(id),
-      on = save.core === id;
+/** Chips: eine Regel für den ganzen Lauf, gebaut mit Bauplänen */
+function chipCard(): string {
+  const rows = CHIP_IDS.map((id) => {
+    const c = CHIPS[id],
+      own = save.chips.includes(id),
+      on = save.chip === id;
     const btn = own
-      ? `<button data-core="${id}" class="${on ? 'on' : ''}">${on ? 'im Platz' : 'Einsetzen'}</button>`
-      : `<button data-corebuy="${id}" ${canCore(id) ? '' : 'disabled'}>Bauen ${c.bp} ${BPI}</button>`;
-    return `<div class="hrow core ${on ? 'act' : ''} ${own ? '' : 'off'}"><div><b>${c.name}</b><div class="small up">+ ${c.up}</div><div class="small down">− ${c.down}</div></div>${btn}</div>`;
+      ? `<button data-chip="${id}" class="${on ? 'on' : ''}">${t(on ? 'im Platz' : 'Einsetzen')}</button>`
+      : `<button data-chipbuy="${id}" ${canChip(id) ? '' : 'disabled'}>${t('Bauen')} ${c.bp} ${BPI}</button>`;
+    return `<div class="hrow chip ${on ? 'act' : ''} ${own ? '' : 'off'}"><div><b>${c.name}</b><div class="small up">+ ${c.up}</div><div class="small down">− ${c.down}</div></div>${btn}</div>`;
   }).join('');
   return card(
-    `${icon('core')} Kern`,
-    `<p class="dim">Ein Regel-Chip für den ganzen Lauf: ein Vorteil mit einem Haken. Kerne baust du mit Bauplänen, wechseln kostet nichts. Nicht im Tageslauf.</p>${rows}`,
+    `${icon('chip')} ${t('Chip')}`,
+    `<p class="dim">Eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Chips baust du mit Bauplänen, wechseln kostet nichts. Nicht im Tageslauf.</p>${rows}`,
     '',
-    save.core ? CORES[save.core].name : 'leer',
+    save.chip ? CHIPS[save.chip].name : t('leer'),
   );
 }
 
@@ -509,7 +511,7 @@ function heatCard(): string {
     return `<div class="hrow ${l ? 'act' : ''}"><div><b>${d.name}</b> <em class="dim small">${d.pts} ${d.pts === 1 ? 'Punkt' : 'Punkte'} je Stufe</em><div class="dim small">${d.info}${d.max > 1 ? ' je Stufe' : ''}</div></div><div class="hpips">${pips}</div></div>`;
   }).join('');
   return card(
-    `${icon('skull')} Härtegrade`,
+    `${icon('skull')} ${t('Härtegrade')}`,
     `<p class="dim">Erschwernisse für mehr Beute: je Härte-Punkt +${Math.round(HEAT_K.loot * 100)} % Credits und EXP. Neue Härtegrade kommen über Erfolge. Nicht im Tageslauf.</p>${rows}
     <p class="dim">Härte <b>${pts}</b> von ${HEAT_MAX}${pts ? `: Beute +${Math.round(HEAT_K.loot * 100 * pts)} %` : ''}. Bester Boss-Sieg mit Härte <b>${save.stats.heat}</b>.</p>`,
     '',
@@ -520,11 +522,15 @@ function heatCard(): string {
 /** Einstellungen: Anzeige, Geheimcode, Spielstand, Test, Steuerung */
 function setTab(): string {
   let h = card(
-    `${icon('sliders')} Einstellungen`,
-    '<p class="dim">Gilt nur auf diesem Gerät.</p>',
+    `${icon('sliders')} ${t('Einstellungen')}`,
+    `<p class="dim">${t('Gilt nur auf diesem Gerät.')}</p>`,
   );
   h += card(
-    'Anzeige',
+    `${icon('map')} ${t('Sprache')}`,
+    `<div class="chips">${LANGS.map((l) => `<button data-lang="${l.id}" class="${lang === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>${lang === 'en' ? `<p class="dim">${t('Englisch ist noch nicht vollständig. Fehlende Texte bleiben deutsch.')}</p>` : ''}`,
+  );
+  h += card(
+    t('Anzeige'),
     `<div class="chips">${[60, 30].map((v) => `<button data-fps="${v}" class="${fpsCap === v ? 'on' : ''}">${v} FPS</button>`).join('')}</div>
     <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>
     <div class="chips"><button data-joy="fix" class="${joyFixed ? 'on' : ''}">Joystick fest</button><button data-joy="free" class="${joyFixed ? '' : 'on'}">Joystick unter dem Daumen</button></div>`,
@@ -576,8 +582,8 @@ function mechTab(): string {
   let h = first
     ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen baust du mit Bauplänen.</p>')
     : card(
-        `${icon('bp')} Baupläne: ${save.bp}`,
-        `<p class="dim">Mechs und Kerne baust du mit Bauplänen, nicht mit Credits. Baupläne gibt es nur für Siege: ${BP.boss} für jeden Boss beim ersten Mal, ${BP.duel} für jedes Duell gegen einen Rivalen (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern. Rivalen sind Mechs, die du noch nicht hast.</p>`,
+        `${icon('bp')} ${t('Baupläne')}: ${save.bp}`,
+        `<p class="dim">Mechs und Chips baust du mit Bauplänen, nicht mit Credits. Baupläne gibt es nur für Siege: ${BP.boss} für jeden Boss beim ersten Mal, ${BP.duel} für jedes Duell gegen einen Rivalen (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern. Rivalen sind Mechs, die du noch nicht hast.</p>`,
         'bpinfo',
       );
   for (const id of Object.keys(MECHS) as MechId[]) {
@@ -598,7 +604,7 @@ function mechTab(): string {
           ? `<p class="gate">${icon('lock')} Erfolg „${gate.name}“: ${gate.info} (${Math.min(gate.need, featProgress(gate))} / ${gate.need})</p>`
           : first
             ? `<button data-mech="${id}">Diesen nehmen</button>`
-            : `<button data-mech="${id}" ${save.bp < m.bp ? 'disabled' : ''}>Bauen ${m.bp} ${BPI}</button>`;
+            : `<button data-mech="${id}" ${save.bp < m.bp ? 'disabled' : ''}>${t('Bauen')} ${m.bp} ${BPI}</button>`;
     // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
     const lv = ml(id),
       lp = MECH_LVL.price(lv);
@@ -728,7 +734,7 @@ function skillTab(): string {
   const p = pilot();
   let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
   h += compCards();
-  h += `<h3 class="grp">Pilot-Skills</h3>`;
+  h += `<h3 class="grp">${t('Pilot-Skills')}</h3>`;
   for (const id of Object.keys(SKILLS) as SkillId[]) {
     const s = SKILLS[id],
       v = save.skills[id];
@@ -741,7 +747,7 @@ function skillTab(): string {
       return `<div class="relic ${lv ? 'on' : ''}">${icon('relic')}<span><b>${t.relic!.name}</b> <small>${t.world} · Stufe ${lv} / ${RELIC_MAX}</small><br>${t.relic!.info}</span></div>`;
     })
     .join('');
-  h += card(`${icon('relic')} Relikte`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
+  h += card(`${icon('relic')} ${t('Relikte')}`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
   return h;
 }
 
@@ -753,15 +759,15 @@ function calCards(): string {
   const full = (Object.keys(SKILLS) as SkillId[]).reduce((a, id) => a + save.skills[id], 0),
     max = (Object.keys(SKILLS) as SkillId[]).reduce((a, id) => a + SKILLS[id].max, 0);
   if (!calOpen())
-    return `<h3 class="grp">Kalibrierung</h3>` + `<div class="card skill locked"><h2>${icon('lock')} Kalibrierung <small>${full} / ${max}</small></h2><p class="dim">Öffnet sich, sobald alle Pilot-Skills voll sind. Dann nimmt sie jeden weiteren Skillpunkt, ohne Ende. Jeder Punkt bringt etwas weniger als der vorige.</p></div>`;
-  let h = `<h3 class="grp">Kalibrierung<small>ohne Ende</small></h3>`;
+    return `<h3 class="grp">${t('Kalibrierung')}</h3>` + `<div class="card skill locked"><h2>${icon('lock')} Kalibrierung <small>${full} / ${max}</small></h2><p class="dim">Öffnet sich, sobald alle Pilot-Skills voll sind. Dann nimmt sie jeden weiteren Skillpunkt, ohne Ende. Jeder Punkt bringt etwas weniger als der vorige.</p></div>`;
+  let h = `<h3 class="grp">${t('Kalibrierung')}<small>${t('ohne Ende')}</small></h3>`;
   for (const id of CAL_IDS) {
     const c = CAL[id],
       n = calLv(id),
       now = calVal(id, n),
       nx = calVal(id, n + 1) - now;
     const sign = id === 'cd' ? '−' : '+';
-    h += `<div class="card skill"><h2>${c.name} <small>${n} SP</small></h2><p class="dim">${c.what}: <b>${sign}${pct(now)}</b> · nächster Punkt ${sign}${pct(nx)}</p><button data-cal="${id}" ${canCal() ? '' : 'disabled'}>+1</button></div>`;
+    h += `<div class="card skill"><h2>${c.name} <small>${n} SP</small></h2><p class="dim">${c.what}: <b>${sign}${pct(now)}</b> · ${t('nächster Punkt')} ${sign}${pct(nx)}</p><button data-cal="${id}" ${canCal() ? '' : 'disabled'}>+1</button></div>`;
   }
   return h;
 }
@@ -778,7 +784,7 @@ function compCards(): string {
     return `<div class="cslot"><span>Platz ${k + 1}</span>${who}<small class="dim">${k ? 'löst von selbst aus' : 'Begleiter-Knopf, Taste F, Gamepad X'}</small></div>`;
   };
   let h = card(
-    `${icon('pulse')} Begleiter`,
+    `${icon('pulse')} ${t('Begleiter')}`,
     `<p class="dim">Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte. Jeder Boss und jeder Wächter gibt beim ersten Sieg einen Skillpunkt dazu.</p>${slot(0)}${slot(1)}`,
   );
   for (const id of COMP_IDS) {
@@ -806,7 +812,7 @@ function compCards(): string {
 function rewardText(f: Feat): string {
   const r = f.reward;
   return [
-    r.mech ? `Mech ${MECHS[r.mech].name} kaufbar` : '',
+    r.mech ? `Mech ${MECHS[r.mech].name} baubar` : '',
     r.world ? `Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}` : '',
     r.mod ? `Modul ${MODS[r.mod as ModId]?.name ?? r.mod}` : '',
     r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? ''}` : '',
@@ -854,8 +860,8 @@ hBody.addEventListener('click', (e) => {
     testRoom = 0;
     daily = false;
   } else if (d.oc) setOc(Number(d.oc));
-  else if (d.corebuy) ok = buyCore(d.corebuy as CoreId);
-  else if (d.core) ok = setCore(d.core as CoreId);
+  else if (d.chipbuy) ok = buyChip(d.chipbuy as ChipId);
+  else if (d.chip) ok = setChip(d.chip as ChipId);
   else if (d.heat) {
     const [id, l] = d.heat.split(':');
     setHeat(id as HeatId, Number(l));
@@ -910,6 +916,10 @@ hBody.addEventListener('click', (e) => {
     } catch {
       /* egal */
     }
+  } else if (d.lang) {
+    store();
+    setLang(d.lang as Lang);
+    return;
   } else if (d.reload) {
     store();
     location.reload();

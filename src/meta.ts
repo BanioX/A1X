@@ -7,7 +7,7 @@ import { RELIC_MAX, THEMES } from './themes';
 import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
-import { CORES, CORE_IDS, type CoreId } from './cores';
+import { CHIPS, CHIP_IDS, type ChipId } from './chips';
 import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
 
 export interface Save {
@@ -78,16 +78,16 @@ export interface Save {
   spWard: number;
   /** schon gezeigte Erklärungen (einmal je Spielstand) */
   tips: string[];
-  /** Baupläne: Währung für Mechs und Kerne, nur aus Siegen */
+  /** Baupläne: Währung für Mechs und Chips, nur aus Siegen */
   bp: number;
   /** höchster Duell-Raum mit Extra-Bauplan, höchster Boss-Raum mit Bauplan */
   bpDuel: number;
   bpBoss: number;
   /** Kalibrierung: Skillpunkte je Wert, ohne Obergrenze */
   cal: Partial<Record<CalId, number>>;
-  /** Kerne: gebaut und gewählt (leer = keiner) */
-  cores: CoreId[];
-  core: CoreId | '';
+  /** Chips: gebaut und gewählt (leer = keiner) */
+  chips: ChipId[];
+  chip: ChipId | '';
 }
 
 export const SAVE_V = 3;
@@ -138,8 +138,8 @@ function fresh(): Save {
     bpDuel: -1,
     bpBoss: -1,
     cal: {},
-    cores: [],
-    core: '',
+    chips: [],
+    chip: '',
   };
 }
 
@@ -205,8 +205,8 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     evos: [...(o.evos ?? [])],
     tips: [...(o.tips ?? [])],
     cal: { ...o.cal },
-    cores: (o.cores ?? []).filter((id) => id in CORES),
-    core: o.core && o.core in CORES && o.cores?.includes(o.core) ? o.core : '',
+    chips: (o.chips ?? []).filter((id) => id in CHIPS),
+    chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
     v: SAVE_V,
   };
 }
@@ -313,21 +313,21 @@ export function bossSp(idx: number, warden = false): boolean {
   return true;
 }
 
-// ---------- Kerne ----------
-export const canCore = (id: CoreId): boolean => !save.cores.includes(id) && save.bp >= CORES[id].bp;
-/** Kern bauen; der erste kommt gleich in den Platz */
-export function buyCore(id: CoreId): boolean {
-  if (!canCore(id)) return false;
-  save.bp -= CORES[id].bp;
-  save.cores.push(id);
-  if (!save.core) save.core = id;
+// ---------- Chips ----------
+export const canChip = (id: ChipId): boolean => !save.chips.includes(id) && save.bp >= CHIPS[id].bp;
+/** Chip bauen; der erste kommt gleich in den Platz */
+export function buyChip(id: ChipId): boolean {
+  if (!canChip(id)) return false;
+  save.bp -= CHIPS[id].bp;
+  save.chips.push(id);
+  if (!save.chip) save.chip = id;
   store();
   return true;
 }
-/** Kern in den Platz setzen; nochmal tippen nimmt ihn heraus */
-export function setCore(id: CoreId): boolean {
-  if (!save.cores.includes(id)) return false;
-  save.core = save.core === id ? '' : id;
+/** Chip in den Platz setzen; nochmal tippen nimmt ihn heraus */
+export function setChip(id: ChipId): boolean {
+  if (!save.chips.includes(id)) return false;
+  save.chip = save.chip === id ? '' : id;
   store();
   return true;
 }
@@ -423,7 +423,7 @@ const shownWeapons = (): WeaponId[] => [...CLASSES.flatMap((c) => c.list), ...ME
 /** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? Munition zählt nicht, die geht fast immer. */
 export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: boolean; run: boolean } {
   return {
-    run: CORE_IDS.some(canCore),
+    run: CHIP_IDS.some(canChip),
     wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
     mech:
       (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)) ||

@@ -478,9 +478,9 @@ export const SKILLS: Record<SkillId, { name: string; info: string; max: number }
  *  Wert nach n Punkten: cap · (1 − (1 − k)^n). Der erste Punkt bringt cap · k, jeder weitere etwas weniger, die Grenze cap wird nie erreicht. */
 export type CalId = 'dmg' | 'hp' | 'cr' | 'cd';
 export const CAL: Record<CalId, { name: string; what: string; cap: number; k: number }> = {
-  dmg: { name: 'Zielrechner', what: 'Schaden', cap: 0.4, k: 0.025 },
+  dmg: { name: 'Feinzielung', what: 'Schaden', cap: 0.4, k: 0.025 },
   hp: { name: 'Panzerguss', what: 'Leben', cap: 0.4, k: 0.025 },
   cr: { name: 'Beutescanner', what: 'Credits', cap: 1, k: 0.02 },
-  cd: { name: 'Taktgeber', what: 'Abklingzeit von Verwandlung, Schild und Pfütze', cap: 0.2, k: 0.025 },
+  cd: { name: 'Kühlzyklus', what: 'Abklingzeit von Verwandlung, Schild und Pfütze', cap: 0.2, k: 0.025 },
 };
 export const calVal = (id: CalId, n: number): number => CAL[id].cap * (1 - Math.pow(1 - CAL[id].k, n));

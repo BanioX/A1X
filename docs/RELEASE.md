@@ -73,6 +73,7 @@ Das Logo muss auf der kleinen Capsule lesbar sein. Keine Wertungen und keine Rab
 - [ ] Gamepad im Hangar, Tastensymbole
 - [ ] Spielstand als Datei plus Steam Cloud
 - [ ] Achievements (aus `src/feats.ts`)
+- [ ] Englisch vollständig: `node scripts/i18n.mjs --strict` läuft durch, dann `AUTO_LANG = true` in `src/i18n.ts`
 - [ ] Admin-Mech im Release-Build ausgebaut (siehe `OFFENE-FRAGEN.md`)
 - [ ] Musik und Sound selbst gemacht oder mit klarer Lizenz
 - [ ] Store-Seite: Text, Tags, Capsules, Screenshots, Trailer (optional)

@@ -804,6 +804,9 @@ button {
   font-size: 18px;
   display: grid;
 }
+#tabs button em {
+  font-style: normal;
+}
 #tabs button.on {
   color: #fff;
   border-color: var(--line2);
@@ -1635,20 +1638,20 @@ button.small {
 }
 
 /* Kerne im Einsatz-Reiter: Vorteil grün, Haken rot, gewählter Kern blau */
-.hrow.core .up {
+.hrow.chip .up {
   color: #7dffb0;
 }
-.hrow.core .down {
+.hrow.chip .down {
   color: #ff8a7a;
 }
-.hrow.core.act {
+.hrow.chip.act {
   border-color: rgba(106, 180, 255, 0.8);
   background: rgba(14, 30, 60, 0.5);
 }
-.hrow.core button {
+.hrow.chip button {
   flex: none;
 }
-.hrow.core > div {
+.hrow.chip > div {
   min-width: 0;
 }
 

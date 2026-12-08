@@ -18,6 +18,8 @@ jobs:
       - run: npm run build
       # Wiki muss zu den Spieldaten passen: npm run wiki ausführen und mitcommitten
       - run: npm run wiki && git diff --exit-code -- wiki && test -z "$(git status --porcelain -- wiki)"
+      # Stand der englischen Übersetzung (nur Anzeige; vor dem Release mit --strict)
+      - run: node scripts/i18n.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: web

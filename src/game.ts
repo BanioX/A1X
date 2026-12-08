@@ -4,7 +4,7 @@ import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
-import { coreK, CORES, type CoreId, type CoreK } from './cores';
+import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
 import { addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
@@ -455,8 +455,8 @@ export interface RunStats {
   /** Duelle gewonnen, Baupläne bekommen */
   duels: number;
   bp: number;
-  /** gewählter Kern (leer = keiner) */
-  core: CoreId | '';
+  /** gewählter Chip (leer = keiner) */
+  chip: ChipId | '';
   crates: number;
   daily: boolean;
   mods: Partial<Record<ModId, number>>;
@@ -467,7 +467,7 @@ export interface RunStats {
   mxp: number;
   mup: number[];
 }
-const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, minis: 0, duels: 0, bp: 0, core: '', crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [] });
+const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, minis: 0, duels: 0, bp: 0, chip: '', crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [] });
 
 /** Startwert des Tageslaufs: für alle gleich an einem Tag */
 export const dailySeed = (d = new Date()): number => {
@@ -584,8 +584,8 @@ export class Game {
   private runAmmo = new Map<WeaponId, number>();
   /** Härtegrade dieses Laufs (im Tageslauf keine) und ihre Punkte */
   hk: Partial<Record<HeatId, number>> = {};
-  /** Faktoren des Kerns in diesem Lauf */
-  ck: CoreK = coreK('');
+  /** Faktoren des Chips in diesem Lauf */
+  ck: ChipK = chipK('');
   heatP = 0;
   /** Ereignisse im aktuellen Raum */
   events: RunEvent[] = [];
@@ -673,7 +673,7 @@ export class Game {
     this.resetGuns();
     this.mxpPend = 0;
     this.mirrors = [];
-    this.comps = compTeam().map((c) => ({ ...c, cd: 0, max: compCd(c.id, c.lv) * (daily ? 1 : coreK(save.core).comp), t: 1 + c.slot, act: 0, x: 0, y: 0 }));
+    this.comps = compTeam().map((c) => ({ ...c, cd: 0, max: compCd(c.id, c.lv) * (daily ? 1 : chipK(save.chip).comp), t: 1 + c.slot, act: 0, x: 0, y: 0 }));
     this.buffT = 0;
     this.still = 0;
     this.lensK = 1;
@@ -681,8 +681,8 @@ export class Game {
     // Meisterschaft 15: eigene Waffen starten mit Stern
     if (mastLv(this.mechId) >= MAST_PERK.stars.lvl) for (const w of this.mech.uniq) this.stars.set(w, MAST_PERK.stars.n);
     this.hk = daily ? {} : Object.fromEntries(HEAT_IDS.map((id) => [id, heatLv(id)]));
-    this.run.core = daily ? '' : save.core;
-    this.ck = coreK(this.run.core);
+    this.run.chip = daily ? '' : save.chip;
+    this.ck = chipK(this.run.chip);
     this.heatP = daily ? 0 : heatNow();
     if (daily) save.stats.daily++;
     // Welten aus Erfolgen kommen in die Reihenfolge
@@ -712,8 +712,8 @@ export class Game {
     this.pickStart();
     this.enterRoom(startIdx);
     this.phase = 'play';
-    const cid = this.run.core;
-    if (cid) this.delayed.push({ t: 0.6, fn: () => this.say(`Kern ${CORES[cid].name}: ${CORES[cid].up}, ${CORES[cid].down}`, 3) });
+    const cid = this.run.chip;
+    if (cid) this.delayed.push({ t: 0.6, fn: () => this.say(`Chip ${CHIPS[cid].name}: ${CHIPS[cid].up}, ${CHIPS[cid].down}`, 3) });
     if (upl('start')) this.delayed.push({ t: 1.2, fn: () => this.grantMod(false, 'Startmodul') });
   }
 

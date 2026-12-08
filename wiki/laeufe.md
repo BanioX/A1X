@@ -4,7 +4,7 @@
 
 [Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Läufe** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
-Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Kerne davor, Ereignisse unterwegs und die Meisterschaft je Mech.
+Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.
 
 ## Sterne
 
@@ -58,14 +58,14 @@ Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Pun
 | **Hoher Druck** | Druck startet bei 1 und fällt nie unter 0,5 | 1 | 2 | Erfolg [Gestählt](erfolge.md) |
 | **Ohne Deckung** | kein Schild (Quecksilber: keine Pfütze) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
 
-## Kerne
+## Chips
 
-Ein Kern ist ein Regel-Chip für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Kerne mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.
+Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Chips mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.
 
-| Kern | Vorteil | Haken | Baupläne |
+| Chip | Vorteil | Haken | Baupläne |
 |---|---|---|---:|
 | **Glaskanone** | 35 % mehr Schaden | 35 % weniger Leben | 2 |
-| **Überladung** | Verwandlung lädt 40 % schneller | Schild und Pfütze laden 40 % langsamer | 2 |
+| **Kurzschluss** | Verwandlung lädt 40 % schneller | Schild und Pfütze laden 40 % langsamer | 2 |
 | **Gier** | 60 % mehr Credits | Gegner haben 20 % mehr Leben | 3 |
 | **Schwarm** | Begleiter laden 40 % schneller | 10 % weniger Schaden | 3 |
 | **Jagdfieber** | 60 % mehr Elite-Gegner, also mehr Fragmente und Funde | Gegner treffen 15 % härter | 3 |

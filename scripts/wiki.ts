@@ -5,7 +5,7 @@ import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES,
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
-import { CORES, CORE_IDS } from '../src/cores';
+import { CHIPS, CHIP_IDS } from '../src/chips';
 import { RIVAL } from '../src/rivals';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
@@ -63,7 +63,7 @@ const PAGES: [string, string, string][] = [
   ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Raum-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
-  ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Kerne, Ereignisse, Mech-Meisterschaft'],
+  ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Chips, Ereignisse, Mech-Meisterschaft'],
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
@@ -144,7 +144,7 @@ function start(): string {
         ['Credits', 'Gegner, Kisten, Bosse, Erfolge', 'Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt'],
         ['Fragmente', 'Elite-Gegner, Kisten, Tresore, Erfolge', `Augmente: ${AUG_COST} Fragmente je Augment auf Stufe ${MAX_LVL}`],
         ['EXP und Skillpunkte', 'jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg', `Pilot-Stufen, [Pilot-Skills](pilot.md#skills), [Begleiter](pilot.md#begleiter), danach ohne Ende die [Kalibrierung](pilot.md#kalibrierung)`],
-        ['Baupläne', `nur Siege: ${BP.boss} je Boss beim ersten Mal, ${BP.duel} je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern`, '[Mechs](mechs.md) und [Kerne](laeufe.md#kerne)'],
+        ['Baupläne', `nur Siege: ${BP.boss} je Boss beim ersten Mal, ${BP.duel} je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern`, '[Mechs](mechs.md) und [Chips](laeufe.md#chips)'],
       ],
     ),
     'Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).',
@@ -687,9 +687,9 @@ function runs(): string {
       }),
       [2, 3],
     ),
-    '## Kerne',
-    `Ein Kern ist ein Regel-Chip für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Kerne mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.`,
-    table(['Kern', 'Vorteil', 'Haken', 'Baupläne'], CORE_IDS.map((id) => [`**${CORES[id].name}**`, CORES[id].up, CORES[id].down, CORES[id].bp]), [3]),
+    '## Chips',
+    `Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Chips mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.`,
+    table(['Chip', 'Vorteil', 'Haken', 'Baupläne'], CHIP_IDS.map((id) => [`**${CHIPS[id].name}**`, CHIPS[id].up, CHIPS[id].down, CHIPS[id].bp]), [3]),
     '## Ereignisse',
     `Ab Raum ${EVENT.from + 1} hat jeder normale Raum mit ${pct(EVENT.chance)} Chance ein Ereignis. Kurz in den Ring stellen (${sek(EVENT.hold)}) löst es aus, es gibt keine Pause.`,
     table(['Ereignis', 'Wirkung', 'Anteil'], EVENT_IDS.map((k) => [`**${EVENTS[k].name}**`, EVENTS[k].info, pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
@@ -702,14 +702,14 @@ function runs(): string {
     `Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis ${MASTERY.max}: ${MASTERY.kill} je Abschuss, ${MASTERY.elite} je Elite, ${MASTERY.room} je geräumtem Raum, ${MASTERY.boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.`,
     table(['Stufe', 'Erfahrung gesamt', 'Belohnung'], mastRows, [0, 1]),
   ];
-  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Kerne davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
+  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
 }
 
 // ---------- Erfolge und Lackierungen ----------
 function feats(): string {
   const reward = (r: Reward): string =>
     [
-      r.mech ? `**Mech ${MECHS[r.mech].name} kaufbar**` : '',
+      r.mech ? `**Mech ${MECHS[r.mech].name} baubar**` : '',
       r.world ? `**Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}**` : '',
       r.mod ? `**Modul ${MODS[r.mod as keyof typeof MODS]?.name ?? r.mod}**` : '',
       r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? r.paint}` : '',

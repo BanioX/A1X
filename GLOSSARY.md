@@ -80,7 +80,12 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Begleiter** | Helfer-Bot neben dem Mech mit Daueraktion und Fähigkeit, kostet Skillpunkte. Platz 1 mit Knopf, Platz 2 löst von selbst aus | `companions.ts`, `save.comp`, `save.compSel` |
 | **Sammler**, **Köder**, **Störbot**, **Taktgeber**, **Greifhaken**, **Frostbot** | die sechs Begleiter; ihre Fähigkeiten: Sammelsturm, Trugbild, Störfeld, Taktsprung, Hakenzug, Kälteschock | `collector`, `decoy`, `disrupt`, `pulse`, `hook`, `frostbot` |
 | **Trugbild** | flackernde Kopie deines Mechs (Köder), zieht Gegner auf sich und explodiert | `game.lure` |
-| **Wächter** | Zwischenboss in Raum 3 jedes Abschnitts: Rammbock, Haubitze, Schaltknoten | `MINIS`, `FoeDef.mini` |
+| **Wächter** | Zwischenboss in Raum 3, 13, 23 …: Rammbock, Haubitze, Schaltknoten | `MINIS`, `FoeDef.mini`, `isMini` |
+| **Rivale**, **Duell** | Zwischenboss in Raum 8, 18, 28 …: ein anderer Mech mit eigenen Waffen, Klassenwaffe, Schild, Ausweichen und Verwandlung, 1 gegen 1 in einer Arena. Trägt Rivalen-Lack (rot) | `rivals.ts`, `FOES.rival`, `Foe.rv`, `isDuel`, `duelRoom` |
+| **Baupläne** | Währung nur aus Siegen (Boss, Duell, Leitkern). Damit baust du Mechs und Chips | `save.bp`, `BP`, `bpWin` |
+| **Kalibrierung** | Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind: Feinzielung, Panzerguss, Beutescanner, Kühlzyklus, mit abnehmendem Ertrag | `CAL`, `calVal`, `save.cal` |
+| **Chip** | Regel für einen ganzen Lauf, vorher im Einsatz-Reiter gewählt: Vorteil mit Haken. Nicht verwechseln mit **Kern** (Beute) | `chips.ts`, `save.chips`, `save.chip`, `game.ck` |
+| **Sprache**, **Übersetzung** | Deutsch ist der Quelltext, Englisch übersetzt ihn; Schlüssel ist der deutsche Text | `i18n.ts` (`t`), `lang/en.ts` |
 | **Kreuzer**, **Kristallherz** | Boss 5 und 6; Kristallsäulen schirmen das Kristallherz ab | `cruiser`, `quartz`, `pylon` |
 | **Bohrer**, **Bastion**, **Kryo**, **Prisma** | Mechs aus Erfolgen: gräbt, stapft, schlittert, gleitet | `driller`, `bastion`, `cryo`, `prism` |
 | **Eingegraben** | Der Bohrer beim Ausweichen: unter der Erde, unverwundbar, am Ende ein Beben | `burrowed()`, `BURROW` |

@@ -6,6 +6,8 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 - Vor jedem Commit: `npx tsc --noEmit && npm run build`. Nur committen, wenn beides fehlerfrei durchläuft.
 - Nach Änderungen an Spieldaten: `npm run wiki` und `wiki/` mitcommitten (die CI prüft das). Nach sichtbaren Änderungen an Mechs: `npm run wiki:img` (braucht die Vorschau auf Port 4173).
+- Neue Texte in der Anzeige über `t('…')` aus `src/i18n.ts`, Englisch in `src/lang/en.ts` ergänzen. Stand: `node scripts/i18n.mjs`.
+- Spielstand nie brechen: neue Felder mit Standardwert in `fresh()`, Umzüge in `migrate()` (siehe `docs/UPDATES.md`).
 - Antworten an den Nutzer auf Deutsch, mit „du“.
 - Keine fremden Assets, Namen oder Figuren aus Spielen oder Filmen. Stil darf an Mecha- und Cyborg-Filme erinnern, kopiert wird nichts.
 - Datengetrieben: Waffen, Mechs, Gegner, Räume und Themen stehen als Daten in eigenen Dateien.
@@ -15,8 +17,8 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 
 | Datei | Inhalt |
 |---|---|
-| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen, Mech-Stufen, Preise, Skills, Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
-| `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, EXP, Mechs, Stufen, Werkstatt, Erfolge, Sammlung, Freischaltungen, Admin |
+| `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen und Preis in Bauplänen, Baupläne je Sieg (`BP`), Mech-Stufen, Preise, Skills, Kalibrierung (`CAL`), Pfütze (`POOL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
+| `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, Baupläne, EXP, Kalibrierung, Mechs, Stufen, Werkstatt, Chips, Erfolge, Sammlung, Freischaltungen, Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
 | `src/mods.ts` | Lauf-Module (nach jedem Raum sofort eins, ohne Wahl) |
@@ -27,7 +29,10 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/mastery.ts` | Mech-Meisterschaft: Erfahrung, Stufen 1 bis 20, Belohnungen, Meisterlack |
 | `src/companions.ts` | Begleiter: 6 Helfer-Bots, Werte je Stufe (`CV`), Skillpunkt-Kosten, zweiter Platz, Skillpunkt je Boss und Wächter |
 | `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
-| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, Bosse (`BOSSES`), Wächter (`MINIS`), `roomAt(i, seed)` |
+| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, Bosse (`BOSSES`), Wächter (`MINIS`), Duell-Arena, `roomAt(i, seed)` |
+| `src/rivals.ts` | Rivalen-Duelle: Angriffe je Waffe (`RIVAL_ATK`), Werte (`RIVAL`), Arsenal und Wahl des Rivalen |
+| `src/chips.ts` | Chips: Regeln für einen Lauf, Vorteil mit Haken, Preis in Bauplänen |
+| `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text) |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
@@ -40,9 +45,10 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |
+| `scripts/i18n.mjs` | Stand der Übersetzung, `--strict` für den Release |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
 | `GLOSSARY.md` | Feste Begriffe |
-| `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Recherche, Log |
+| `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Updates, Recherche, Log |
 
 ## Skills (`.claude/skills/`)
 

@@ -115,6 +115,20 @@ export const sfx = {
     burst(0.3, 2600, 0.7, 0.35, 'highpass');
     tone(160, 0.3, 0.25, 'square', 0.5);
   },
+  /** Verwandlung: tiefer Anlauf, heller Abschluss */
+  ult: () => {
+    tone(90, 0.6, 0.25, 'sawtooth', 4);
+    burst(0.6, 1200, 2.5, 0.25, 'lowpass');
+    setTimeout(() => tone(880, 0.3, 0.12, 'triangle', 1.5), 250);
+  },
+  /** Kill-Kombo-Stufe */
+  combo: () => tone(1100, 0.12, 0.08, 'triangle', 1.6),
+  /** Relikt */
+  relic: () => {
+    tone(523, 0.3, 0.1, 'triangle');
+    setTimeout(() => tone(784, 0.4, 0.1, 'triangle'), 120);
+    setTimeout(() => tone(1046, 0.5, 0.1, 'triangle'), 260);
+  },
   alarm: () => {
     tone(600, 0.25, 0.1, 'square', 0.7);
     setTimeout(() => tone(600, 0.25, 0.1, 'square', 0.7), 300);

@@ -25,8 +25,8 @@ export function sigOf(d: Drop[]): Sig | null {
 }
 
 /** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
-export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core';
-export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core'];
+export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core' | 'relic';
+export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic'];
 
 /** Ein Wurf auf eine Tabelle */
 export type Drop = 'none' | 'repair' | 'boost' | 'ammo' | 'frag' | 'sp' | 'core';

@@ -1,0 +1,402 @@
+// Spieler-Mechs als Voxel: grösser und feiner als die Gegner, mit Chrom, Panzerfugen und Leuchtlack.
+// Jede Funktion baut Grundform und Verwandlung (ult). Achsen: x nach vorn (Waffe), y seitlich, z hoch.
+// Die Verwandlung darf über den Rahmen hinausragen: ox/oy geben den Zusatzrand je Seite an.
+import type { MechId } from './arsenal';
+import { M, hsh } from './models';
+
+type Voxel = (x: number, y: number, z: number) => number;
+type V3 = [number, number, number];
+
+export interface HeroDef {
+  w: number;
+  d: number;
+  h: number;
+  /** Zusatzrand der Verwandlung je Seite (x, y) und ihre Höhe */
+  ox: number;
+  oy: number;
+  uh: number;
+  /** fliegt oder schwebt: ein Bild statt drei Schritte */
+  fly?: boolean;
+  vox: (step: number, ult: boolean) => Voxel;
+}
+
+const box = (x: number, y: number, z: number, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
+const ell = (x: number, y: number, z: number, cx: number, cy: number, cz: number, rx: number, ry: number, rz: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2;
+
+/** Lage auf der zuletzt gemessenen Strecke, 0 = Anfang, 1 = Ende */
+let segT = 0;
+/** Abstand eines Punkts zur Strecke a–b */
+function seg(x: number, y: number, z: number, a: V3, b: V3): number {
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    dz = b[2] - a[2];
+  segT = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1)));
+  return Math.hypot(x - a[0] - dx * segT, y - a[1] - dy * segT, z - a[2] - dz * segT);
+}
+
+/** Läufer: zwei Beine, Armkanone rechts, Rucksack. Verwandlung: Lichtklingen fächern aus dem Rücken. */
+function android(s: number, ult: boolean): Voxel {
+  const lx = 7 + s * 2,
+    rx = 7 - s * 2;
+  return (x, y, z) => {
+    // Beine: Stiefel mit Chromkappe, Schienbeinschutz, Kniegelenk, Oberschenkelplatte
+    for (const [cx, y0] of [
+      [lx, 2],
+      [rx, 8],
+    ] as const) {
+      if (y < y0 || y > y0 + 2) continue;
+      if (z <= 1 && x >= cx - 2 && x <= cx + 3) return x === cx + 3 && z === 1 ? M.CHROME : M.DARK;
+      if (z >= 3 && z <= 5 && x === cx + 1) return z === 4 ? M.P3 : M.P2;
+      if (z >= 2 && z <= 6 && x >= cx - 1 && x <= cx) return M.GUN;
+      if (z === 7 && x >= cx - 1 && x <= cx + 1) return M.CHROME;
+      if (z >= 8 && z <= 11 && x >= cx - 1 && x <= cx + 1) return x === cx + 1 ? M.P1 : M.P2;
+    }
+    if (box(x, y, z, 5, 9, 3, 9, 11, 12)) return x === 9 && y === 6 && z === 12 ? M.P3 : M.GUN;
+    // Schulterpanzer
+    if (z >= 19 && z <= 22 && x >= 5 && x <= 9 && (y <= 1 || y >= 11) && y >= 0 && y <= 12) {
+      if (z === 22 && (y === 0 || y === 12)) return M.CHROME;
+      if (x === 9 && z === 20) return M.P3;
+      return z === 19 ? M.P2 : M.P1;
+    }
+    // Rumpf: schmale Taille, Brustkern im Chromrahmen, Fuge, Seitenlicht
+    const waist = z <= 14;
+    if (z >= 13 && z <= 21 && x >= 4 && x <= 10 && y >= (waist ? 3 : 2) && y <= (waist ? 9 : 10)) {
+      if (x === 10) {
+        if (y >= 5 && y <= 7 && z >= 16 && z <= 18) return M.P3;
+        if (y >= 4 && y <= 8 && z >= 15 && z <= 19) return M.CHROME;
+      }
+      if ((y === 2 || y === 10) && z === 17) return M.P3;
+      if (z === 15) return M.P2;
+      if (x === 4 && z >= 18) return M.P2;
+      return M.P1;
+    }
+    // Rucksack mit Lüftung
+    if (box(x, y, z, 2, 3, 4, 8, 14, 20)) {
+      if (z === 20 && (y === 5 || y === 7)) return M.P3;
+      return x === 2 && z % 2 === 0 ? M.GUN : M.DARK;
+    }
+    if (y >= 0 && y <= 1) {
+      if (box(x, y, z, 6, 7, 0, 1, 15, 18)) return M.GUN;
+      if (z === 14 && x >= 6 && x <= 7) return M.CHROME;
+      if (box(x, y, z, 6, 9, 0, 1, 11, 13)) return x === 9 ? M.DARK : M.P2;
+    }
+    if (y >= 11 && y <= 12) {
+      if (box(x, y, z, 6, 7, 11, 12, 16, 18)) return M.GUN;
+      if (box(x, y, z, 5, 14, 11, 12, 13, 15)) {
+        if (x === 14) return M.P3;
+        if (x === 12) return M.CHROME;
+        if (ult && z === 15 && x % 2 === 0) return M.P3;
+        return z === 15 ? M.P1 : M.DARK;
+      }
+    }
+    // Hals, Kopf mit Visier, Kamm, Antenne
+    if (box(x, y, z, 6, 8, 5, 7, 22, 22)) return M.GUN;
+    if (box(x, y, z, 5, 9, 4, 8, 23, 27)) {
+      if (x === 9 && z >= 25 && z <= 26) return M.P3;
+      if (z === 23) return M.GUN;
+      return x >= 8 ? M.CHROME : M.STEEL;
+    }
+    if (box(x, y, z, 6, 8, 5, 7, 28, 28)) return M.CHROME;
+    if (x === 5 && y === 4 && z >= 28 && z <= 29) return z === 29 ? M.P3 : M.GUN;
+    // Lichtklingen: zwei Paare, fächern schräg nach oben aus
+    if (ult && x >= 0 && x <= 1 && z >= 15) {
+      const dy = Math.abs(y - 6);
+      if (z <= 29 && Math.abs(dy - (3.5 + (z - 15) * 0.38)) < 0.75) return z <= 16 ? M.GUN : M.P3;
+      if (z >= 16 && z <= 24 && Math.abs(dy - (4 + (z - 16) * 0.6)) < 0.7) return M.P3;
+    }
+    return 0;
+  };
+}
+
+/** Radpanzer: sechs Räder, Kotflügel, Wanne mit Warnstreifen, Turm mit Mündungsbremse.
+ *  Verwandlung: Raketenwerfer an beiden Turmseiten, Auspuff glüht. */
+function rover(s: number, ult: boolean): Voxel {
+  return (x, y, z) => {
+    const side = y <= 2 || y >= 12;
+    if (side && z >= 6 && z <= 7 && x >= 0 && x <= 20) {
+      if (z === 7 && (y === 0 || y === 14)) return M.CHROME;
+      return z === 6 ? M.GUN : M.P2;
+    }
+    if (side && z <= 5)
+      for (const wx of [3.5, 10.5, 17.5]) {
+        const r = Math.hypot(x - wx, z - 3);
+        if (r <= 3.1) {
+          if (r < 1.2) return y === 0 || y === 14 ? M.CHROME : M.GUN;
+          return Math.round(Math.atan2(z - 3, x - wx) * 2.5 + s * 1.3) & 1 ? M.RUBBER : M.DARK;
+        }
+      }
+    if (box(x, y, z, 1, 19, 3, 11, 3, 8)) {
+      if (x === 19 && z >= 4 && z <= 6) return (y + z) % 2 ? M.HAZARD : M.DARK;
+      if (x === 19 && z === 7 && (y === 4 || y === 10)) return M.P3;
+      if (x === 1 && z === 7 && (y === 5 || y === 9)) return ult ? M.FLAME : M.GUN;
+      if (z <= 4) return M.GUN;
+      if (z === 8) return x % 5 === 0 ? M.P2 : M.P1;
+      return M.P2;
+    }
+    if (box(x, y, z, 6, 13, 4, 10, 9, 12) && !((x === 6 || x === 13) && (y === 4 || y === 10))) {
+      if (z === 12 && Math.hypot(x - 8.5, y - 7) < 1.3) return M.CHROME;
+      if (z === 12 && x === 12 && y === 5) return M.P3;
+      return z === 9 ? M.P2 : M.P1;
+    }
+    if (box(x, y, z, 14, 14, 5, 9, 9, 12)) return M.GUN;
+    if (box(x, y, z, 19, 20, 5, 9, 10, 11)) return x === 20 && y === 7 ? M.P3 : M.CHROME;
+    if (box(x, y, z, 15, 18, 6, 8, 10, 11)) return x === 16 ? M.CHROME : M.DARK;
+    if (x === 7 && y === 9 && z >= 13 && z <= 15) return z === 15 ? M.P3 : M.GUN;
+    if (ult && (box(x, y, z, 6, 11, 1, 3, 10, 14) || box(x, y, z, 6, 11, 11, 13, 10, 14))) {
+      if (x === 11) return (y + z) % 2 ? M.P3 : M.DARK;
+      if (x === 6 && z === 12) return M.FLAME;
+      return z === 14 ? M.P1 : M.P2;
+    }
+    return 0;
+  };
+}
+
+/** Schwebe-Mech: Magnetring, ovaler Rumpf mit Chromgürtel, Glaskuppel, zwei Seitenkanonen, Heckflossen.
+ *  Verwandlung: sechs Drohnen kreisen auf einem gestrichelten Energiering. */
+function hover(_s: number, ult: boolean): Voxel {
+  const cx = 8.5,
+    cy = 7;
+  return (x, y, z) => {
+    if (z <= 2) {
+      const r = Math.hypot((x - cx) / 8, (y - cy) / 6.5);
+      if (Math.abs(r - 0.8) < 0.13) return z === 0 ? ((x + y) % 3 ? M.P3 : M.GLASS) : M.GUN;
+    }
+    if (z >= 1 && z <= 4 && Math.abs(Math.abs(x - cx) - 4) < 0.6 && Math.abs(Math.abs(y - cy) - 3) < 0.6) return M.GUN;
+    if (z >= 3 && ell(x, y, z, cx, cy, 8, 8.3, 6.6, 5.2) <= 1) {
+      if (z === 8) return M.CHROME;
+      if (z < 8) return M.P2;
+      if (x >= 15 && z === 9) return M.P3;
+      if (z >= 10 && Math.abs(Math.sin(Math.atan2(y - cy, x - cx) * 3)) < 0.12) return M.P2;
+      return M.P1;
+    }
+    const dr = Math.hypot(x - cx + 1, y - cy, (z - 12) * 1.25);
+    if (z >= 12 && dr <= 3.5) return z === 12 && dr > 2.6 ? M.CHROME : M.GLASS;
+    if (box(x, y, z, 9, 17, 0, 1, 8, 9) || box(x, y, z, 9, 17, 13, 14, 8, 9)) return x === 17 ? M.P3 : x === 14 ? M.CHROME : M.DARK;
+    if (box(x, y, z, 8, 10, 0, 2, 7, 10) || box(x, y, z, 8, 10, 12, 14, 7, 10)) return M.GUN;
+    if (y === 7 && z >= 10 && z <= 14 && x >= 0 && x <= 2 && x >= (z - 10) * 0.5) return z === 14 ? M.P3 : M.P2;
+    if (ult && z >= 8 && z <= 12) {
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
+        const dd = Math.hypot(x - cx - Math.cos(a) * 10, y - cy - Math.sin(a) * 10, (z - 10) * 1.2);
+        if (dd < 1.7) return dd < 0.95 ? M.P3 : M.CHROME;
+      }
+      const rr = Math.hypot(x - cx, y - cy);
+      if (z === 10 && Math.abs(rr - 10) < 0.55 && Math.sin(Math.atan2(y - cy, x - cx) * 12) > 0) return M.GLASS;
+    }
+    return 0;
+  };
+}
+
+/** Flüssigmetall: schlank, nahtlos, Glanz wandert in Bändern. Verwandlung: Dornen brechen aus Schultern und Rücken. */
+function liquid(s: number, ult: boolean): Voxel {
+  const lx = 7 + s * 2,
+    rx = 7 - s * 2;
+  const spikes: [V3, V3][] = [
+    [
+      [6, 1, 21],
+      [1, -2, 27],
+    ],
+    [
+      [6, 11, 21],
+      [1, 14, 27],
+    ],
+    [
+      [5, 6, 20],
+      [-1, 6, 26],
+    ],
+    [
+      [6, 2, 16],
+      [1, -2, 14],
+    ],
+    [
+      [6, 10, 16],
+      [1, 14, 14],
+    ],
+  ];
+  return (x, y, z) => {
+    const sheen = (base: number) => {
+      const q = (((x * 0.9 + z * 0.55 + y * 0.3) % 6) + 6) % 6;
+      return q < 1.1 ? M.LIQ : q < 3.6 ? M.LIQ2 : base;
+    };
+    if (z === 0 && ((y >= 1 && y <= 5 && Math.abs(x - lx) <= 2) || (y >= 7 && y <= 11 && Math.abs(x - rx) <= 2))) return M.LIQ2;
+    const lw = z < 6 ? 0 : 1;
+    if (z >= 1 && z <= 11 && ((y >= 2 && y <= 4 && Math.abs(x - lx) <= lw) || (y >= 8 && y <= 10 && Math.abs(x - rx) <= lw))) return sheen(M.LIQ3);
+    if (z >= 12 && z <= 22 && Math.abs(y - 6) <= 2.2 + (z - 12) * 0.3 && x >= 5 && x <= 9) return sheen(M.LIQ3);
+    if (z >= 13 && z <= 20 && y >= 0 && y <= 1 && x >= 6 && x <= 7) return sheen(M.LIQ3);
+    if (z >= 15 && z <= 19 && y >= 11 && y <= 12 && x >= 6 && x <= 14 - Math.abs(z - 17) * 2) return x > 10 ? M.LIQ : sheen(M.LIQ2);
+    if (ell(x, y, z, 7, 6, 26.5, 2.3, 2, 3.8) <= 1) return sheen(M.LIQ2);
+    if (ult)
+      for (const [a, b] of spikes) if (seg(x, y, z, a, b) < 1.3 * (1 - segT) + 0.3) return segT > 0.6 ? M.LIQ : M.LIQ2;
+    return 0;
+  };
+}
+
+/** Falke: Flugmech mit gepfeilten Flügeln, Glaskanzel, zwei Triebwerken, Doppelleitwerk, Nadelbehältern.
+ *  Verwandlung: Schwingen wachsen, Federn aus Licht, Nachbrenner. */
+function falcon(_s: number, ult: boolean): Voxel {
+  const cy = 11,
+    span = ult ? 14 : 11;
+  return (x, y, z) => {
+    const dy = Math.abs(y - cy);
+    const pit = ell(x, y, z, 14.5, cy, 6.6, 2.6, 1.5, 1.4) <= 1;
+    if (ell(x, y, z, 11, cy, 5, 10, 2.6, 2.4) <= 1) {
+      if (pit) return M.GLASS;
+      if (x >= 20) return M.CHROME;
+      if (z >= 7 && y === cy) return M.CHROME;
+      return z >= 5 ? M.P1 : M.P2;
+    }
+    if (pit) return M.GLASS;
+    if (dy >= 2 && dy <= span && (z === 5 || (z === 4 && dy < 7))) {
+      const xl = 14 - dy * 0.75,
+        xt = 9 - dy * 0.55;
+      if (x >= xt && x <= xl) {
+        if (dy >= span - 1) return M.P3;
+        if (x >= xl - 1) return M.CHROME;
+        if (x < xt + 1) return M.P2;
+        return dy % 4 === 0 ? M.P2 : M.P1;
+      }
+      if (ult && z === 5 && dy >= 6 && x >= xt - 3 && x < xt && y % 2 === 0) return M.P3;
+    }
+    for (const ey of [7.5, 14.5]) {
+      const r = Math.hypot(y - ey, z - 4.5);
+      if (r <= 1.8 && x >= 1 && x <= 8) return x === 1 ? M.P3 : x === 6 ? M.CHROME : M.GUN;
+      if (ult && x <= 0 && x >= -2 && r <= 1.2 + x * 0.3) return M.FLAME;
+    }
+    for (const fy of [9, 13]) if (y === fy && z >= 6 && z <= 9 && x >= 1 + (z - 6) * 0.7 && x <= 4) return z === 9 ? M.P3 : M.P2;
+    if (z === 3 && (y === 4 || y === 18) && x >= 7 && x <= 12) return x === 12 ? M.CHROME : M.DARK;
+    return 0;
+  };
+}
+
+/** Weber: Krabbelmech mit sechs Beinen im Dreifuss-Gang, Augenreihe, Kieferzangen, Hinterleib mit Spinndüse
+ *  und Giftstachel. Verwandlung: der Hinterleib schwillt zum Brutsack mit leuchtenden Kapseln. */
+function weaver(s: number, ult: boolean): Voxel {
+  const cy = 11;
+  const legs: [V3, V3, V3][] = [];
+  [10, 12.5, 15].forEach((hx, i) => {
+    for (const sd of [-1, 1]) {
+      const sh = s * 1.5 * ((i + (sd > 0 ? 1 : 0)) % 2 ? -1 : 1);
+      const sp = (i - 1) * 2;
+      legs.push([
+        [hx, cy + sd * 3, 6],
+        [hx + sp + sh * 0.5, cy + sd * 7, 9.5],
+        [hx + sp * 2 + sh, cy + sd * 10.3, 0.5],
+      ]);
+    }
+  });
+  const ab = ult ? { x: 5.6, rx: 5.6, ry: 4.8, rz: 4.2, z: 7.6 } : { x: 5.5, rx: 4.5, ry: 3.8, rz: 3.4, z: 7 };
+  const sting: [V3, V3] = ult
+    ? [
+        [4, cy, 11],
+        [8.5, cy, 13.5],
+      ]
+    : [
+        [4.5, cy, 9.8],
+        [8, cy, 12],
+      ];
+  return (x, y, z) => {
+    if (ell(x, y, z, 16.5, cy, 6, 2.4, 2.6, 2.2) <= 1) return x >= 18 && z >= 6 && z <= 7 && y !== cy ? M.P3 : M.DARK;
+    if ((y === 9 || y === 13) && x >= 18 && x <= 19 && z >= 4 && z <= 5) return M.CHROME;
+    const et = ell(x, y, z, 12, cy, 6, 4, 3.6, 2.8);
+    if (et <= 1) {
+      if (z === 7 && et > 0.55) return M.CHROME;
+      return z < 5 ? M.P2 : M.P1;
+    }
+    const ea = ell(x, y, z, ab.x, cy, ab.z, ab.rx, ab.ry, ab.rz);
+    if (ea <= 1) {
+      if (x <= ab.x - ab.rx + 1 && y === cy && z >= ab.z - 1 && z <= ab.z) return M.P3;
+      if (ult && ea > 0.55 && hsh(x, y, z) > 0.8) return M.P3;
+      return x % 3 === 0 ? M.P1 : M.P2;
+    }
+    if (seg(x, y, z, sting[0], sting[1]) < 0.9) return segT > 0.8 ? M.P3 : M.GUN;
+    if (z <= 10)
+      for (const [a, b, c] of legs) {
+        if (seg(x, y, z, b, b) < 1.05) return ult ? M.P3 : M.CHROME;
+        if (seg(x, y, z, a, b) < 0.8) return M.P1;
+        if (seg(x, y, z, b, c) < 0.7) return segT > 0.85 ? M.DARK : M.GUN;
+      }
+    return 0;
+  };
+}
+
+/** Brecher: schwerer Stampfer, nach vorn geneigt, Rammhammer rechts, Kettenanker links, Kühlgitter auf der Brust.
+ *  Verwandlung: Panzerplatten vorn, Dornen auf den Schultern, das Gitter öffnet sich zum Glutofen, Schlote brennen. */
+function breaker(s: number, ult: boolean): Voxel {
+  const cy = 9,
+    lx = 9 + s,
+    rx = 9 - s,
+    shTop = ult ? 25 : 24;
+  return (x, y, z) => {
+    for (const [cx, y0] of [
+      [lx, 3],
+      [rx, 12],
+    ] as const) {
+      if (y < y0 || y > y0 + 3) continue;
+      if (z <= 1 && x >= cx - 3 && x <= cx + 3) return x === cx + 3 && (y + z) % 2 ? M.HAZARD : M.DARK;
+      if (z >= 2 && z <= 5 && x >= cx - 1 && x <= cx + 1) return x === cx + 1 ? M.P2 : M.GUN;
+      if (z === 6 && x >= cx - 1 && x <= cx + 2) return M.CHROME;
+      if (z >= 7 && z <= 9 && x >= cx - 2 && x <= cx + 1) return x === cx + 1 ? M.P1 : M.P2;
+    }
+    if (box(x, y, z, 6, 12, 4, 14, 9, 11)) return x === 12 && y === cy && z === 10 ? M.P3 : M.GUN;
+    // Schultern
+    if (z >= 19 && z <= shTop && x >= 6 && x <= 13 && ((y >= 0 && y <= 4) || (y >= 14 && y <= 18))) {
+      if (z === shTop) return x % 3 === 0 ? M.HAZARD : M.P1;
+      if (ult && z >= 23 && (y === 0 || y === 18)) return M.CHROME;
+      if (z === 19) return M.P2;
+      if (x === 13 && z === 21) return M.P3;
+      return M.P1;
+    }
+    if (ult && z > shTop && z <= shTop + 2 && x >= 9 && x <= 10 && (y === 2 || y === 16)) return M.CHROME;
+    // Kopf, tief zwischen den Schultern
+    if (box(x, y, z, 10, 13, 7, 11, 21, 24)) {
+      if (x === 13 && z >= 22 && z <= 23 && y >= 8 && y <= 10) return M.P3;
+      return z === 24 ? M.STEEL : M.GUN;
+    }
+    // Schlote am Rücken
+    if ((y === 5 || y === 6 || y === 12 || y === 13) && x >= 3 && x <= 4 && z >= 16 && z <= (ult ? 26 : 24)) return z >= 25 ? M.FLAME : z === 24 ? M.DARK : M.GUN;
+    // Rumpf: oben breiter, nach vorn geneigt, Kühlgitter oder Glutofen
+    if (z >= 11 && z <= 21) {
+      const hw = 6 + (z - 11) * 0.25,
+        xf = 13 + (z - 11) * 0.15,
+        ay = Math.abs(y - cy);
+      if (ay <= hw && x >= 5 && x <= xf) {
+        if (x >= xf - 1 && z >= 13 && z <= 17 && ay <= 3) return ult ? M.FLAME : z % 2 ? M.DARK : M.P3;
+        if (z === 18) return M.P2;
+        if (ay >= hw - 0.5 && z === 15 && x % 2 === 1) return M.CHROME;
+        return M.P1;
+      }
+      if (ult && z >= 12 && z <= 20 && x === Math.floor(xf) + 1 && ay <= 5 && !(ay <= 3 && z >= 13 && z <= 17)) return z === 16 ? M.GUN : M.CHROME;
+    }
+    // Rammhammer rechts
+    if (y >= 14 && y <= 18) {
+      if (box(x, y, z, 8, 10, 15, 17, 13, 18)) return M.GUN;
+      if (box(x, y, z, 8, 10, 15, 17, 12, 12)) return M.CHROME;
+      if (box(x, y, z, 9, 12, 15, 17, 9, 11)) return M.P2;
+      if (box(x, y, z, 13, 19, 14, 18, 5, 12)) {
+        if (x === 19) return M.CHROME;
+        if (x >= 15 && x <= 16) return (y + z) % 2 ? M.HAZARD : M.DARK;
+        return z === 12 ? M.GUN : M.DARK;
+      }
+    }
+    // Kettenanker links
+    if (y >= 0 && y <= 4) {
+      if (box(x, y, z, 8, 10, 1, 3, 13, 18)) return M.GUN;
+      if (box(x, y, z, 8, 10, 1, 3, 12, 12)) return M.CHROME;
+      if (box(x, y, z, 9, 16, 1, 3, 9, 11)) return z === 11 ? M.P1 : M.P2;
+      if (x >= 17 && x <= 18 && y === 2 && z >= 9 && z <= 11) return x === 18 && z === 10 ? M.P3 : M.CHROME;
+      if (x === 17 && z === 9) return M.CHROME;
+      if (y === 0 && z === 11 && x >= 10 && x <= 14) return x % 2 ? M.CHROME : M.GUN;
+    }
+    return 0;
+  };
+}
+
+export const HERO: Record<MechId, HeroDef> = {
+  android: { w: 15, d: 13, h: 30, ox: 0, oy: 3, uh: 30, vox: android },
+  rover: { w: 21, d: 15, h: 16, ox: 0, oy: 0, uh: 16, vox: rover },
+  hover: { w: 18, d: 15, h: 16, ox: 3, oy: 4, uh: 16, fly: true, vox: hover },
+  liquid: { w: 15, d: 13, h: 32, ox: 2, oy: 3, uh: 32, vox: liquid },
+  falcon: { w: 22, d: 23, h: 10, ox: 2, oy: 3, uh: 10, fly: true, vox: falcon },
+  weaver: { w: 22, d: 22, h: 13, ox: 0, oy: 0, uh: 15, vox: weaver },
+  breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, vox: breaker },
+};

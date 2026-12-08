@@ -1,8 +1,9 @@
-// Waffen, Mechs, Skills und Elite-Eigenschaften als Daten.
+// Waffen, Mechs, Verwandlungen, Skills als Daten.
 // Slots 1-4, 6 und 8 haben alle Mechs gemeinsam. Slots 5, 7 und 9 sind je Mech eigene Spezialwaffen.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
+// Dazu hat jeder Mech eine Verwandlung: eine Kampfform auf Zeit mit eigener Dauerattacke.
 
-export type MechId = 'android' | 'rover' | 'hover' | 'liquid';
+export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'liquid';
 
 export type WeaponId =
   | 'saw'
@@ -23,6 +24,18 @@ export type WeaponId =
   | 'mines'
   | 'emp'
   | 'swarm'
+  // Falke
+  | 'needle'
+  | 'gust'
+  | 'carpet'
+  // Weber
+  | 'net'
+  | 'brood'
+  | 'venom'
+  // Brecher
+  | 'hammer'
+  | 'anchor'
+  | 'meteor'
   // Flüssigmetall
   | 'lblade'
   | 'spears'
@@ -84,6 +97,18 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   spears: W('spears', 'Quecksilberspeere', '5 Speere im Fächer, durchschlagen 1 Gegner', '7 Speere, Treffer nageln fest', ['Splitterregen', '11 Speere'], ['Rückruf', 'Speere kehren zurück und treffen erneut'], 130, 0.75, 14, 30, 800),
   flood: W('flood', 'Metallflut', 'Dornenreihe bricht vom Mech bis zum Ziel aus', 'breiter, hebt Gegner aus (1 s gelähmt)', ['Dornenfeld', 'Dornen bleiben 3 s stehen'], ['Eiserne Jungfrau', 'Dornenkäfig um das Ziel, grosser Schaden'], 120, 2.4, 34, 12, 1500),
   swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen, durch Wände', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 1500),
+  // Falke: Luft, Tempo, Bomben von oben
+  needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 400),
+  gust: W('gust', 'Windhose', 'Wirbel am Ziel, saugt Gegner 2 s an', '3 s, stärkerer Sog', ['Sturmzelle', 'zwei Wirbel'], ['Blitzwirbel', 'der Wirbel blitzt um sich'], 120, 2.2, 14, 16, 800),
+  carpet: W('carpet', 'Bombenteppich', '5 Bomben fallen in einer Linie bis zum Ziel', '8 Bomben, breiter', ['Brandteppich', 'Bomben lassen Feuer zurück'], ['Streubomben', 'jede Bombe zerfällt in 3'], 150, 2.4, 30, 12, 1500),
+  // Weber: Fallen, Brut, Gift
+  net: W('net', 'Fangnetz', 'Netz am Ziel, fesselt Gegner 1,5 s', 'grösseres Netz, Gefesselte nehmen +50 % Schaden', ['Klebenetz', 'Netz bleibt 4 s liegen und bremst'], ['Stromnetz', 'Netz steht unter Strom'], 100, 1.1, 10, 30, 400),
+  brood: W('brood', 'Brutkapseln', '3 Kapseln, aus jeder krabbelt ein Spinnling zum Gegner und platzt', '5 Kapseln', ['Giftbrut', 'Spinnlinge hinterlassen Säure'], ['Mutterkapsel', 'ein grosser Spinnling, der 6 s lang beisst'], 120, 2.4, 22, 16, 800),
+  venom: W('venom', 'Giftstachel', 'langer Stachel durchschlägt alle, vergiftet', '3 Stacheln im Fächer', ['Lähmgift', 'Getroffene erstarren 1 s'], ['Seuche', 'Gift springt auf 2 Gegner in der Nähe über'], 170, 1.6, 34, 12, 1500),
+  // Brecher: Wucht, Ketten, Glut
+  hammer: W('hammer', 'Rammhammer', 'schwerer Schlag nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Erdspalte', 'reisst den Boden vor dir auf'], ['Doppelschlag', 'zweiter Schlag gleich hinterher'], 30, 0.85, 30, 40, 400),
+  anchor: W('anchor', 'Kettenanker', 'Anker trifft und reisst den Gegner zu dir', 'reisst auch Gegner um das Ziel mit', ['Abrissbirne', 'Anker kreist 1 s um dich'], ['Widerhaken', 'Gezogene bluten 3 s'], 110, 1.8, 26, 20, 800),
+  meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel rollt durch alles, Brandspur, Explosion am Ende', 'grösser, längere Brandspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 12, 1500),
 };
 
 export interface MechDef {
@@ -110,16 +135,71 @@ export interface MechDef {
   special?: 'pool';
   /** nur mit Admin-Freischaltung */
   admin?: boolean;
+  /** erlittener Schaden mal diesen Faktor */
+  armor?: number;
+  /** Säure und Brand am Boden schaden nicht */
+  acidProof?: boolean;
+  /** Verwandlung */
+  ult: UltDef;
 }
+
+/** Verwandlung: Kampfform auf Zeit. Schneller feuern, mehr Schaden, weniger einstecken, dazu eine Dauerattacke. */
+export interface UltDef {
+  name: string;
+  info: string;
+  /** Dauer in Sekunden */
+  dur: number;
+  /** Abklingzeit danach */
+  cd: number;
+  /** Sekunden zwischen den Schlägen der Dauerattacke */
+  tick: number;
+}
+/** Feuertempo, Schaden, erlittener Schaden und Tempo während der Verwandlung */
+export const ULT = { rate: 1.7, dmg: 1.25, taken: 0.6, speed: 1.2 };
 
 const shared = (s5: WeaponId, s7: WeaponId, s9: WeaponId): WeaponId[] => ['saw', 'shotgun', 'plasma', 'gatling', s5, 'rocket', s7, 'rail', s9];
 
 export const MECHS: Record<MechId, MechDef> = {
-  android: { id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 2000, slots: shared('tesla', 'blades', 'orbital') },
-  rover: { id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 2000, slots: shared('grenade', 'shock', 'acid') },
-  liquid: { id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, slots: shared('lblade', 'spears', 'flood'), special: 'pool', admin: true },
-  hover: { id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 2000, slots: shared('mines', 'emp', 'swarm') },
+  android: {
+    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 2000, slots: shared('tesla', 'blades', 'orbital'),
+    ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 8, cd: 26, tick: 0.45 },
+  },
+  rover: {
+    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 2000, slots: shared('grenade', 'shock', 'acid'),
+    ult: { name: 'Belagerung', info: 'fährt Werfer aus, Granaten hageln auf alles in Reichweite', dur: 8, cd: 28, tick: 0.5 },
+  },
+  hover: {
+    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 2000, slots: shared('mines', 'emp', 'swarm'),
+    ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 8, cd: 27, tick: 0.55 },
+  },
+  falcon: {
+    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, price: 2500, slots: shared('needle', 'gust', 'carpet'),
+    ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 7.5, cd: 26, tick: 0.4 },
+  },
+  weaver: {
+    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 2500, slots: shared('net', 'brood', 'venom'), acidProof: true,
+    ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Spinnlinge', dur: 8, cd: 28, tick: 0.5 },
+  },
+  breaker: {
+    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 3000, slots: shared('hammer', 'anchor', 'meteor'), armor: 0.85,
+    ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 8.5, cd: 29, tick: 0.7 },
+  },
+  liquid: {
+    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, slots: shared('lblade', 'spears', 'flood'), special: 'pool', admin: true,
+    ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 8, cd: 26, tick: 0.5 },
+  },
 };
+
+/** Kombinator: so viele Waffen feuern zugleich (Werkstatt +1 je Stufe) */
+export const COMBO_BASE = 2;
+export const COMBO_MAX = 6;
+/** Schaden je zusätzlich gekoppelter Waffe */
+export const COMBO_DMG = 0.04;
+/** Kill-Kombo: Zeitfenster zwischen zwei Abschüssen, Bonus je 10er-Stufe */
+export const KILL_WINDOW = 2.5;
+export const KILL_STEP = 10;
+export const KILL_DMG = 0.05;
+export const KILL_MAX = 5;
 
 export const MAX_LVL = 10;
 /** ab dieser Stufe: erweiterte Form */

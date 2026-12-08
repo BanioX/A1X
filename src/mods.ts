@@ -1,4 +1,4 @@
-// Lauf-Module: Nach jedem gesäuberten Raum wählst du 1 aus 3. Sie gelten nur für diesen Lauf.
+// Lauf-Module: Jeder gesäuberte Raum gibt sofort ein zufälliges Modul, ohne Pause. Sie gelten nur für diesen Lauf.
 // Der Tod nimmt sie weg, die Beute bleibt. Das macht jeden Lauf anders.
 export type ModId =
   | 'dmg'
@@ -54,7 +54,7 @@ export const MODS: Record<ModId, ModDef> = {
 };
 export const MOD_IDS = Object.keys(MODS) as ModId[];
 
-/** Drei Angebote: keine doppelten, keine vollen; Boss-Wahl bevorzugt seltene */
+/** Zufällige Module: keine doppelten, keine vollen; nach Bossen öfter seltene */
 export function offer(have: Partial<Record<ModId, number>>, boss: boolean, luck: number, n = 3): ModId[] {
   const open = MOD_IDS.filter((id) => (have[id] ?? 0) < MODS[id].max && (boss || !MODS[id].boss));
   const w = (id: ModId) => {

@@ -13,7 +13,7 @@ export class Input {
   private fy0 = 0;
   private fdx = 0;
   private fdy = 0;
-  private edge = { shield: false, dash: false, cycle: 0 };
+  private edge = { shield: false, dash: false, ult: false, cycle: 0 };
   private slot = -1;
   private keys = new Set<string>();
   /** Maus über der Spielfläche (CSS-Pixel), null = keine Maus */
@@ -29,7 +29,7 @@ export class Input {
     cv: HTMLElement,
     private base: HTMLElement,
     private knob: HTMLElement,
-    b: { fire: HTMLElement; shield: HTMLElement; dash: HTMLElement },
+    b: { fire: HTMLElement; shield: HTMLElement; dash: HTMLElement; ult: HTMLElement },
   ) {
     const R = 56;
     this.zone = zone;
@@ -97,7 +97,7 @@ export class Input {
     F.addEventListener('pointerup', fEnd);
     F.addEventListener('pointercancel', fEnd);
 
-    for (const k of ['shield', 'dash'] as const) {
+    for (const k of ['shield', 'dash', 'ult'] as const) {
       const el = b[k];
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -146,6 +146,7 @@ export class Input {
         e.preventDefault();
       }
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') this.edge.dash = true;
+      if (e.code === 'KeyR' || e.code === 'KeyL' || e.code === 'Digit0') this.edge.ult = true;
       if (e.code === 'KeyQ') this.edge.cycle = -1;
       if (e.code === 'KeyE') this.edge.cycle = 1;
       const n = /^Digit([1-9])$/.exec(e.code);
@@ -200,6 +201,7 @@ export class Input {
     const edge = (i: number) => btn(i) && !this.padPrev[i];
     if (edge(0)) this.edge.dash = true;
     if (edge(1) || edge(2)) this.edge.shield = true;
+    if (edge(3)) this.edge.ult = true;
     if (edge(4) || edge(14)) this.edge.cycle = -1;
     if (edge(5) || edge(15)) this.edge.cycle = 1;
     this.padPrev = g.buttons.map((b) => b.pressed);
@@ -235,8 +237,9 @@ export class Input {
       dash: this.edge.dash,
       slot: this.slot,
       cycle: this.edge.cycle,
+      ult: this.edge.ult,
     };
-    this.edge = { shield: false, dash: false, cycle: 0 };
+    this.edge = { shield: false, dash: false, ult: false, cycle: 0 };
     this.slot = -1;
     return s;
   }

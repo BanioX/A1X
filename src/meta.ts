@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, MAX_LVL, MECHS, POOL, SKILLS, SLOT_REQ, WEAPONS, ammoPrice, lvlCap, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, COMBO_BASE, COMBO_MAX, MAX_LVL, MECHS, POOL, SKILLS, SLOT_REQ, WEAPONS, ammoPrice, lvlCap, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { QUESTS, type Quest, type StatId } from './quests';
 import { has } from './store';
@@ -47,6 +47,10 @@ export interface Save {
   daily: { d: string; best: number };
   /** Elite ohne Fragment in Folge (Garantie) */
   pity: number;
+  /** Kombinator: gekoppelte Slots je Mech, der letzte ist die Hauptwaffe */
+  combo: Partial<Record<MechId, number[]>>;
+  /** Relikte je Themenwelt (Stufe) */
+  relics: Record<string, number>;
 }
 
 export const SAVE_V = 2;
@@ -79,6 +83,8 @@ function fresh(): Save {
     pool: { dur: 0, rad: 0, spike: 0 },
     daily: { d: '', best: 0 },
     pity: 0,
+    combo: {},
+    relics: {},
   };
 }
 
@@ -93,6 +99,8 @@ function migrate(o: Partial<Save>): Save {
     pool: { ...f.pool, ...o.pool },
     daily: { ...f.daily, ...o.daily },
     up: { ...o.up },
+    combo: { ...o.combo },
+    relics: { ...o.relics },
     v: SAVE_V,
   };
 }
@@ -217,6 +225,37 @@ export function skillUp(id: SkillId): boolean {
 }
 // ---------- Werkstatt ----------
 export const upl = (id: UpId): number => save.up[id] ?? 0;
+
+// ---------- Kombinator ----------
+/** Wie viele Waffen gleichzeitig feuern */
+export const comboMax = (): number => Math.min(COMBO_MAX, COMBO_BASE + upl('combo'));
+/** Gekoppelte Slots des Mechs: nur freigeschaltete, höchstens comboMax, mindestens einer */
+export function getCombo(m: MechId): number[] {
+  const slots = MECHS[m].slots;
+  let c = (save.combo[m] ?? [1, 2]).filter((i, k, a) => i >= 0 && i < 9 && wl(slots[i]!) > 0 && a.indexOf(i) === k);
+  if (c.length > comboMax()) c = c.slice(c.length - comboMax());
+  if (!c.length) {
+    const first = slots.findIndex((w) => wl(w) > 0);
+    c = [Math.max(0, first)];
+  }
+  return c;
+}
+/** Slot an- oder abkoppeln. Volle Kopplung: die älteste fällt raus. Eine bleibt immer. */
+export function toggleCombo(m: MechId, i: number): number[] {
+  let c = getCombo(m);
+  if (c.includes(i)) {
+    if (c.length > 1) c = c.filter((x) => x !== i);
+  } else {
+    c.push(i);
+    while (c.length > comboMax()) c.shift();
+  }
+  save.combo[m] = c;
+  return c;
+}
+
+// ---------- Relikte ----------
+export const RELIC_MAX = 10;
+export const relicLvl = (theme: string): number => Math.min(RELIC_MAX, save.relics[theme] ?? 0);
 export function buyUp(id: UpId): boolean {
   const l = upl(id),
     p = upPrice(id, l);

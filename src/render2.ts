@@ -2,7 +2,7 @@
 // aber jedes Pufferpixel wird ein farbiges Pixel statt eines Zeichens.
 // k = Pufferpixel je Welteinheit: 1 = grobe Pixel-Art, 3 = feines Voxel-HD.
 import type { Game, Sprite } from './game';
-import { MATS, Q, Z, hsh, type Model, type RGB } from './models';
+import { HERO_TAG, M, MATS, Q, Z, hsh, type Model, type RGB } from './models';
 import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
@@ -241,8 +241,12 @@ export class PixelRenderer {
     }
     const nd = dark.length;
     const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
-    // Figuren (B 255) bekommen auch gegen Gelände (B 200) einen Umriss
-    const obj = (n: number) => px[n * 4 + 2]! === 255 && px[n * 4 + 3]! > 200;
+    // Figuren (B 255, eigener Mech B 230) bekommen auch gegen Gelände (B 200) einen Umriss
+    const obj = (n: number) => px[n * 4 + 2]! >= HERO_TAG && px[n * 4 + 3]! > 200;
+    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe
+    const RIM = MATS[M.P3]!.c,
+      fo = g.th.fog,
+      gl = g.th.glow;
     for (let j = 0; j < rows; j++) {
       const wy = (j + 0.5 - f) / d,
         lrow = (j >> 1) * LW;
@@ -260,21 +264,27 @@ export class PixelRenderer {
         if (solid(n)) {
           const m = MATS[px[p]!];
           if (m) {
-            const sh = px[p + 1]! / 255;
+            const sh = px[p + 1]! / 255,
+              bt = px[p + 2]!;
             // Umriss: Kante zu Leere wird dunkler, das macht Figuren lesbar
-            const edge = px[p + 2] === 255 ? !obj(n - 1) || !obj(n + 1) || !obj(n - cols) || !obj(n + cols) : !solid(n - 1) || !solid(n + 1) || !solid(n - cols) || !solid(n + cols);
-            const ek = edge ? 0.5 : 1;
+            const edge = bt >= HERO_TAG ? !obj(n - 1) || !obj(n + 1) || !obj(n - cols) || !obj(n + cols) : !solid(n - 1) || !solid(n + 1) || !solid(n - cols) || !solid(n + cols);
             if (m.em) {
               const kk = 0.85 + 0.3 * sh;
               r = m.c[0] * kk + 50 * m.em;
               gg = m.c[1] * kk + 50 * m.em;
               b = m.c[2] * kk + 50 * m.em;
             } else {
-              const kk = (0.35 + sh * 0.65) * ek;
+              const kk = (0.35 + sh * 0.65) * (edge ? 0.5 : bt === HERO_TAG ? 1.12 : 1);
               const nz = 0.92 + hsh(i, j, 3) * 0.14;
               r = m.c[0] * kk * (0.55 + lr) * nz;
               gg = m.c[1] * kk * (0.55 + lg) * nz;
               b = m.c[2] * kk * (0.55 + lb) * nz;
+              // eigener Mech: Kante oben und links leuchtet, hebt ihn vom Boden ab
+              if (bt === HERO_TAG && edge && (!obj(n - cols) || !obj(n - 1))) {
+                r += RIM[0] * 0.6;
+                gg += RIM[1] * 0.6;
+                b += RIM[2] * 0.6;
+              }
             }
             for (let di = 0; di < nd; di++) {
               const D = dark[di]!;
@@ -290,23 +300,18 @@ export class PixelRenderer {
           // Grundfarbe als drei Zahlen, ohne neues Array je Pixel
           let b0: number, b1: number, b2: number;
           if (T) {
-            // Abgrund: fast schwarz, ein Hauch kalter Nebel
+            // Abgrund: Glut der Welt leuchtet aus der Tiefe und wabert langsam, unter der Kante liegt Schatten
             const q = hsh(i >> 1, j >> 1, 7);
-            const fo = g.th.fog;
-            const gl = g.th.glow;
-            if (gl) {
-              // Säure oder Kernglut leuchtet selbst, wabert langsam
-              const w = 0.55 + 0.25 * Math.sin(wx * 0.4 + wy * 0.3 + g.time * 2) + q * 0.15;
-              o[p] = gl[0] * w;
-              o[p + 1] = gl[1] * w;
-              o[p + 2] = gl[2] * w;
-              o[p + 3] = 255;
-              continue;
-            }
-            const fq = 0.6 + q * 0.6;
-            b0 = fo[0] * fq;
-            b1 = fo[1] * fq;
-            b2 = fo[2] * fq;
+            // ausserhalb des Raums nur ein Hauch, im Stromausfall gedämpft
+            const out = wx < 0 || wx > room.w || wy < 0 || wy > room.h ? 0.15 : g.dark ? 0.55 : 1;
+            const lip = solid(n - cols) ? 0.3 : solid(n - 2 * cols) || solid(n - 3 * cols) ? 0.6 : 1;
+            const w = (0.24 + 0.11 * Math.sin(wx * 0.4 + wy * 0.3 + g.time * 1.6) + q * 0.1) * lip * out,
+              fq = 0.6 + q * 0.4;
+            o[p] = fo[0] * fq + gl[0] * w;
+            o[p + 1] = fo[1] * fq + gl[1] * w;
+            o[p + 2] = fo[2] * fq + gl[2] * w;
+            o[p + 3] = 255;
+            continue;
           } else if (wx < 0 || wx > room.w || wy < 0 || wy > room.h) {
             const star = hsh(Math.floor(wx), Math.floor(wy), 3) > 0.97;
             b0 = star ? 60 : 8;
@@ -478,6 +483,51 @@ export class PixelRenderer {
       ctx.strokeStyle = col(z.c, al * 2);
       ctx.lineWidth = lw * 0.6;
       ctx.stroke();
+      const za = Math.min(1, z.t);
+      if (z.kind === 'wind') {
+        // Windhose: drei Bögen drehen sich nach innen
+        ctx.strokeStyle = col(z.c, za * 0.7);
+        ctx.lineWidth = lw * 0.8;
+        for (let n = 0; n < 3; n++) {
+          const a0 = g.time * 5 + n * 2.1;
+          ctx.beginPath();
+          for (let t = 0; t <= 1.001; t += 0.1) {
+            const rr = z.r * (1 - t * 0.75) * K,
+              a = a0 + t * 2.4,
+              sx = x + Math.cos(a) * rr,
+              sy = y + Math.sin(a) * rr * Q;
+            if (t) ctx.lineTo(sx, sy);
+            else ctx.moveTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+      } else if (z.kind === 'web') {
+        // Fangnetz: acht Speichen, zwei Ringe
+        ctx.strokeStyle = col(z.c, za * 0.55);
+        ctx.lineWidth = lw * 0.5;
+        ctx.beginPath();
+        for (let n = 0; n < 8; n++) {
+          const a = (n * Math.PI) / 4 + z.x;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(a) * z.r * K, y + Math.sin(a) * z.r * K * Q);
+        }
+        ctx.stroke();
+        for (const f of [0.4, 0.72]) {
+          ell(x, y, z.r * f);
+          ctx.stroke();
+        }
+      }
+    }
+    // Verwandlung: gestrichelter Ring dreht sich unter dem Mech
+    if (g.hero.ult > 0 && g.phase === 'play') {
+      const [x, y] = P(g.hero.x, g.hero.y, 0.5);
+      ctx.strokeStyle = col(g.ultC(), 0.6);
+      ctx.lineWidth = lw;
+      ctx.setLineDash([lw * 2, lw * 1.5]);
+      ctx.lineDashOffset = -g.time * 30 * this.dpr;
+      ell(x, y, 11);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
     // Warnungen: Kreis oder Linie, wird dichter bis zum Einschlag
     for (const w of g.tele) {
@@ -581,7 +631,7 @@ export class PixelRenderer {
       }
       glow(c, 12);
       ctx.fillStyle = col(c);
-      if (p.kind === 'frag' || p.kind === 'core') {
+      if (p.kind === 'frag' || p.kind === 'core' || p.kind === 'relic') {
         // Beute-Strahl macht Wertvolles von weitem sichtbar
         const [bx, by] = P(p.x, p.y, 40);
         const gr = ctx.createLinearGradient(x, y, bx, by);
@@ -598,6 +648,19 @@ export class PixelRenderer {
             r = (k % 2 ? 1.1 : 2.6) * K;
           ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
         }
+      } else if (p.kind === 'relic') {
+        // Relikt: Sechseck-Rahmen dreht sich um einen Kern
+        const a = g.time * 1.5;
+        for (let k = 0; k < 6; k++) ctx.lineTo(x + Math.cos(a + (k * Math.PI) / 3) * 3.2 * K, y + Math.sin(a + (k * Math.PI) / 3) * 3.2 * K * 0.8);
+        ctx.closePath();
+        ctx.strokeStyle = col(c);
+        ctx.lineWidth = lw * 1.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1.6 * K);
+        ctx.lineTo(x + 1.1 * K, y);
+        ctx.lineTo(x, y + 1.6 * K);
+        ctx.lineTo(x - 1.1 * K, y);
       } else if (p.kind === 'core') {
         const a = g.time * 3;
         for (let k = 0; k < 4; k++) ctx.lineTo(x + Math.cos(a + (k * Math.PI) / 2) * 2.4 * K, y + Math.sin(a + (k * Math.PI) / 2) * 2.4 * K);
@@ -737,6 +800,77 @@ export class PixelRenderer {
         glow([255, 150, 60], 12);
         ctx.fillStyle = p.kind === 'erocket' ? '#ff7a50' : '#ffd27a';
         ctx.fillRect(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
+      } else if (p.kind === 'needle') {
+        const [x1, y1] = PA(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.z);
+        glow(p.c, 6);
+        ctx.strokeStyle = col(p.c);
+        ctx.lineWidth = lw * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x - lw * 0.35, y - lw * 0.35, lw * 0.7, lw * 0.7);
+      } else if (p.kind === 'crawl') {
+        // Spinnling: dunkler Körper, sechs zappelnde Beine, Auge in Waffenfarbe
+        const a = Math.atan2(p.vy, p.vx),
+          wig = Math.sin(g.time * 30 + p.x) * 0.4,
+          s2 = p.sz ?? 1;
+        ctx.strokeStyle = '#1c1f28';
+        ctx.lineWidth = lw * 0.6;
+        ctx.beginPath();
+        for (const sd of [-1, 1])
+          for (const o of [-0.6, 0, 0.6]) {
+            const la = a + sd * (Math.PI / 2 + o + wig * sd);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.cos(la) * 1.7 * K * s2, y + Math.sin(la) * 1.7 * K * s2 * Q);
+          }
+        ctx.stroke();
+        ctx.fillStyle = '#2a2e3a';
+        ctx.beginPath();
+        ctx.ellipse(x, y, K * s2, 0.8 * K * s2, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = col(p.c);
+        ctx.fillRect(x + Math.cos(a) * 0.6 * K * s2 - lw * 0.4, y + Math.sin(a) * 0.5 * K * s2 - lw * 0.4, lw * 0.8, lw * 0.8);
+      } else if (p.kind === 'anchor') {
+        // Kettenanker: Kette zum Mech, Kopf mit zwei Flunken
+        const [hx, hy] = PA(h.x, h.y, g.hz + 11);
+        ctx.strokeStyle = 'rgba(200,210,225,0.85)';
+        ctx.lineWidth = lw * 0.7;
+        ctx.setLineDash([lw * 1.2, lw * 0.8]);
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const a = Math.atan2(y - hy, x - hx);
+        ctx.fillStyle = '#cfd6e2';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * 2 * K, y + Math.sin(a) * 2 * K);
+        ctx.lineTo(x + Math.cos(a + 2.4) * 1.7 * K, y + Math.sin(a + 2.4) * 1.7 * K);
+        ctx.lineTo(x - Math.cos(a) * 0.5 * K, y - Math.sin(a) * 0.5 * K);
+        ctx.lineTo(x + Math.cos(a - 2.4) * 1.7 * K, y + Math.sin(a - 2.4) * 1.7 * K);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.kind === 'meteor') {
+        // Glutkugel: heller Kern, glühender Rand, Funken dahinter
+        const r = (p.sz ?? 2) * 1.3 * K;
+        glow([255, 120, 40], 16);
+        const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
+        gr.addColorStop(0, '#fff2c0');
+        gr.addColorStop(0.45, '#ffa040');
+        gr.addColorStop(1, 'rgba(190,40,10,0.85)');
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 7);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,170,70,0.8)';
+        const L = Math.hypot(p.vx, p.vy) || 1;
+        for (let n = 1; n <= 3; n++) {
+          const d = r * (0.9 + n * 0.7) + Math.sin(g.time * 20 + n) * K * 0.4;
+          ctx.fillRect(x - (p.vx / L) * d - lw * 0.5, y - (p.vy / L) * d * Q - lw * 0.5, lw, lw);
+        }
       } else if (p.kind === 'drone') {
         glow(p.c, 8);
         ctx.fillStyle = col(p.c);

@@ -57,7 +57,7 @@
         });
       })();
     </script>
-    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst Kampfroboter durch endlose Räume, sammelst Credits und Fragmente, wählst nach jedem Raum ein Modul und rüstest 18 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, Minimap, Kisten-Stufen, Elite-Gegnern und einem Boss alle fünf Räume. Roguelite mit Hangar, Werkstatt, Aufträgen und Tageslauf." />
+    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst Kampfroboter durch endlose Räume, sammelst Credits und Fragmente, bekommst nach jedem Raum ein Modul, koppelst bis zu 6 Waffen und rüstest 27 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, Minimap, Kisten-Stufen, Elite-Gegnern und einem Boss alle fünf Räume. Roguelite mit Hangar, Werkstatt, Aufträgen und Tageslauf." />
   </head>
   <body>
     <div id="game">
@@ -82,6 +82,7 @@
       <canvas id="mm" aria-label="Karte"></canvas>
       <div id="left"></div>
       <div id="boosts"></div>
+      <div id="kc"></div>
       <div id="msg"></div>
       <div id="dead"><b>MECH ZERSTÖRT</b><small>Beute gesichert</small></div>
 
@@ -92,15 +93,7 @@
         <button id="bShield" aria-label="Schild"><span id="shieldIc"></span><b id="shieldCd"></b></button>
         <button id="bDash" aria-label="Ausweichen"><span id="dashIc"></span></button>
         <button id="bFire" aria-label="Feuern"><span id="fireIc"></span></button>
-      </div>
-
-      <div id="pick" hidden>
-        <div class="pwrap">
-          <h2>MODUL WÄHLEN</h2>
-          <p id="pickWhy"></p>
-          <div id="pickOpts"></div>
-          <button id="pickRe" class="ghost"></button>
-        </div>
+        <button id="bUlt" aria-label="Verwandlung"><span data-ic="ult"></span><b id="ultCd"></b></button>
       </div>
 
       <div id="hangar" hidden>

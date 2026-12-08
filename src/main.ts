@@ -17,6 +17,7 @@ import {
   buyWeapon,
   capNow,
   claim,
+  comboMax,
   exportSave,
   importSave,
   packSize,
@@ -25,6 +26,8 @@ import {
   poolMax,
   questDone,
   questOpen,
+  RELIC_MAX,
+  relicLvl,
   reqOf,
   save,
   setAug,
@@ -41,13 +44,14 @@ import {
 } from './meta';
 import { ANOMALY, bossKind } from './gen';
 import { FOES } from './foes';
-import { MODS, RARITY, type ModId } from './mods';
 import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
 import { QUESTS } from './quests';
 import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
 import { initPlatform } from './platform';
+import { THEMES } from './themes';
+import { MODS, type ModId } from './mods';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -99,7 +103,7 @@ const cv = $<HTMLCanvasElement>('cv');
 const renderer = new PixelRenderer(cv, 2);
 renderer.fit();
 new ResizeObserver(() => renderer.fit()).observe(cv);
-const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash') });
+const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash'), ult: $('bUlt') });
 input.setFixed(joyFixed);
 const mini = new MiniMap($<HTMLCanvasElement>('mm'));
 
@@ -164,7 +168,7 @@ function hud(): void {
     $('bShield').classList.toggle('cd', !P && game.poolCD > 0);
     set('shieldCd', !P && game.poolCD > 0 ? String(Math.ceil(game.poolCD)) : '');
   } else {
-    const shMax = game.mech.shield + 0.3 * save.skills.shield;
+    const shMax = game.shieldDur();
     const shCd = Math.max(4, 12 - 0.6 * save.skills.shield) + shMax;
     set('shieldBar', `${h.shield > 0 ? (h.shield / shMax) * 100 : 100 - (h.shieldCD / shCd) * 100}%`, 'width');
     $('shieldBar').classList.toggle('on', h.shield > 0);
@@ -173,7 +177,7 @@ function hud(): void {
   }
   set('shieldIc', icon(pool ? 'pool' : 'shield'), 'html');
   const id = game.weapon();
-  $('heatWrap').hidden = id !== 'gatling';
+  $('heatWrap').hidden = !game.coupled('gatling');
   set('heat', `${game.heat * 100}%`, 'width');
   $('heat').classList.toggle('over', game.overheat);
   set('cr', `${fmt(save.credits)}${CR}`, 'html');
@@ -183,14 +187,15 @@ function hud(): void {
     const w = game.slots[i]!,
       L = wl(w),
       b = wbtn[i]!;
-    const key = `${w}|${L}|${augOf(w)}|${game.ammo(w)}|${i === game.cur}`;
+    const on = game.combo.includes(i);
+    const key = `${w}|${L}|${augOf(w)}|${game.ammo(w)}|${i === game.cur}|${on}`;
     if (b.dataset.k === key) continue;
     b.dataset.k = key;
     b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
     b.querySelector('small')!.textContent = L ? String(L) : '';
     const am = game.ammo(w);
     b.querySelector('em')!.textContent = L && am !== Infinity ? String(am) : '';
-    b.className = `${i === game.cur ? 'cur' : ''} ${L ? '' : 'off'} f${formOf(L, augOf(w))} ${L && am === 0 ? 'empty' : ''}`;
+    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} f${formOf(L, augOf(w))} ${L && am === 0 ? 'empty' : ''}`;
   }
   const st: string[] = [];
   if (h.over > 0) st.push(`${PICK_NAME.over} ${Math.ceil(h.over)} s`);
@@ -198,49 +203,28 @@ function hud(): void {
   if (h.slow > 0) st.push('Verlangsamt');
   if (h.burn > 0) st.push('Säure');
   if (game.pool) st.push(`Pfütze ${game.pool.t.toFixed(1)} s`);
+  if (h.ult > 0) st.push(`${game.mech.ult.name} ${Math.ceil(h.ult)} s`);
   set('boosts', st.join('  ·  '));
+  // Kill-Kombo: Zähler und ablaufende Zeit
+  const kl = game.kcLvl();
+  set('kc', h.kc >= 3 ? `<b>${h.kc}</b> KOMBO${kl ? ` <em>+${kl * 5} %</em>` : ''}` : '', 'html');
+  $('kc').style.setProperty('--t', String(Math.max(0, h.kcT / 2.5)));
+  // Verwandlung: Ladering, bereit, aktiv
+  const uq = h.ult > 0 ? h.ult / h.ultMax : h.ultCD > 0 ? 1 - h.ultCD / h.ultCDMax : 1;
+  const ub = $('bUlt');
+  ub.style.setProperty('--q', uq.toFixed(3));
+  ub.classList.toggle('ready', h.ult <= 0 && h.ultCD <= 0 && !game.pool);
+  ub.classList.toggle('act', h.ult > 0);
+  set('ultCd', h.ult <= 0 && h.ultCD > 0 ? String(Math.ceil(h.ultCD)) : '');
   // Restliche Gegner: hilft, die letzten zu finden
   const left = game.foes.filter((f) => !f.dead && !f.def.loot).length;
   set('left', game.gateOpen ? 'SCHLEUSE OFFEN' : left ? `${left} FEIND${left === 1 ? '' : 'E'}` : '');
   $('left').classList.toggle('open', game.gateOpen);
   set('msg', game.msg.text);
-  $('msg').classList.toggle('on', game.msg.t > 0 && !game.pick);
+  $('msg').classList.toggle('on', game.msg.t > 0);
   $('dead').classList.toggle('on', game.phase === 'dead');
-  pickUI();
   if (game.phase === 'debrief' && hangar.hidden) openHangar(true);
 }
-
-// ---------- Modul-Wahl ----------
-const pickEl = $('pick');
-let pickKey = '';
-function pickUI(): void {
-  const p = game.pick;
-  pickEl.hidden = !p || game.phase !== 'play';
-  if (!p) {
-    pickKey = '';
-    return;
-  }
-  const key = p.opts.join() + game.rerolls;
-  if (key === pickKey) return;
-  pickKey = key;
-  input.reset();
-  set('pickWhy', p.why);
-  $('pickOpts').innerHTML = p.opts
-    .map((id) => {
-      const m = MODS[id],
-        lv = game.mk(id);
-      return `<button class="mod r${m.rare}" data-mod="${id}"><small>${RARITY[m.rare]}${lv ? ` · Stufe ${lv} → ${lv + 1}` : ''}</small><b>${m.name}</b><span>${m.info}</span></button>`;
-    })
-    .join('');
-  const re = $<HTMLButtonElement>('pickRe');
-  re.hidden = game.rerolls < 1;
-  re.innerHTML = `${icon('reroll')} Neu würfeln (${game.rerolls})`;
-}
-$('pickOpts').addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mod]');
-  if (b) game.choose(b.dataset.mod as ModId);
-});
-$('pickRe').addEventListener('click', () => game.reroll());
 
 // ---------- Hangar ----------
 const hangar = $('hangar'),
@@ -430,7 +414,8 @@ function mechTab(): string {
     }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${m.hp}</b></span><span>Tempo<b>${m.speed}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
-      <div class="dim own">Eigene Waffen (Slot 5, 7, 9): ${sp}</div>${extra}${btn}</div>`;
+      <div class="dim own">Eigene Waffen (Slot 5, 7, 9): ${sp}</div>
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s.</span></div>${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {
@@ -447,6 +432,7 @@ function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
   let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>
+  <p class="dim pad">Kombinator: Im Einsatz koppelst du mit Antippen bis zu <b>${comboMax()}</b> Waffen, sie feuern alle zugleich. Mehr in der Werkstatt.</p>
   <p class="dim pad">Jede Waffe braucht ihren Vorgänger auf einer bestimmten Stufe und eine Pilotstufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
   m.slots.forEach((id: WeaponId, i: number) => {
     const w = WEAPONS[id],
@@ -499,6 +485,13 @@ function skillTab(): string {
       v = save.skills[id];
     h += `<div class="card skill"><h2>${s.name} <small>${v} / ${s.max}</small></h2><p class="dim">${s.info}</p><button data-skill="${id}" ${spFree() < 1 || v >= s.max ? 'disabled' : ''}>+1</button></div>`;
   }
+  const rel = THEMES.filter((t) => t.relic)
+    .map((t) => {
+      const lv = relicLvl(t.id);
+      return `<div class="relic ${lv ? 'on' : ''}">${icon('relic')}<span><b>${t.relic!.name}</b> <small>${t.world} · Stufe ${lv} / ${RELIC_MAX}</small><br>${t.relic!.info}</span></div>`;
+    })
+    .join('');
+  h += card(`${icon('relic')} Relikte`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
   return h;
 }
 
@@ -641,7 +634,7 @@ function loop(now: number): void {
   const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
-  game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, slot: -1, cycle: 0, mx: 0, my: 0 });
+  game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, slot: -1, cycle: 0, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
     if (hangar.hidden) mini.draw(game);

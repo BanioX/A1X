@@ -1,6 +1,6 @@
 // Werkstatt: dauerhafte Verbesserungen für Credits, wie ein PowerUp-Laden. Jede Stufe wird teurer.
 // Alles ist erspielbar. Nichts davon wird je verkauft (siehe docs/MONETARISIERUNG.md).
-export type UpId = 'magnet' | 'credit' | 'luck' | 'ammo' | 'salvage' | 'reroll' | 'start' | 'revive';
+export type UpId = 'combo' | 'ultCore' | 'ultCharge' | 'twin' | 'pod' | 'crit' | 'repair' | 'nova' | 'magnet' | 'credit' | 'luck' | 'ammo' | 'salvage' | 'start' | 'revive';
 
 export interface UpDef {
   name: string;
@@ -13,13 +13,22 @@ export interface UpDef {
 }
 
 export const UPGRADES: Record<UpId, UpDef> = {
+  // Kampf-Systeme
+  combo: { name: 'Kombinator', info: '+1 Waffe, die gleichzeitig feuert (Start: 2)', max: 4, base: 900, mul: 2.3 },
+  ultCore: { name: 'Wandlungskern', info: 'Verwandlung +0,8 s länger, −1,5 s Abklingzeit', max: 6, base: 600, mul: 1.6 },
+  ultCharge: { name: 'Dynamo', info: 'jeder Abschuss: −0,3 s Abklingzeit der Verwandlung', max: 4, base: 700, mul: 1.7 },
+  twin: { name: 'Zwillingskammer', info: '+6 % Chance, dass ein Schuss sofort nachgeladen ist', max: 5, base: 650, mul: 1.6 },
+  pod: { name: 'Schulterwerfer', info: 'feuert im Kampf von selbst Mini-Raketen, mehr je Stufe', max: 5, base: 1000, mul: 1.7 },
+  crit: { name: 'Zielprozessor', info: '+4 % Chance auf doppelten Schaden', max: 5, base: 700, mul: 1.6 },
+  repair: { name: 'Nanoreparatur', info: 'jeder Abschuss repariert 0,8 % Leben', max: 4, base: 800, mul: 1.7 },
+  nova: { name: 'Schildnova', info: 'Schild zündet eine Druckwelle, stärker je Stufe', max: 4, base: 750, mul: 1.7 },
+  // Beute und Lauf
   magnet: { name: 'Magnetspule', info: '+20 % Sammelradius je Stufe', max: 5, base: 300, mul: 1.6 },
   credit: { name: 'Kreditscanner', info: '+6 % Credits je Stufe', max: 10, base: 400, mul: 1.45 },
   luck: { name: 'Glücksmodul', info: 'bessere Kisten, seltene Module öfter', max: 5, base: 600, mul: 1.7 },
   ammo: { name: 'Munitionsfabrik', info: '+10 % Schuss je Paket', max: 5, base: 500, mul: 1.6 },
   salvage: { name: 'Bergung', info: '+1 Kiste in jedem Raum', max: 3, base: 1200, mul: 2 },
-  reroll: { name: 'Neuwahl', info: '+1 Neuwurf der Modul-Wahl je Lauf', max: 3, base: 900, mul: 2 },
-  start: { name: 'Startpaket', info: 'jeder Lauf beginnt mit einer Modul-Wahl', max: 1, base: 2500, mul: 1 },
+  start: { name: 'Startmodul', info: 'jeder Lauf beginnt mit einem zufälligen Modul', max: 1, base: 2500, mul: 1 },
   revive: { name: 'Reserve-Kern', info: 'einmal je Lauf mit 50 % Leben weiter', max: 2, base: 6000, mul: 3 },
 };
 export const UP_IDS = Object.keys(UPGRADES) as UpId[];

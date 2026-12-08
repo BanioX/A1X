@@ -274,13 +274,69 @@ export class Terrain {
           }
         const mat = v === WALL ? mats[2] : step ? mats[3] : mats[0];
         const tone = 0.85 + hsh(c, r, 9) * 0.25;
+        // Bodendetail je Platte: Lüftungsgitter, nasser Fleck, Kratzer; Nieten auf jeder zweiten
+        const deco = mat === mats[0] && v >= 0 ? hsh(c, r, 21) : 1,
+          rivet = hsh(c, r, 25) > 0.5;
+        // Kabelstrang: läuft durch ganze Reihen, über mehrere Platten am Stück
+        const cable = mat === mats[0] && v >= 0 && hsh(r, 0, 31) < 0.28 && hsh(c >> 2, r, 32) < 0.55;
+        // Warnstreifen an Kanten zum Abgrund
+        const pl = v >= 0 && c > 0 && this.lv[n - 1] === PIT,
+          pr = v >= 0 && c + 1 < this.cols && this.lv[n + 1] === PIT,
+          pu = v >= 0 && r > 0 && this.lv[n - this.cols] === PIT,
+          pd = v >= 0 && r + 1 < this.rows && this.lv[n + this.cols] === PIT;
+        const pcx = 2.6 + hsh(c, r, 22) * 2.8,
+          pcy = 2.6 + hsh(c, r, 23) * 2.8,
+          prad = 1.6 + hsh(c, r, 24) * 1.1;
         for (let py = ya; py < yb; py++)
           for (let px = xa; px < xb; px++) {
             const gx = px / k - c * C,
               gy = (py - ya) / kq;
-            const grout = gx < 0.6 || gy < 0.6 || (step && gy > C - 1.6);
+            if (cable) {
+              // zwei Kabel nebeneinander; die Lage folgt der Weltkoordinate, darum laufen sie ohne Bruch über die Fugen
+              const wxc = c * C + gx;
+              let cg = 0;
+              for (const [o, th] of [
+                [0, 0.55],
+                [1.3, 0.38],
+              ] as const) {
+                const dc = Math.abs(gy - C / 2 - o - 1.1 * Math.sin(wxc * 0.3 + r * 1.7 + o));
+                if (dc < th) cg = dc < th * 0.35 ? 200 : 120;
+              }
+              if (cg) {
+                put(px, py, M.CABLE, cg * depth);
+                continue;
+              }
+            }
+            if (gx < 0.6 || gy < 0.6 || (step && gy > C - 1.6)) {
+              put(px, py, mat, 70 * depth);
+              continue;
+            }
             const q = hsh(px, py, 5);
-            put(px, py, mat, (grout ? 70 : 200 * tone + (q - 0.5) * 30) * depth);
+            let m2: number = mat,
+              gv = 200 * tone + (q - 0.5) * 30;
+            // Fase: Plattenkante oben und links hell, unten und rechts dunkel
+            if (gx < 1.1 || gy < 1.1) gv += 22;
+            else if (gx > C - 0.5 || gy > C - 0.5) gv -= 30;
+            if ((pl && gx < 1.8) || (pr && gx > C - 1.8) || (pu && gy < 1.8) || (pd && gy > C - 1.8)) {
+              m2 = Math.floor((gx + gy) * 0.8) & 1 ? M.HAZARD : M.DARK;
+              gv = m2 === M.HAZARD ? 185 : 150;
+            } else if (deco < 0.06) {
+              if (gx > 1.6 && gx < C - 1.4 && gy > 1.6 && gy < C - 1.4) gv = Math.floor(gy * 1.4) & 1 ? 45 : gv * 0.85;
+            } else if (deco < 0.12) {
+              // nasser Fleck: unregelmässig, dunkler, einzelne Glanzpunkte
+              const dd = Math.hypot((gx - pcx) / (prad * 1.3), (gy - pcy) / prad) + (hsh(Math.floor(gx * 1.5), Math.floor(gy * 1.5), c * 7 + r) - 0.5) * 0.35;
+              if (dd < 1) {
+                gv *= 0.55 + dd * 0.25;
+                if (dd < 0.7 && q > 0.93) {
+                  m2 = M.CHROME;
+                  gv = 120;
+                }
+              }
+            } else if (deco < 0.24) {
+              if (hsh(Math.floor((gx * 0.7 + gy) * 2), c, r + 50) > 0.88 && hsh(px >> 1, py >> 1, 6) > 0.35) gv += 28;
+            }
+            if (rivet && m2 === mat && (Math.abs(gx - 1.6) < 0.3 || Math.abs(gx - C + 1.2) < 0.3) && (Math.abs(gy - 1.6) < 0.3 || Math.abs(gy - C + 1.2) < 0.3)) gv = 235;
+            put(px, py, m2, gv * depth);
           }
         // Vorderwand bis zur tieferen Zelle davor: Stahlplatten mit Nieten und Fugen, nach unten dunkler
         for (let py = yb; py < yc; py++) {

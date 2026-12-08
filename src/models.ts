@@ -3,6 +3,7 @@
 // Rezepte schauen nach +x (vorne), y ist seitlich, z ist oben.
 import type { FoeKind } from './foes';
 import type { MechId } from './arsenal';
+import { HERO } from './heroes';
 
 export type RGB = [number, number, number];
 
@@ -126,7 +127,10 @@ export function hsh(x: number, y: number, z: number): number {
 
 type Voxel = (x: number, y: number, z: number) => number;
 
-export function mk(w: number, d: number, h: number, f: Voxel): Model {
+/** B-Kanal: 255 = Figur, HERO_TAG = eigener Mech (Leuchtkante), 200 = Gelände */
+export const HERO_TAG = 230;
+
+export function mk(w: number, d: number, h: number, f: Voxel, tag = 255): Model {
   const F: Voxel = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= w || y >= d || z >= h ? 0 : f(x, y, z));
   const L: (HTMLCanvasElement | null)[] = [];
   for (let z = 0; z < h; z++) {
@@ -148,7 +152,7 @@ export function mk(w: number, d: number, h: number, f: Voxel): Model {
         const i = (y * w + x) * 4;
         im.data[i] = m;
         im.data[i + 1] = Math.max(0, Math.min(255, ((k - 0.55) / 0.65) * 255));
-        im.data[i + 2] = 255;
+        im.data[i + 2] = tag;
         im.data[i + 3] = 255;
       }
     g.putImageData(im, 0, 0);
@@ -160,7 +164,7 @@ export function mk(w: number, d: number, h: number, f: Voxel): Model {
 /** Richtungen je drehbarem Modell, beim Bauen vorgedreht */
 export const DIRS = 16;
 
-function rot(w: number, d: number, h: number, f: Voxel): Model[] {
+function rot(w: number, d: number, h: number, f: Voxel, tag = 255): Model[] {
   const S = Math.ceil(Math.hypot(w, d)),
     out: Model[] = [];
   for (let k = 0; k < DIRS; k++) {
@@ -174,7 +178,7 @@ function rot(w: number, d: number, h: number, f: Voxel): Model[] {
         const lx = Math.floor(c * u + sn * v + w / 2),
           ly = Math.floor(-sn * u + c * v + d / 2);
         return lx < 0 || ly < 0 || lx >= w || ly >= d ? 0 : f(lx, ly, z);
-      }),
+      }, tag),
     );
   }
   return out;
@@ -214,72 +218,6 @@ const androidVox =
     if (shield && box(x, y, z, 10, 10, 0, 9, 4, 18)) return M.GLASS;
     if (box(x, y, z, 4, 7, 3, 6, 18, 22)) return x === 7 && z === 20 ? eye : M.STEEL;
     if (x === 4 && y === 3 && z === 23) return accent;
-    return 0;
-  };
-
-/** Radpanzer: vier Räder, Wanne, Turm mit Kanone */
-const roverVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    for (const wx of [2.5, 12.5])
-      for (const [y0, y1] of [
-        [0, 1],
-        [10, 11],
-      ] as const)
-        if (y >= y0 && y <= y1) {
-          const r = Math.hypot(x - wx, z - 2.5);
-          if (r <= 2.6) return r < 1 ? M.CHROME : (Math.round(Math.atan2(z - 2.5, x - wx) * 2 + step * 1.3) & 1 ? M.RUBBER : M.DARK);
-        }
-    if (box(x, y, z, 0, 15, 2, 9, 3, 7)) {
-      if (x === 15 && z === 5) return y % 3 === 0 ? M.HAZARD : M.DARK;
-      if (x === 15 && z === 6 && (y === 3 || y === 8)) return M.P3;
-      return z === 7 ? M.P1 : M.P2;
-    }
-    if (box(x, y, z, 4, 10, 3, 8, 8, 12)) return z === 12 && x === 6 && y === 5 ? M.P3 : M.P1;
-    if (box(x, y, z, 10, 16, 5, 6, 10, 11)) return x === 16 ? M.P3 : M.DARK;
-    return 0;
-  };
-
-/** Schwebe-Mech: Magnetkufen, ovaler Rumpf, Glaskuppel, zwei Kanonen */
-const hoverVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    const cx = 6.5,
-      cy = 5.5;
-    if (z <= 1) return Math.abs(Math.hypot((x - cx) / 6, (y - cy) / 5) - 0.75) < 0.16 ? ((x + y + step) % 3 ? M.P3 : M.GLASS) : 0;
-    if (z >= 3 && z <= 12) {
-      const e = ((x - cx) / 6.5) ** 2 + ((y - cy) / 5) ** 2 + ((z - 7.5) / 5.5) ** 2;
-      if (e <= 1) return z === 7 ? M.CHROME : z < 6 ? M.P2 : M.P1;
-    }
-    if (z >= 12 && z <= 15 && Math.hypot(x - cx, y - cy, (z - 12) * 1.3) <= 3.4) return M.GLASS;
-    if (box(x, y, z, 7, 13, 0, 1, 7, 8) || box(x, y, z, 7, 13, 10, 11, 7, 8)) return x === 13 ? M.P3 : M.DARK;
-    if (box(x, y, z, 0, 1, 4, 7, 9, 13)) return M.GUN;
-    return 0;
-  };
-
-/** Flüssigmetall-Mech: schlank, glatt, ohne Nähte. Glanz wandert in Bändern über die Oberfläche. */
-const liquidVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    const sheen = (base: number) => {
-      const q = (x * 0.9 + z * 0.55 + y * 0.3) % 6;
-      return q < 1.1 ? M.LIQ : q < 3.6 ? M.LIQ2 : base;
-    };
-    const lx = 5 + step * 2,
-      rx = 5 - step * 2;
-    // Füsse laufen in die Pfütze aus
-    if (z === 0 && ((y >= 1 && y <= 4 && x >= lx - 2 && x <= lx + 2) || (y >= 5 && y <= 8 && x >= rx - 2 && x <= rx + 2))) return M.LIQ2;
-    if (z >= 1 && z <= 9 && ((y >= 2 && y <= 3 && Math.abs(x - lx) <= 0.6) || (y >= 6 && y <= 7 && Math.abs(x - rx) <= 0.6))) return sheen(M.LIQ3);
-    // Rumpf: unten schmal, oben breit
-    if (z >= 10 && z <= 18) {
-      const w = 1.6 + (z - 10) * 0.22;
-      if (Math.abs(y - 4.5) <= w && x >= 4 && x <= 7) return sheen(M.LIQ3);
-    }
-    // Arme: rechts eine Klinge, links glatt
-    if (z >= 11 && z <= 17 && y >= 0 && y <= 1 && x >= 5 && x <= 6) return sheen(M.LIQ3);
-    if (z >= 12 && z <= 14 && y >= 8 && y <= 9 && x >= 5 && x <= 12 - Math.abs(z - 13)) return x > 9 ? M.LIQ : sheen(M.LIQ2);
-    // Kopf: glatt, oval
-    if (z >= 19 && z <= 24 && ((x - 5.5) / 1.8) ** 2 + ((y - 4.5) / 1.6) ** 2 + ((z - 21.5) / 3) ** 2 <= 1) return sheen(M.LIQ2);
     return 0;
   };
 
@@ -596,7 +534,10 @@ export interface FoeModels {
 }
 
 export interface Models {
+  /** Spieler-Mechs: 3 Schrittbilder je 16 Richtungen, erst beim ersten Zugriff gebaut */
   mech: Record<MechId, Model[][]>;
+  /** Verwandlungs-Form, ebenfalls erst bei Bedarf gebaut */
+  ult(id: MechId): Model[][];
   spike: Model;
   /** Pfütze je Radius-Stufe, je 3 Glanzbilder */
   puddle: Model[][];
@@ -627,15 +568,31 @@ const still = (m: Model): FoeModels => {
   return { walk: [all, all, all], up: all };
 };
 
+/** Schrittbilder eines Spieler-Mechs; Schwebende haben nur ein Bild */
+function heroSet(id: MechId, ult: boolean): Model[][] {
+  const H = HERO[id];
+  const sets = (H.fly ? [0] : [-1, 0, 1]).map((s) => {
+    const v = H.vox(s, ult);
+    // Verwandlung: Rand auf beiden Seiten, damit die Drehachse gleich bleibt
+    return ult ? rot(H.w + 2 * H.ox, H.d + 2 * H.oy, H.uh, (x, y, z) => v(x - H.ox, y - H.oy, z), HERO_TAG) : rot(H.w, H.d, H.h, v, HERO_TAG);
+  });
+  return H.fly ? [sets[0]!, sets[0]!, sets[0]!] : sets;
+}
+
 export function buildModels(): Models {
   const B = 1.4;
+  const cache = new Map<string, Model[][]>();
+  const hero = (id: MechId, ult: boolean): Model[][] => {
+    const key = ult ? id + '+' : id;
+    let s = cache.get(key);
+    if (!s) cache.set(key, (s = heroSet(id, ult)));
+    return s;
+  };
+  const mech = {} as Record<MechId, Model[][]>;
+  for (const id of Object.keys(HERO) as MechId[]) Object.defineProperty(mech, id, { get: () => hero(id, false), enumerable: true });
   return {
-    mech: {
-      android: [-1, 0, 1].map((s) => rot(12, 10, 24, androidVox(s, M.P1, M.P3, M.P3))),
-      liquid: [-1, 0, 1].map((s) => rot(12, 10, 26, liquidVox(s))),
-      rover: [-1, 0, 1].map((s) => rot(17, 12, 13, roverVox(s))),
-      hover: [-1, 0, 1].map((s) => rot(14, 12, 16, hoverVox(s))),
-    },
+    mech,
+    ult: (id) => hero(id, true),
     foe: {
       soldier: set(12, 10, 24, (s) => androidVox(s, M.REDPAINT, M.RED, M.RED)),
       guard: set(12, 10, 24, (s) => androidVox(s, M.WHITE, M.CYAN, M.CYAN, true, true)),

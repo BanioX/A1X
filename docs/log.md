@@ -174,3 +174,23 @@ Rückmeldung: „Wiederspielbarkeit wie in den grossen Rogue-lites, ein Kauf sol
 - **Sprache** (`src/i18n.ts`, `src/lang/en.ts`, `scripts/i18n.mjs`): Deutsch und Englisch in den Einstellungen, Wahl je Gerät. Übersetzt: Reiter, Knöpfe, Pause, Namen von Mechs, Waffen, Gegnern, Modulen, Welten, Chips, Kalibrierung. Die Erklärtexte folgen zum Release, bis dahin startet das Spiel immer auf Deutsch.
 - **Update-Ablauf** in `docs/UPDATES.md`.
 - Nachjustieren nach dem Ausprobieren: Leben und Angriffstempo der Rivalen, Preise der Mechs und Chips, Grenzen der Kalibrierung.
+
+## [2026-12-08] entscheidung | Endspiel, Parade, Umkehr-Modus, Jackpot-Kiste, Silver (F29 bis F33)
+
+Rückmeldung: „Nach langem Spiel deutlich zu op. Grössere Welten, wo man selber Boss sein kann. Mehr von allem. Rollen wie Carry und Supporter für späteres Mehrspieler. Schacht-Mechanik nicht verstanden. Admin muss Pilot-Stufen geben können. Film-Roboter mit Spezialfähigkeiten, nur Fähigkeiten kopieren. Keine Abwehr, zu viel Angriff. Spannende Beute ohne Echtgeld. Benannte Superschurken.“ Danach: „Der Quecksilber-Bot soll Silver heissen, mit den acht Zauberkugeln von Silver, drei Wirkweisen, Mana statt Munition, Ringmenü, Spam-Modus am Ende.“
+
+- **F29:** Endspiel statt Nerf. Horden-Modus ab vollem Ausbau.
+- **F30:** Parade als Verteidigung.
+- **F31:** Umkehr-Modus als eigener Modus.
+- **F32:** Jackpot-Kiste, nur Spielwährung.
+- **F33:** Silver als ausdrücklicher Wunsch des Nutzers. Nur das Wort und die Mechanik, alles andere eigen.
+- Superschurken: feste Riege mit Namen, die nach jeder Niederlage stärker zurückkommt. Keine Gegner, die sich an Siege über dich erinnern und befördert werden (geschützte Mechanik eines anderen Herstellers).
+
+## [2026-12-08] umsetzung | Rammstoss, Admin-Werkzeuge, Parade, Silver
+
+- **Rammstoss:** Ausweichen in einen Gegner (kein Boss) stösst ihn weg und lässt ihn 0,6 s taumeln. Am Schacht fällt er hinein, wirft 60 % seiner Credits beim Helden ab und zählt für `stats.falls`. Werte in `SHOVE`. Hinweis im Raum erklärt es.
+- **Admin-Werkzeuge:** Karte in den Einstellungen: Pilot +1 und +10, Skillpunkte, Pilot-Skills voll, Baupläne, Mech-Stufe, Meisterschaft, Waffenstufen, Boss-Fortschritt, Silver-Kugeln.
+- **Parade:** Schild höchstens 0,3 s vor dem Treffer: Geschoss fliegt mit 2,5-fachem Schaden zum nächsten Gegner zurück, Nahkämpfer taumeln. Erste Parade je Schild: 0,4 s Zeitlupe, halbe Ladezeit. Werte in `PARRY`, Zähler `stats.parries`.
+- **Silver** (`src/orbs.ts`): Der Flüssigmetall-Mech heisst Silver (ID bleibt `liquid`, Spielstände bleiben gültig). Acht Kugeln mit je drei Wirkweisen, Mana statt Munition (Munitionsfunde geben Mana), Ringmenü statt Waffenleiste (Zeit läuft fast nicht, solange es offen ist). Feuer, Eis, Blitz von Anfang an, Erde, Säure, Zeit, Geist über Bosse, Wächter und Rivalen, dann Stufen, Licht zuletzt. Mit allen acht wird die Verwandlung zum Sphärensturm: alle Kugeln kreisen, Zaubern kostet nichts, schneller Takt, die Kugeln wirken auch von selbst. Neues Feld `orbs` im Spielstand.
+- Nachjustieren nach dem Ausprobieren: Manakosten und Schaden der Zauber, Dauer der Selbst-Zauber, Tempo im Sturm.
+

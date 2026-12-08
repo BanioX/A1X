@@ -5,7 +5,7 @@ import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOE
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { orbFind, orbLv, orbsAll, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -16,6 +16,7 @@ import { C, Terrain } from './terrain';
 import { RELIC_MAX, theme, type Theme } from './themes';
 import { HEAT_IDS, HEAT_K, type HeatId } from './heat';
 import { ATK_TIP, RIVAL, RIVAL_ATK, rivalLoadout, rivalPick } from './rivals';
+import { MANA, ORB_IDS, ORBS, SPELL, STORM, orbCost, type CastMode, type OrbId } from './orbs';
 import { BLESS, BLESS_IDS, EVENT, EVENTS, EVENT_IDS, WARES, WARE_IDS, warePrice, type EventKind, type Ware } from './events';
 
 export interface Sprite {
@@ -87,6 +88,9 @@ export interface Proj {
   fx?: string;
   hit?: number[];
   sz?: number;
+  /** Silver: Zauber dieser Kugel und Stufe */
+  spell?: OrbId;
+  sL?: number;
   burn?: number;
   stun?: number;
   /** Nadel: Zündung nach dem Treffer, Splitter */
@@ -480,7 +484,7 @@ export const dailySeed = (d = new Date()): number => {
 };
 export const today = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Quecksilber: Silber und Chrom */
+/** Silver: Silber und Chrom */
 const SILVER: RGB = [225, 235, 250];
 const CHROME: RGB = [150, 162, 178];
 const angDiff = (a: number, b: number) => {
@@ -602,6 +606,16 @@ export class Game {
   hitStop = 0;
   /** Zeitlupe nach einer Parade (echte Sekunden) */
   slowT = 0;
+  /** Silver: Mana, gewählter Zauber, Wartezeit, laufende Selbst-Zauber */
+  mana = 0;
+  manaMax = 100;
+  spell: { o: OrbId; m: CastMode } | null = null;
+  castCD = 0;
+  magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0 };
+  /** Ringmenü offen: die Zeit läuft fast nicht */
+  ringOpen = false;
+  private stormI = 0;
+  private manaMsg = 0;
   private parried = false;
   /** Abgrund-Titan: Sekunden, in denen sein Kern offen liegt (doppelter Schaden) */
   coreOpen = 0;
@@ -698,6 +712,12 @@ export class Game {
     this.mods = this.run.mods;
     this.revives = upl('revive');
     this.pool = null;
+    this.manaMax = MANA.max + MANA.lvl * (mechLvl(this.mechId) - 1);
+    this.mana = this.manaMax;
+    this.spell = this.silver() ? { o: ORB_IDS.find((o) => orbLv(o) > 0) ?? 'fire', m: 'foe' } : null;
+    this.castCD = 0;
+    this.magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0 };
+    this.ringOpen = false;
     this.poolCD = 0;
     save.stats.runs++;
     const h = this.hero;
@@ -1334,6 +1354,10 @@ export class Game {
     if (big) this.shake = 0.6;
     sfx.boom(big ? 2 : f.def.loot ? 0 : 1);
     this.reward(f);
+    if (this.silver() && !f.def.loot) {
+      this.mana = Math.min(this.manaMax, this.mana + MANA.kill);
+      if (big || f.rv || (this.room.mini && f.kind === this.room.mini)) this.orbGain(f.x, f.y);
+    }
     if (f.def.blast) this.delayed.push({ t: 0.1, fn: () => this.barrel(f) });
     if (this.has(f, 'volatile')) this.tele.push({ kind: 'blast', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.9, max: 0.9, r: 28, dmg: 16 * f.mul, c: [255, 120, 40] });
     if (this.has(f, 'toxic') || (f.kind === 'sapper' && this.roomIndex >= this.from(DEBUFF.gas.from))) this.gas(f.x, f.y, f.mul);
@@ -1522,7 +1546,7 @@ export class Game {
     else this.drop(d, x, y, 1);
   }
   private drop(kind: PickKind, x: number, y: number, v?: number): void {
-    if (kind === 'ammo' && !this.slots.some((w) => WEAPONS[w].pack && this.lv(w) > 0)) return;
+    if (kind === 'ammo' && !this.silver() && !this.slots.some((w) => WEAPONS[w].pack && this.lv(w) > 0)) return;
     const a = Math.random() * Math.PI * 2,
       sp = rnd(20, 55);
     this.pickups.push({ kind, x: x + rnd(-2, 2), y: y + rnd(-2, 2), t: VALUABLE.includes(kind) ? 60 : 18, v, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 });
@@ -1602,6 +1626,25 @@ export class Game {
     }
     if (h.inv > 0 || this.pool) return;
     dmg = Math.max(1, Math.round(dmg * (this.mech.armor ?? 1) * (h.ult > 0 ? ULT.taken : 1) * (this.braced() ? BRACE.taken : 1)));
+    // Silver: Eispanzer dämpft und lässt Angreifer erstarren, Steinhaut fängt ab, Reinigung hält Lähmungen fern
+    const M = this.magic;
+    if (M.ice > 0) {
+      dmg = Math.max(1, Math.round(dmg * M.iceK));
+      if (o.src && !o.src.dead) this.chillFoe(o.src, 0.6);
+    }
+    if (M.stoneHp > 0) {
+      const a = Math.min(M.stoneHp, dmg);
+      M.stoneHp -= a;
+      dmg -= a;
+      for (let k = 0; k < 3; k++) this.part(h.x, h.y, 10, 40, '*', ORBS.earth.c);
+      if (M.stoneHp <= 0) {
+        M.stone = 0;
+        this.rockSpikes(h.x, h.y, 14, 5);
+        this.texts.push({ x: h.x, y: h.y, z: 30, s: 'STEINHAUT BRICHT', t: 1, c: ORBS.earth.c });
+      }
+      if (dmg <= 0) return;
+    }
+    if (M.pure > 0) o = { src: o.src };
     // Dornenpanzer: Nahkämpfer nehmen einen Teil zurück
     if (o.src && this.mk('thorns') && (o.src.def.ai === 'melee' || o.src.def.ai === 'flyer' || o.src.def.ai === 'boss')) this.hitFoe(o.src, dmg * 0.4 * this.mk('thorns'), 0, 0, { proc: false });
     h.hp -= dmg;
@@ -1941,13 +1984,340 @@ export class Game {
     this.wave2(h.x, h.y, 48, this.autoDmg(26), 0.6, true);
     this.flashes.push({ x: h.x, y: h.y, r: 110, i: 1.8, c: [c[0] / 180, c[1] / 180, c[2] / 180] });
     this.rings.push({ x: h.x, y: h.y, r: 48, t: 0.45, life: 0.45, c });
-    this.texts.push({ x: h.x, y: h.y, z: 40, s: this.mech.ult.name.toUpperCase(), t: 1.6, c, big: true });
+    this.texts.push({ x: h.x, y: h.y, z: 40, s: this.ultName().toUpperCase(), t: 1.6, c, big: true });
     for (let k = 0; k < 24; k++) this.part(h.x, h.y, rnd(4, 20), 70, '*', c);
     this.hitStop = Math.max(this.hitStop, 0.08);
     this.shake = Math.max(this.shake, 0.3);
     save.stats.ults++;
     sfx.ult();
   }
+  // ---------- Silver: Zauberkugeln ----------
+  silver(): boolean {
+    return this.mechId === 'liquid';
+  }
+  /** Sphärensturm: Verwandlung von Silver, sobald alle acht Kugeln gefunden sind */
+  storm(): boolean {
+    return this.silver() && this.hero.ult > 0 && orbsAll();
+  }
+  ultName(): string {
+    return this.silver() && orbsAll() ? STORM.name : this.mech.ult.name;
+  }
+  private stormOrb(): OrbId {
+    const own = ORB_IDS.filter((o) => orbLv(o) > 0);
+    return own[this.stormI++ % own.length]!;
+  }
+  /** Ringmenü: Kugel und Wirkweise wählen */
+  useSpell(o: OrbId, m: CastMode): void {
+    if (!orbLv(o) || this.phase !== 'play') return;
+    this.spell = { o, m };
+    sfx.click();
+  }
+  /** Ringmenü: zurück zu einer Waffe */
+  useWeapon(i: number): void {
+    this.spell = null;
+    this.select(i);
+  }
+  private cast(inp: InputState): void {
+    if (this.castCD > 0) return;
+    const h = this.hero,
+      sp = this.spell!,
+      st = this.storm();
+    const o = st ? this.stormOrb() : sp.o;
+    // im Sturm wirken Selbst-Zauber auf die Fläche, Licht immer als Lanze
+    const m: CastMode = st && o === 'light' ? 'foe' : st && sp.m === 'self' ? 'area' : sp.m;
+    const L = orbLv(o);
+    if (!L) return;
+    const tg = this.target(MANA.range, inp);
+    const need = m === 'foe' && (o === 'bolt' || o === 'time' || o === 'spirit');
+    if (need && !tg.foe) {
+      if (this.manaMsg <= 0) this.say('Kein Ziel in Reichweite', 0.7);
+      this.manaMsg = 0.8;
+      return;
+    }
+    const cost = st ? 0 : orbCost(o, m, L);
+    if (this.mana < cost) {
+      if (this.manaMsg <= 0) this.say(`Zu wenig Mana: ${ORBS[o].name} braucht ${cost}`, 0.9);
+      this.manaMsg = 1.2;
+      return;
+    }
+    this.mana -= cost;
+    this.castCD = (st ? STORM.cd : MANA.cast * (m === 'foe' ? 1 : 2)) * (this.magic.haste > 0 ? 0.6 : 1);
+    this.aimPt = tg;
+    if (m === 'foe') h.a = tg.a;
+    h.firing = 0.25;
+    this.spellFx(o, m, tg.foe, tg.a);
+  }
+  /** Wirkung eines Zaubers. f: Ziel (nur bei Gegner), a: Richtung */
+  private spellFx(o: OrbId, m: CastMode, f: Foe | null, a = this.hero.a): void {
+    const h = this.hero,
+      L = orbLv(o) || 1,
+      O = ORBS[o],
+      c = O.c,
+      P = this.pw(),
+      M = this.magic;
+    if (f) a = Math.atan2(f.y - h.y, f.x - h.x);
+    const shot = (sp: number, dmg: number, x: Partial<Proj>) => this.shoot('orb', a, sp, dmg, c, { t: 1.4, sz: 1.5 + 0.25 * L, spell: o, sL: L, hit: [], ...x });
+    const ring = (r: number) => {
+      this.rings.push({ x: h.x, y: h.y, r, t: 0.45, life: 0.45, c });
+      this.flashes.push({ x: h.x, y: h.y, r: r * 1.6, i: 1.3, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
+    };
+    const burst = (n: number) => {
+      for (let k = 0; k < n; k++) this.part(h.x, h.y, rnd(4, 20), 60, '*', c);
+    };
+    const heal = (k: number) => {
+      const n = Math.min(h.max - h.hp, h.max * k);
+      h.hp += n;
+      if (n >= 1) this.texts.push({ x: h.x, y: h.y, z: 30, s: `+${Math.round(n)}`, t: 1, c: [120, 255, 150] });
+    };
+    if (m !== 'foe') this.texts.push({ x: h.x, y: h.y, z: 36, s: `${O.name.toUpperCase()}: ${(m === 'self' ? O.self : O.area).split(':')[0]!.toUpperCase()}`, t: 1, c });
+    switch (o) {
+      case 'fire':
+        if (m === 'foe') {
+          const v = SPELL.fireball(L);
+          shot(170, v.dmg * P, { rad: v.rad });
+        } else if (m === 'self') {
+          M.fire = SPELL.fireCloak(L).t;
+          burst(14);
+        } else {
+          const v = SPELL.fireRing(L);
+          this.explode(h.x, h.y, v.r, v.dmg * P, c, {});
+          ring(v.r);
+        }
+        sfx.boom(1);
+        break;
+      case 'ice':
+        if (m === 'foe') {
+          const v = SPELL.frost(L);
+          shot(220, v.dmg * P, { chill: 1.2, pierce: v.pierce });
+        } else if (m === 'self') {
+          const v = SPELL.iceArmor(L);
+          M.ice = v.t;
+          M.iceK = v.taken;
+          burst(14);
+        } else {
+          const v = SPELL.nova(L);
+          for (const n of this.nearFoes(h.x, h.y, v.r)) {
+            this.hitFoe(n, v.dmg * P, 0, 0, {});
+            this.chillFoe(n, 1.2);
+          }
+          ring(v.r);
+          for (let k = 0; k < 20; k++) this.part(h.x, h.y, rnd(2, 12), v.r * 2, '*', k % 2 ? c : [255, 255, 255]);
+        }
+        sfx.hiss();
+        break;
+      case 'bolt':
+        if (m === 'foe') {
+          const v = SPELL.chain(L);
+          if (f) this.chain(f, v.n, v.dmg * P, 0.2);
+        } else if (m === 'self') {
+          M.bolt = SPELL.charge(L).t;
+          M.boltT = 0;
+          burst(10);
+        } else {
+          const v = SPELL.storm(L);
+          for (let k = 0; k < v.n; k++)
+            this.delayed.push({
+              t: 0.1 + k * 0.12,
+              fn: () => {
+                const near = this.nearFoes(h.x, h.y, v.r),
+                  t = near[Math.floor(Math.random() * near.length)];
+                const x = t ? t.x : h.x + rnd(-v.r, v.r) * 0.6,
+                  y = t ? t.y : h.y + rnd(-v.r, v.r) * 0.6;
+                this.explode(x, y, 14, v.dmg * this.pw(), c, { stun: 0.3 });
+                this.bolts.push(this.makeBolt([x, y, this.gz(x, y) + 90], [x, y, this.gz(x, y)], c, 0.22));
+              },
+            });
+          ring(40);
+        }
+        sfx.zap(2);
+        break;
+      case 'earth':
+        if (m === 'foe') {
+          const v = SPELL.boulder(L);
+          shot(150, v.dmg * P, { rad: v.rad, stun: v.stun, sz: 2.2 + 0.3 * L, kb: 150 });
+        } else if (m === 'self') {
+          const v = SPELL.stone(L);
+          M.stone = v.t;
+          M.stoneHp = v.hp;
+          this.rockSpikes(h.x, h.y, 14, 6);
+        } else {
+          const v = SPELL.quake(L);
+          this.rockBurst(h.x, h.y, v.r, v.dmg * P, v.stun);
+          ring(v.r);
+          this.shake = Math.max(this.shake, 0.4);
+        }
+        sfx.thump();
+        break;
+      case 'acid':
+        if (m === 'foe') {
+          const v = SPELL.acidBall(L);
+          shot(180, v.dmg * P, { fx: 'acid' });
+        } else if (m === 'self') {
+          const v = SPELL.cleanse(L);
+          M.pure = v.t;
+          h.slow = h.burn = h.stun = h.jam = h.web = 0;
+          heal(v.heal);
+          burst(14);
+        } else {
+          const v = SPELL.acidRain(L);
+          this.zones.push({ x: h.x, y: h.y, r: v.r, t: v.t, max: v.t, dps: v.dps * P, c, kind: 'acid', tick: 0 });
+          ring(v.r);
+        }
+        sfx.splash();
+        break;
+      case 'time':
+        if (m === 'foe') {
+          const v = SPELL.trap(L);
+          if (f) {
+            if (f.def.ai === 'boss') f.slow = Math.max(f.slow, v.t * 2);
+            else f.stun = Math.max(f.stun, v.t);
+            this.rings.push({ x: f.x, y: f.y, r: f.def.r + 8, t: 0.6, life: 0.6, c });
+            this.texts.push({ x: f.x, y: f.y, z: f.def.top + 6, s: 'ERSTARRT', t: 1, c });
+          }
+        } else if (m === 'self') {
+          const v = SPELL.haste(L);
+          M.haste = v.t;
+          h.turbo = Math.max(h.turbo, v.t);
+          burst(12);
+        } else {
+          const v = SPELL.slowField(L);
+          for (const n of this.nearFoes(h.x, h.y, v.r)) n.slow = Math.max(n.slow, v.t);
+          for (const p of this.projs)
+            if (p.foe && Math.hypot(p.x - h.x, p.y - h.y) < v.r) {
+              p.vx *= v.shot;
+              p.vy *= v.shot;
+            }
+          ring(v.r);
+        }
+        sfx.tick();
+        break;
+      case 'spirit':
+        if (m === 'foe') {
+          const v = SPELL.drain(L);
+          if (f) {
+            this.hitFoe(f, v.dmg * P, 0, 0, { pierce: true });
+            heal((v.dmg * P * v.heal) / h.max);
+            this.bolts.push(this.makeBolt([f.x, f.y, this.gz(f.x, f.y) + f.def.ht * 0.6], [h.x, h.y, this.hz + 12], c, 0.25));
+          }
+        } else if (m === 'self') {
+          heal(SPELL.heal(L).hp);
+          burst(18);
+        } else {
+          const v = SPELL.wave(L);
+          this.wave2(h.x, h.y, v.r, v.dmg * P, 0.3, false);
+          heal(v.hp);
+          ring(v.r);
+        }
+        sfx.chime();
+        break;
+      case 'light':
+        if (m === 'foe') this.beamHit(h.x, h.y, a, SPELL.lance.len, SPELL.lance.dmg * P, c, { pierce: true, w: 3, life: 0.3 });
+        else if (m === 'self') {
+          h.inv = Math.max(h.inv, SPELL.halo.t);
+          heal(SPELL.halo.hp);
+          ring(30);
+          burst(24);
+        } else {
+          for (const n of this.foes) if (!n.dead && !n.def.loot) this.hitFoe(n, SPELL.flood.dmg * P * (n.def.ai === 'boss' ? SPELL.flood.boss : 1), 0, 0, { pierce: true });
+          this.flashes.push({ x: h.x, y: h.y, r: 600, i: 2.5, c: [1.4, 1.4, 1.2] });
+          ring(120);
+          this.shake = Math.max(this.shake, 0.5);
+        }
+        sfx.rail();
+        break;
+    }
+  }
+  /** Zauber-Geschoss schlägt auf: Glut, Felsdornen, Säure macht verwundbar */
+  private spellLand(p: Proj, f: Foe | null): void {
+    const L = p.sL ?? 1;
+    if (p.spell === 'fire' && this.zones.length < 60) this.zones.push({ x: p.x, y: p.y, r: 12 + 2 * L, t: 2.5, max: 2.5, dps: SPELL.fireball(L).ember * this.pw(), c: ORBS.fire.c, kind: 'fire', tick: 0 });
+    else if (p.spell === 'earth') this.rockSpikes(p.x, p.y, p.rad ?? 16, 6);
+    else if (p.spell === 'acid' && f) f.amp = Math.max(f.amp, SPELL.acidBall(L).amp);
+  }
+  /** Mana, laufende Selbst-Zauber, kreisende Kugeln */
+  private updateMagic(dt: number): void {
+    const h = this.hero,
+      M = this.magic;
+    this.castCD -= dt;
+    this.manaMsg -= dt;
+    this.mana = Math.min(this.manaMax, this.mana + MANA.regen * dt);
+    if (M.fire > 0) {
+      M.fire -= dt;
+      const v = SPELL.fireCloak(orbLv('fire') || 1);
+      for (const f of this.nearFoes(h.x, h.y, v.r)) {
+        f.hp -= v.dps * this.pw() * dt;
+        f.hitT = 0;
+        if (f.hp <= 0) this.hitFoe(f, 1, 0, 0);
+      }
+      if (Math.random() < dt * 30) {
+        const an = Math.random() * 7;
+        this.parts.push({ x: h.x + Math.cos(an) * v.r * 0.7, y: h.y + Math.sin(an) * v.r * 0.6, z: this.hz + 2, vx: 0, vy: 0, vz: 30, t: 0.4, ch: '*', c: Math.random() < 0.5 ? ORBS.fire.c : [255, 210, 90], fl: true });
+      }
+    }
+    if (M.ice > 0) {
+      M.ice -= dt;
+      if (Math.random() < dt * 12) this.part(h.x, h.y, rnd(4, 18), 20, '*', ORBS.ice.c);
+    }
+    if (M.bolt > 0) {
+      M.bolt -= dt;
+      M.boltT -= dt;
+      if (M.boltT <= 0) {
+        const v = SPELL.charge(orbLv('bolt') || 1);
+        M.boltT = v.every;
+        const f = this.nearFoe(h.x, h.y, v.r);
+        if (f) {
+          this.hitFoe(f, v.dmg * this.pw(), 0, 0, { stun: 0.15 });
+          this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 16], [f.x, f.y, this.gz(f.x, f.y) + f.def.ht * 0.6], ORBS.bolt.c, 0.15));
+        }
+      }
+      if (Math.random() < dt * 14) this.part(h.x, h.y, rnd(8, 20), 30, ':', ORBS.bolt.c);
+    }
+    if (M.stone > 0) {
+      M.stone -= dt;
+      if (M.stone <= 0) M.stoneHp = 0;
+      if (Math.random() < dt * 6) this.part(h.x, h.y, rnd(2, 14), 14, '.', ORBS.earth.c);
+    }
+    if (M.pure > 0) {
+      M.pure -= dt;
+      h.slow = h.burn = h.stun = h.jam = h.web = 0;
+      if (Math.random() < dt * 10) this.part(h.x, h.y, rnd(4, 18), 20, '.', ORBS.acid.c);
+    }
+    if (M.haste > 0) {
+      M.haste -= dt;
+      if (Math.random() < dt * 16) this.parts.push({ x: h.x, y: h.y, z: this.hz + rnd(2, 14), vx: 0, vy: 0, vz: 0, t: 0.3, ch: '.', c: ORBS.time.c, fl: true });
+    }
+    // im Sturm ziehen die kreisenden Kugeln Funken hinter sich her
+    if (this.storm() && Math.random() < dt * 30) {
+      const o = this.orbPos();
+      const q = o[Math.floor(Math.random() * o.length)];
+      if (q) this.parts.push({ x: q[0], y: q[1], z: q[2], vx: 0, vy: 0, vz: 0, t: 0.3, ch: '.', c: q[3], fl: true });
+    }
+  }
+  /** Kugeln, die um Silver kreisen: im Sturm alle gefundenen, sonst die gewählte (für den Renderer) */
+  orbPos(): [number, number, number, RGB][] {
+    if (!this.silver() || this.phase !== 'play') return [];
+    const h = this.hero,
+      own = this.storm() ? ORB_IDS.filter((o) => orbLv(o) > 0) : this.spell ? [this.spell.o] : [];
+    const out: [number, number, number, RGB][] = [];
+    for (let k = 0; k < own.length; k++) {
+      const an = this.time * (own.length > 1 ? 4 : 2.5) + (k * Math.PI * 2) / own.length,
+        R = own.length > 1 ? 16 : 11;
+      out.push([h.x + Math.cos(an) * R, h.y + Math.sin(an) * R * 0.8, this.hz + 14 + Math.sin(this.time * 5 + k) * 3, ORBS[own[k]!].c]);
+    }
+    return out;
+  }
+  /** Boss, Wächter oder Rivale besiegt: Silver findet eine Kugel oder eine Stufe */
+  private orbGain(x: number, y: number): void {
+    const got = orbFind();
+    if (!got) return;
+    const O = ORBS[got.id];
+    this.texts.push({ x, y, z: 44, s: got.L === 1 ? `KUGEL: ${O.name.toUpperCase()}` : `${O.name.toUpperCase()} STUFE ${got.L}`, t: 2.4, c: O.c, big: true });
+    this.say(orbsAll() && got.id === 'light' ? 'Alle acht Kugeln. Die Verwandlung wird zum Sphärensturm.' : got.L === 1 ? `Neue Zauberkugel: ${O.name}. Im Ringmenü wählbar.` : `${O.name} steigt auf Stufe ${got.L}.`, 3.2);
+    this.rings.push({ x, y, r: 44, t: 0.7, life: 0.7, c: O.c });
+    for (let k = 0; k < 24; k++) this.part(x, y, rnd(6, 26), 80, '*', O.c);
+    sfx.relic();
+  }
+
   /** Dauerattacke der Verwandlung, je Mech eigen */
   private ultAttack(): void {
     const h = this.hero,
@@ -2000,7 +2370,10 @@ export class Game {
         if (near.length) this.redirect(this.autoDmg(10), c);
         break;
       case 'liquid':
-        for (const n of near.slice(0, 3)) this.ironSpikes(n.x, n.y, 10, this.autoDmg(20), 0.6);
+        // Sphärensturm: eine Kugel nach der anderen wirkt von selbst auf den nächsten Gegner
+        if (this.storm()) {
+          if (f) this.spellFx(this.stormOrb(), 'foe', f);
+        } else for (const n of near.slice(0, 3)) this.ironSpikes(n.x, n.y, 10, this.autoDmg(20), 0.6);
         break;
     }
   }
@@ -2223,7 +2596,7 @@ export class Game {
     const h = this.hero;
     const px = -Math.sin(a) * off,
       py = Math.cos(a) * off;
-    // Quecksilber: alle eigenen Schüsse ziehen ins Silber
+    // Silver: alle eigenen Schüsse ziehen ins Silber
     if (this.mechId === 'liquid' && c !== SILVER) c = [(c[0] + SILVER[0] * 2) / 3, (c[1] + SILVER[1] * 2) / 3, (c[2] + SILVER[2] * 2) / 3];
     const p: Proj = { kind, x: h.x + Math.cos(a) * 6 + px, y: h.y + Math.sin(a) * 6 + py, z: this.hz + 12, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, t: 1, dmg, c, foe: false, ...o };
     // Obergrenze für eigene Schüsse, damit das Bild flüssig bleibt
@@ -2507,7 +2880,7 @@ export class Game {
         if (A === 2) this.delayed.push({ t: 1, fn: () => this.pulse(this.hero.x, this.hero.y, R, dmg, ext ? 2.5 : 1.5, false) });
         break;
       }
-      // ---------- Quecksilber: Nahkampf-Monster ----------
+      // ---------- Silver: Nahkampf-Monster ----------
       case 'staff': {
         const R = ext ? 42 : 36;
         this.staffN = (this.staffN + 1) % 3;
@@ -5267,6 +5640,7 @@ export class Game {
         if (p.rad) {
           this.explode(p.x, p.y, p.rad, p.dmg, p.c, { stun: p.stun });
           if (p.acid) this.zones.push({ x: p.x, y: p.y, r: 14, t: 3, max: 3, dps: p.dmg * 0.4, c: [120, 255, 90], kind: 'acid', tick: 0 });
+          if (p.spell) this.spellLand(p, f);
           // Donnerbüchse: Splitter fliegen nach vorn weiter
           if (p.split)
             for (let k = -2; k <= 2; k++) {
@@ -5279,6 +5653,7 @@ export class Game {
           }
         } else this.hitFoe(f, p.dmg, Math.cos(a) * (p.kb ?? 50), Math.sin(a) * (p.kb ?? 50), { stun: p.stun, burn: p.burn, slow: p.slow, from: a, pierce: p.kind === 'orb' || (p.pierce ?? 0) > 50, chill: p.chill, brit: p.brit });
         if (p.fx === 'acid') this.zones.push({ x: f.x, y: f.y, r: 10, t: 2, max: 2, dps: p.dmg * 0.5, c: [120, 255, 90], kind: 'acid', tick: 0 });
+        if (p.spell) this.spellLand(p, f);
         // Seuche: Gift springt über
         if (p.plague)
           for (const n of this.nearFoes(f.x, f.y, 45, [f]).slice(0, 2)) {
@@ -5310,10 +5685,14 @@ export class Game {
           p.y = oy;
         } else {
           if (p.rad || p.fx === 'boom') this.explode(p.x, p.y, p.rad ?? 20, p.dmg, p.c, { stun: p.stun });
+          if (p.spell) this.spellLand(p, null);
           for (let k = 0; k < 4; k++) this.part(p.x, p.y, p.z - this.gz(p.x, p.y), 30, '*', p.c);
           p.t = 0;
         }
-      } else if (p.t <= 0 && (p.rad || p.fx === 'boom')) this.explode(p.x, p.y, p.rad ?? 20, p.dmg, p.c, { stun: p.stun });
+      } else if (p.t <= 0 && (p.rad || p.fx === 'boom')) {
+        this.explode(p.x, p.y, p.rad ?? 20, p.dmg, p.c, { stun: p.stun });
+        if (p.spell) this.spellLand(p, null);
+      }
     }
     this.projs = this.projs.filter((p) => p.t > 0);
 
@@ -5671,6 +6050,11 @@ export class Game {
         h.hp = Math.min(h.max, h.hp + PICKUP.nano);
         break;
       case 'ammo': {
+        if (this.silver()) {
+          this.mana = Math.min(this.manaMax, this.mana + MANA.pick);
+          this.texts.push({ x: h.x, y: h.y, z: 34, s: `+${MANA.pick} MANA`, t: 1.4, c: [120, 170, 255] });
+          break;
+        }
         const ws = this.slots.filter((w) => WEAPONS[w].pack && this.lv(w) > 0);
         const w = ws.includes(this.weapon()) ? this.weapon() : ws[Math.floor(Math.random() * ws.length)];
         if (w) {
@@ -5696,6 +6080,7 @@ export class Game {
       this.slowT -= dt;
       dt *= PARRY.slowK;
     }
+    if (this.ringOpen && this.phase === 'play') dt *= 0.08;
     this.time += dt;
     this.msg.t -= dt;
     const h = this.hero;
@@ -5778,11 +6163,13 @@ export class Game {
       this.move(dt, inp);
       this.updateComps(dt, inp);
       this.updatePool(dt);
+      if (this.silver()) this.updateMagic(dt);
       // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit (nicht als Pfütze)
       this.ownShots = 0;
       for (const p of this.projs) if (!p.foe) this.ownShots++;
       this.combo = this.fireSlots();
-      if (inp.fire && !this.pool && h.stun <= 0)
+      if (inp.fire && !this.pool && h.stun <= 0 && this.spell) this.cast(inp);
+      else if (inp.fire && !this.pool && h.stun <= 0)
         for (const s of this.combo) {
           if (this.cds[s] > 0) continue;
           const w = this.slots[s];
@@ -5985,7 +6372,7 @@ export class Game {
     }
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
-    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1);
+    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1) * (this.magic.haste > 0 ? SPELL.haste(1).speed : 1);
     if (inp.dash && this.dashCD <= 0 && !this.pool) {
       h.da = this.mechId === 'rover' ? h.b : ml > 0.12 ? moveA : h.a + Math.PI;
       if (this.mechId === 'falcon') for (let k = 0; k < 8; k++) this.part(h.x, h.y, this.hz + 8, 40, '.', [255, 220, 140]);
@@ -6003,7 +6390,7 @@ export class Game {
       sfx.dash();
     }
     this.dashCD -= dt;
-    // Quecksilber tropft Chrom beim Laufen
+    // Silver tropft Chrom beim Laufen
     if (this.mechId === 'liquid' && ml > 0.3 && Math.random() < dt * 9) this.parts.push({ x: h.x + rnd(-4, 4), y: h.y + rnd(-3, 3), z: 1 + Math.random() * 6, vx: 0, vy: 0, vz: -10, t: 0.4, ch: '.', c: Math.random() < 0.5 ? SILVER : CHROME });
     let tvx = 0,
       tvy = 0;

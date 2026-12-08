@@ -116,6 +116,32 @@ Offen.
 Empfehlung: erst nach dem Steam-Launch, mit Koop zu zweit als erstem Schritt.
 Offen.
 
+## Runde 1f: Endspiel, Verteidigung, Motivation, Silver
+
+**F29 Zu stark nach langem Spiel.** Mit vollem Ausbau ist alles leicht.
+(a) Werte abschwächen; (b) Endspiel statt Nerf: ab vollem Ausbau ein Horden-Modus mit Highscore und Kombo-Stapel, eigene Freischaltungen nur dort.
+Empfehlung: (b). Nichts wird schwächer, wer stark ist, bekommt ein Ziel.
+Entschieden: (b) (Dezember 2026).
+
+**F30 Verteidigung.** Das Spiel hat viel Angriff und wenig Abwehr.
+Empfehlung: Parade. Schild kurz vor dem Treffer schickt die Kugel zurück, kurze Zeitlupe.
+Entschieden: Parade (Dezember 2026). Umgesetzt.
+
+**F31 Umkehr.** Selbst der Boss sein und die Mechs jagen.
+Empfehlung: eigener Modus jetzt, grosse Arena, Mechs mit vollem Arsenal kommen in Wellen.
+Entschieden: eigener Modus (Dezember 2026).
+
+**F32 Motivation durch Beute.** Etwas Spannendes, ohne Echtgeld.
+Empfehlung: Jackpot-Kiste. Boss-Kisten drehen wie Walzen und geben 1, 3 oder 5 Belohnungen, nur Spielwährung.
+Entschieden: Jackpot-Kiste (Dezember 2026).
+
+**F33 Silver.** Der Flüssigmetall-Mech heisst Silver, als Easter Egg für das Lieblingsspiel des Entwicklers, mit acht Zauberkugeln (Feuer, Eis, Blitz, Erde, Säure, Zeit, Geist, Licht), je drei Wirkweisen, Mana statt Munition, Ringmenü und einem Spam-Modus am Ende.
+Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen aus Spielen“: nur das Wort „Silver“ (ein gewöhnliches Wort, passt zum Flüssigmetall) und die Mechanik. Keine Figuren, Bilder, Töne, Orte oder weiteren Namen aus dem Spiel. Der Spam-Modus heisst „Sphärensturm“, nicht nach anderen Werken.
+
+**F34 Verbesserungen abschaltbar.** Für Spieler, die es schwer wollen: gekaufte Werkstatt-Stufen und Kalibrierung je Lauf abschalten (siehe `VORBILD-VS.md`).
+Empfehlung: ja, als Schalter im Einsatz-Reiter, mit kleinem Bonus auf Credits.
+Offen.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

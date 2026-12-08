@@ -56,7 +56,7 @@ Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Pun
 | **Knappe Reparatur** | −40 % Reparatur aus Fundstücken und nach Bossen | 2 | 1 | Erfolg [Tiefe 25](erfolge.md) |
 | **Frühe Störungen** | Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1 | 1 | 2 | Erfolg [Härtetest](erfolge.md) |
 | **Hoher Druck** | Druck startet bei 1 und fällt nie unter 0,5 | 1 | 2 | Erfolg [Gestählt](erfolge.md) |
-| **Ohne Deckung** | kein Schild (Quecksilber: keine Pfütze) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
+| **Ohne Deckung** | kein Schild (Silver: keine Pfütze) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
 
 ## Chips
 

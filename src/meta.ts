@@ -8,6 +8,7 @@ import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
+import { ORB_FIND, ORB_IDS, ORB_START, ORBS, type OrbId } from './orbs';
 import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
 
 export interface Save {
@@ -88,6 +89,8 @@ export interface Save {
   /** Chips: gebaut und gewählt (leer = keiner) */
   chips: ChipId[];
   chip: ChipId | '';
+  /** Silver: gefundene Zauberkugeln und ihre Stufe (fehlt = nicht gefunden) */
+  orbs: Partial<Record<OrbId, number>>;
 }
 
 export const SAVE_V = 3;
@@ -140,6 +143,7 @@ function fresh(): Save {
     cal: {},
     chips: [],
     chip: '',
+    orbs: Object.fromEntries(ORB_START.map((id) => [id, 1])),
   };
 }
 
@@ -207,6 +211,7 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     cal: { ...o.cal },
     chips: (o.chips ?? []).filter((id) => id in CHIPS),
     chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
+    orbs: { ...f.orbs, ...Object.fromEntries(Object.entries(o.orbs ?? {}).filter(([id, l]) => id in ORBS && typeof l === 'number' && l > 0).map(([id, l]) => [id, Math.min(ORBS[id as OrbId].max, l as number)])) },
     v: SAVE_V,
   };
 }
@@ -689,10 +694,32 @@ export async function adminUnlock(code: string): Promise<boolean> {
 }
 const ADMIN_HASH = 'cdca328d755f078502b8a00e4de6b686bcad9328163145515212666cbd335118';
 /** Admin-Werkzeug: alles freischalten und füllen */
+// ---------- Silver: Zauberkugeln ----------
+export const orbLv = (id: OrbId): number => save.orbs[id] ?? 0;
+export const orbsAll = (): boolean => ORB_IDS.every((id) => orbLv(id) > 0);
+/** Nächster Fund: zuerst neue Kugeln in fester Reihenfolge, dann Stufen (zufällig), Licht zuletzt. null = alles voll */
+export function orbFind(): { id: OrbId; L: number } | null {
+  let id: OrbId | undefined = ORB_FIND.find((o) => !orbLv(o));
+  if (!id) {
+    const up = ORB_IDS.filter((o) => o !== 'light' && orbLv(o) < ORBS[o].max);
+    if (up.length) id = up[Math.floor(Math.random() * up.length)];
+    else if (!orbLv('light')) id = 'light';
+  }
+  if (!id) return null;
+  save.orbs[id] = orbLv(id) + 1;
+  store();
+  return { id, L: orbLv(id) };
+}
+export function orbFill(): void {
+  for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
+  store();
+}
+
 export function adminFill(): void {
   save.credits += 50000;
   save.frags += 60;
   for (const m of Object.keys(MECHS) as MechId[]) if (!save.mechs.includes(m)) save.mechs.push(m);
+  for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
   for (const w of BASE_IDS) {
     save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
     if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
@@ -701,7 +728,7 @@ export function adminFill(): void {
 }
 
 /** Admin-Werkzeuge zum Testen: Stufen und Währungen direkt geben */
-export type AdminGive = 'pilot' | 'pilot10' | 'sp' | 'bp' | 'skills' | 'mlvl' | 'mast' | 'wpn' | 'boss';
+export type AdminGive = 'pilot' | 'pilot10' | 'sp' | 'bp' | 'skills' | 'mlvl' | 'mast' | 'wpn' | 'boss' | 'orb' | 'orbs';
 export function adminGive(k: AdminGive): void {
   if (!save.admin) return;
   const m = save.mech;
@@ -725,6 +752,8 @@ export function adminGive(k: AdminGive): void {
   } else if (k === 'wpn') {
     for (const w of [...BASE_IDS, ...MECHS[m].uniq]) save.wlvl[w] = MAX_LVL;
   } else if (k === 'boss') save.bossBest += 5;
+  else if (k === 'orb') orbFind();
+  else if (k === 'orbs') for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
   store();
 }
 

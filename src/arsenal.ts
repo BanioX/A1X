@@ -328,7 +328,7 @@ export const MECHS: Record<MechId, MechDef> = {
     ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
   },
   liquid: {
-    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, bp: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
+    id: 'liquid', name: 'Silver', info: 'Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffenleiste. Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, bp: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
     ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
   },
 };

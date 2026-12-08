@@ -57,7 +57,7 @@ Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der 
 | [Bastion](mechs.md#bastion) | <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachturm](waffen.md#wachturm) | <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Mörser](waffen.md#mörser) | <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schutzwall](waffen.md#schutzwall) |
 | [Kryo](mechs.md#kryo) | <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) | <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) | <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld) |
 | [Prisma](mechs.md#prisma) | <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) | <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) | <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas) |
-| [Quecksilber](mechs.md#quecksilber) | <img src="img/w-staff.svg" width="16" height="16" alt=""> [Silberstab](waffen.md#silberstab) | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> [Silberbolzen](waffen.md#silberbolzen) | <img src="img/w-chain.svg" width="16" height="16" alt=""> [Zugkette](waffen.md#zugkette) |
+| [Silver](mechs.md#silver) | <img src="img/w-staff.svg" width="16" height="16" alt=""> [Silberstab](waffen.md#silberstab) | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> [Silberbolzen](waffen.md#silberbolzen) | <img src="img/w-chain.svg" width="16" height="16" alt=""> [Zugkette](waffen.md#zugkette) |
 
 ## Alle Waffen
 
@@ -104,9 +104,9 @@ Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der 
 | <img src="img/w-beam.svg" width="20" height="20" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | 7 | Prisma | 7,5 → 18 | 1,6 | 28 | 120 → 160 | 40 | 4 000 Cr |
 | <img src="img/w-mirror.svg" width="20" height="20" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | <img src="img/rar-2.svg" height="16" alt="Selten"> | 8 | Prisma | 7 → 16 | 0,4 | 6,6 | 45 → 60 | 20 | 6 500 Cr |
 | <img src="img/w-lens.svg" width="20" height="20" alt=""> | [Brennglas](waffen.md#brennglas) | <img src="img/rar-3.svg" height="16" alt="Episch"> | 9 | Prisma | 2 → 4,7 | 8,8 | 41 | 90 → 120 | 30 | 9 000 Cr |
-| <img src="img/w-staff.svg" width="20" height="20" alt=""> | [Silberstab](waffen.md#silberstab) | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | 7 | Quecksilber (Unikat) | 12 → 28 | 1,6 | 45 | 27 → 36 | 40 | 4 000 Cr |
-| <img src="img/w-sbolt.svg" width="20" height="20" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | <img src="img/rar-2.svg" height="16" alt="Selten"> | 8 | Quecksilber (Unikat) | 5,5 → 13 | 2,2 | 28 | 105 → 140 | 30 | 6 500 Cr |
-| <img src="img/w-chain.svg" width="20" height="20" alt=""> | [Zugkette](waffen.md#zugkette) | <img src="img/rar-3.svg" height="16" alt="Episch"> | 9 | Quecksilber (Unikat) | 13 → 31 | 0,5 | 17 | 90 → 120 | 16 | 9 000 Cr |
+| <img src="img/w-staff.svg" width="20" height="20" alt=""> | [Silberstab](waffen.md#silberstab) | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | 7 | Silver (Unikat) | 12 → 28 | 1,6 | 45 | 27 → 36 | 40 | 4 000 Cr |
+| <img src="img/w-sbolt.svg" width="20" height="20" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | <img src="img/rar-2.svg" height="16" alt="Selten"> | 8 | Silver (Unikat) | 5,5 → 13 | 2,2 | 28 | 105 → 140 | 30 | 6 500 Cr |
+| <img src="img/w-chain.svg" width="20" height="20" alt=""> | [Zugkette](waffen.md#zugkette) | <img src="img/rar-3.svg" height="16" alt="Episch"> | 9 | Silver (Unikat) | 13 → 31 | 0,5 | 17 | 90 → 120 | 16 | 9 000 Cr |
 
 ## Ranglisten
 
@@ -130,9 +130,9 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 12 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Granatwerfer](waffen.md#granatwerfer) | Radpanzer | 33 |
 | 13 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Schockwelle](waffen.md#schockwelle) | Radpanzer | 31 |
 | 14 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Kettenanker](waffen.md#kettenanker) | Brecher | 31 |
-| 15 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Quecksilber (Unikat) | 31 |
+| 15 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Silver (Unikat) | 31 |
 | 16 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Raketenwerfer](waffen.md#raketenwerfer) | Schwere Waffe, Variante | 28 |
-| 17 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Quecksilber (Unikat) | 28 |
+| 17 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Silver (Unikat) | 28 |
 | 18 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber | 26 |
 | 19 | <img src="img/w-spike.svg" width="16" height="16" alt=""> | [Erdstachel](waffen.md#erdstachel) | Bohrer | 26 |
 | 20 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Säure-Plasmabombe](waffen.md#säure-plasmabombe) | Radpanzer | 23 |
@@ -145,7 +145,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 27 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma | 16 |
 | 28 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma-Laser](waffen.md#plasma-laser) | Pistole, Variante | 15 |
 | 29 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> | [Gewehr](waffen.md#gewehr) | Gewehr, Startwaffe | 14 |
-| 30 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Quecksilber (Unikat) | 13 |
+| 30 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Silver (Unikat) | 13 |
 | 31 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Schwebe-Mech | 12 |
 | 32 | <img src="img/w-net.svg" width="16" height="16" alt=""> | [Fangnetz](waffen.md#fangnetz) | Weber | 12 |
 | 33 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schutzwall](waffen.md#schutzwall) | Bastion | 12 |
@@ -171,7 +171,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 4 | <img src="img/w-drill.svg" width="16" height="16" alt=""> | [Bohrkopf](waffen.md#bohrkopf) | Bohrer | 52 |
 | 5 | <img src="img/w-lmg.svg" width="16" height="16" alt=""> | [Leichtes MG](waffen.md#leichtes-mg) | Maschinengewehr, Startwaffe | 48 |
 | 6 | <img src="img/w-slug.svg" width="16" height="16" alt=""> | [Leichte Flinte](waffen.md#leichte-flinte) | Flinte, Startwaffe | 47 |
-| 7 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Quecksilber (Unikat) | 45 |
+| 7 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Silver (Unikat) | 45 |
 | 8 | <img src="img/w-rail.svg" width="16" height="16" alt=""> | [Schienenkanone](waffen.md#schienenkanone) | Scharfschütze, Variante | 44 |
 | 9 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma-Laser](waffen.md#plasma-laser) | Pistole, Variante | 42 |
 | 10 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> | [Gewehr](waffen.md#gewehr) | Gewehr, Startwaffe | 41 |
@@ -180,7 +180,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 13 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Schwebe-Mech | 37 |
 | 14 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammhammer](waffen.md#rammhammer) | Brecher | 36 |
 | 15 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Granatwerfer](waffen.md#granatwerfer) | Radpanzer | 36 |
-| 16 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Quecksilber (Unikat) | 28 |
+| 16 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Silver (Unikat) | 28 |
 | 17 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Tesla-Bogen](waffen.md#tesla-bogen) | Android | 28 |
 | 18 | <img src="img/w-beam.svg" width="16" height="16" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | Prisma | 28 |
 | 19 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo | 23 |
@@ -191,7 +191,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 24 | <img src="img/w-mortar.svg" width="16" height="16" alt=""> | [Mörser](waffen.md#mörser) | Bastion | 21 |
 | 25 | <img src="img/w-spike.svg" width="16" height="16" alt=""> | [Erdstachel](waffen.md#erdstachel) | Bohrer | 21 |
 | 26 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Schockwelle](waffen.md#schockwelle) | Radpanzer | 17 |
-| 27 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Quecksilber (Unikat) | 17 |
+| 27 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Silver (Unikat) | 17 |
 | 28 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Kettenanker](waffen.md#kettenanker) | Brecher | 15 |
 | 29 | <img src="img/w-meteor.svg" width="16" height="16" alt=""> | [Glutkugel](waffen.md#glutkugel) | Brecher | 15 |
 | 30 | <img src="img/w-needle.svg" width="16" height="16" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Falke | 13 |
@@ -228,13 +228,13 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 12 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo | 150 (19 Felder) |
 | 13 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Säure-Plasmabombe](waffen.md#säure-plasmabombe) | Radpanzer | 140 (18 Felder) |
 | 14 | <img src="img/w-tmine.svg" width="16" height="16" alt=""> | [Tunnelmine](waffen.md#tunnelmine) | Bohrer | 140 (18 Felder) |
-| 15 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Quecksilber (Unikat) | 140 (18 Felder) |
+| 15 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Silver (Unikat) | 140 (18 Felder) |
 | 16 | <img src="img/w-cold.svg" width="16" height="16" alt=""> | [Kältefeld](waffen.md#kältefeld) | Kryo | 130 (16 Felder) |
 | 17 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> | [Laser-Gatling](waffen.md#laser-gatling) | Schwere Waffe, Startwaffe | 120 (15 Felder) |
 | 18 | <img src="img/w-gust.svg" width="16" height="16" alt=""> | [Windhose](waffen.md#windhose) | Falke | 120 (15 Felder) |
 | 19 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber | 120 (15 Felder) |
 | 20 | <img src="img/w-lens.svg" width="16" height="16" alt=""> | [Brennglas](waffen.md#brennglas) | Prisma | 120 (15 Felder) |
-| 21 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Quecksilber (Unikat) | 120 (15 Felder) |
+| 21 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Silver (Unikat) | 120 (15 Felder) |
 | 22 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma-Laser](waffen.md#plasma-laser) | Pistole, Variante | 115 (14 Felder) |
 | 23 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Granatwerfer](waffen.md#granatwerfer) | Radpanzer | 115 (14 Felder) |
 | 24 | <img src="img/w-pistol.svg" width="16" height="16" alt=""> | [Pistole](waffen.md#pistole) | Pistole, Startwaffe | 110 (14 Felder) |
@@ -253,7 +253,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 37 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma | 60 (7,5 Felder) |
 | 38 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Schockwelle](waffen.md#schockwelle) | Radpanzer | 48 (6 Felder) |
 | 39 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schutzwall](waffen.md#schutzwall) | Bastion | 40 (5 Felder) |
-| 40 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Quecksilber (Unikat) | 36 (4,5 Felder) |
+| 40 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Silver (Unikat) | 36 (4,5 Felder) |
 | 41 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Klingensturm](waffen.md#klingensturm) | Android | 32 (4 Felder) |
 | 42 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammhammer](waffen.md#rammhammer) | Brecher | 30 (3,8 Felder) |
 | 43 | <img src="img/w-drill.svg" width="16" height="16" alt=""> | [Bohrkopf](waffen.md#bohrkopf) | Bohrer | 28 (3,5 Felder) |
@@ -279,7 +279,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 14 | <img src="img/w-turret.svg" width="16" height="16" alt=""> | [Wachturm](waffen.md#wachturm) | Bastion | 4 000 Cr |
 | 15 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo | 4 000 Cr |
 | 16 | <img src="img/w-beam.svg" width="16" height="16" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | Prisma | 4 000 Cr |
-| 17 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Quecksilber (Unikat) | 4 000 Cr |
+| 17 | <img src="img/w-staff.svg" width="16" height="16" alt=""> | [Silberstab](waffen.md#silberstab) | Silver (Unikat) | 4 000 Cr |
 | 18 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> | [Streuflinte](waffen.md#streuflinte) | Flinte, Variante | 5 000 Cr |
 | 19 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> | [Laser-Gatling](waffen.md#laser-gatling) | Schwere Waffe, Startwaffe | 5 000 Cr |
 | 20 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma-Laser](waffen.md#plasma-laser) | Pistole, Variante | 6 000 Cr |
@@ -293,7 +293,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 28 | <img src="img/w-mortar.svg" width="16" height="16" alt=""> | [Mörser](waffen.md#mörser) | Bastion | 6 500 Cr |
 | 29 | <img src="img/w-shard.svg" width="16" height="16" alt=""> | [Eissplitter](waffen.md#eissplitter) | Kryo | 6 500 Cr |
 | 30 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma | 6 500 Cr |
-| 31 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Quecksilber (Unikat) | 6 500 Cr |
+| 31 | <img src="img/w-sbolt.svg" width="16" height="16" alt=""> | [Silberbolzen](waffen.md#silberbolzen) | Silver (Unikat) | 6 500 Cr |
 | 32 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Raketenwerfer](waffen.md#raketenwerfer) | Schwere Waffe, Variante | 9 000 Cr |
 | 33 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Orbitalschlag](waffen.md#orbitalschlag) | Android | 9 000 Cr |
 | 34 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Säure-Plasmabombe](waffen.md#säure-plasmabombe) | Radpanzer | 9 000 Cr |
@@ -305,7 +305,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 40 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schutzwall](waffen.md#schutzwall) | Bastion | 9 000 Cr |
 | 41 | <img src="img/w-cold.svg" width="16" height="16" alt=""> | [Kältefeld](waffen.md#kältefeld) | Kryo | 9 000 Cr |
 | 42 | <img src="img/w-lens.svg" width="16" height="16" alt=""> | [Brennglas](waffen.md#brennglas) | Prisma | 9 000 Cr |
-| 43 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Quecksilber (Unikat) | 9 000 Cr |
+| 43 | <img src="img/w-chain.svg" width="16" height="16" alt=""> | [Zugkette](waffen.md#zugkette) | Silver (Unikat) | 9 000 Cr |
 | 44 | <img src="img/w-rail.svg" width="16" height="16" alt=""> | [Schienenkanone](waffen.md#schienenkanone) | Scharfschütze, Variante | 12 000 Cr |
 
 ## Im Detail
@@ -1091,7 +1091,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 
 ### Silberstab
 
-<img src="img/w-staff.svg" width="40" height="40" alt=""> **Slot 7** · Quecksilber (Unikat) · <img src="img/rar-1.svg" height="16" alt="Verbessert">
+<img src="img/w-staff.svg" width="40" height="40" alt=""> **Slot 7** · Silver (Unikat) · <img src="img/rar-1.svg" height="16" alt="Verbessert">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -1105,12 +1105,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Wirbelstab** <img src="img/rar-3.svg" height="16" alt="Episch"> 3 Wirbel rundum hintereinander
 - **Augment 2, Doppelstab** <img src="img/rar-3.svg" height="16" alt="Episch"> nach dem Hieb ein Stoss nach vorn, durchschlägt alles
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Quecksilber besitzen, Leichte Flinte Stufe 3, Leichtes MG Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Silver besitzen, Leichte Flinte Stufe 3, Leichtes MG Stufe 3, Pilot 5, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Silberbolzen
 
-<img src="img/w-sbolt.svg" width="40" height="40" alt=""> **Slot 8** · Quecksilber (Unikat) · <img src="img/rar-2.svg" height="16" alt="Selten">
+<img src="img/w-sbolt.svg" width="40" height="40" alt=""> **Slot 8** · Silver (Unikat) · <img src="img/rar-2.svg" height="16" alt="Selten">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -1124,12 +1124,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Bolzensturm** <img src="img/rar-4.svg" height="16" alt="Legendär"> 6 Bolzen im Fächer
 - **Augment 2, Splitterbolzen** <img src="img/rar-4.svg" height="16" alt="Legendär"> Bolzen zerspringen beim Treffer in 3 Splitter
 - **Munition:** 30 Schuss je Paket, 67 Cr
-- **Freischalten:** Quecksilber besitzen, Silberstab Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
+- **Freischalten:** Silver besitzen, Silberstab Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
 - **Stufen 2 bis 10:** 235 · 376 · 602 · 963 · 1 540 · 2 464 · 3 943 · 6 308 · 10 093 Credits, zusammen 26 524 Cr
 
 ### Zugkette
 
-<img src="img/w-chain.svg" width="40" height="40" alt=""> **Slot 9** · Quecksilber (Unikat) · <img src="img/rar-3.svg" height="16" alt="Episch">
+<img src="img/w-chain.svg" width="40" height="40" alt=""> **Slot 9** · Silver (Unikat) · <img src="img/rar-3.svg" height="16" alt="Episch">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -1143,5 +1143,5 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kettensturm** <img src="img/rar-5.svg" height="16" alt="Mythisch"> 6 Ketten rundum
 - **Augment 2, Kettenschlag** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Herangerissene schlagen mit einer Druckwelle auf
 - **Munition:** 16 Schuss je Paket, 87 Cr
-- **Freischalten:** Quecksilber besitzen, Silberbolzen Stufe 4, Scharfschützengewehr Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Silver besitzen, Silberbolzen Stufe 4, Scharfschützengewehr Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr

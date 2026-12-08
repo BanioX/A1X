@@ -12,6 +12,7 @@ Jede Seite mit einer Zeile Inhalt. Neue Seiten hier eintragen, Entscheidungen in
 | `OFFENE-FRAGEN.md` | Entscheidungen für dich, jede mit Empfehlung |
 | `UPDATES.md` | Wie eine neue Version entsteht und ankommt, Spielstand, Rhythmus, Steam und Handy, Sprachen |
 | `VORBILD-XBLASTER.md` | Was A1X von XBlaster übernimmt, was fehlt, was bewusst anders wird |
+| `VORBILD-VS.md` | Was A1X aus einem bekannten Survivor-Spiel lernen kann: Modi, Kisten, Flüche, Freischaltungen, Konten, Top-10-Ideen |
 | `RECHERCHE.md` | Welche Skills, Repos und Pipelines geprüft und was übernommen wurde |
 | `log.md` | Datierte Entscheidungen und Balance-Änderungen |
 | `../wiki/` | Wiki: Mechs, Waffen, Werkstatt, Module, Pilot, Gegner, Beute, Welten, Erfolge, Kampfregeln, aus den Spieldaten erzeugt |

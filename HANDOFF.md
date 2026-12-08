@@ -107,7 +107,7 @@ Ein Lauf bis Raum 10 bringt etwa 3 000 Credits (Stand vor dieser Änderung gemes
 | Falke | Nadelwerfer (Nadeln zünden nach 0,8 s) | Windhose (saugt an) | Bombenteppich (Linie bis zum Ziel) |
 | Weber | Fangnetz (fesselt) | Brutkapseln (Spinnlinge platzen) | Giftstachel (durchschlägt, vergiftet) |
 | Brecher | Rammhammer (wirft zurück) | Kettenanker (reisst heran) | Glutkugel (rollt durch alles) |
-| Quecksilber | Silberstab (Hieb im Halbkreis) | Silberbolzen (Chrombolzen durchschlagen) | Zugkette (hakt ein, reisst heran) |
+| Silver | Silberstab (Hieb im Halbkreis) | Silberbolzen (Chrombolzen durchschlagen) | Zugkette (hakt ein, reisst heran) |
 
 Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
@@ -245,7 +245,14 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
-## 12. Flüssigmetall-Mech „Quecksilber“ (nur Admin)
+## 12. Flüssigmetall-Mech „Silver“ (nur Admin)
+
+Hiess früher „Quecksilber“. Der Name ist ein Easter Egg für das Lieblingsspiel des Entwicklers (siehe `docs/OFFENE-FRAGEN.md` F33), nur das Wort und die Mechanik der Zauberkugeln sind übernommen.
+
+- **Zauberkugeln** (`src/orbs.ts`): Feuer, Eis, Blitz, Erde, Säure, Zeit, Geist (je 3 Stufen) und Licht (1 Stufe). Jede wirkt auf einen Gegner, auf dich selbst oder auf die Fläche rundum. Mana statt Munition, als einziger Mech: lädt nach, steigt je Abschuss, Munitionsfunde geben Mana.
+- **Ringmenü** statt Waffenleiste: runder Knopf oben links (Rechner: V oder rechte Maustaste). Aussen die acht Kugeln, innen die Waffen, darunter die drei Wirkweisen mit Manakosten. Solange es offen ist, läuft die Zeit fast nicht.
+- **Kugeln finden:** Feuer, Eis, Blitz am Anfang. Bosse, Wächter und Rivalen bringen Erde, Säure, Zeit, Geist, danach Stufen. Licht zuletzt.
+- **Sphärensturm:** Mit allen acht Kugeln wird die Verwandlung dazu. Alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst.
 
 - Ein Unikat, nicht kaufbar. Freischalten: in den Einstellungen (Knopf oben rechts) den Geheimcode eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
 - **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.

@@ -23,7 +23,7 @@ export const HEAT: Record<HeatId, HeatDef> = {
   scarce: H('scarce', 'Knappe Reparatur', '−40 % Reparatur aus Fundstücken und nach Bossen', 2),
   early: H('early', 'Frühe Störungen', 'Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1', 1, 2),
   pressure: H('pressure', 'Hoher Druck', 'Druck startet bei 1 und fällt nie unter 0,5', 1, 2),
-  noshield: H('noshield', 'Ohne Deckung', 'kein Schild (Quecksilber: keine Pfütze)', 1, 3),
+  noshield: H('noshield', 'Ohne Deckung', 'kein Schild (Silver: keine Pfütze)', 1, 3),
 };
 export const HEAT_IDS = Object.keys(HEAT) as HeatId[];
 

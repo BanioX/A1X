@@ -50,7 +50,7 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Pause**, **Runde beenden** | Spiel anhalten; zurück in den Hangar, Beute bleibt | `pause`, `endRun` |
 | **Pfütze** | Spezial des Flüssigmetall-Mechs: unverwundbar, Schaden im Radius, heilt | `melt`, `updatePool` |
 | **Eisendornen** | Ende der Pfütze: Dornen schiessen hoch, betäuben und treffen hart | `ironSpikes` |
-| **Silberstab**, **Silberbolzen**, **Zugkette** | Eigene Waffen des Quecksilber-Mechs | `staff`, `sbolt`, `chain` |
+| **Silberstab**, **Silberbolzen**, **Zugkette** | Eigene Waffen von Silver | `staff`, `sbolt`, `chain` |
 | **Unikat** | Mech, den es nur einmal gibt (Admin) | `admin: true` |
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |
@@ -85,6 +85,13 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Baupläne** | Währung nur aus Siegen (Boss, Duell, Leitkern). Damit baust du Mechs und Chips | `save.bp`, `BP`, `bpWin` |
 | **Kalibrierung** | Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind: Feinzielung, Panzerguss, Beutescanner, Kühlzyklus, mit abnehmendem Ertrag | `CAL`, `calVal`, `save.cal` |
 | **Chip** | Regel für einen ganzen Lauf, vorher im Einsatz-Reiter gewählt: Vorteil mit Haken. Nicht verwechseln mit **Kern** (Beute) | `chips.ts`, `save.chips`, `save.chip`, `game.ck` |
+| **Silver** | Flüssigmetall-Mech, nur Admin. Hiess früher Quecksilber. Zaubert mit Kugeln und Mana | `MECHS.liquid`, `game.silver()` |
+| **Zauberkugel**, **Wirkweise** | Acht Kugeln von Silver, je drei Wirkweisen: Gegner, Selbst, Fläche | `orbs.ts`, `ORBS`, `save.orbs`, `CastMode` |
+| **Mana** | Silvers Vorrat statt Munition, lädt nach | `MANA`, `game.mana` |
+| **Ringmenü** | Auswahl von Kugel, Wirkweise und Waffe für Silver, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |
+| **Sphärensturm** | Silvers Verwandlung mit allen acht Kugeln: Zaubern ohne Kosten im schnellen Takt | `STORM`, `game.storm()` |
+| **Parade** | Schild kurz vor dem Treffer: Geschoss fliegt zurück, kurze Zeitlupe | `PARRY`, `hero.parry` |
+| **Rammstoss** | Ausweichen in einen Gegner stösst ihn weg, am Schacht fällt er hinein | `SHOVE`, `stats.falls` |
 | **Sprache**, **Übersetzung** | Deutsch ist der Quelltext, Englisch übersetzt ihn; Schlüssel ist der deutsche Text | `i18n.ts` (`t`), `lang/en.ts` |
 | **Kreuzer**, **Kristallherz** | Boss 5 und 6; Kristallsäulen schirmen das Kristallherz ab | `cruiser`, `quartz`, `pylon` |
 | **Bohrer**, **Bastion**, **Kryo**, **Prisma** | Mechs aus Erfolgen: gräbt, stapft, schlittert, gleitet | `driller`, `bastion`, `cryo`, `prism` |

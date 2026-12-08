@@ -6,8 +6,11 @@ import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
 import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { MODES, MODE_NAME, ORB_IDS, ORBS, STORM, orbCost, type CastMode, type OrbId } from './orbs';
 import {
   adminFill,
+  orbLv,
+  orbsAll,
   adminGive,
   adminUnlock,
   type AdminGive,
@@ -203,6 +206,101 @@ for (let i = 0; i < 9; i++) {
   wbtn.push(b);
 }
 
+// ---------- Silver: Ringmenü mit Zauberkugeln und Waffen ----------
+const ring = $('ring'),
+  ringCirc = $('ringCirc'),
+  ringInfo = $('ringInfo'),
+  bRing = $('bRing');
+let ringSel: OrbId = 'fire';
+const lastMode: Partial<Record<OrbId, CastMode>> = {};
+const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')}`;
+const dots = (L: number, mx: number) => Array.from({ length: mx }, (_, i) => `<s class="${i < L ? 'on' : ''}"></s>`).join('');
+function ringShow(on: boolean): void {
+  if (on && (game.phase !== 'play' || !game.silver() || paused || !hangar.hidden)) return;
+  game.ringOpen = on;
+  ring.hidden = !on;
+  if (on) {
+    ringSel = game.spell?.o ?? (orbLv(ringSel) ? ringSel : (ORB_IDS.find((o) => orbLv(o) > 0) ?? 'fire'));
+    drawRing();
+  }
+}
+function drawRing(): void {
+  const cur = game.spell;
+  const orbs = ORB_IDS.map((id, k) => {
+    const L = orbLv(id),
+      O = ORBS[id];
+    return `<button class="rorb ${L ? '' : 'off'} ${id === ringSel ? 'sel' : ''} ${cur?.o === id ? 'cur' : ''}" data-orb="${id}" style="--a:${-90 + k * 45}deg;${orbStyle(id)}"><i></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span></button>`;
+  }).join('');
+  const ws = game.slots.map((w, i) => ({ w, i })).filter((x) => game.lv(x.w) > 0);
+  const wpn = ws.map(({ w, i }, k) => `<button class="rwpn ${!cur && game.cur === i ? 'cur' : ''}" data-rw="${i}" style="--a:${-90 + (k * 360) / ws.length}deg" aria-label="${WEAPONS[w].name}">${icon(w)}</button>`).join('');
+  ringCirc.innerHTML = `${orbs}${wpn}<div class="rcen">${icon('ult')}<small>${game.storm() ? t(STORM.name) : t('Zeit steht fast still')}</small></div>`;
+  const L = orbLv(ringSel),
+    O = ORBS[ringSel];
+  const lm = lastMode[ringSel] ?? (cur?.o === ringSel ? cur.m : 'foe');
+  ringInfo.setAttribute('style', orbStyle(ringSel));
+  ringInfo.innerHTML = L
+    ? `<h3><i class="orbi"></i>${t(O.name)} <small>${t('Stufe')} ${L} / ${O.max}</small></h3>
+      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small></button>`).join('')}</div>`
+    : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
+}
+ring.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const b = (e.target as HTMLElement).closest('button');
+  if (!b) {
+    if (e.target === ring) ringShow(false);
+    return;
+  }
+  const d = b.dataset;
+  if (d.orb) {
+    ringSel = d.orb as OrbId;
+    drawRing();
+  } else if (d.mode && orbLv(ringSel)) {
+    lastMode[ringSel] = d.mode as CastMode;
+    game.useSpell(ringSel, d.mode as CastMode);
+    ringShow(false);
+  } else if (d.rw) {
+    game.useWeapon(Number(d.rw));
+    ringShow(false);
+  }
+});
+bRing.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  ringShow(!game.ringOpen);
+});
+// Rechner: V oder rechte Maustaste öffnet den Ring; offen wählen 1 bis 8 die Kugel mit der zuletzt genutzten Wirkweise
+addEventListener(
+  'keydown',
+  (e) => {
+    if (typing(e) || !game.silver() || game.phase !== 'play') return;
+    if (e.code === 'KeyV') {
+      ringShow(!game.ringOpen);
+      e.preventDefault();
+      return;
+    }
+    if (!game.ringOpen) return;
+    const n = /^Digit([1-8])$/.exec(e.code);
+    if (n) {
+      const id = ORB_IDS[Number(n[1]) - 1]!;
+      if (orbLv(id)) {
+        game.useSpell(id, lastMode[id] ?? 'foe');
+        ringShow(false);
+      }
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    } else if (e.code === 'Escape') {
+      ringShow(false);
+      e.stopImmediatePropagation();
+    }
+  },
+  true,
+);
+for (const el of ['cv', 'joyzone'])
+  $(el).addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button === 2 && game.silver()) ringShow(!game.ringOpen);
+  });
+
 // ---------- Anzeige im Spiel ----------
 const shown: Record<string, string> = {};
 function set(id: string, v: string, prop: 'text' | 'width' | 'html' = 'text'): void {
@@ -256,7 +354,26 @@ function hud(): void {
   $('heat').classList.toggle('over', game.overheat);
   set('cr', `${fmt(save.credits)}${CR}`, 'html');
   set('fr', `${save.frags}${FR}`, 'html');
-  set('fireIc', icon(id), 'html');
+  // Silver: Mana statt Munition, Ringmenü statt Waffenleiste
+  const sv = game.silver();
+  wbar.hidden = sv;
+  bRing.hidden = !sv;
+  $('manaWrap').hidden = !sv;
+  if (sv) {
+    set('mana', `${(game.mana / game.manaMax) * 100}%`, 'width');
+    set('manaN', String(Math.floor(game.mana)));
+    const sp = game.spell;
+    const rk = sp ? `${sp.o}|${sp.m}` : `w|${id}`;
+    if (bRing.dataset.k !== rk) {
+      bRing.dataset.k = rk;
+      bRing.setAttribute('style', sp ? orbStyle(sp.o) : '');
+      bRing.classList.toggle('wpn', !sp);
+      $('ringOrb').innerHTML = sp ? '' : icon(id);
+      set('ringMode', sp ? t(MODE_NAME[sp.m]) : '');
+    }
+    if (game.ringOpen && game.phase !== 'play') ringShow(false);
+  }
+  set('fireIc', sv && game.spell ? `<i class="orbi" style="${orbStyle(game.spell.o)}"></i>` : icon(id), 'html');
   for (let i = 0; i < 9; i++) {
     const w = game.slots[i]!,
       L = game.lv(w),
@@ -284,7 +401,7 @@ function hud(): void {
   else if (h.slow > 0) st.push('Verlangsamt');
   if (h.burn > 0) st.push('Säure');
   if (game.pool) st.push(`Pfütze ${game.pool.t.toFixed(1)} s`);
-  if (h.ult > 0) st.push(`${game.mech.ult.name} ${Math.ceil(h.ult)} s`);
+  if (h.ult > 0) st.push(`${game.ultName()} ${Math.ceil(h.ult)} s`);
   set('boosts', st.join('  ·  '));
   // Kill-Kombo: Zähler und ablaufende Zeit
   const kl = game.kcLvl();
@@ -569,6 +686,8 @@ function setTab(): string {
           ['mast', 'Meisterschaft +5'],
           ['wpn', 'Waffen Stufe 10'],
           ['boss', 'Boss-Fortschritt +5 Räume'],
+          ['orb', 'Silver: Kugel finden'],
+          ['orbs', 'Silver: alle Kugeln voll'],
         ] as const
       )
         .map(([k, l]) => `<button data-give="${k}">${t(l)}</button>`)
@@ -648,10 +767,22 @@ function mechTab(): string {
         <p class="dim">Wird zur Pfütze: unverwundbar, Gegner darin nehmen Schaden und werden gebremst, ein Teil heilt dich. Am Ende brechen Eisendornen aus und halten Gegner fest.</p>
         ${row('dur', 'Dauer', `${POOL.dur(P.dur)} s`)}${row('rad', 'Radius', `${POOL.rad(P.rad)}`)}${row('spike', 'Dornen', `×${POOL.spike(P.spike).toFixed(1)}`)}</div>`;
     }
+    if (id === 'liquid') {
+      // Silver: Zauberkugeln mit Stufen, Mana statt Munition, Ringmenü
+      const n = ORB_IDS.filter((o) => orbLv(o) > 0).length;
+      extra += `<div class="special orbs"><h3>${icon('ult')} ${t('Zauberkugeln')} <small>${n} / 8</small></h3>
+        <p class="dim">${t('Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.')}</p>
+        <div class="olist">${ORB_IDS.map((o) => {
+          const L = orbLv(o),
+            O = ORBS[o];
+          return `<div class="orow ${L ? '' : 'off'}" style="${orbStyle(o)}"><i class="orbi"></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span><small>${L ? `${t(O.foe).split(':')[0]} · ${t(O.self).split(':')[0]} · ${t(O.area).split(':')[0]}` : t('nicht gefunden')}</small></div>`;
+        }).join('')}</div>
+        <p class="dim small">${orbsAll() ? `${t(STORM.name)}: ${t('Die Verwandlung lässt alle Kugeln kreisen. Zaubern kostet nichts, im schnellen Takt wechseln sich die Kugeln ab.')}` : `${t(STORM.name)}: ${t('kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts und geht im schnellen Takt.')}`}</p></div>`;
+    }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
       <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${id === 'liquid' && orbsAll() ? t(STORM.name) : m.ult.name}</b> ${id === 'liquid' && orbsAll() ? t('Alle Kugeln kreisen, Zaubern kostet nichts, die Kugeln wirken auch von selbst') : m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {

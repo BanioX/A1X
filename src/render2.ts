@@ -983,6 +983,21 @@ export class PixelRenderer {
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
+    // Silver: Zauberkugeln kreisen um den Mech, mit Glanzpunkt
+    for (const [ox, oy, oz, c] of g.orbPos()) {
+      const [x, y] = PA(ox, oy, oz),
+        r = 1.5 * K;
+      glow(c, 10);
+      const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r);
+      gr.addColorStop(0, '#ffffff');
+      gr.addColorStop(0.35, `rgb(${c[0]},${c[1]},${c[2]})`);
+      gr.addColorStop(1, `rgba(${c[0] >> 1},${c[1] >> 1},${c[2] >> 1},0.9)`);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 7);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
     // Kryo: gefrorene Gegner in einer Eishülle, Kälte als Bogen darunter
     for (const f of g.foes) {
       if (f.dead || (!f.frz && !f.chill)) continue;

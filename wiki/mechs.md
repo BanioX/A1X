@@ -20,7 +20,7 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
 | <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
 | <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
-| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Quecksilber](mechs.md#quecksilber) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
+| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
 
@@ -268,13 +268,13 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 
 **Verwandlung Lichtkrone:** Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,35 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
-## Quecksilber
+## Silver
 
 | Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Dornenflut |
 |---|---|---|---|
 | <img src="img/mech-liquid-1.png" width="150" alt=""> | <img src="img/mech-liquid-4.png" width="150" alt=""> | <img src="img/mech-liquid-8.png" width="150" alt=""> | <img src="img/mech-liquid-u.png" width="150" alt=""> |
 
-Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.. Besonderheiten: Pfütze statt Schild, Unikat, nur mit Admin-Freischaltung.
+Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffenleiste. Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.. Besonderheiten: Pfütze statt Schild, Unikat, nur mit Admin-Freischaltung.
 
 | Wert |  |
 |---|---|
@@ -300,3 +300,20 @@ Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur P
 | Schaden in der Pfütze | 22/s |  |  |
 | Reparatur | 15 % des Schadens |  |  |
 | Abklingzeit | 11 s |  |  |
+
+**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Kosten steigen je Stufe um 25 %.
+
+Am Anfang hat Silver Feuer, Eis, Blitz. Bosse, Wächter und Rivalen bringen der Reihe nach Erde, Säure, Zeit, Geist, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
+
+| Kugel | Stufen | Gegner (Mana auf Stufe 1) | Selbst (Mana auf Stufe 1) | Fläche (Mana auf Stufe 1) |
+|---|---|---|---|---|
+| **Feuer** | 3 | Feuerball: explodiert beim Aufschlag und lässt Glut liegen (10) | Flammenmantel: verbrennt alles, was dir zu nahe kommt (18) | Feuerring: Explosion rundum (24) |
+| **Eis** | 3 | Frostlanze: friert das Ziel ein, ab Stufe 2 durchbohrend (10) | Eispanzer: weniger Schaden, Angreifer erstarren (16) | Frostnova: friert alle rundum ein (24) |
+| **Blitz** | 3 | Kettenblitz: springt von Ziel zu Ziel (12) | Ladung: Blitze schlagen in Gegner in deiner Nähe (18) | Gewitter: Blitze schlagen rundum ein (26) |
+| **Erde** | 3 | Felsbrocken: schwerer Wurf, betäubt rundum (12) | Steinhaut: fängt Schaden ab, bis sie bricht (16) | Beben: Felsdornen brechen rundum auf (24) |
+| **Säure** | 3 | Säurekugel: ätzt, das Ziel nimmt mehr Schaden (10) | Reinigung: löst Lähmung, Gift und Netz, kurz immun (12) | Säureregen: ätzende Fläche rundum (22) |
+| **Zeit** | 3 | Zeitfalle: das Ziel erstarrt (12) | Hast: schneller fahren, feuern und zaubern (18) | Zeitlupe: Gegner und ihre Schüsse rundum werden langsam (26) |
+| **Geist** | 3 | Lebensraub: der Schaden heilt dich (12) | Heilung (22) | Geistwelle: heilt dich und trifft alle rundum (26) |
+| **Licht** | 1 | Lichtlanze: durchbohrt alles in einer Linie (35) | Strahlenkranz: kurz unverwundbar, heilt (45) | Lichtflut: trifft alle Gegner im Raum (70) |
+
+**Sphärensturm:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum Sphärensturm: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner.

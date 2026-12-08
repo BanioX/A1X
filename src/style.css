@@ -1781,3 +1781,300 @@ button.small {
     animation: none;
   }
 }
+
+/* ---------- Silver: Mana, Ringmenü, Zauberkugeln ---------- */
+#wbar[hidden],
+#bRing[hidden],
+#ring[hidden],
+.mana[hidden] {
+  display: none;
+}
+.mana {
+  height: 7px;
+}
+.mana i {
+  background: linear-gradient(90deg, #3a5cff, #8fb8ff);
+  box-shadow: 0 0 6px rgba(110, 150, 255, 0.7);
+}
+.mana em {
+  top: -4px;
+  font-size: 9px;
+}
+/* Kugel: Glanzpunkt, Farbe der Kugel, dunkler Rand */
+.orbi,
+.rorb i,
+#bRing i {
+  display: inline-block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 7%, rgba(var(--oc), 1) 32%, rgba(var(--oc), 0.45) 68%, rgba(6, 8, 14, 0.9) 100%);
+  box-shadow: 0 0 10px rgba(var(--oc), 0.75), inset 0 0 6px rgba(0, 0, 0, 0.5);
+}
+.orbi {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+#bFire .orbi {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+}
+#bRing {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--safe-l) + 8px);
+  top: calc(var(--safe-t) + 86px);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: rgba(9, 12, 18, 0.86);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  box-shadow: 0 0 0 3px rgba(9, 12, 18, 0.5), 0 0 14px rgba(var(--oc, 95, 232, 255), 0.35);
+}
+#bRing i {
+  width: 26px;
+  height: 26px;
+}
+#bRing.wpn i {
+  background: none;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  color: var(--steel);
+  font-size: 22px;
+}
+#bRing em {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 9px 'JetBrains Mono', monospace;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(var(--oc, 200, 210, 222));
+  text-shadow: 0 0 3px #000;
+  white-space: nowrap;
+}
+#ring {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle, rgba(4, 6, 10, 0.55), rgba(4, 6, 10, 0.85));
+  touch-action: none;
+}
+#ring .rwrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 8px);
+  pointer-events: none;
+}
+#ring .rwrap > * {
+  pointer-events: auto;
+}
+@media (orientation: landscape) {
+  #ring .rwrap {
+    flex-direction: row;
+  }
+}
+.rcirc {
+  --D: min(80vw, 58vh, 330px);
+  position: relative;
+  width: var(--D);
+  height: var(--D);
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 215, 235, 0.25);
+  background:
+    radial-gradient(circle, transparent 0 27%, rgba(200, 215, 235, 0.12) 27.5% 28%, transparent 28.5%),
+    radial-gradient(circle, rgba(20, 26, 38, 0.85), rgba(8, 10, 16, 0.92));
+  box-shadow: 0 0 40px rgba(150, 180, 230, 0.15), inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+@media (orientation: landscape) {
+  .rcirc {
+    --D: min(46vw, 82vh, 330px);
+  }
+}
+.rorb,
+.rwpn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  touch-action: none;
+}
+.rorb {
+  width: 66px;
+  margin: -26px 0 0 -33px;
+  transform: rotate(var(--a)) translate(calc(var(--D) * 0.385)) rotate(calc(-1 * var(--a)));
+  color: var(--steel);
+}
+.rorb i {
+  width: 34px;
+  height: 34px;
+  transition: transform 0.1s;
+}
+.rorb b {
+  font: 800 9px 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 0 3px #000;
+}
+.rorb.sel i {
+  transform: scale(1.12);
+  outline: 2px solid rgba(var(--oc), 0.9);
+  outline-offset: 2px;
+}
+.rorb.cur b {
+  color: rgb(var(--oc));
+}
+.rorb.off i {
+  filter: grayscale(1) brightness(0.35);
+  box-shadow: none;
+}
+.rorb.off b {
+  color: var(--dim);
+}
+.dots {
+  display: inline-flex;
+  gap: 2px;
+}
+.dots s {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(200, 210, 222, 0.2);
+}
+.dots s.on {
+  background: rgb(var(--oc));
+  box-shadow: 0 0 4px rgb(var(--oc));
+}
+.rwpn {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  place-items: center;
+  transform: rotate(var(--a)) translate(calc(var(--D) * 0.19)) rotate(calc(-1 * var(--a)));
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: rgba(9, 12, 18, 0.9);
+  color: var(--steel);
+  font-size: 17px;
+}
+.rwpn.cur {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.rcen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: rgba(200, 215, 235, 0.55);
+  font-size: 16px;
+  pointer-events: none;
+}
+.rcen small {
+  font: 700 8px 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  max-width: 70px;
+  text-align: center;
+}
+.rinfo {
+  width: min(94vw, 400px);
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  padding: 10px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.rinfo h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: rgb(var(--oc, 200, 210, 222));
+}
+.rinfo h3 small {
+  color: var(--dim);
+  font-size: 11px;
+  margin-left: 6px;
+}
+.rinfo h3.off {
+  color: var(--dim);
+}
+.rmodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.rmodes button {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 8px 6px;
+  text-align: left;
+  border: 1px solid var(--line2);
+  background: rgba(9, 12, 18, 0.9);
+  color: var(--steel);
+  touch-action: none;
+}
+.rmodes button.on {
+  border-color: rgba(var(--oc, 95, 232, 255), 0.9);
+  box-shadow: inset 0 0 12px rgba(var(--oc, 95, 232, 255), 0.25);
+}
+.rmodes b {
+  font-size: 13px;
+}
+.rmodes em {
+  font: 700 10px 'JetBrains Mono', monospace;
+  font-style: normal;
+  color: #8fb8ff;
+}
+.rmodes small {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+/* Hangar: Kugeln von Silver */
+.special.orbs .olist {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+}
+.orow {
+  display: grid;
+  grid-template-columns: auto 64px 30px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.orow b {
+  color: rgb(var(--oc));
+}
+.orow small {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.orow.off .orbi {
+  filter: grayscale(1) brightness(0.4);
+  box-shadow: none;
+}
+.orow.off b {
+  color: var(--dim);
+}

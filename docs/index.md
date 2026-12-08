@@ -13,5 +13,5 @@ Jede Seite mit einer Zeile Inhalt. Neue Seiten hier eintragen, Entscheidungen in
 | `VORBILD-XBLASTER.md` | Was A1X von XBlaster übernimmt, was fehlt, was bewusst anders wird |
 | `RECHERCHE.md` | Welche Skills, Repos und Pipelines geprüft und was übernommen wurde |
 | `log.md` | Datierte Entscheidungen und Balance-Änderungen |
-| `../wiki/` | Wiki: Mechs, Waffen, Werkstatt, Module, Pilot, Gegner, Beute, Welten, Aufträge, Kampfregeln, aus den Spieldaten erzeugt |
+| `../wiki/` | Wiki: Mechs, Waffen, Werkstatt, Module, Pilot, Gegner, Beute, Welten, Erfolge, Kampfregeln, aus den Spieldaten erzeugt |
 | `quellen/` | Rohberichte der Recherche mit allen Quellen, werden nicht verändert |

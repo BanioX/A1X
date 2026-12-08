@@ -109,3 +109,14 @@ Rückmeldung: in hohen Räumen ein Massaker, man stirbt kaum und braucht den Sch
 - Spielleiter: +0,2 Druck nach einem Raum mit weniger als 20 % Lebensverlust, −0,35 bei mehr als 55 % oder Leben unter 30 %, +0,06 je Raum über dem Rekord (höchstens 0,5), höchstens 1,5. Druck bringt Elite-Chance (+12 % je 1), Angriffstempo (+30 % je 1), Vorhalten und Rudel.
 - Ziel: Läufe enden etwa 3 bis 8 Räume über dem Rekord. Nach dem Ausprobieren nachjustieren.
 - Offen: die Richtung der Waffen (siehe F16).
+
+## [2026-12-08] entscheidung | Erfolge, Sammlung, End-Boss
+
+Rückmeldung: Es fehlt ein grosses Ziel, und alles gibt nur Credits. Gewählt: „Erfolge schalten frei“.
+
+- Aus 14 Aufträgen werden 58 Erfolge in 5 Gruppen. Die alten IDs bleiben, Abgeholtes bleibt abgeholt, der Spielstand bekommt nur neue Felder (bester Raum je Mech, Titel, neue Zähler).
+- Freischaltungen wirken, sobald der Erfolg erreicht ist: Falke (3 Bosse), Weber (50 Elite), Brecher (3 Mechs) werden kaufbar. Wer sie hat, behält sie. Neue Welten Kühlwerk (Raum 40) und Giesserei (Boss ohne Schild) mit Relikten Kühlrippe und Gussform. Neue Lauf-Module Kühlmantel, Sprungfeder, Reflexpanzer.
+- Dazu 8 neue Lackierungen und 16 Titel (neben der Pilot-Stufe, wählbar).
+- Sammlung in Prozent als grosses Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen, Relikten.
+- End-Boss Leitkern in Raum 50 (danach alle 50 Räume), vier Phasen mit den Angriffen aller vier Bosse, Störimpuls bei jedem Wechsel. Danach endlos.
+- Neue Mechs und neue Waffen als Freischaltung kommen, sobald F16 (Waffen-Richtung) entschieden ist.

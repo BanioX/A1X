@@ -1,13 +1,13 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
-import { AFFIXES, AI_INFO, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
+import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
 import { icon } from '../src/icons';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
 import { PAINTS } from '../src/paints';
-import { QUESTS } from '../src/quests';
+import { FEATS, GROUPS, featFor, type FeatGroup, type Reward } from '../src/feats';
 import { PRODUCTS } from '../src/store';
 import { C } from '../src/terrain';
 import { RELIC_MAX, THEMES } from '../src/themes';
@@ -57,7 +57,7 @@ const PAGES: [string, string, string][] = [
   ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
-  ['auftraege', 'Aufträge', 'Aufträge und Lackierungen'],
+  ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
 const nav = (here: string): string =>
@@ -134,8 +134,8 @@ function start(): string {
     table(
       ['Währung', 'Woher', 'Wofür'],
       [
-        ['Credits', 'Gegner, Kisten, Bosse, Aufträge', 'Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt'],
-        ['Fragmente', 'Elite-Gegner, Kisten, Tresore, Aufträge', `Augmente: ${AUG_COST} Fragmente je Augment auf Stufe ${MAX_LVL}`],
+        ['Credits', 'Gegner, Kisten, Bosse, Erfolge', 'Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt'],
+        ['Fragmente', 'Elite-Gegner, Kisten, Tresore, Erfolge', `Augmente: ${AUG_COST} Fragmente je Augment auf Stufe ${MAX_LVL}`],
         ['EXP und Skillpunkte', 'jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt', `Pilot-Stufen und [Pilot-Skills](pilot.md#skills)`],
       ],
     ),
@@ -172,7 +172,7 @@ function mechs(): string {
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
         m.special === 'pool' ? 'Pfütze' : sek(m.shield),
         `alle ${sek(m.dashCD)}`,
-        m.admin ? 'Unikat' : cr(m.price),
+        m.admin ? 'Unikat' : `${cr(m.price)}${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
         m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
@@ -205,6 +205,7 @@ function mechs(): string {
           [m.special === 'pool' ? 'Spezial' : 'Schild', m.special === 'pool' ? 'Pfütze, siehe unten' : sek(m.shield)],
           ['Ausweichen', `${sek(m.dash)} lang, alle ${sek(m.dashCD)}`],
           ['Preis', m.admin ? 'Unikat' : cr(m.price)],
+          ...(featFor('mech', m.id) ? [['Freischalten', `Erfolg [${featFor('mech', m.id)!.name}](erfolge.md): ${featFor('mech', m.id)!.info}`]] : []),
         ],
       ),
     );
@@ -375,7 +376,10 @@ function modules(): string {
         ['Modul', 'Wirkung je Stufe', 'Höchststufe', 'Hinweis'],
         MOD_IDS.map((id) => MODS[id])
           .filter((m) => m.rare === r)
-          .map((m) => [`**${m.name}**`, m.info, m.max, m.boss ? 'nur nach Bossen und aus Tresoren' : '']),
+          .map((m) => {
+            const f = featFor('mod', m.id);
+            return [`**${m.name}**`, m.info, m.max, [m.boss ? 'nur nach Bossen und aus Tresoren' : '', f ? `erst nach dem Erfolg [${f.name}](erfolge.md)` : ''].filter(Boolean).join(', ')];
+          }),
         [2],
       ),
     );
@@ -491,6 +495,14 @@ function foes(): string {
     body.push(`### ${FOES[k].name}`);
     body.push(BOSS_TIP[k] ?? '');
   }
+  {
+    const i = CORE.every - 1,
+      f = FOES.core;
+    body.push(`### ${f.name} (End-Boss)`);
+    body.push(
+      `Jeder ${CORE.every}. Raum ist statt des normalen Bosses der ${f.name}. In Raum ${CORE.every}: Leben ${n(f.hp * hpMul(i) * FOE_HP * SCALE.boss)}, Schaden ${r1(f.dmg * dmgMul(i) * FOE_DMG)}, ${n(f.cr * crMul(i))} Credits. ${BOSS_TIP.core ?? ''} Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius ${CORE.emp} und ${CORE.adds} oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.`,
+    );
+  }
   body.push('## Raum-Lagen');
   body.push(`Ab Raum ${ANOM.from + 1} hat jeder Raum mit ${pct(ANOM.p)} Chance eine Sonderregel. Im Schwarm haben die Gegner ${x(SCALE.swarm)} Leben.`);
   body.push(
@@ -561,8 +573,11 @@ const PLAN_INFO: Record<keyof typeof PLANS, string> = {
 function worlds(): string {
   const body = [
     table(
-      ['Welt', 'Orte', 'Relikt', 'Wirkung'],
-      THEMES.map((t) => [`**${t.world}**`, t.places.join(', '), t.relic ? t.relic.name : '–', t.relic ? t.relic.info : 'Boss-Arenen'],
+      ['Welt', 'Orte', 'Relikt', 'Wirkung', 'Freischalten'],
+      THEMES.map((t) => {
+        const f = featFor('world', t.id);
+        return [`**${t.world}**`, t.places.join(', '), t.relic ? t.relic.name : '–', t.relic ? t.relic.info : 'Boss-Arenen', f ? `Erfolg [${f.name}](erfolge.md): ${f.info}` : '–'];
+      },
       ),
     ),
     `Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe ${RELIC_MAX}.`,
@@ -581,21 +596,33 @@ function worlds(): string {
   return page('welten', 'Welten', 'Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.', body);
 }
 
-// ---------- Aufträge und Lackierungen ----------
-function quests(): string {
-  const reward = (r: { cr?: number; frags?: number; paint?: string }): string =>
-    [r.cr ? cr(r.cr) : '', r.frags ? `${r.frags} Fragmente` : '', r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? r.paint}` : ''].filter(Boolean).join(', ');
+// ---------- Erfolge und Lackierungen ----------
+function feats(): string {
+  const reward = (r: Reward): string =>
+    [
+      r.mech ? `**Mech ${MECHS[r.mech].name} kaufbar**` : '',
+      r.world ? `**Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}**` : '',
+      r.mod ? `**Modul ${MODS[r.mod as keyof typeof MODS]?.name ?? r.mod}**` : '',
+      r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? r.paint}` : '',
+      r.title ? `Titel „${r.title}“` : '',
+      r.cr ? cr(r.cr) : '',
+      r.frags ? `${r.frags} Fragmente` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
   const from = (f: (typeof PAINTS)[number]['from']): string =>
-    'free' in f ? 'von Anfang an' : 'quest' in f ? `Auftrag ${QUESTS.find((q) => q.id === f.quest)?.name ?? f.quest}` : `${PRODUCTS.find((p) => p.id === f.product)?.name ?? f.product} (später, reine Optik)`;
+    'free' in f ? 'von Anfang an' : 'feat' in f ? `Erfolg ${FEATS.find((q) => q.id === f.feat)?.name ?? f.feat}` : `${PRODUCTS.find((p) => p.id === f.product)?.name ?? f.product} (später, reine Optik)`;
   const body = [
-    '## Aufträge',
-    'Ziele über viele Einsätze. Nichts läuft ab, nichts kostet Geld.',
-    table(['Auftrag', 'Ziel', 'Belohnung'], QUESTS.map((q) => [`**${q.name}**`, q.info, reward(q.reward)])),
-    '## Lackierungen',
-    'Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.',
-    table(['', 'Lackierung', 'Woher'], PAINTS.map((p) => [`<img src="img/lack-${p.id}.svg" width="60" height="20" alt="">`, `**${p.name}**`, from(p.from)])),
+    `${FEATS.length} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.`,
+    '## Sammlung',
+    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sechs Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen und Relikt-Stufen. Das Unikat zählt nicht mit.',
   ];
-  return page('auftraege', 'Aufträge', 'Langzeit-Ziele mit Belohnung und alle Lackierungen.', body);
+  for (const g of Object.keys(GROUPS) as FeatGroup[]) {
+    body.push(`## ${GROUPS[g]}`);
+    body.push(table(['Erfolg', 'Ziel', 'Belohnung'], FEATS.filter((q) => q.group === g).map((q) => [`**${q.name}**`, q.info, reward(q.reward)])));
+  }
+  body.push('## Lackierungen', 'Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.', table(['', 'Lackierung', 'Woher'], PAINTS.map((p) => [`<img src="img/lack-${p.id}.svg" width="60" height="20" alt="">`, `**${p.name}**`, from(p.from)])));
+  return page('erfolge', 'Erfolge', 'Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.', body);
 }
 
 // ---------- Kampfregeln ----------
@@ -658,7 +685,7 @@ export function wiki(): Record<string, string> {
     'gegner.md': foes(),
     'beute.md': loot(),
     'welten.md': worlds(),
-    'auftraege.md': quests(),
+    'erfolge.md': feats(),
     'kampf.md': combat(),
     ...svgFiles(),
   };

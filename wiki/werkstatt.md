@@ -2,7 +2,7 @@
 
 # Werkstatt
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · **Werkstatt** · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · **Werkstatt** · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe kostet mehr als die vorige. Nichts davon wird je für echtes Geld verkauft.
 

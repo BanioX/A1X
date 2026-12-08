@@ -2,7 +2,7 @@
 
 # A1X Wiki
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 ![Spielszene](img/spiel.png)
 
@@ -20,7 +20,7 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 | [Gegner](gegner.md) | Gegner, Elite, Bosse, Raum-Lagen, Härte mit der Tiefe |
 | [Beute](beute.md) | Kisten, Beutetabellen, Fundstücke |
 | [Welten](welten.md) | Themenwelten und Relikte |
-| [Aufträge](auftraege.md) | Aufträge und Lackierungen |
+| [Erfolge](erfolge.md) | Erfolge, Freischaltungen, Sammlung und Lackierungen |
 | [Kampfregeln](kampf.md) | Formeln für Schaden, Feuertempo, Reichweite, Leben |
 
 ## So läuft ein Einsatz
@@ -36,8 +36,8 @@ A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits un
 
 | Währung | Woher | Wofür |
 |---|---|---|
-| Credits | Gegner, Kisten, Bosse, Aufträge | Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt |
-| Fragmente | Elite-Gegner, Kisten, Tresore, Aufträge | Augmente: 6 Fragmente je Augment auf Stufe 10 |
+| Credits | Gegner, Kisten, Bosse, Erfolge | Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt |
+| Fragmente | Elite-Gegner, Kisten, Tresore, Erfolge | Augmente: 6 Fragmente je Augment auf Stufe 10 |
 | EXP und Skillpunkte | jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt | Pilot-Stufen und [Pilot-Skills](pilot.md#skills) |
 
 Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).

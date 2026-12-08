@@ -64,7 +64,7 @@ Empfehlung: ja. Grund: PvP braucht Server und Moderation, und mit ungleicher Aus
 Empfehlung: (c). Die gekauften Waffen bleiben wertvoll, und jeder Lauf baut sich anders.
 
 **F17 Erfolge.** Etwa 50 Erfolge schalten Mechs, Waffen, Welten, Bosse und Lackierungen frei, die Sammlung in Prozent ist das grosse Ziel, in Raum 50 wartet ein End-Boss, danach geht es endlos weiter.
-Entschieden: ja (Dezember 2026). Umsetzung läuft.
+Entschieden: ja (Dezember 2026). Umgesetzt: 58 Erfolge, Sammlung, Leitkern in Raum 50. Neue Mechs und Waffen als Freischaltung folgen nach F16.
 
 ## Runde 2 (hängt von Runde 1 ab)
 

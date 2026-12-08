@@ -2,7 +2,7 @@
 
 # Mechs
 
-[Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.
 
@@ -13,9 +13,9 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-android-1.png" width="56" alt=""> | [Android](mechs.md#android) | läuft | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 12 000 Cr | [Tesla-Bogen](waffen.md#tesla-bogen), [Klingensturm](waffen.md#klingensturm), [Orbitalschlag](waffen.md#orbitalschlag) |
 | <img src="img/mech-rover-1.png" width="56" alt=""> | [Radpanzer](mechs.md#radpanzer) | rollt | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 12 000 Cr | [Granatwerfer](waffen.md#granatwerfer), [Schockwelle](waffen.md#schockwelle), [Säure-Plasmabombe](waffen.md#säure-plasmabombe) |
 | <img src="img/mech-hover-1.png" width="56" alt=""> | [Schwebe-Mech](mechs.md#schwebe-mech) | schwebt | 60 → 103 | 60 → 68 | 2,4 s | alle 0,75 s | 14 000 Cr | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
-| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 16 000 Cr | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
-| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 17 000 Cr | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
-| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 20 000 Cr | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
+| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 16 000 Cr, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
+| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 17 000 Cr, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
+| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 20 000 Cr, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
 | <img src="img/mech-liquid-1.png" width="56" alt=""> | [Quecksilber](mechs.md#quecksilber) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
@@ -120,6 +120,7 @@ Fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen. Besonderheite
 | Schild | 2,6 s |
 | Ausweichen | 0,24 s lang, alle 0,6 s |
 | Preis | 16 000 Cr |
+| Freischalten | Erfolg [Bosskenner](erfolge.md): Besiege 3 Bosse |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · Slot 8 <img src="img/w-gust.svg" width="16" height="16" alt=""> [Windhose](waffen.md#windhose) · Slot 9 <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Bombenteppich](waffen.md#bombenteppich)
 
@@ -142,6 +143,7 @@ Krabbelt, säurefest, springt beim Ausweichen über Abgründe. Besonderheiten: S
 | Schild | 3 s |
 | Ausweichen | 0,3 s lang, alle 0,7 s |
 | Preis | 17 000 Cr |
+| Freischalten | Erfolg [Spurensucher](erfolge.md): Zerstöre 50 Elite-Gegner |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · Slot 8 <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · Slot 9 <img src="img/w-venom.svg" width="16" height="16" alt=""> [Giftstachel](waffen.md#giftstachel)
 
@@ -164,6 +166,7 @@ Stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer. B
 | Schild | 3,4 s |
 | Ausweichen | 0,3 s lang, alle 1 s |
 | Preis | 20 000 Cr |
+| Freischalten | Erfolg [Fuhrpark](erfolge.md): Besitze 3 Mechs |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammhammer](waffen.md#rammhammer) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Kettenanker](waffen.md#kettenanker) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
 

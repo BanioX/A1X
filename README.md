@@ -7,7 +7,7 @@ Mech-Shooter ohne Ende, fürs Handy und später für PC. Du wählst einen Mech, 
 - Jede Waffe hat drei Formen: Basis, Erweitert ab Stufe 5, Augmentiert auf Stufe 10 (eines von 2 Augmenten, bezahlt mit Fragmenten).
 - Nach jedem Raum sofort 1 Modul, nur für diesen Einsatz
 - Kisten in drei Stufen bis zum Tresor, Minimap mit Kisten und Weg zum Ausgang
-- Werkstatt, Übertaktung (freiwillig schwerer, mehr Beute), Tageslauf, Aufträge, Lackierungen
+- Werkstatt, Übertaktung (freiwillig schwerer, mehr Beute), Tageslauf, Erfolge mit Freischaltungen und Sammlung, Lackierungen
 - Elite-Gegner, Raum-Lagen, 3 Bosse im Wechsel, jeder Einsatz neu erzeugt
 
 ## Wiki

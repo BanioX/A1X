@@ -1012,6 +1012,68 @@ button {
   font-size: 12px;
   color: var(--gold);
 }
+/* Erfolg mit Freischaltung (Mech, Welt, Modul): cyan Eckmarke */
+.quest.unl:not(.done)::before {
+  background: var(--cyan) !important;
+}
+/* Sammlung: Balken je Bereich */
+.collect h2 small {
+  color: var(--gold) !important;
+  font-size: 15px !important;
+}
+.cpart {
+  display: grid;
+  grid-template-columns: 96px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cpart b {
+  text-align: right;
+  font-weight: 600;
+  color: var(--dim);
+}
+.card.claim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: var(--gold) !important;
+}
+.card.claim p {
+  margin: 0;
+}
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.titles button.on {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+#hBody h3.grp {
+  margin: 14px 2px 6px;
+  font: 800 12px Orbitron, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hi);
+  display: flex;
+}
+#hBody h3.grp small {
+  margin-left: auto;
+  font: 600 11px 'JetBrains Mono', monospace;
+  color: var(--dim);
+}
+/* Mech hinter einem Erfolg */
+.gate {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.gate .ic {
+  color: var(--gold);
+}
 .wpn.off {
   opacity: 0.75;
 }

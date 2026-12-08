@@ -28,8 +28,8 @@ Alle Produkte stehen auf `live: false`. Sie erscheinen nirgends im Spiel, bis ei
 - **Produktkatalog als Daten:** `src/store.ts`. Ein Produkt schaltet `grants` frei, etwa `paint:chrom` oder `mech:dlc1a`. Spielsysteme fragen `has('paint:chrom')`, nie die Plattform.
 - **Besitz liegt nicht im Spielstand.** Wer was gekauft hat, meldet die Plattform bei jedem Start neu (`initPlatform()`). Sonst könnte man Käufe durch Ändern des Spielstands erschummeln oder auf einem neuen Gerät verlieren.
 - **Plattform-Schicht:** `src/platform.ts`. Eine Hülle (Electron, Capacitor) stellt `window.a1xHost` bereit und meldet Käufe, Achievements und Cloud-Speicher. Ohne Hülle läuft die Web-Variante, die nichts verkauft.
-- **Lackierungen:** `src/paints.ts`. Sieben gibt es über Aufträge, eine ist frei, zwei gehören zum Unterstützer-Paket. Sie tauschen nur Farben (Materialien P1, P2, P3).
-- **Aufträge:** `src/quests.ts`. Sie werden später 1:1 zu Steam-Achievements.
+- **Lackierungen:** `src/paints.ts`. Fünfzehn gibt es über Erfolge, eine ist frei, zwei gehören zum Unterstützer-Paket. Sie tauschen nur Farben (Materialien P1, P2, P3).
+- **Erfolge:** `src/feats.ts`. Sie werden später 1:1 zu Steam-Achievements.
 
 ## Plattformen
 

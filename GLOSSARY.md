@@ -30,7 +30,12 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Werkstatt** | Dauerhafte Verbesserungen für Credits | `workshop.ts` |
 | **Übertaktung** | Freiwillige Schwierigkeit 0 bis 10: Gegner härter, mehr Beute | `save.oc` |
 | **Tageslauf** | Einsatz mit dem Startwert des Tages, für alle gleich | `dailySeed()` |
-| **Auftrag** | Langzeit-Ziel mit Belohnung, später ein Achievement | `quests.ts` |
+| **Erfolg** | Ziel über viele Läufe, schaltet Inhalte frei, später ein Steam-Achievement (früher „Auftrag“) | `feats.ts`, `FEATS` |
+| **Sammlung** | Alles Freischaltbare in Prozent, das grosse Ziel | `collection()` |
+| **Titel** | Name neben der Pilot-Stufe, aus Erfolgen | `TITLES`, `save.title` |
+| **Leitkern** | End-Boss in Raum 50, vier Phasen | `core`, `CORE` |
+| **Kühlwerk**, **Giesserei** | Welten aus Erfolgen | `themes.ts` |
+| **Kühlmantel**, **Sprungfeder**, **Reflexpanzer** | Lauf-Module aus Erfolgen | `mods.ts` |
 | **Lackierung** | Farbschema für alle Mechs, reine Optik | `paints.ts` |
 | **Waffenklasse** | Slot 1 bis 6: Pistole, Flinte, Maschinengewehr, Gewehr, Scharfschütze, Schwere Waffe | `CLASSES` |
 | **Variante** | Spätere Waffe einer Klasse, z. B. Kettensäge bei der Flinte. Ersetzt die Startwaffe im Slot. | `CLASSES[i].list` |

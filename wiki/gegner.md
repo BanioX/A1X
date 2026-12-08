@@ -2,7 +2,7 @@
 
 # Gegner
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.
 
@@ -110,6 +110,10 @@ Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.
 ### Abgrund-Titan
 
 Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
+
+### Leitkern (End-Boss)
+
+Jeder 50. Raum ist statt des normalen Bosses der Leitkern. In Raum 50: Leben 25 715, Schaden 99, 3 540 Credits. Der Leitkern steuert alle Bosse. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen. Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius 110 und 4 oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.
 
 ## Raum-Lagen
 

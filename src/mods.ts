@@ -16,7 +16,10 @@ export type ModId =
   | 'arc'
   | 'regen'
   | 'loot'
-  | 'second';
+  | 'second'
+  | 'cool'
+  | 'dash'
+  | 'reflex';
 
 export type Rarity = 0 | 1 | 2;
 export const RARITY = ['Standard', 'Selten', 'Episch'] as const;
@@ -51,15 +54,19 @@ export const MODS: Record<ModId, ModDef> = {
   regen: D('regen', 'Selbstreparatur', '+0,6 % Leben pro Sekunde', 3, 2),
   loot: D('loot', 'Plünderer', 'Kisten: +40 % Credits, ein Wurf mehr', 3, 2),
   second: D('second', 'Notstrom', 'Einmal: statt Zerstörung 50 % Leben', 1, 2, true),
+  // aus Erfolgen (feats.ts), erst danach im Vorrat
+  cool: D('cool', 'Kühlmantel', 'Betäubung und Störung 25 % kürzer', 2, 1),
+  dash: D('dash', 'Sprungfeder', 'Ausweichen lädt 15 % schneller', 3, 0),
+  reflex: D('reflex', 'Reflexpanzer', 'nach dem Ausweichen 1,5 s lang +20 % Schaden', 3, 2),
 };
 export const MOD_IDS = Object.keys(MODS) as ModId[];
 
 /** Gewicht je Seltenheit (Standard, Selten, Episch) nach normalen Räumen und nach Bossen; Glück hebt Seltene und Epische je Stufe */
 export const MOD_W = { room: [6, 3, 1.2], boss: [1, 3, 4], luck: 0.15 };
 
-/** Zufällige Module: keine doppelten, keine vollen; nach Bossen öfter seltene */
-export function offer(have: Partial<Record<ModId, number>>, boss: boolean, luck: number, n = 3): ModId[] {
-  const open = MOD_IDS.filter((id) => (have[id] ?? 0) < MODS[id].max && (boss || !MODS[id].boss));
+/** Zufällige Module: keine doppelten, keine vollen, nur freigeschaltete; nach Bossen öfter seltene */
+export function offer(have: Partial<Record<ModId, number>>, boss: boolean, luck: number, n = 3, unlocked: (id: ModId) => boolean = () => true): ModId[] {
+  const open = MOD_IDS.filter((id) => (have[id] ?? 0) < MODS[id].max && (boss || !MODS[id].boss) && unlocked(id));
   const w = (id: ModId) => {
     const r = MODS[id].rare;
     const base = (boss ? MOD_W.boss : MOD_W.room)[r]!;

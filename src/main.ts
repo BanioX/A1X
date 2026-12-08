@@ -29,8 +29,16 @@ import {
   paintOwned,
   pilot,
   poolMax,
-  questDone,
-  questOpen,
+  featDone,
+  featGot,
+  featOpen,
+  featProgress,
+  claimAll,
+  collection,
+  mechOpen,
+  setTitle,
+  titleNow,
+  titlesOwned,
   relicLvl,
   reqOf,
   save,
@@ -39,7 +47,6 @@ import {
   setPaint,
   skillUp,
   spFree,
-  statOf,
   store,
   upgrade,
   upl,
@@ -49,7 +56,7 @@ import {
 import { ANOMALY, bossKind } from './gen';
 import { FOES } from './foes';
 import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
-import { QUESTS } from './quests';
+import { FEATS, GROUPS, featFor, type Feat, type FeatGroup } from './feats';
 import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
@@ -341,8 +348,9 @@ function renderHangar(): void {
   set('hCr', `${fmt(save.credits)}${CR}`, 'html');
   set('hFr', `${save.frags}${FR}`, 'html');
   // Gelber Punkt: dort gibt es gerade etwas abzuholen oder zu kaufen
-  const dot: Record<string, boolean> = { ...buyable(), quest: questOpen().length > 0 };
-  set('hLv', `Pilot ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
+  const dot: Record<string, boolean> = { ...buyable(), quest: featOpen().length > 0 };
+  const tl = titleNow();
+  set('hLv', `${tl ? `${tl} · ` : ''}Pilot ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.tab === tab);
     b.classList.toggle('dot', !!dot[b.dataset.tab ?? '']);
@@ -473,7 +481,16 @@ function mechTab(): string {
       continue;
     }
     const sp = m.uniq.map((w) => `<span class="w" style="color:${rc(rareOf(w))}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
-    const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
+    const gate = featFor('mech', id);
+    const btn = cur
+      ? '<button disabled>Im Einsatz</button>'
+      : own
+        ? `<button data-mech="${id}">Wählen</button>`
+        : !mechOpen(id) && gate
+          ? `<p class="gate">${icon('lock')} Erfolg „${gate.name}“: ${gate.info} (${Math.min(gate.need, featProgress(gate))} / ${gate.need})</p>`
+          : first
+            ? `<button data-mech="${id}">Diesen nehmen</button>`
+            : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
     // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
     const lv = ml(id),
       lp = MECH_LVL.price(lv);
@@ -502,10 +519,10 @@ function mechTab(): string {
   if (!first) {
     const sw = PAINTS.map((p) => {
       const ok = paintOwned(p.id);
-      const how = 'quest' in p.from ? `Auftrag: ${QUESTS.find((q) => 'quest' in p.from && q.id === p.from.quest)?.name ?? ''}` : 'product' in p.from ? 'Unterstützer-Paket (später)' : '';
+      const how = 'feat' in p.from ? `Erfolg: ${FEATS.find((q) => 'feat' in p.from && q.id === p.from.feat)?.name ?? ''}` : 'product' in p.from ? 'Unterstützer-Paket (später)' : '';
       return `<button class="sw ${save.paint === p.id ? 'on' : ''}" data-paint="${p.id}" ${ok ? '' : 'disabled'} title="${p.name}${ok ? '' : ` · ${how}`}"><i style="background:linear-gradient(135deg,${p.a} 55%,${p.b} 55%)"></i><em style="background:${p.glow}"></em><span>${ok ? p.name : how}</span></button>`;
     }).join('');
-    h += card(`${icon('paint')} Lackierung`, `<p class="dim">Nur Optik. Freischalten über Aufträge.</p><div class="swatches">${sw}</div>`);
+    h += card(`${icon('paint')} Lackierung`, `<p class="dim">Nur Optik. Freischalten über Erfolge.</p><div class="swatches">${sw}</div>`);
   }
   return h;
 }
@@ -599,17 +616,44 @@ function skillTab(): string {
   return h;
 }
 
+/** Belohnung eines Erfolgs in Worten */
+function rewardText(f: Feat): string {
+  const r = f.reward;
+  return [
+    r.mech ? `Mech ${MECHS[r.mech].name} kaufbar` : '',
+    r.world ? `Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}` : '',
+    r.mod ? `Modul ${MODS[r.mod as ModId]?.name ?? r.mod}` : '',
+    r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? ''}` : '',
+    r.title ? `Titel „${r.title}“` : '',
+    r.cr ? `${fmt(r.cr)} ${CR}` : '',
+    r.frags ? `${r.frags} ${FR}` : '',
+  ]
+    .filter(Boolean)
+    .join(' + ');
+}
+
 function questTab(): string {
-  let h = `<p class="dim pad">Ziele über viele Läufe. Nichts läuft ab.</p>`;
-  const order = [...QUESTS].sort((a, b) => Number(save.quests.includes(a.id)) - Number(save.quests.includes(b.id)) || Number(questDone(b)) - Number(questDone(a)));
-  for (const q of order) {
-    const got = save.quests.includes(q.id),
-      done = questDone(q),
-      v = Math.min(q.need, statOf(q.stat));
-    const rw = [q.reward.cr ? `${fmt(q.reward.cr)} ${CR}` : '', q.reward.frags ? `${q.reward.frags} ${FR}` : '', q.reward.paint ? `Lackierung ${PAINTS.find((p) => p.id === q.reward.paint)?.name ?? ''}` : ''].filter(Boolean).join(' + ');
-    h += `<div class="card quest ${got ? 'got' : done ? 'done' : ''}"><h2>${q.name}<small>${got ? 'erledigt' : `${v} / ${q.need}`}</small></h2><p class="dim">${q.info}</p>
+  const C = collection();
+  const bars = C.parts.map((p) => `<div class="cpart"><span>${p.name}</span><div class="bar xp"><i style="width:${Math.min(100, (p.have / p.all) * 100)}%"></i></div><b>${p.have} / ${p.all}</b></div>`).join('');
+  let h = card(`${icon('star')} Sammlung <small>${Math.floor(C.pct * 100)} %</small>`, `<p class="dim">Das grosse Ziel: alles freischalten. Erfolge schalten Mechs, Welten, Lauf-Module, Lackierungen und Titel frei.</p>${bars}`, 'collect');
+  const open = featOpen().length;
+  if (open) h += `<div class="card claim"><p><b>${open}</b> ${open === 1 ? 'Erfolg ist' : 'Erfolge sind'} erreicht.</p><button class="buy" data-claimall="1">Alle abholen</button></div>`;
+  const T = titlesOwned();
+  if (T.length) h += card('Titel', `<div class="titles"><button data-title="" class="${save.title ? '' : 'on'}">Keiner</button>${T.map((t) => `<button data-title="${t.feat}" class="${save.title === t.feat ? 'on' : ''}">${t.name}</button>`).join('')}</div>`);
+  for (const g of Object.keys(GROUPS) as FeatGroup[]) {
+    const list = FEATS.filter((f) => f.group === g);
+    const got = list.filter((f) => featGot(f.id)).length;
+    h += `<h3 class="grp">${GROUPS[g]} <small>${got} / ${list.length}</small></h3>`;
+    const order = [...list].sort((a, b) => Number(featGot(a.id)) - Number(featGot(b.id)) || Number(featDone(b)) - Number(featDone(a)));
+    for (const q of order) {
+      const got = featGot(q.id),
+        done = featDone(q),
+        v = Math.min(q.need, featProgress(q));
+      const unlock = q.reward.mech || q.reward.world || q.reward.mod;
+      h += `<div class="card quest ${got ? 'got' : done ? 'done' : ''} ${unlock ? 'unl' : ''}"><h2>${q.name}<small>${got ? 'erledigt' : `${fmt(v)} / ${fmt(q.need)}`}</small></h2><p class="dim">${q.info}</p>
       <div class="bar xp"><i style="width:${(v / q.need) * 100}%"></i></div>
-      <div class="row"><span class="rw">${rw}</span>${done && !got ? `<button data-claim="${q.id}">Abholen</button>` : ''}</div></div>`;
+      <div class="row"><span class="rw">${rewardText(q)}</span>${done && !got ? `<button class="buy" data-claim="${q.id}">Abholen</button>` : ''}</div></div>`;
+    }
   }
   return h;
 }
@@ -647,6 +691,8 @@ hBody.addEventListener('click', (e) => {
   else if (d.shop) ok = buyUp(d.shop as UpId);
   else if (d.pool) ok = buyPool(d.pool as 'dur' | 'rad' | 'spike');
   else if (d.claim) ok = claim(d.claim);
+  else if (d.claimall) ok = claimAll() > 0;
+  else if (d.title !== undefined) ok = setTitle(d.title);
   else if (d.paint) {
     ok = setPaint(d.paint);
     if (ok) applyPaint(d.paint);

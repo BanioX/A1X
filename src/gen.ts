@@ -1,7 +1,7 @@
 // Raum-Generator: baut aus einem Startwert Räume mit Ebenen, Treppen, Abgründen, Deko, Gegnern und Kisten.
 // Jeder Raum wird geprüft: Start, Schleuse und alle Gegner müssen zu Fuss erreichbar sein.
 // Räume entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Raum ist ein Boss-Raum.
-import { FOES, type FoeKind } from './foes';
+import { CORE, FOES, type FoeKind } from './foes';
 import type { Prop, RoomDef } from './rooms';
 import { C, Terrain } from './terrain';
 import { THEMES } from './themes';
@@ -44,7 +44,18 @@ const ANOMS: Anomaly[] = ['dark', 'elite', 'swarm', 'loot', 'overload', 'reinfor
 /** Raum-Lagen ab diesem Raum-Index, mit dieser Chance */
 export const ANOM = { from: 2, p: 0.5 };
 
-const NORMAL = THEMES.filter((t) => t.id !== 'kern');
+const ALL_WORLDS = THEMES.filter((t) => t.id !== 'kern');
+/** Welten ohne Freischaltung; der Lauf ruft setWorlds mit den Erfolgen auf */
+const BASE = new Set(['fabrik', 'reaktor', 'schrott', 'labor', 'server', 'neon', 'orbit', 'brut']);
+let NORMAL = ALL_WORLDS.filter((t) => BASE.has(t.id));
+/** Welten für die nächsten Läufe: Grundwelten und alle, die ok() freigibt */
+export function setWorlds(ok: (id: string) => boolean): void {
+  const next = ALL_WORLDS.filter((t) => BASE.has(t.id) || ok(t.id));
+  if (next.length === NORMAL.length) return;
+  NORMAL = next;
+  orders.clear();
+  cache.clear();
+}
 
 /** Grundrisse: Form und Grösse der Halle in Zellen (Breite von–bis, Tiefe von–bis), dazu wie oft er vorkommt */
 export const PLANS = {
@@ -279,8 +290,10 @@ export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
   queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
   siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
   abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
+  core: 'Der Leitkern steuert alle Bosse. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.',
 };
-export const bossKind = (idx: number): FoeKind => BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!;
+/** Boss eines Raums; jeder 50. Raum ist der Leitkern (End-Boss), danach geht es endlos weiter */
+export const bossKind = (idx: number): FoeKind => ((idx + 1) % CORE.every === 0 ? 'core' : BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!);
 
 /** Boss-Arena. Koloss und Abgrund-Titan: Abgrund oben, sie steigen daraus empor. Andere: offene Halle mit Podesten und Schächten am Rand. */
 function bossRoom(idx: number): RoomDef {
@@ -293,7 +306,7 @@ function bossRoom(idx: number): RoomDef {
     for (let c = 0; c < cols; c++) {
       if (r === 0) row += c === 12 ? '5' : '#';
       else if (r === rows - 1 || c === 0 || c === cols - 1) row += '#';
-      else if (kind === 'titan') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 13 ? '5' : '~';
+      else if (kind === 'titan' || kind === 'core') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 13 ? '5' : '~';
       else if (kind === 'abyss') row += r === 1 || c <= 2 || c >= cols - 3 || r >= 12 ? '5' : '~';
       else {
         const pod = (c >= 4 && c <= 6 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16))) || (c >= 19 && c <= 21 && ((r >= 5 && r <= 7) || (r >= 14 && r <= 16)));
@@ -333,7 +346,7 @@ function bossRoom(idx: number): RoomDef {
   props.push({ m: 'lamp', x: 40, y: 3, light: true }, { m: 'lamp', x: 168, y: 3, light: true });
   return {
     id: `boss${idx}`,
-    name: `${FOES[kind].name} ${n}`,
+    name: kind === 'core' ? FOES.core.name : `${FOES[kind].name} ${n}`,
     task: BOSS_TIP[kind]!,
     theme: 'kern',
     boss: true,
@@ -345,7 +358,7 @@ function bossRoom(idx: number): RoomDef {
     hmap: map,
     props,
     guards: [
-      { kind, x: 104, y: kind === 'titan' ? 50 : kind === 'abyss' ? 44 : 56 },
+      { kind, x: 104, y: kind === 'titan' || kind === 'core' ? 50 : kind === 'abyss' ? 44 : 56 },
       { kind: 'crate', x: 14, y: 160 },
       { kind: 'crate', x: 194, y: 160 },
     ],

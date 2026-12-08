@@ -14,7 +14,7 @@ Details und Termine in `RELEASE.md`.
 - **Electron-Hülle** in einem eigenen Ordner `desktop/`. Sie setzt `window.a1xHost` (siehe `src/platform.ts`) und speichert `save.json` im userData-Ordner. Steamworks über `steamworks-ffi-node`. Die Pakete `koffi` und `redistributable_bin` müssen mit `asarUnpack` aus der asar-Datei bleiben.
 - **Gamepad im Hangar:** Fokus-Navigation mit Steuerkreuz, A wählt, B zurück, LB/RB wechselt Tabs.
 - **UI-Skalierung** für 1280×800, Schrift mindestens 12 px.
-- **Achievements** aus den Aufträgen.
+- **Steam-Achievements** aus den Erfolgen (`src/feats.ts`).
 - **CI:** Build-Matrix für Win/Linux mit electron-builder, Upload mit `game-ci/steam-deploy@v3` auf einen Beta-Zweig. Live schaltest du von Hand.
 
 ## Phase 2: Handy (nach dem Steam-Launch)

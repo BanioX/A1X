@@ -19,7 +19,7 @@ Stand 7.12.2026. Quellen und Zahlen: `docs/quellen/2026-12-07-release-monetarisi
 |---|---|
 | Dez. 2026 | Endgültigen Namen festlegen und Markenrecht prüfen. Steamworks-Konto anlegen, 100 $ zahlen, Steuer- und Bankdaten eintragen. Electron-Prototyp mit App-ID 480 (Overlay, Spielstand als Datei, Vollbild). |
 | Jan. 2027 | Coming-Soon-Seite einreichen (Prüfung 3 bis 5 Werktage, 7 einplanen). Kostenlose Web-Version auf itch.io als Lockangebot. Erste Devlogs. |
-| Feb. bis Apr. 2027 | Gamepad-Bedienung im ganzen Hangar (Pflicht für das Deck). Schriftgrösse mindestens 12 px bei 1280×800. Steam-Achievements aus den Aufträgen. Zwei weitere Mechs, ein vierter Boss. Alle 2 bis 4 Wochen ein Devlog mit GIF. |
+| Feb. bis Apr. 2027 | Gamepad-Bedienung im ganzen Hangar (Pflicht für das Deck). Schriftgrösse mindestens 12 px bei 1280×800. Steam-Achievements aus den Erfolgen. Zwei weitere Mechs, ein vierter Boss. Alle 2 bis 4 Wochen ein Devlog mit GIF. |
 | Apr. 2027 | Steam-Demo als eigene App veröffentlichen. Demos, die Monate vor dem Next Fest erscheinen, holen rund 2,5-mal so viele Wunschlisten. |
 | spätestens 24.5.2027 | Demo für das Next Fest einreichen (3 Wochen vorher). |
 | 14. bis 21.6.2027 | Steam Next Fest. Das Fest im Februar 2027 ist abgesagt. |
@@ -72,7 +72,7 @@ Das Logo muss auf der kleinen Capsule lesbar sein. Keine Wertungen und keine Rab
 - [ ] Electron-Build Win/Linux, auf dem Deck getestet
 - [ ] Gamepad im Hangar, Tastensymbole
 - [ ] Spielstand als Datei plus Steam Cloud
-- [ ] Achievements (aus `src/quests.ts`)
+- [ ] Achievements (aus `src/feats.ts`)
 - [ ] Admin-Mech im Release-Build ausgebaut (siehe `OFFENE-FRAGEN.md`)
 - [ ] Musik und Sound selbst gemacht oder mit klarer Lizenz
 - [ ] Store-Seite: Text, Tags, Capsules, Screenshots, Trailer (optional)

@@ -191,9 +191,9 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 | Währung | Quelle | Wofür |
 |---|---|---|
-| **Credits** | Gegner, Kisten, Bosse, Aufträge | Mechs, Waffen 4–9, Waffenstufen, Munition, Werkstatt, Pfütze |
+| **Credits** | Gegner, Kisten, Bosse, Erfolge | Mechs, Waffen 4–9, Waffenstufen, Munition, Werkstatt, Pfütze |
 | **EXP / Skillpunkte** | Gegner, Bosse, Kisten | Pilot-Skills: Panzerung, Antrieb, Schild, Waffenkern |
-| **Fragmente** | Elite, Bosse, Tresore, Aufträge | Augmente auf Stufe 10 |
+| **Fragmente** | Elite, Bosse, Tresore, Erfolge | Augmente auf Stufe 10 |
 
 ## 9. Bedienung
 
@@ -213,12 +213,14 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 | System | Datei | Kurz |
 |---|---|---|
-| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 16 Module in 3 Seltenheiten, nach Bossen seltenere. |
+| **Lauf-Module** | `src/mods.ts` | Nach jedem gesäuberten Raum kommt sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Nur für diesen Lauf. 19 Module in 3 Seltenheiten, nach Bossen seltenere. Kühlmantel, Sprungfeder und Reflexpanzer kommen erst mit einem Erfolg in den Vorrat. |
 | **Werkstatt** | `src/workshop.ts` | Dauerhafte Verbesserungen für Credits. Kampf-Systeme: Zweitarm (spät), Wandlungskern, Dynamo, Zwillingskammer, Schulterwerfer, Zielprozessor, Nanoreparatur, Schildnova. Beute und Lauf: Magnetspule, Kreditscanner, Glücksmodul, Munitionsfabrik, Bergung, Startmodul, Reserve-Kern. |
-| **Themenwelten und Relikte** | `src/themes.ts` | 9 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
+| **Themenwelten und Relikte** | `src/themes.ts` | 11 Welten (Fabrik, Reaktor, Schrottplatz, Labor, Serverhalle, Neonviertel, Orbitalstation, Brutnest, Kernschacht, dazu Kühlwerk und Giesserei aus Erfolgen), jede mit eigenem Licht, Abgrund-Leuchten und einem Relikt. Relikte fallen von Bossen und wirken dauerhaft, mit Stufen. |
 | **Übertaktung** | `src/workshop.ts` | Freiwillig härter, Stufe 0–10: je Stufe +15 % Leben, +10 % Schaden, +12 % Beute, +3 % Elite. Ein Boss-Sieg auf der höchsten Stufe schaltet die nächste frei. |
 | **Tageslauf** | `src/game.ts` | Startwert aus dem Datum, für alle gleich, Bestwert je Tag |
-| **Aufträge** | `src/quests.ts` | 14 Langzeit-Ziele mit Credits, Fragmenten oder Lackierungen. Später Steam-Achievements. |
+| **Erfolge** | `src/feats.ts` | 58 Ziele in 5 Gruppen (Kampf, Tiefe und Können, Bosse, Mechs, Sammeln). Sie schalten frei: Falke, Weber und Brecher (zum Kauf), die Welten Kühlwerk und Giesserei, drei Lauf-Module, 8 Lackierungen, 16 Titel; dazu Credits und Fragmente. Freischaltungen wirken, sobald der Erfolg erreicht ist; Belohnungen gibt es beim Abholen. Später Steam-Achievements. |
+| **Sammlung** | `src/meta.ts` (`collection`) | Das grosse Ziel: Durchschnitt aus Erfolgen, Mechs, Waffen, Augmenten, Lackierungen und Relikt-Stufen, in Prozent. |
+| **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
 ## 12. Flüssigmetall-Mech „Quecksilber“ (nur Admin)

@@ -2,7 +2,7 @@
 
 # Module
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
 
 Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.
 
@@ -12,9 +12,9 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 
 | Seltenheit | nach einem Raum | mit Glücksmodul 5 | nach einem Boss |
 |---|---:|---:|---:|
-| Standard | 62 % | 49 % | 15 % |
-| Selten | 31 % | 43 % | 45 % |
-| Episch | 6 % | 9 % | 40 % |
+| Standard | 62 % | 48 % | 15 % |
+| Selten | 31 % | 42 % | 44 % |
+| Episch | 7 % | 10 % | 42 % |
 
 ## Standard
 
@@ -28,6 +28,7 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 | **Servos** | +8 % Tempo | 4 |  |
 | **Magnetfeld** | +60 % Sammelradius | 3 |  |
 | **Kreditverstärker** | +15 % Credits | 5 |  |
+| **Sprungfeder** | Ausweichen lädt 15 % schneller | 3 | erst nach dem Erfolg [Unberührt](erfolge.md) |
 
 ## Selten
 
@@ -41,6 +42,7 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 | **Zündkapseln** | 12 % Chance: Gegner explodiert beim Tod | 4 |  |
 | **Schildbatterie** | −15 % Abklingzeit für Schild und Spezial | 3 |  |
 | **Dornenpanzer** | Nahkämpfer nehmen 40 % ihres Schadens zurück | 3 |  |
+| **Kühlmantel** | Betäubung und Störung 25 % kürzer | 2 | erst nach dem Erfolg [Rudelbrecher](erfolge.md) |
 
 ## Episch
 
@@ -52,3 +54,4 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 | **Selbstreparatur** | +0,6 % Leben pro Sekunde | 3 |  |
 | **Plünderer** | Kisten: +40 % Credits, ein Wurf mehr | 3 |  |
 | **Notstrom** | Einmal: statt Zerstörung 50 % Leben | 1 | nur nach Bossen und aus Tresoren |
+| **Reflexpanzer** | nach dem Ausweichen 1,5 s lang +20 % Schaden | 3 | erst nach dem Erfolg [Unter Druck](erfolge.md) |

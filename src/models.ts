@@ -255,6 +255,29 @@ const droneVox =
     return 0;
   };
 
+/** Leitkern: Sockel im Abgrund, Kapsel mit leuchtenden Schlitzen, zwei schräge Ringe, Arme, Antenne. offen = Schlitze glühen */
+const coreVox =
+  (open: boolean): Voxel =>
+  (x, y, z) => {
+    const c = 15.5,
+      dx = x - c,
+      dy = y - c,
+      r = Math.hypot(dx, dy);
+    if (z < 14) return r <= 3.2 ? (z % 4 < 2 ? M.HAZARD : M.GUN) : 0;
+    if (Math.abs(r - 14.5) < 1.1 && Math.abs(z - (32 + dx * 0.35)) < 1.1) return M.CHROME;
+    if (Math.abs(r - 14.5) < 1.1 && Math.abs(z - (32 - dy * 0.35)) < 1.1) return Math.abs(dx) < 1.2 || Math.abs(dy) < 1.2 ? M.CYAN : M.GUN;
+    if (z >= 30 && z <= 34 && r >= 10 && r <= 14 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 1.2) return M.HAZARD;
+    const e = (dx / 11) ** 2 + (dy / 11) ** 2 + ((z - 32) / 17) ** 2;
+    if (e <= 1) {
+      const a = (Math.atan2(dy, dx) / (Math.PI / 4)) % 1;
+      if (Math.abs(((a + 1) % 1) - 0.5) > 0.4 && Math.abs(z - 32) < 12) return open ? M.FLAME : M.RED;
+      return z % 6 === 0 ? M.CHROME : M.STEEL;
+    }
+    if (z >= 48 && z <= 56 && r <= 2) return M.STEEL;
+    if (z > 56 && z <= 59 && r <= 1.5) return open ? M.FLAME : M.RED;
+    return 0;
+  };
+
 /** Störsender: flache Scheibe mit gelbem Warnband, Mast mit Querantennen und Leuchte */
 const jammerVox =
   (R: number): Voxel =>
@@ -733,6 +756,13 @@ export function buildModels(): Models {
         const T = 1.5;
         const w = mk(54, 24, 105, grow(T, colossusVox(false))),
           u = mk(54, 24, 105, grow(T, colossusVox(true)));
+        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
+        return { walk: [all(w), all(w), all(w)], up: all(u) };
+      })(),
+      core: (() => {
+        const T = 1.5;
+        const w = mk(48, 48, 90, grow(T, coreVox(false))),
+          u = mk(48, 48, 90, grow(T, coreVox(true)));
         const all = (m: Model) => new Array<Model>(DIRS).fill(m);
         return { walk: [all(w), all(w), all(w)], up: all(u) };
       })(),

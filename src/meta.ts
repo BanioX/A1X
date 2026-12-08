@@ -1,9 +1,9 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
 import { AUG_COST, CLASSES, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
-import { QUESTS, type Quest, type StatId } from './quests';
+import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
-import { RELIC_MAX } from './themes';
+import { RELIC_MAX, THEMES } from './themes';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 
 export interface Save {
@@ -34,10 +34,14 @@ export interface Save {
   /** gewählte und höchste freie Übertaktung */
   oc: number;
   ocMax: number;
-  /** Zähler für Aufträge */
+  /** Zähler für Erfolge (berechnete Werte bleiben 0, siehe statOf) */
   stats: Record<StatId, number>;
-  /** abgeholte Aufträge */
+  /** abgeholte Erfolge (früher Aufträge, daher der Name) */
   quests: string[];
+  /** bester Raum je Mech */
+  mbest: Partial<Record<MechId, number>>;
+  /** gewählter Titel (ID des Erfolgs), leer = keiner */
+  title: string;
   /** gewählte Lackierung */
   paint: string;
   /** Admin: Sonder-Mech und Testwerkzeuge */
@@ -79,8 +83,10 @@ function fresh(): Save {
     up: {},
     oc: 0,
     ocMax: 0,
-    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0 },
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0 },
     quests: [],
+    mbest: {},
+    title: '',
     paint: 'werk',
     admin: false,
     pool: { dur: 0, rad: 0, spike: 0 },
@@ -136,6 +142,7 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     equip: { ...o.equip },
     mlvl: { ...o.mlvl },
     relics: { ...o.relics },
+    mbest: { ...o.mbest },
     v: SAVE_V,
   };
 }
@@ -222,7 +229,7 @@ export function canUpgrade(id: WeaponId): boolean {
 /** ein noch nicht gekauftes Augment ist bezahlbar */
 export const canAug = (id: WeaponId): boolean => wl(id) >= MAX_LVL && (save.augOwn[id] ?? 0) !== 3 && save.frags >= AUG_COST;
 export const canSkill = (id: SkillId): boolean => spFree() >= 1 && save.skills[id] < SKILLS[id].max;
-export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && save.credits >= (save.mechs.length ? MECHS[id].price : 0);
+export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && mechOpen(id) && save.credits >= (save.mechs.length ? MECHS[id].price : 0);
 export function canMechLvl(m: MechId): boolean {
   const l = ml(m);
   return save.mechs.includes(m) && l < MECH_LVL.max && save.credits >= MECH_LVL.price(l);
@@ -298,6 +305,7 @@ export function buyMech(id: MechId): boolean {
     return true;
   }
   if (MECHS[id].admin && !save.admin) return false;
+  if (!mechOpen(id)) return false;
   // erster Mech ist geschenkt
   const price = save.mechs.length ? MECHS[id].price : 0;
   if (save.credits < price) return false;
@@ -358,35 +366,88 @@ export function setOc(n: number): void {
   save.oc = Math.max(0, Math.min(save.ocMax, n));
   store();
 }
-/** Boss besiegt: Übertaktung freischalten, Auftragszähler */
+/** Boss besiegt: Übertaktung freischalten, Zähler für Erfolge */
 export function bossBeaten(): void {
   if (save.oc === save.ocMax && save.ocMax < OC_MAX) save.ocMax++;
   save.stats.ocBoss = Math.max(save.stats.ocBoss, save.oc);
 }
 
-// ---------- Aufträge und Lackierungen ----------
+// ---------- Erfolge, Sammlung, Lackierungen ----------
+/** Waffen und Mechs ohne die des Unikats (zählen nicht zur Sammlung) */
+const mechList = (): MechId[] => (Object.keys(MECHS) as MechId[]).filter((m) => !MECHS[m].admin);
+const adminW = new Set<WeaponId>((Object.keys(MECHS) as MechId[]).filter((m) => MECHS[m].admin).flatMap((m) => MECHS[m].uniq));
+const wpnList = (): WeaponId[] => (Object.keys(WEAPONS) as WeaponId[]).filter((w) => !adminW.has(w));
+const bits = (n: number): number => (n & 1) + ((n >> 1) & 1);
+
 export function statOf(id: StatId): number {
   if (id === 'mechs') return save.mechs.filter((m) => !MECHS[m].admin).length;
   if (id === 'best') return Math.max(save.stats.best, save.best);
-  return save.stats[id];
+  if (id === 'relics') return Object.values(save.relics).reduce((a, b) => a + Math.min(RELIC_MAX, b), 0);
+  if (id === 'worlds') return Object.values(save.relics).filter((b) => b > 0).length;
+  if (id === 'wmax') return wpnList().filter((w) => wl(w) >= MAX_LVL).length;
+  if (id === 'augs') return wpnList().reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0);
+  if (id === 'mlvl') return Math.max(1, ...save.mechs.map((m) => ml(m)));
+  if (id === 'collect') return Math.floor(collection().pct * 100);
+  return save.stats[id] ?? 0;
 }
-export const questDone = (q: Quest): boolean => statOf(q.stat) >= q.need;
-export const questOpen = (): Quest[] => QUESTS.filter((q) => questDone(q) && !save.quests.includes(q.id));
+export const featProgress = (f: Feat): number => (f.mech ? (save.mbest[f.mech] ?? 0) : statOf(f.stat!));
+export const featDone = (f: Feat): boolean => featProgress(f) >= f.need;
+export const featGot = (id: string): boolean => save.quests.includes(id);
+/** Erfolge, die erreicht, aber noch nicht abgeholt sind */
+export const featOpen = (): Feat[] => FEATS.filter((f) => featDone(f) && !featGot(f.id));
+/** Freigeschaltet über einen Erfolg (erreicht reicht, Abholen nicht nötig). Ohne Erfolg: immer frei. */
+const open = (f: Feat | undefined): boolean => save.admin || !f || featDone(f);
+export const mechOpen = (id: MechId): boolean => save.mechs.includes(id) || open(featFor('mech', id));
+export const worldOpen = (id: string): boolean => open(featFor('world', id));
+export const modOpen = (id: string): boolean => open(featFor('mod', id));
 export function claim(id: string): boolean {
-  const q = QUESTS.find((x) => x.id === id);
-  if (!q || !questDone(q) || save.quests.includes(id)) return false;
+  const q = FEATS.find((x) => x.id === id);
+  if (!q || !featDone(q) || featGot(id)) return false;
   save.quests.push(id);
   save.credits += q.reward.cr ?? 0;
   save.frags += q.reward.frags ?? 0;
+  if (q.reward.title) save.title = q.id;
   store();
   return true;
+}
+/** Alle abholen, die erreicht sind */
+export function claimAll(): number {
+  let n = 0;
+  // mehrmals, weil Abholen die Sammlung hebt und so neue Erfolge erreicht
+  for (let k = 0; k < 4; k++) for (const f of featOpen()) if (claim(f.id)) n++;
+  return n;
+}
+/** Titel, die man hat, und der gewählte */
+export const titlesOwned = (): { feat: string; name: string }[] => TITLES.filter((t) => featGot(t.feat));
+export const titleNow = (): string => TITLES.find((t) => t.feat === save.title && featGot(t.feat))?.name ?? '';
+export function setTitle(feat: string): boolean {
+  if (feat && !featGot(feat)) return false;
+  save.title = feat;
+  store();
+  return true;
+}
+/** Sammlung: Anteil je Bereich, das grosse Ziel ist 100 % */
+export function collection(): { parts: { name: string; have: number; all: number }[]; pct: number } {
+  const W = wpnList(),
+    M = mechList(),
+    P = PAINTS.filter((p) => !('product' in p.from)),
+    R = THEMES.filter((t) => t.relic);
+  const parts = [
+    { name: 'Erfolge', have: FEATS.filter((f) => featGot(f.id)).length, all: FEATS.length },
+    { name: 'Mechs', have: M.filter((m) => save.mechs.includes(m)).length, all: M.length },
+    { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
+    { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },
+    { name: 'Lackierungen', have: P.filter((p) => paintOwned(p.id)).length, all: P.length },
+    { name: 'Relikte', have: R.reduce((a, t) => a + Math.min(RELIC_MAX, save.relics[t.id] ?? 0), 0), all: R.length * RELIC_MAX },
+  ];
+  return { parts, pct: parts.reduce((a, p) => a + Math.min(1, p.have / p.all), 0) / parts.length };
 }
 export function paintOwned(id: string): boolean {
   const p = PAINTS.find((x) => x.id === id);
   if (!p) return false;
   if (save.admin) return true;
   if ('free' in p.from) return true;
-  if ('quest' in p.from) return save.quests.includes(p.from.quest);
+  if ('feat' in p.from) return save.quests.includes(p.from.feat);
   return has(`paint:${p.id}`);
 }
 export function setPaint(id: string): boolean {

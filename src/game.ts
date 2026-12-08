@@ -1,10 +1,10 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, TWIN, ULT, WEAPONS, formOf, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
-import { AFFIXES, AFFIX_IDS, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
-import { ANOMALY, roomAt } from './gen';
+import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
+import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
-import { augOf, bossBeaten, ml as mechLvl, packSize, relicLvl, save, slotsOf, store, upl, wl } from './meta';
+import { augOf, bossBeaten, featGot, featOpen, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, upl, wl, worldOpen } from './meta';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
 import { MODS, offer, type ModId } from './mods';
 import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
@@ -347,7 +347,7 @@ export class Game {
   room!: RoomDef;
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
-  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
   slots: WeaponId[] = slotsOf('android');
   /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
   cur = 0;
@@ -365,6 +365,9 @@ export class Game {
   lost = 0;
   calmT = 0;
   packN = 0;
+  /** Schild im Raum benutzt (für Erfolge), Erfolge, die schon gemeldet sind */
+  usedShield = false;
+  featSeen = new Set<string>();
   plasmaN = 0;
   lmgN = 0;
   blades: { t: number; max: number; r: number; n: number; a: number; dmg: number; aug: number; hitCD: Map<number, number> } | null = null;
@@ -475,6 +478,10 @@ export class Game {
     this.seed = daily ? dailySeed() : (Math.random() * 1e9) | 0;
     if (daily) startIdx = 0;
     this.run = freshRun(startIdx, daily);
+    if (daily) save.stats.daily++;
+    // Welten aus Erfolgen kommen in die Reihenfolge
+    setWorlds(daily ? () => false : worldOpen);
+    this.featSeen = new Set(featOpen().map((f) => f.id));
     this.mods = this.run.mods;
     this.revives = upl('revive');
     this.pool = null;
@@ -522,7 +529,7 @@ export class Game {
   }
   /** Lauf-Modul ohne Pause: zufällig gewürfelt, sofort aktiv, kurz eingeblendet */
   private grantMod(boss: boolean, why: string): void {
-    const id = offer(this.mods, boss, upl('luck'), 1)[0];
+    const id = offer(this.mods, boss, upl('luck'), 1, modOpen)[0];
     const h = this.hero;
     if (!id) {
       // alles voll: stattdessen Reparatur
@@ -576,6 +583,8 @@ export class Game {
     this.lost = 0;
     this.calmT = 0;
     this.packN = 0;
+    this.usedShield = false;
+    save.stats.press = Math.max(save.stats.press, Math.floor(this.pressure() / 0.5 + 1e-6));
     h.gz = this.gz(h.x, h.y);
     this.projs = [];
     this.zones = [];
@@ -798,7 +807,7 @@ export class Game {
       return;
     }
     if (f.amp > 0) dmg *= 1.5;
-    if (f.kind === 'abyss' && this.coreOpen > 0) {
+    if ((f.kind === 'abyss' || f.kind === 'core') && this.coreOpen > 0) {
       dmg *= 2;
       this.part(f.x, f.y + 6, 40, 40, '*', [110, 220, 255]);
     }
@@ -869,6 +878,7 @@ export class Game {
     const h = this.hero;
     h.kc++;
     h.kcT = KILL_WINDOW;
+    if (h.kc > save.stats.combo) save.stats.combo = h.kc;
     if (upl('repair')) h.hp = Math.min(h.max, h.hp + h.max * 0.008 * upl('repair'));
     if (h.ult <= 0 && h.ultCD > 0) h.ultCD = Math.max(0, h.ultCD - 0.15 - 0.3 * upl('ultCharge'));
     if (h.kc % KILL_STEP === 0) {
@@ -1037,13 +1047,14 @@ export class Game {
     h.vy += ky;
     if (o.slow) h.slow = Math.max(h.slow, o.slow);
     if (o.burn) h.burn = Math.max(h.burn, o.burn);
+    const cool = 1 - 0.25 * this.mk('cool');
     if (o.stun && h.stunImm <= 0) {
-      h.stun = o.stun;
+      h.stun = o.stun * cool;
       h.stunImm = o.stun + DEBUFF.stunImm;
       this.texts.push({ x: h.x, y: h.y, z: 40, s: 'BETÄUBT', t: 1, c: [255, 220, 90], big: true });
     }
     if (o.jam) {
-      h.jam = Math.max(h.jam, o.jam);
+      h.jam = Math.max(h.jam, o.jam * cool);
       this.texts.push({ x: h.x, y: h.y, z: 40, s: 'GESTÖRT', t: 1.2, c: [90, 230, 255], big: true });
     }
     this.lost += dmg;
@@ -1178,7 +1189,7 @@ export class Game {
   }
   /** Waffenkern-Skill und der Grundfaktor deines Mechs */
   private pw(): number {
-    return (1 + 0.05 * save.skills.power) * PLAYER.dmg;
+    return (1 + 0.05 * save.skills.power) * PLAYER.dmg * (1 + 0.02 * relicLvl('giesserei')) * (this.hero.reflex > 0 ? 1 + 0.2 * this.mk('reflex') : 1);
   }
   /** Schilddauer mit Skill und Sternenkompass */
   shieldDur(): number {
@@ -1237,6 +1248,7 @@ export class Game {
     for (let k = 0; k < 24; k++) this.part(h.x, h.y, rnd(4, 20), 70, '*', c);
     this.hitStop = Math.max(this.hitStop, 0.08);
     this.shake = Math.max(this.shake, 0.3);
+    save.stats.ults++;
     sfx.ult();
   }
   /** Dauerattacke der Verwandlung, je Mech eigen */
@@ -2036,7 +2048,8 @@ export class Game {
     if (left === 0) {
       this.gateOpen = true;
       this.judge();
-      this.say(this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', 2.4);
+      const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
+      this.say(core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', core ? 4 : 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
@@ -2286,11 +2299,35 @@ export class Game {
     this.say('Ein Rudel kommt!', 2);
     sfx.alarm();
   }
+  /** Neu erreichte Erfolge im Lauf melden (abholen im Hangar) */
+  private featCheck(): void {
+    const neu = featOpen().filter((f) => !this.featSeen.has(f.id) && !featGot(f.id));
+    if (!neu.length) return;
+    for (const f of neu) this.featSeen.add(f.id);
+    const h = this.hero;
+    this.delayed.push({
+      t: 1.2,
+      fn: () => {
+        this.texts.push({ x: h.x, y: h.y, z: 50, s: 'ERFOLG', t: 2, c: [255, 194, 58], big: true });
+        this.say(`Erfolg: ${neu.map((f) => f.name).join(', ')}. Abholen im Hangar.`, 3);
+        sfx.chime();
+      },
+    });
+  }
   /** Nach dem Räumen: Druck rauf, wenn es zu leicht war, runter, wenn es eng wurde */
   private judge(): void {
     const h = this.hero,
       q = this.lost / h.max,
       before = this.press;
+    // Zähler für Erfolge
+    if (this.lost <= 0) save.stats.perfect++;
+    save.stats.packs += this.packN;
+    if (this.room.boss) {
+      if (!this.usedShield) save.stats.noShield++;
+      if (this.lost <= 0) save.stats.noHit++;
+      if (this.foes.some((f) => f.kind === 'core')) save.stats.core++;
+    }
+    this.featCheck();
     if (q > DIRECTOR.hard || h.hp / h.max < DIRECTOR.low) this.press = Math.max(0, this.press - DIRECTOR.down);
     else if (q < DIRECTOR.easy) this.press = Math.min(DIRECTOR.max, this.press + DIRECTOR.up);
     const lv = (p: number) => Math.floor(p / 0.5 + 1e-6);
@@ -2457,9 +2494,10 @@ export class Game {
       rage = f.hp < f.max / 2,
       D = f.def;
     const adds = this.live().length - 1;
-    if (f.kind === 'titan' || f.kind === 'abyss') f.a = Math.PI / 2;
+    if (f.kind === 'titan' || f.kind === 'abyss' || f.kind === 'core') f.a = Math.PI / 2;
     else if (f.st !== 'charge') f.a = toHero;
-    if (f.kind === 'abyss') {
+    if (f.kind === 'core') this.corePhase(f);
+    if (f.kind === 'abyss' || f.kind === 'core') {
       if (this.coreOpen > 0) this.coreOpen -= dt;
       if (Math.random() < dt * 26) this.part(f.x + rnd(-34, 34), f.y + rnd(-6, 8), 2, 5, '~', [140, 200, 235]);
     }
@@ -2507,13 +2545,17 @@ export class Game {
       }
     }
     if (f.cd > 0 || f.st === 'windup') return;
-    const pick = Math.random(),
-      M = f.mul;
+    let pick = Math.random();
+    const M = f.mul;
     f.st = 'windup';
     f.t = D.windup;
     const n = rage ? 2 : 1;
-    if (f.kind === 'abyss') this.abyssAttack(f, pick, rage, adds);
-    else if (f.kind === 'titan') {
+    // Leitkern: Angriffe der vier Bosse je nach Phase. Er schwebt über dem Abgrund, daher ohne Brut, Selbstzerstörer und Ansturm.
+    const K = f.kind === 'core' ? this.coreKind(f) : f.kind;
+    if (f.kind === 'core' && K === 'queen') pick = 0.2 + Math.random() * 0.4;
+    if (f.kind === 'core' && K === 'siege') pick = 0.2 + Math.random() * 0.8;
+    if (K === 'abyss') this.abyssAttack(f, pick, rage, adds);
+    else if (K === 'titan') {
       if (pick < 0.15 && adds < 3) {
         this.say('Der Koloss ruft Verstärkung!', 1.5);
         for (const s of [-1, 1]) {
@@ -2529,7 +2571,7 @@ export class Game {
           this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + off, ty: h.y, t: 1.0 + k * 0.4, max: 1.0 + k * 0.4, r: 8, dmg: 30 * M, c: [255, 60, 40] });
         }
       }
-    } else if (f.kind === 'queen') {
+    } else if (K === 'queen') {
       if (pick < 0.2 && adds < 4) {
         this.say('Die Königin ruft ihre Brut!', 1.5);
         for (let k = 0; k < 3; k++) {
@@ -2576,6 +2618,30 @@ export class Game {
       } else {
         for (let k = 0; k < n; k++) this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + (k ? rnd(-25, 25) : 0), ty: h.y, t: 1.1 + k * 0.35, max: 1.1 + k * 0.35, r: 9, dmg: 26 * M, c: [255, 60, 40] });
       }
+    }
+  }
+
+  /** Leitkern: welcher Boss gerade angreift (Phase 0 bis 3 aus dem Leben) */
+  private coreKind(f: Foe): FoeKind {
+    const P: FoeKind[][] = [['titan'], ['titan', 'siege'], ['siege', 'queen', 'abyss'], ['titan', 'queen', 'siege', 'abyss']];
+    const L = P[Math.min(3, f.n)]!;
+    return L[Math.floor(Math.random() * L.length)]!;
+  }
+  /** Leitkern: Phasenwechsel bei 75, 50 und 25 % Leben. Störimpuls über die halbe Halle, dazu Drohnen. */
+  private corePhase(f: Foe): void {
+    const q = f.hp / f.max,
+      ph = q > 0.75 ? 0 : q > 0.5 ? 1 : q > 0.25 ? 2 : 3;
+    if (ph <= f.n) return;
+    f.n = ph;
+    this.say(`Leitkern: Phase ${ph + 1} von 4. Schild an oder ausweichen!`, 2.4);
+    this.tele.push({ kind: 'emp', x: f.x, y: f.y, tx: f.x, ty: f.y, t: CORE.warn, max: CORE.warn, r: CORE.emp, dmg: 8 * f.mul, c: [90, 230, 255] });
+    sfx.charge();
+    sfx.alarm();
+    const W = this.room.w,
+      h = this.hero;
+    for (let k = 0; k < CORE.adds + ph; k++) {
+      const d = this.spawn(k % 2 ? 'sdrone' : 'drone', Math.max(24, Math.min(W - 24, h.x + (k % 2 ? -1 : 1) * (40 + k * 8))), 100 + (k % 3) * 8);
+      d.st = 'lurk';
     }
   }
 
@@ -3257,6 +3323,7 @@ export class Game {
       h.stunImm = Math.max(0, h.stunImm - dt);
       h.jam = Math.max(0, h.jam - dt);
       h.web = Math.max(0, h.web - dt);
+      h.reflex = Math.max(0, h.reflex - dt);
       if (h.stun > 0 && Math.random() < dt * 16) {
         const a = this.time * 8 + Math.random() * 6.3;
         this.parts.push({ x: h.x + Math.cos(a) * 6, y: h.y + Math.sin(a) * 4, z: this.hz + 22, vx: -Math.sin(a) * 20, vy: Math.cos(a) * 14, vz: 0, t: 0.3, ch: '*', c: [255, 220, 90], fl: true });
@@ -3306,9 +3373,13 @@ export class Game {
       // Schild: 3 s alles blocken. Flüssigmetall: Pfütze statt Schild
       this.poolCD = Math.max(0, this.poolCD - dt);
       if (this.mech.special === 'pool') {
-        if (inp.shield && !this.pool && this.poolCD <= 0) this.melt();
+        if (inp.shield && !this.pool && this.poolCD <= 0) {
+          this.usedShield = true;
+          this.melt();
+        }
         else if (inp.shield && !this.pool) this.say(`Pfütze lädt: ${Math.ceil(this.poolCD)} s`, 0.8);
       } else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
+        this.usedShield = true;
         h.shield = this.shieldDur();
         h.shieldCD = h.shield + Math.max(SHIELD.min, SHIELD.cd - SHIELD.skill * save.skills.shield) * this.shieldK();
         // Schildnova: Druckwelle beim Einschalten
@@ -3410,6 +3481,7 @@ export class Game {
         this.run.rooms++;
         save.best = Math.max(save.best, this.roomIndex + 2);
         save.stats.best = Math.max(save.stats.best, this.roomIndex + 2);
+        save.mbest[this.mechId] = Math.max(save.mbest[this.mechId] ?? 0, this.roomIndex + 2);
         if (this.run.daily) {
           const d = today();
           if (save.daily.d !== d) save.daily = { d, best: 0 };
@@ -3479,7 +3551,7 @@ export class Game {
     this.hz += (h.gz - this.hz) * Math.min(1, dt * 14);
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 4);
     const bo = this.boss();
-    const up = bo ? (bo.kind === 'titan' || bo.kind === 'abyss' ? 60 : 25) : 0;
+    const up = bo ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : 25) : 0;
     this.cam.y += (h.y - 20 - up - (this.hz * Z) / Q - this.cam.y) * Math.min(1, dt * 4);
   }
 
@@ -3497,7 +3569,8 @@ export class Game {
       if (this.mechId === 'falcon') for (let k = 0; k < 8; k++) this.part(h.x, h.y, this.hz + 8, 40, '.', [255, 220, 140]);
       h.dash = M.dash;
       h.inv = Math.max(h.inv, M.dash + 0.08);
-      this.dashCD = M.dashCD;
+      this.dashCD = M.dashCD * (1 - 0.03 * relicLvl('eis')) * (1 - 0.15 * this.mk('dash'));
+      if (this.mk('reflex')) h.reflex = 1.5;
       sfx.dash();
     }
     this.dashCD -= dt;
@@ -3655,6 +3728,7 @@ export class Game {
     for (const z of this.zones) out.push({ x: z.x, y: z.y, r: z.r * 1.5, i: 0.5 * Math.min(1, z.t), c: [z.c[0] / 250, z.c[1] / 250, z.c[2] / 250] });
     for (const f of this.foes) {
       if (f.dead) continue;
+      if (f.kind === 'core') out.push({ x: f.x, y: f.y + 6, r: this.coreOpen > 0 ? 130 : 100, i: (this.coreOpen > 0 ? 1.8 : 1.1) + Math.sin(this.time * 4) * 0.2, c: [1.4, 0.5, 0.25] });
       if (f.kind === 'abyss') out.push({ x: f.x, y: f.y + 10, r: this.coreOpen > 0 ? 120 : 90, i: (this.coreOpen > 0 ? 1.6 : 0.9) + Math.sin(this.time * 3) * 0.15, c: [0.35, 0.9, 1.4] });
       else if (f.def.ai === 'boss') out.push({ x: f.x, y: f.y + 10, r: 90, i: 0.9 + Math.sin(this.time * 3) * 0.15, c: [1.2, 0.35, 0.25] });
       else if (f.elite.length && this.visible(f)) {

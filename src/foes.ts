@@ -1,7 +1,7 @@
 // Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
 import type { RGB } from './models';
 
-export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss';
+export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'core';
 
 /** Plasma-Farben: rot schnell, grün Säure, blau verlangsamt, violett sucht */
 export type Shot = 'red' | 'green' | 'blue' | 'violet';
@@ -87,6 +87,7 @@ export const FOES: Record<FoeKind, FoeDef> = {
   titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
   queen: { name: 'Spinnenkönigin', ai: 'boss', hp: 1000, r: 18, ht: 18, top: 30, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
   abyss: { name: 'Abgrund-Titan', ai: 'boss', hp: 1250, r: 28, ht: 72, top: 116, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 380, xp: 300 },
+  core: { name: 'Leitkern', ai: 'boss', hp: 1500, r: 22, ht: 60, top: 92, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 24, sh: 0, cr: 600, xp: 500 },
   siege: { name: 'Belagerer', ai: 'boss', hp: 1300, r: 20, ht: 22, top: 36, sense: 999, want: 0, speed: 16, trig: 0, reach: 22, windup: 1.2, recover: 1.5, dmg: 18, sh: 22, cr: 340, xp: 280 },
 };
 
@@ -149,3 +150,5 @@ export const PACK: FoeKind[] = ['drone', 'spider', 'spider', 'sapper', 'drone'];
 export const SMART = { dodgeFrom: 4, dodge: 0.35, dodgeCd: 2.2, dodgeV: 120, flank: 0.7, leadFrom: 8, lead: 0.3 };
 /** Tempo der Plasma-Schüsse */
 export const SHOT_SP: Record<Shot, number> = { red: 170, green: 125, blue: 110, violet: 60 };
+/** End-Boss: alle `every` Räume statt des normalen Bosses. Phasen bei 75, 50 und 25 % Leben mit Störimpuls (Radius `emp`) und Drohnen. */
+export const CORE = { every: 50, emp: 110, warn: 1.4, adds: 4 };

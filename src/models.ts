@@ -59,10 +59,6 @@ export const M = {
   P1: 26,
   P2: 27,
   P3: 28,
-  /** Flüssigmetall: hell, mittel, dunkel */
-  LIQ: 34,
-  LIQ2: 35,
-  LIQ3: 36,
   GOLD: 37,
   /** Abgrund-Titan: Panzer, Plattenkante, Horn, Klauen */
   NAVY: 38,
@@ -73,13 +69,24 @@ export const M = {
   R1: 42,
   R2: 43,
   R3: 44,
-  /** Silver (Mensch): Haut silbern und kupfern, Augen, Gewand hell und dunkel, Kupferhaar */
-  SKINS: 45,
-  SKINC: 46,
+  /** Silver (Mensch): Haut und Wangenschatten (beide fast unbeleuchtet, damit das Gesicht hell bleibt), Augenglimmen,
+   *  Gewand und Faltenschatten, Haar, Haarschatten, Bart, Schulterumhang, Vorderbahn, Silberborte, Gürtel,
+   *  Stickerei (Rune aus), Rune an (Opus), Stiefel */
+  SKIN: 45,
+  SKIN2: 46,
   EYE: 47,
   ROBE: 48,
   ROBE2: 49,
-  HAIRC: 50,
+  HAIR: 50,
+  HAIR2: 51,
+  BEARD: 52,
+  MANT: 53,
+  INNER: 54,
+  TRIM: 55,
+  BELT: 56,
+  EMB: 57,
+  RUNE: 58,
+  BOOT: 59,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -118,9 +125,6 @@ def(M.OLIVE, '#5a6040');
 def(M.P1, '#3f73e6');
 def(M.P2, '#24407e');
 def(M.P3, '#5fe8ff', 1);
-def(M.LIQ, '#e6eef8', 0.18);
-def(M.LIQ2, '#a8b6c8', 0.05);
-def(M.LIQ3, '#5e6a7c');
 def(M.GOLD, '#e8b830', 0.15);
 def(M.NAVY, '#1d2440');
 def(M.NAVY2, '#34406a');
@@ -129,12 +133,21 @@ def(M.BONE, '#a6bad2', 0.08);
 def(M.R1, '#7a1c26');
 def(M.R2, '#24262e');
 def(M.R3, '#ff3448', 1);
-def(M.SKINS, '#aeb4be');
-def(M.SKINC, '#c98a5a');
-def(M.EYE, '#ffd23a', 1);
-def(M.ROBE, '#30333e');
-def(M.ROBE2, '#1d1f27');
-def(M.HAIRC, '#d8823c', 0.12);
+def(M.SKIN, '#ecc8a8', 0.02);
+def(M.SKIN2, '#c49a7c', 0.02);
+def(M.EYE, '#9c7428', 0.2);
+def(M.ROBE, '#2b3366');
+def(M.ROBE2, '#1c2247');
+def(M.HAIR, '#fffcf4');
+def(M.HAIR2, '#c4c8d0');
+def(M.BEARD, '#d8dde6');
+def(M.MANT, '#3a2460');
+def(M.INNER, '#4e2a78');
+def(M.TRIM, '#c6cedb');
+def(M.BELT, '#3f2c22');
+def(M.EMB, '#5a66a6');
+def(M.RUNE, '#ffe7a4', 1);
+def(M.BOOT, '#2a2220');
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');

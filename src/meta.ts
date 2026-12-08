@@ -211,7 +211,8 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     cal: { ...o.cal },
     chips: (o.chips ?? []).filter((id) => id in CHIPS),
     chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
-    orbs: { ...f.orbs, ...Object.fromEntries(Object.entries(o.orbs ?? {}).filter(([id, l]) => id in ORBS && typeof l === 'number' && l > 0).map(([id, l]) => [id, Math.min(ORBS[id as OrbId].max, l as number)])) },
+    // Stand v19: die Heilkugel hiess „Geist“ (spirit)
+    orbs: { ...f.orbs, ...Object.fromEntries(Object.entries(o.orbs ?? {}).map(([id, l]) => [id === 'spirit' ? 'heal' : id, l] as const).filter(([id, l]) => id in ORBS && typeof l === 'number' && l > 0).map(([id, l]) => [id, Math.min(ORBS[id as OrbId].max, l as number)])) },
     v: SAVE_V,
   };
 }

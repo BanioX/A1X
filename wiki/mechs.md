@@ -303,17 +303,17 @@ Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffe
 
 **Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Kosten steigen je Stufe um 25 %.
 
-Am Anfang hat Silver Feuer, Eis, Blitz. Bosse, Wächter und Rivalen bringen der Reihe nach Erde, Säure, Zeit, Geist, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
+Am Anfang hat Silver Feuer, Eis, Heilung. Bosse, Wächter und Rivalen bringen der Reihe nach Blitz, Erde, Säure, Zeit, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
 
 | Kugel | Stufen | Gegner (Mana auf Stufe 1) | Selbst (Mana auf Stufe 1) | Fläche (Mana auf Stufe 1) |
 |---|---|---|---|---|
 | **Feuer** | 3 | Feuerball: explodiert beim Aufschlag und lässt Glut liegen (10) | Flammenmantel: verbrennt alles, was dir zu nahe kommt (18) | Feuerring: Explosion rundum (24) |
 | **Eis** | 3 | Frostlanze: friert das Ziel ein, ab Stufe 2 durchbohrend (10) | Eispanzer: weniger Schaden, Angreifer erstarren (16) | Frostnova: friert alle rundum ein (24) |
+| **Heilung** | 3 | Lebensraub: der Schaden heilt dich (12) | Heilen: stellt Leben her, mehr je Stufe (22) | Heilwelle: heilt dich und trifft alle rundum (26) |
 | **Blitz** | 3 | Kettenblitz: springt von Ziel zu Ziel (12) | Ladung: Blitze schlagen in Gegner in deiner Nähe (18) | Gewitter: Blitze schlagen rundum ein (26) |
 | **Erde** | 3 | Felsbrocken: schwerer Wurf, betäubt rundum (12) | Steinhaut: fängt Schaden ab, bis sie bricht (16) | Beben: Felsdornen brechen rundum auf (24) |
 | **Säure** | 3 | Säurekugel: ätzt, das Ziel nimmt mehr Schaden (10) | Reinigung: löst Lähmung, Gift und Netz, kurz immun (12) | Säureregen: ätzende Fläche rundum (22) |
 | **Zeit** | 3 | Zeitfalle: das Ziel erstarrt (12) | Hast: schneller fahren, feuern und zaubern (18) | Zeitlupe: Gegner und ihre Schüsse rundum werden langsam (26) |
-| **Geist** | 3 | Lebensraub: der Schaden heilt dich (12) | Heilung (22) | Geistwelle: heilt dich und trifft alle rundum (26) |
 | **Licht** | 1 | Lichtlanze: durchbohrt alles in einer Linie (35) | Strahlenkranz: kurz unverwundbar, heilt (45) | Lichtflut: trifft alle Gegner im Raum (70) |
 
 **Sphärensturm:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum Sphärensturm: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner.

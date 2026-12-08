@@ -2028,7 +2028,7 @@ export class Game {
     const L = orbLv(o);
     if (!L) return;
     const tg = this.target(MANA.range, inp);
-    const need = m === 'foe' && (o === 'bolt' || o === 'time' || o === 'spirit');
+    const need = m === 'foe' && (o === 'bolt' || o === 'time' || o === 'heal');
     if (need && !tg.foe) {
       if (this.manaMsg <= 0) this.say('Kein Ziel in Reichweite', 0.7);
       this.manaMsg = 0.8;
@@ -2191,7 +2191,7 @@ export class Game {
         }
         sfx.tick();
         break;
-      case 'spirit':
+      case 'heal':
         if (m === 'foe') {
           const v = SPELL.drain(L);
           if (f) {

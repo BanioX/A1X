@@ -1,10 +1,11 @@
 // Silver: acht Zauberkugeln, jede mit drei Wirkweisen (auf einen Gegner, auf dich selbst, auf die Fläche rundum).
 // Silver zahlt mit Mana statt mit Munition, als einziger Mech. Gewählt wird im Ringmenü.
 // Hommage an das Lieblingsspiel des Entwicklers: die Mechanik ist übernommen, Namen, Wirkungen und Bilder sind eigen.
-export type OrbId = 'fire' | 'ice' | 'bolt' | 'earth' | 'acid' | 'time' | 'spirit' | 'light';
+export type OrbId = 'fire' | 'ice' | 'heal' | 'bolt' | 'earth' | 'acid' | 'time' | 'light';
 export type CastMode = 'foe' | 'self' | 'area';
 
-export const ORB_IDS: OrbId[] = ['fire', 'ice', 'bolt', 'earth', 'acid', 'time', 'spirit', 'light'];
+/** Reihenfolge im Ringmenü (im Uhrzeigersinn ab oben) und für die Tasten 1 bis 8 */
+export const ORB_IDS: OrbId[] = ['fire', 'ice', 'heal', 'bolt', 'earth', 'acid', 'time', 'light'];
 export const MODES: CastMode[] = ['foe', 'self', 'area'];
 export const MODE_NAME: Record<CastMode, string> = { foe: 'Gegner', self: 'Selbst', area: 'Fläche' };
 
@@ -23,11 +24,11 @@ export interface OrbDef {
 export const ORBS: Record<OrbId, OrbDef> = {
   fire: { name: 'Feuer', c: [255, 120, 40], max: 3, cost: { foe: 10, self: 18, area: 24 }, foe: 'Feuerball: explodiert beim Aufschlag und lässt Glut liegen', self: 'Flammenmantel: verbrennt alles, was dir zu nahe kommt', area: 'Feuerring: Explosion rundum' },
   ice: { name: 'Eis', c: [150, 220, 255], max: 3, cost: { foe: 10, self: 16, area: 24 }, foe: 'Frostlanze: friert das Ziel ein, ab Stufe 2 durchbohrend', self: 'Eispanzer: weniger Schaden, Angreifer erstarren', area: 'Frostnova: friert alle rundum ein' },
+  heal: { name: 'Heilung', c: [255, 170, 230], max: 3, cost: { foe: 12, self: 22, area: 26 }, foe: 'Lebensraub: der Schaden heilt dich', self: 'Heilen: stellt Leben her, mehr je Stufe', area: 'Heilwelle: heilt dich und trifft alle rundum' },
   bolt: { name: 'Blitz', c: [190, 170, 255], max: 3, cost: { foe: 12, self: 18, area: 26 }, foe: 'Kettenblitz: springt von Ziel zu Ziel', self: 'Ladung: Blitze schlagen in Gegner in deiner Nähe', area: 'Gewitter: Blitze schlagen rundum ein' },
   earth: { name: 'Erde', c: [205, 160, 100], max: 3, cost: { foe: 12, self: 16, area: 24 }, foe: 'Felsbrocken: schwerer Wurf, betäubt rundum', self: 'Steinhaut: fängt Schaden ab, bis sie bricht', area: 'Beben: Felsdornen brechen rundum auf' },
   acid: { name: 'Säure', c: [140, 255, 90], max: 3, cost: { foe: 10, self: 12, area: 22 }, foe: 'Säurekugel: ätzt, das Ziel nimmt mehr Schaden', self: 'Reinigung: löst Lähmung, Gift und Netz, kurz immun', area: 'Säureregen: ätzende Fläche rundum' },
   time: { name: 'Zeit', c: [255, 214, 110], max: 3, cost: { foe: 12, self: 18, area: 26 }, foe: 'Zeitfalle: das Ziel erstarrt', self: 'Hast: schneller fahren, feuern und zaubern', area: 'Zeitlupe: Gegner und ihre Schüsse rundum werden langsam' },
-  spirit: { name: 'Geist', c: [255, 170, 230], max: 3, cost: { foe: 12, self: 22, area: 26 }, foe: 'Lebensraub: der Schaden heilt dich', self: 'Heilung', area: 'Geistwelle: heilt dich und trifft alle rundum' },
   light: { name: 'Licht', c: [255, 250, 215], max: 1, cost: { foe: 35, self: 45, area: 70 }, foe: 'Lichtlanze: durchbohrt alles in einer Linie', self: 'Strahlenkranz: kurz unverwundbar, heilt', area: 'Lichtflut: trifft alle Gegner im Raum' },
 };
 
@@ -66,8 +67,8 @@ export const SPELL = {
 export const STORM = { name: 'Sphärensturm', cd: 0.12 };
 
 /** Kugeln finden: diese drei hat Silver von Anfang an, die anderen bringen Bosse, Wächter und Rivalen in dieser Reihenfolge. Danach steigen die Stufen. Licht kommt zuletzt, wenn die anderen sieben auf Stufe 3 sind. */
-export const ORB_START: OrbId[] = ['fire', 'ice', 'bolt'];
-export const ORB_FIND: OrbId[] = ['earth', 'acid', 'time', 'spirit'];
+export const ORB_START: OrbId[] = ['fire', 'ice', 'heal'];
+export const ORB_FIND: OrbId[] = ['bolt', 'earth', 'acid', 'time'];
 
 /** Manakosten einer Kugel auf Stufe L */
 export const orbCost = (id: OrbId, m: CastMode, L: number): number => Math.round(ORBS[id].cost[m] * (1 + MANA.lvCost * (L - 1)));

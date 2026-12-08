@@ -194,3 +194,7 @@ Rückmeldung: „Nach langem Spiel deutlich zu op. Grössere Welten, wo man selb
 - **Silver** (`src/orbs.ts`): Der Flüssigmetall-Mech heisst Silver (ID bleibt `liquid`, Spielstände bleiben gültig). Acht Kugeln mit je drei Wirkweisen, Mana statt Munition (Munitionsfunde geben Mana), Ringmenü statt Waffenleiste (Zeit läuft fast nicht, solange es offen ist). Feuer, Eis, Blitz von Anfang an, Erde, Säure, Zeit, Geist über Bosse, Wächter und Rivalen, dann Stufen, Licht zuletzt. Mit allen acht wird die Verwandlung zum Sphärensturm: alle Kugeln kreisen, Zaubern kostet nichts, schneller Takt, die Kugeln wirken auch von selbst. Neues Feld `orbs` im Spielstand.
 - Nachjustieren nach dem Ausprobieren: Manakosten und Schaden der Zauber, Dauer der Selbst-Zauber, Tempo im Sturm.
 
+## [2026-12-08] umsetzung | Silver: Heilung statt Geist
+
+Korrektur vom Nutzer: Silvers acht Kugeln sind Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit, Licht. Die Kugel „Geist“ heisst jetzt Heilung (ID `heal`, Spielstände mit `spirit` ziehen um). Reihenfolge im Ringmenü wie in seiner Liste. Am Anfang: Feuer, Eis, Heilung. Funde: Blitz, Erde, Säure, Zeit, danach Stufen, Licht zuletzt. Wer Blitz schon hat, behält ihn.
+

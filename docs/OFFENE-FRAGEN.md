@@ -135,7 +135,7 @@ Entschieden: eigener Modus (Dezember 2026).
 Empfehlung: Jackpot-Kiste. Boss-Kisten drehen wie Walzen und geben 1, 3 oder 5 Belohnungen, nur Spielwährung.
 Entschieden: Jackpot-Kiste (Dezember 2026).
 
-**F33 Silver.** Der Flüssigmetall-Mech heisst Silver, als Easter Egg für das Lieblingsspiel des Entwicklers, mit acht Zauberkugeln (Feuer, Eis, Blitz, Erde, Säure, Zeit, Geist, Licht), je drei Wirkweisen, Mana statt Munition, Ringmenü und einem Spam-Modus am Ende.
+**F33 Silver.** Der Flüssigmetall-Mech heisst Silver, als Easter Egg für das Lieblingsspiel des Entwicklers, mit acht Zauberkugeln (Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit, Licht; zuerst stand dort „Geist“ statt Heilung, vom Nutzer korrigiert), je drei Wirkweisen, Mana statt Munition, Ringmenü und einem Spam-Modus am Ende.
 Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen aus Spielen“: nur das Wort „Silver“ (ein gewöhnliches Wort, passt zum Flüssigmetall) und die Mechanik. Keine Figuren, Bilder, Töne, Orte oder weiteren Namen aus dem Spiel. Der Spam-Modus heisst „Sphärensturm“, nicht nach anderen Werken.
 
 **F34 Verbesserungen abschaltbar.** Für Spieler, die es schwer wollen: gekaufte Werkstatt-Stufen und Kalibrierung je Lauf abschalten (siehe `VORBILD-VS.md`).

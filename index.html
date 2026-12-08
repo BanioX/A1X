@@ -14,7 +14,48 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
     <title>A1X</title>
-    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Pixel-Optik: Du steuerst einen von drei Kampfrobotern durch endlose Räume, sammelst Credits und Fragmente und rüstest 15 Waffen auf. Top-down Twin-Stick-Arena mit Voxel-Sprites, farbigem Plasma, Elite-Gegnern und einem Boss alle fünf Räume. Ähnlich einem Roguelite oder Arcade-Shooter mit Hangar zum Aufrüsten." />
+    <script>
+      // Startfehler an den eigenen Worker melden (nur auf workers.dev, höchstens 6 Meldungen je Aufruf)
+      (function () {
+        if (location.hostname.indexOf('workers.dev') < 0 || !navigator.sendBeacon) return;
+        var n = 0,
+          log = [];
+        function send(o) {
+          if (o.k !== 'boot') log.push(o.m + (o.f ? ' (' + o.f.split('/').pop() + ':' + o.l + ')' : '') + (o.t ? ' ' + o.t : ''));
+          if (n++ > 5) return;
+          o.ua = navigator.userAgent;
+          o.app = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+          o.w = innerWidth;
+          o.h = innerHeight;
+          try {
+            navigator.sendBeacon('./log', JSON.stringify(o));
+          } catch (e) {}
+        }
+        addEventListener(
+          'error',
+          function (e) {
+            var t = e.target && e.target !== window ? e.target.src || e.target.href || e.target.tagName : '';
+            send({ k: 'err', m: String(e.message), f: String(e.filename || ''), l: e.lineno, c: e.colno, t: t, s: e.error && e.error.stack ? String(e.error.stack).slice(0, 800) : '' });
+          },
+          true,
+        );
+        addEventListener('unhandledrejection', function (e) {
+          send({ k: 'rej', m: String((e.reason && (e.reason.stack || e.reason)) || '').slice(0, 800) });
+        });
+        addEventListener('load', function () {
+          setTimeout(function () {
+            send({ k: 'boot', ok: !!window.a1x });
+            if (!window.a1x) {
+              var d = document.createElement('pre');
+              d.style.cssText = 'position:fixed;left:8px;right:8px;top:40px;z-index:99;padding:10px;background:#a0141e;color:#fff;font:12px monospace;white-space:pre-wrap';
+              d.textContent = 'A1X konnte nicht starten.\n' + (log.join('\n') || 'Kein Fehlertext') + '\n' + navigator.userAgent;
+              document.body.appendChild(d);
+            }
+          }, 4000);
+        });
+      })();
+    </script>
+    <meta name="claude:search" content="A1X ist ein mobiler Mech-Shooter in Voxel-Optik mit 6 Mechs, 24 Waffen, Waffen-Kombinator, Slot-10-Verwandlung und 6 Themenwelten (Cyberpunk, Neo-Tokyo, Matrix, New York, Orbital, Xeno)." />
   </head>
   <body>
     <div id="game">
@@ -27,6 +68,7 @@
           <div class="bars">
             <div class="bar life" aria-label="Leben"><i id="life"></i><em id="lifeN"></em></div>
             <div class="bar shield" aria-label="Schild"><i id="shieldBar"></i></div>
+            <div class="bar ult" id="ultWrap" aria-label="Verwandlung"><i id="ultBar"></i></div>
             <div class="bar heat" id="heatWrap" aria-label="Hitze"><i id="heat"></i></div>
           </div>
         </div>
@@ -36,6 +78,8 @@
         </div>
       </div>
       <div id="wbar"></div>
+      <canvas id="mm" aria-label="Karte"></canvas>
+      <div id="left"></div>
       <div id="boosts"></div>
       <div id="msg"></div>
       <div id="dead">MECH ZERSTÖRT</div>
@@ -44,9 +88,10 @@
       <div id="joy"><div id="knob"></div></div>
 
       <div id="btns">
+        <button id="bUlt" aria-label="Verwandlung"><span id="ultIc">⚡</span><b id="ultCd"></b></button>
         <button id="bShield" aria-label="Schild"><span>🛡️</span><b id="shieldCd"></b></button>
         <button id="bDash" aria-label="Ausweichen"><span>💨</span></button>
-        <button id="bFire" aria-label="Feuern"><span id="fireIc"></span></button>
+        <button id="bFire" aria-label="Feuern"><span id="fireIc"></span><b id="comboTag"></b></button>
       </div>
 
       <div id="hangar" hidden>
@@ -59,6 +104,7 @@
             <button data-tab="run">Einsatz</button>
             <button data-tab="mech">Mechs</button>
             <button data-tab="wpn">Waffen</button>
+            <button data-tab="upg">Upgrades</button>
             <button data-tab="skill">Skills</button>
           </nav>
           <section id="hBody"></section>

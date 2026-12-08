@@ -1,0 +1,11 @@
+// Cloudflare Worker "a1x": liefert nur die gebaute PWA aus dist/ aus, ohne eigenen Code.
+// Hochladen: npm run build && npx wrangler deploy (Token und Konto-ID kommen aus der Umgebung).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "a1x",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

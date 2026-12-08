@@ -89,7 +89,9 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Zauberkugel**, **Wirkweise** | Acht Kugeln von Silver, je drei Wirkweisen: Gegner, Selbst, Fläche | `orbs.ts`, `ORBS`, `save.orbs`, `CastMode` |
 | **Mana** | Silvers Vorrat statt Munition, lädt nach | `MANA`, `game.mana` |
 | **Ringmenü** | Auswahl von Kugel, Wirkweise und Waffe für Silver, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |
-| **Sphärensturm** | Silvers Verwandlung mit allen acht Kugeln: Zaubern ohne Kosten im schnellen Takt | `STORM`, `game.storm()` |
+| **Opus** | Silvers Verwandlung mit allen acht Kugeln: Zaubern ohne Kosten im schnellen Takt, füllt das Werk. Hiess zuerst Sphärensturm | `OPUS`, `game.opus()` |
+| **Werk**, **Grosses Werk** | Leiste im Opus (Nigredo, Albedo, Rubedo). Voll treffen alle acht Kugeln rundum, schwache Gegner werden zu Silber | `game.werk`, `magnum()`, `stats.transmute` |
+| **Reaktion**, **Markierung** | Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus; die erste Kugel markiert ihn dafür | `REACTS`, `RV`, `foe.mark`, `stats.reacts` |
 | **Parade** | Schild kurz vor dem Treffer: Geschoss fliegt zurück, kurze Zeitlupe | `PARRY`, `hero.parry` |
 | **Rammstoss** | Ausweichen in einen Gegner stösst ihn weg, am Schacht fällt er hinein | `SHOVE`, `stats.falls` |
 | **Sprache**, **Übersetzung** | Deutsch ist der Quelltext, Englisch übersetzt ihn; Schlüssel ist der deutsche Text | `i18n.ts` (`t`), `lang/en.ts` |

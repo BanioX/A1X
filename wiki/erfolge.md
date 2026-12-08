@@ -6,7 +6,7 @@
 
 Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.
 
-81 Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.
+84 Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.
 
 ## Sammlung
 
@@ -29,6 +29,9 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Feuersturm** | Erreiche eine Kill-Kombo von 150 | Lackierung Funkenflug |
 | **Wandler** | Verwandle dich 25-mal | 1 500 Cr |
 | **Daueraufladung** | Verwandle dich 200-mal | Titel „Wandler“ |
+| **Alchemist** | Löse mit Silver 100 Reaktionen aus (zwei Kugeln auf demselben Gegner) | 2 500 Cr |
+| **Elementlehre** | Löse mit Silver 1000 Reaktionen aus | Titel „Alchemist“, 6 Fragmente |
+| **Grosses Werk** | Verwandle mit dem Opus 100 Gegner zu Silber | Titel „Meister des Werks“, 8 Fragmente |
 | **Rudelbrecher** | Überstehe 10 Rudel | **Modul Kühlmantel** |
 | **Hordenbrecher** | Überstehe 50 Rudel | Lackierung Rudelführer |
 | **Fluchbrecher** | Brich 5 Flüche (Fluch-Altar auslösen und den Raum räumen) | 4 Fragmente |

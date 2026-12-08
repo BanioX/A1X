@@ -5,6 +5,9 @@ import type { MechId } from './arsenal';
 
 /** Zähler im Spielstand (save.stats). Einige werden beim Abfragen berechnet (siehe statOf in meta.ts). */
 export type StatId =
+  /** Silver: Reaktionen zweier Kugeln, zu Silber verwandelte Gegner */
+  | 'reacts'
+  | 'transmute'
   | 'kills'
   | 'elites'
   | 'crates'
@@ -93,6 +96,9 @@ export const FEATS: Feat[] = [
   F('combo150', 'kampf', 'Feuersturm', 'Erreiche eine Kill-Kombo von 150', 'combo', 150, { paint: 'funke' }),
   F('ult25', 'kampf', 'Wandler', 'Verwandle dich 25-mal', 'ults', 25, { cr: 1500 }),
   F('ult200', 'kampf', 'Daueraufladung', 'Verwandle dich 200-mal', 'ults', 200, { title: 'Wandler' }),
+  F('react100', 'kampf', 'Alchemist', 'Löse mit Silver 100 Reaktionen aus (zwei Kugeln auf demselben Gegner)', 'reacts', 100, { cr: 2500 }),
+  F('react1000', 'kampf', 'Elementlehre', 'Löse mit Silver 1000 Reaktionen aus', 'reacts', 1000, { frags: 6, title: 'Alchemist' }),
+  F('gold100', 'kampf', 'Grosses Werk', 'Verwandle mit dem Opus 100 Gegner zu Silber', 'transmute', 100, { frags: 8, title: 'Meister des Werks' }),
   F('pack10', 'kampf', 'Rudelbrecher', 'Überstehe 10 Rudel', 'packs', 10, { mod: 'cool' }),
   F('pack50', 'kampf', 'Hordenbrecher', 'Überstehe 50 Rudel', 'packs', 50, { paint: 'rudel' }),
   F('curse5', 'kampf', 'Fluchbrecher', 'Brich 5 Flüche (Fluch-Altar auslösen und den Raum räumen)', 'curses', 5, { frags: 4 }),

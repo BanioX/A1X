@@ -118,7 +118,7 @@ function fresh(): Save {
     up: {},
     oc: 0,
     ocMax: 0,
-    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0, falls: 0, parries: 0, horde: 0, villains: 0, jackpots: 0 },
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0, falls: 0, parries: 0, horde: 0, villains: 0, jackpots: 0, reacts: 0, transmute: 0 },
     quests: [],
     mbest: {},
     title: '',

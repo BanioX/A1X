@@ -2051,6 +2051,74 @@ button.small {
   line-height: 1.3;
   color: var(--dim);
 }
+/* Stufe 2 und 3 je Wirkweise, Reaktionen der gewählten Kugel */
+.lvs {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.lvs li {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: rgba(150, 160, 175, 0.55);
+}
+.lvs li i {
+  font: 700 8px 'JetBrains Mono', monospace;
+  font-style: normal;
+  margin-right: 3px;
+  padding: 0 2px;
+  border: 1px solid currentColor;
+}
+.lvs li.on {
+  color: rgb(var(--oc, 200, 210, 222));
+}
+.rreact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--steel);
+}
+.rreact > small {
+  flex-basis: 100%;
+  color: var(--dim);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rreact .orbi,
+.rlist .orbi {
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+.rlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 8px;
+  margin: 4px 0 6px;
+  font-size: 11px;
+}
+.rlist span {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+}
+.rlist small {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+/* Opus: die Leiste zeigt das Werk */
+.mana.opus i {
+  background: linear-gradient(90deg, #6e4fa8, #eef2ff 55%, #ff6048);
+  box-shadow: 0 0 8px rgba(255, 200, 150, 0.85);
+}
 /* Hangar: Kugeln von Silver */
 .special.orbs .olist {
   display: grid;

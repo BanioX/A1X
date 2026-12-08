@@ -6,7 +6,7 @@ import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
 import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
-import { MODES, MODE_NAME, ORB_IDS, ORBS, STORM, orbCost, type CastMode, type OrbId } from './orbs';
+import { MODES, MODE_NAME, OPUS, ORB_IDS, ORBS, REACTS, orbCost, type CastMode, type OrbId } from './orbs';
 import {
   adminFill,
   orbLv,
@@ -215,6 +215,22 @@ let ringSel: OrbId = 'fire';
 const lastMode: Partial<Record<OrbId, CastMode>> = {};
 const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')}`;
 const dots = (L: number, mx: number) => Array.from({ length: mx }, (_, i) => `<s class="${i < L ? 'on' : ''}"></s>`).join('');
+/** Stufe 2 und 3 einer Wirkweise: erreichte hell, kommende gedämpft */
+const lvList = (id: OrbId, m: CastMode, L: number): string => {
+  const up = ORBS[id].up?.[m];
+  return up ? `<ul class="lvs">${up.map((u, i) => `<li class="${L >= i + 2 ? 'on' : ''}"><i>${i + 2}</i>${t(u)}</li>`).join('')}</ul>` : '';
+};
+/** Reaktionen dieser Kugel: Partner-Kugel und Name */
+const reactLine = (id: OrbId): string => {
+  const items: string[] = [];
+  for (const r of REACTS) {
+    const partner = r.a === id ? r.b : r.b === id || r.b === '*' ? r.a : null;
+    if (!partner || partner === id) continue;
+    const any = partner === '*';
+    items.push(`<span title="${t(r.info)}"><i class="orbi" style="--oc:${any ? '255,255,255' : ORBS[partner].c.join(',')}"></i>${any ? t('jede Kugel') : t(ORBS[partner].name)}: <b>${t(r.name)}</b></span>`);
+  }
+  return `<div class="rreact"><small>${t('Reaktionen auf demselben Ziel')}</small>${items.join('')}</div>`;
+};
 function ringShow(on: boolean): void {
   if (on && (game.phase !== 'play' || !game.silver() || paused || !hangar.hidden)) return;
   game.ringOpen = on;
@@ -233,14 +249,14 @@ function drawRing(): void {
   }).join('');
   const ws = game.slots.map((w, i) => ({ w, i })).filter((x) => game.lv(x.w) > 0);
   const wpn = ws.map(({ w, i }, k) => `<button class="rwpn ${!cur && game.cur === i ? 'cur' : ''}" data-rw="${i}" style="--a:${-90 + (k * 360) / ws.length}deg" aria-label="${WEAPONS[w].name}">${icon(w)}</button>`).join('');
-  ringCirc.innerHTML = `${orbs}${wpn}<div class="rcen">${icon('ult')}<small>${game.storm() ? t(STORM.name) : t('Zeit steht fast still')}</small></div>`;
+  ringCirc.innerHTML = `${orbs}${wpn}<div class="rcen">${icon('ult')}<small>${game.opus() ? t(OPUS.name) : t('Zeit steht fast still')}</small></div>`;
   const L = orbLv(ringSel),
     O = ORBS[ringSel];
   const lm = lastMode[ringSel] ?? (cur?.o === ringSel ? cur.m : 'foe');
   ringInfo.setAttribute('style', orbStyle(ringSel));
   ringInfo.innerHTML = L
     ? `<h3><i class="orbi"></i>${t(O.name)} <small>${t('Stufe')} ${L} / ${O.max}</small></h3>
-      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small></button>`).join('')}</div>`
+      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L)}</button>`).join('')}</div>${reactLine(ringSel)}`
     : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
 }
 ring.addEventListener('pointerdown', (e) => {
@@ -360,8 +376,11 @@ function hud(): void {
   bRing.hidden = !sv;
   $('manaWrap').hidden = !sv;
   if (sv) {
-    set('mana', `${(game.mana / game.manaMax) * 100}%`, 'width');
-    set('manaN', String(Math.floor(game.mana)));
+    // im Opus zeigt die Leiste das Werk statt Mana
+    const op = game.opus();
+    $('manaWrap').classList.toggle('opus', op);
+    set('mana', `${op ? (game.werk / OPUS.need) * 100 : (game.mana / game.manaMax) * 100}%`, 'width');
+    set('manaN', op ? `${OPUS.stages[game.werkStage()]!.name} ${Math.floor((game.werk / OPUS.need) * 100)} %` : String(Math.floor(game.mana)));
     const sp = game.spell;
     const rk = sp ? `${sp.o}|${sp.m}` : `w|${id}`;
     if (bRing.dataset.k !== rk) {
@@ -777,12 +796,14 @@ function mechTab(): string {
             O = ORBS[o];
           return `<div class="orow ${L ? '' : 'off'}" style="${orbStyle(o)}"><i class="orbi"></i><b>${t(O.name)}</b><span class="dots">${dots(L, O.max)}</span><small>${L ? `${t(O.foe).split(':')[0]} · ${t(O.self).split(':')[0]} · ${t(O.area).split(':')[0]}` : t('nicht gefunden')}</small></div>`;
         }).join('')}</div>
-        <p class="dim small">${orbsAll() ? `${t(STORM.name)}: ${t('Die Verwandlung lässt alle Kugeln kreisen. Zaubern kostet nichts, im schnellen Takt wechseln sich die Kugeln ab.')}` : `${t(STORM.name)}: ${t('kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts und geht im schnellen Takt.')}`}</p></div>`;
+        <p class="dim small">${t('Jede Stufe bringt eine neue Wendung. Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus:')}</p>
+        <div class="rlist">${REACTS.map((r) => `<span title="${t(r.info)}"><i class="orbi" style="${orbStyle(r.a)}"></i>${r.b === '*' ? '' : `<i class="orbi" style="${orbStyle(r.b)}"></i>`}<b>${t(r.name)}</b><small>${t(r.info)}</small></span>`).join('')}</div>
+        <p class="dim small">${orbsAll() ? `<b>${t(OPUS.name)}</b>: ${t('Die Verwandlung lässt alle Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, schwache Gegner werden zu Silber und geben doppelte Credits.')}` : `<b>${t(OPUS.name)}</b>: ${t('kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts, und das Werk vollendet sich zum Grossen Werk.')}`}</p></div>`;
     }
     h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.special === 'pool' ? 'Pfütze' : 'Schild'}<b>${m.special === 'pool' ? `${POOL.dur(save.pool.dur)} s` : `${m.shield} s`}</b></span></div>
       <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${id === 'liquid' && orbsAll() ? t(STORM.name) : m.ult.name}</b> ${id === 'liquid' && orbsAll() ? t('Alle Kugeln kreisen, Zaubern kostet nichts, die Kugeln wirken auch von selbst') : m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${id === 'liquid' && orbsAll() ? t(OPUS.name) : m.ult.name}</b> ${id === 'liquid' && orbsAll() ? t('Alle Kugeln kreisen, Zaubern kostet nichts, das Grosse Werk verwandelt schwache Gegner zu Silber') : m.ult.info}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${extra}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {

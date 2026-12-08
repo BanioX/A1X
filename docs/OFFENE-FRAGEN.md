@@ -136,7 +136,7 @@ Empfehlung: Jackpot-Kiste. Boss-Kisten drehen wie Walzen und geben 1, 3 oder 5 B
 Entschieden: Jackpot-Kiste (Dezember 2026).
 
 **F33 Silver.** Der Flüssigmetall-Mech heisst Silver, als Easter Egg für das Lieblingsspiel des Entwicklers, mit acht Zauberkugeln (Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit, Licht; zuerst stand dort „Geist“ statt Heilung, vom Nutzer korrigiert), je drei Wirkweisen, Mana statt Munition, Ringmenü und einem Spam-Modus am Ende.
-Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen aus Spielen“: nur das Wort „Silver“ (ein gewöhnliches Wort, passt zum Flüssigmetall) und die Mechanik. Keine Figuren, Bilder, Töne, Orte oder weiteren Namen aus dem Spiel. Der Spam-Modus heisst „Sphärensturm“, nicht nach anderen Werken.
+Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen aus Spielen“: nur das Wort „Silver“ (ein gewöhnliches Wort, passt zum Flüssigmetall) und die Mechanik. Keine Figuren, Bilder, Töne, Orte oder weiteren Namen aus dem Spiel. Der Spam-Modus heisst „Sphärensturm“, nicht nach anderen Werken (später auf Wunsch des Nutzers „Opus“, siehe F35).
 
 **F34 Verbesserungen abschaltbar.** Für Spieler, die es schwer wollen: gekaufte Werkstatt-Stufen und Kalibrierung je Lauf abschalten (siehe `VORBILD-VS.md`).
 Empfehlung: ja, als Schalter im Einsatz-Reiter, mit kleinem Bonus auf Credits.
@@ -144,7 +144,7 @@ Offen.
 
 **F35 Silver-Effekte als Hommage.** Die Zauber sollen genauso wirken wie im Vorbild, als Tribut an das Lieblingsspiel des Entwicklers.
 Wunsch vom Nutzer (Dezember 2026). Übernommen wird die Wirkung (was ein Zauber tut, wie lange, wie die Stufen sich unterscheiden). Namen der Zauber, Bilder und Töne bleiben eigen, wie bei F33.
-Offen: wartet auf die genaue Beschreibung je Kugel und Wirkweise vom Nutzer. Bis dahin gelten die Effekte in `src/orbs.ts`.
+Entschieden vom Nutzer (Dezember 2026): „Hommage genug, mach du die Effekte.“ Die Effekte sind eigen: Stufen mit eigener Wendung, Reaktionen zweier Kugeln, Grosses Werk im Opus. Der Spezialzustand heisst auf Wunsch des Nutzers „Opus“ statt „Sphärensturm“.
 
 ## Runde 2 (hängt von Runde 1 ab)
 

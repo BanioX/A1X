@@ -314,6 +314,49 @@ Am Anfang hat Silver Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach E
 | **Erde** | 3 | Felsbrocken: schwerer Wurf, betäubt rundum (12) | Steinhaut: fängt Schaden ab, bis sie bricht (16) | Beben: Felsdornen brechen rundum auf (24) |
 | **Säure** | 3 | Säurekugel: ätzt, das Ziel nimmt mehr Schaden (10) | Reinigung: löst Lähmung, Gift und Netz, kurz immun (12) | Säureregen: ätzende Fläche rundum (22) |
 | **Zeit** | 3 | Zeitfalle: das Ziel erstarrt (12) | Hast: schneller fahren, feuern und zaubern (18) | Zeitlupe: Gegner und ihre Schüsse rundum werden langsam (26) |
-| **Licht** | 1 | Lichtlanze: durchbohrt alles in einer Linie (35) | Strahlenkranz: kurz unverwundbar, heilt (45) | Lichtflut: trifft alle Gegner im Raum (70) |
+| **Licht** | 1 | Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf (35) | Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum (45) | Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse (70) |
 
-**Sphärensturm:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum Sphärensturm: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner.
+**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.
+
+| Kugel | Wirkweise | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| **Feuer** | Gegner | grössere Glut, die länger brennt | zerplatzt in drei kleine Feuerbälle |
+| **Feuer** | Selbst | wer dich trifft, fängt Feuer | endet mit einer Explosion |
+| **Feuer** | Fläche | ein zweiter, weiterer Ring folgt | ein Flammenkreis bleibt stehen |
+| **Eis** | Gegner | durchbohrt ein Ziel mehr | zieht eine Eisspur, durchbohrt zwei |
+| **Eis** | Selbst | Angreifer frieren sofort ein | zerspringt am Ende zur Frostnova |
+| **Eis** | Fläche | friert länger und weiter | ein Eisfeld bleibt liegen |
+| **Heilung** | Gegner | heilt mehr | springt auf zwei weitere Gegner |
+| **Heilung** | Selbst | heilt danach noch vier Sekunden nach | löst alle Lähmungen, kurz unverwundbar |
+| **Heilung** | Fläche | stösst Gegner kräftig zurück | eine Heilquelle bleibt am Boden |
+| **Blitz** | Gegner | springt einmal mehr | jeder Sprung lähmt länger |
+| **Blitz** | Selbst | schlägt schneller zu | Ausweichen entlädt einen Blitzring |
+| **Blitz** | Fläche | mehr Einschläge | jeder Einschlag springt weiter |
+| **Erde** | Gegner | grösserer Brocken, betäubt länger | rollt durch drei Gegner |
+| **Erde** | Selbst | Angreifer prallen an Dornen ab | bricht als Felsdornen rundum |
+| **Erde** | Fläche | Brocken fallen auf die nächsten Gegner | ein Nachbeben folgt |
+| **Säure** | Gegner | spritzt auf Gegner daneben | zerfrisst Barrieren |
+| **Säure** | Selbst | frisst feindliche Schüsse in deiner Nähe | Säurehaut: wer dich trifft, verätzt |
+| **Säure** | Fläche | wandert mit dir | wer im Regen steht, nimmt mehr Schaden |
+| **Zeit** | Gegner | erfasst auch Gegner daneben | Zeitschuld: Schaden in der Falle kommt am Ende nochmals |
+| **Zeit** | Selbst | Mana lädt doppelt so schnell | Schild und Ausweichen laden doppelt so schnell |
+| **Zeit** | Fläche | feindliche Schüsse stehen fast still | feindliche Schüsse kehren um |
+
+**Reaktionen:** Ein Zauber markiert sein Ziel 4 s lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. Zeit, Heilung und Licht reagieren mit jeder Kugel.
+
+| Reaktion | Kugeln | Wirkung |
+|---|---|---|
+| **Dampfstoss** | Feuer + Eis | heisser Dampf verbrüht und betäubt rundum |
+| **Entzündung** | Feuer + Säure | die Säure fängt Feuer und explodiert |
+| **Magma** | Feuer + Erde | eine glühende Lache bleibt liegen |
+| **Plasma** | Feuer + Blitz | eine Plasmakugel platzt und lähmt |
+| **Zersplittern** | Blitz + Eis | das Ziel nimmt anderthalbfachen Schaden, Eissplitter fliegen |
+| **Leiter** | Blitz + Säure | der Strom fliesst in alle Gegner rundum |
+| **Magnetsog** | Blitz + Erde | zieht Gegner rundum zum Ziel |
+| **Permafrost** | Erde + Eis | friert alles rundum ein |
+| **Erosion** | Säure + Erde | Barriere weg, das Ziel nimmt lange mehr Schaden |
+| **Echo** | Zeit + jede | der Treffer wiederholt sich |
+| **Lebensfunke** | Heilung + jede | heilt dich und gibt Mana |
+| **Läuterung** | Licht + jede | doppelter Schaden, Barriere weg |
+
+**Opus:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum Opus: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um 2, jede Reaktion um 4, jeder Abschuss um 3 (bis 100), in drei Stufen: Nigredo, Albedo, Rubedo. Voll vollendet es sich zum **Grossen Werk**: alle acht Kugeln treffen nacheinander jeden Gegner im Umkreis von 220 mit je 16 Schaden. Wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber und gibt ×2 Credits. Bosse und Rivalen verlieren 5 % ihres Lebens. Danach beginnt das Werk von vorn.

@@ -9,6 +9,7 @@ import { SIG_C } from './loot';
 import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
 import { EVENT, EVENTS, WARES } from './events';
 import { save } from './meta';
+import { OPUS, ORB_IDS, ORBS } from './orbs';
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -558,6 +559,17 @@ export class PixelRenderer {
     for (const z of g.zones) {
       const [x, y] = P(z.x, z.y, 0);
       const al = Math.min(1, z.t) * (0.18 + 0.06 * Math.sin(g.time * 6 + z.x));
+      if (z.band) {
+        // Flammenkreis: breites, flackerndes Band statt Fläche
+        ell(x, y, z.r);
+        ctx.strokeStyle = col(z.c, al * 1.6);
+        ctx.lineWidth = z.band * 2 * K;
+        ctx.stroke();
+        ctx.strokeStyle = col([255, 210, 120], al * 2.6);
+        ctx.lineWidth = lw * 0.8;
+        ctx.stroke();
+        continue;
+      }
       ctx.fillStyle = col(z.c, al);
       ell(x, y, z.r);
       ctx.fill();
@@ -591,6 +603,22 @@ export class PixelRenderer {
           ell(x + Math.cos(a) * rr * K, y + Math.sin(a) * rr * K * Q, z.r * (0.45 + 0.08 * Math.sin(g.time * 2 + n)));
           ctx.fill();
         }
+      } else if (z.kind === 'heal') {
+        // Heilquelle: vier Kreuze kreisen langsam
+        ctx.strokeStyle = col(z.c, za * 0.8);
+        ctx.lineWidth = lw * 0.6;
+        ctx.beginPath();
+        for (let n = 0; n < 4; n++) {
+          const a = g.time * 0.8 + (n * Math.PI) / 2,
+            cx = x + Math.cos(a) * z.r * 0.55 * K,
+            cy = y + Math.sin(a) * z.r * 0.55 * K * Q,
+            d = 1.6 * K;
+          ctx.moveTo(cx - d, cy);
+          ctx.lineTo(cx + d, cy);
+          ctx.moveTo(cx, cy - d);
+          ctx.lineTo(cx, cy + d);
+        }
+        ctx.stroke();
       } else if (z.kind === 'web' || z.kind === 'eweb') {
         // Fangnetz: acht Speichen, zwei Ringe
         ctx.strokeStyle = col(z.c, za * 0.55);
@@ -633,6 +661,62 @@ export class PixelRenderer {
       ell(x, y, 11);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    // Silver im Opus: Kreis des Werks am Boden. Zwei Ringe, Dreieck und Viereck drehen gegeneinander, eine Skala
+    // dazwischen, acht Kugelpunkte aussen. Der helle Bogen zeigt, wie weit das Werk ist, die Farbe seine Stufe.
+    if (g.opus() && g.phase === 'play') {
+      const h = g.hero,
+        c = OPUS.stages[g.werkStage()]!.c,
+        q = g.werk / OPUS.need,
+        t = g.time,
+        R1 = 34,
+        R2 = 24;
+      const [x, y] = P(h.x, h.y, 0.5);
+      const sp = (a: number, r: number): [number, number] => [x + Math.cos(a) * r * K, y + Math.sin(a) * r * K * Q];
+      ctx.lineWidth = lw * 0.7;
+      ctx.strokeStyle = col(c, 0.5);
+      ell(x, y, R1);
+      ctx.stroke();
+      ell(x, y, R2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y, (R1 + 3) * K, (R1 + 3) * K * Q, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q);
+      ctx.strokeStyle = col(c, 0.25);
+      ctx.lineWidth = lw * 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = col(c, 0.95);
+      ctx.lineWidth = lw * 1.2;
+      ctx.stroke();
+      ctx.lineWidth = lw * 0.6;
+      ctx.strokeStyle = col(c, 0.42);
+      for (const [n, dir] of [
+        [3, 1],
+        [4, -1],
+      ] as const) {
+        ctx.beginPath();
+        for (let k = 0; k <= n; k++) {
+          const [px, py] = sp(t * 0.6 * dir + (k / n) * Math.PI * 2, R2);
+          if (k) ctx.lineTo(px, py);
+          else ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      for (let k = 0; k < 24; k++) {
+        const a = -t * 0.3 + (k / 24) * Math.PI * 2,
+          [ax, ay] = sp(a, R2 + 2),
+          [bx, by] = sp(a, R2 + (k % 3 ? 5 : 8));
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+      }
+      ctx.stroke();
+      for (let k = 0; k < ORB_IDS.length; k++) {
+        const [px, py] = sp(t * 0.8 + (k / ORB_IDS.length) * Math.PI * 2, R1);
+        ctx.fillStyle = col(ORBS[ORB_IDS[k]!].c, 0.95);
+        ctx.beginPath();
+        ctx.arc(px, py, 1.1 * K, 0, 7);
+        ctx.fill();
+      }
     }
     // Warnungen: Kreis oder Linie, wird dichter bis zum Einschlag
     for (const w of g.tele) {
@@ -1057,6 +1141,18 @@ export class PixelRenderer {
       }
       ctx.stroke();
     }
+    // Silver: Markierung einer Kugel über dem Gegner, blinkt kurz vor dem Ablaufen
+    for (const f of g.foes) {
+      if (f.dead || !f.mark || !((f.markT ?? 0) > 0) || ((f.markT ?? 0) < 0.8 && Math.floor(g.time * 10) % 2)) continue;
+      const [x, y] = P(f.x, f.y, f.def.top + 5 + (f.def.float ?? 0));
+      ctx.fillStyle = col(ORBS[f.mark].c, 0.95);
+      ctx.strokeStyle = 'rgba(8,10,16,0.85)';
+      ctx.lineWidth = lw * 0.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1 * K, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+    }
     // Barrieren der Elite
     for (const f of g.foes) {
       if (f.dead || f.bar <= 0) continue;
@@ -1141,7 +1237,84 @@ export class PixelRenderer {
         if (kd === 'e' || kd === 'needle') tips.push(x, y);
       } else if (kd === 'rocket' || kd === 'erocket') add(RB, kd === 'erocket' ? 0xff7a50 : 0xffd27a).push(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
       else if (kd === 'drone') add(RB, ck).push(x - sz, y - sz * 0.5, sz * 2, sz);
-      else if (kd === 'crawl' || kd === 'anchor' || kd === 'meteor') {
+      else if (kd === 'orb' && p.spell) {
+        // Silver: jede Kugel hat ihre Form. Feuer mit Flammenschweif, Eis als Kristall-Lanze, Erde als drehender
+        // Brocken, Säure als wabernder Tropfen
+        const [bx, by] = PA(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.z),
+          a = Math.atan2(y - by, x - bx),
+          r = (p.sz ?? 1.5) * 0.75 * K,
+          ca = Math.cos(a),
+          sa = Math.sin(a);
+        if (p.spell === 'ice') {
+          glow([150, 220, 255], 10);
+          ctx.fillStyle = 'rgba(190,235,255,0.92)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = lw * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(x + ca * r * 2.6, y + sa * r * 2.6);
+          ctx.lineTo(x - sa * r * 0.7, y + ca * r * 0.7);
+          ctx.lineTo(x - ca * r * 1.8, y - sa * r * 1.8);
+          ctx.lineTo(x + sa * r * 0.7, y - ca * r * 0.7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(150,220,255,0.5)';
+          for (let n = 1; n <= 2; n++) ctx.fillRect(x - ca * r * (2 + n * 1.3) - lw * 0.4, y - sa * r * (2 + n * 1.3) - lw * 0.4, lw * 0.8, lw * 0.8);
+        } else if (p.spell === 'earth') {
+          const sp = g.time * 9 + p.x * 0.1;
+          ctx.fillStyle = '#8a6a44';
+          ctx.strokeStyle = '#3e2c1a';
+          ctx.lineWidth = lw * 0.6;
+          ctx.beginPath();
+          for (let n = 0; n < 6; n++) {
+            const b = sp + (n / 6) * Math.PI * 2,
+              rr = r * 1.25 * (n % 2 ? 0.82 : 1);
+            if (n) ctx.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr);
+            else ctx.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(230,190,130,0.7)';
+          ctx.fillRect(x - r * 0.5, y - r * 0.6, r * 0.6, r * 0.35);
+        } else if (p.spell === 'acid') {
+          glow([140, 255, 90], 10);
+          const w = 1 + 0.15 * Math.sin(g.time * 18 + p.x);
+          ctx.fillStyle = 'rgba(150,255,100,0.9)';
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 1.1 * w, (r * 1.1) / w, a, 0, 7);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(110,220,70,0.75)';
+          for (let n = 1; n <= 3; n++) {
+            ctx.beginPath();
+            ctx.arc(x - ca * r * (1 + n * 0.9), y - sa * r * (1 + n * 0.9) + n * lw * 0.5, r * (0.45 - n * 0.1), 0, 7);
+            ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(240,255,220,0.9)';
+          ctx.fillRect(x - r * 0.4, y - r * 0.5, lw * 0.7, lw * 0.7);
+        } else {
+          // Feuer (auch die kleinen aus dem Zerplatzen)
+          glow([255, 120, 40], 14);
+          for (let n = 3; n >= 1; n--) {
+            const d = r * (0.8 + n * 0.75) + Math.sin(g.time * 24 + n + p.x) * K * 0.3;
+            ctx.fillStyle = `rgba(255,${150 - n * 30},40,${0.55 - n * 0.12})`;
+            ctx.beginPath();
+            ctx.arc(x - ca * d, y - sa * d, r * (1 - n * 0.2), 0, 7);
+            ctx.fill();
+          }
+          const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r * 1.15);
+          gr.addColorStop(0, '#fff6d0');
+          gr.addColorStop(0.45, '#ffb050');
+          gr.addColorStop(1, 'rgba(220,60,20,0.85)');
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 1.15, 0, 7);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      } else if (kd === 'crawl' || kd === 'anchor' || kd === 'meteor') {
         if (p.kind === 'crawl') {
           // Spinnling: dunkler Körper, sechs zappelnde Beine, Auge in Waffenfarbe
           const a = Math.atan2(p.vy, p.vx),
@@ -1326,9 +1499,11 @@ export class PixelRenderer {
     }
     const fN = `700 ${Math.round(12 * this.dpr)}px "JetBrains Mono", monospace`,
       fB = `800 ${Math.round(15 * this.dpr)}px "JetBrains Mono", monospace`;
+    let cf = '';
     for (const t of g.texts) {
-      const [x, y] = P(t.x, t.y, t.z);
-      ctx.font = t.big ? fB : fN;
+      const [x, y] = P(t.x, t.y, t.z),
+        f = t.big ? fB : fN;
+      if (f !== cf) ctx.font = cf = f;
       ctx.fillStyle = col(t.c, Math.min(1, t.t * 3));
       ctx.strokeText(t.s, x, y);
       ctx.fillText(t.s, x, y);

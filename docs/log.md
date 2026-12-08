@@ -206,3 +206,13 @@ Wunsch vom Nutzer: „Nur 1 Kugel zu Beginn.“ Silver startet mit Feuer. Bosse,
 ## [2026-12-08] wunsch | Silver-Effekte als Hommage
 
 Wunsch vom Nutzer: „Ich muss dir noch später detaillierter Silver-Effekte erklären. Will eine Art Hommage / Tribute mit gleichen Effekten.“ Festgehalten als F35. Die Wirkung der Zauber darf dem Vorbild gleichen, Namen der Zauber, Bilder und Töne bleiben eigen. Umsetzung, sobald die Beschreibung da ist.
+
+## [2026-12-08] umsetzung | Silver: eigene Effekte, Reaktionen, Opus
+
+Wunsch vom Nutzer: „Hommage genug, mach du die Effekte. Gib dir Mühe und nenne den Spezialzustand Opus.“ F35 damit entschieden.
+
+- **Stufen mit Wendung:** Jede Wirkweise bekommt auf Stufe 2 und 3 etwas Neues statt nur höherer Zahlen. Beispiele: Feuerball zerplatzt in drei kleine, Eispanzer endet als Frostnova, Ladung entlädt beim Ausweichen einen Blitzring, Felsbrocken rollt durch drei Gegner, Säurehülle frisst feindliche Schüsse, Zeitfalle mit Zeitschuld, Zeitlupe dreht Schüsse um, Heilwelle hinterlässt eine Heilquelle. Licht: Lanze löst Barrieren, Strahlenkranz blendet, Lichtflut löscht feindliche Schüsse.
+- **Reaktionen:** Zwei verschiedene Kugeln auf demselben Gegner lösen eine von zwölf Reaktionen aus. Die erste Kugel markiert das Ziel 4 s (Punkt in ihrer Farbe). Neue Zähler `stats.reacts` und zwei Erfolge (Alchemist, Elementlehre).
+- **Opus** (vorher Sphärensturm): Bodenkreis mit zwei Ringen, Dreieck, Viereck und acht Kugelpunkten. Zauber, Reaktionen und Abschüsse füllen das Werk in drei Stufen (Nigredo, Albedo, Rubedo, Begriffe der historischen Alchemie). Voll: Grosses Werk, acht Kugeln treffen rundum, wer daran stirbt oder danach schwach ist, wird zu Silber und gibt doppelte Credits, Bosse verlieren 5 %. Zähler `stats.transmute`, Erfolg Grosses Werk.
+- Bildrate im Opus mit vielen Reaktionen: 59 statt 60 FPS (Schriftzüge der Reaktionen höchstens alle 0,3 s, Bodenkreis ohne Schatten-Glow).
+- Nachjustieren nach dem Ausprobieren: Werk-Füllung (`OPUS.cast`, `react`, `kill`), Schaden der Reaktionen (`RV`), Schwelle für Silber (`OPUS.gold`).

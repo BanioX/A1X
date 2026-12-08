@@ -6,7 +6,7 @@ import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
 import { CHIPS, CHIP_IDS } from '../src/chips';
-import { MANA, MODES, MODE_NAME, ORB_FIND, ORB_IDS, ORB_START, ORBS, STORM, orbCost } from '../src/orbs';
+import { MANA, MODES, MODE_NAME, OPUS, ORB_FIND, ORB_IDS, ORB_START, ORBS, REACT_T, REACTS, orbCost } from '../src/orbs';
 import { RIVAL } from '../src/rivals';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
@@ -244,7 +244,17 @@ function mechs(): string {
           ['Kugel', 'Stufen', ...MODES.map((md) => `${MODE_NAME[md]} (Mana auf Stufe 1)`)],
           ORB_IDS.map((o) => [`**${ORBS[o].name}**`, String(ORBS[o].max), ...MODES.map((md) => `${ORBS[o][md]} (${orbCost(o, md, 1)})`)]),
         ),
-        `**${STORM.name}:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum ${STORM.name}: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle ${sek(STORM.cd)} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner.`,
+        '**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.',
+        table(
+          ['Kugel', 'Wirkweise', 'Stufe 2', 'Stufe 3'],
+          ORB_IDS.flatMap((o) => (ORBS[o].up ? MODES.map((md) => [`**${ORBS[o].name}**`, MODE_NAME[md], ORBS[o].up![md][0], ORBS[o].up![md][1]]) : [])),
+        ),
+        `**Reaktionen:** Ein Zauber markiert sein Ziel ${sek(REACT_T)} lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. ${ORBS.time.name}, ${ORBS.heal.name} und ${ORBS.light.name} reagieren mit jeder Kugel.`,
+        table(
+          ['Reaktion', 'Kugeln', 'Wirkung'],
+          REACTS.map((r) => [`**${r.name}**`, `${ORBS[r.a].name} + ${r.b === '*' ? 'jede' : ORBS[r.b].name}`, r.info]),
+        ),
+        `**${OPUS.name}:** Sind alle acht Kugeln gefunden, wird die Verwandlung zum ${OPUS.name}: alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle ${sek(OPUS.cd)} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um ${OPUS.cast}, jede Reaktion um ${OPUS.react}, jeder Abschuss um ${OPUS.kill} (bis ${OPUS.need}), in drei Stufen: ${OPUS.stages.map((x) => x.name).join(', ')}. Voll vollendet es sich zum **Grossen Werk**: alle acht Kugeln treffen nacheinander jeden Gegner im Umkreis von ${OPUS.r} mit je ${OPUS.dmg} Schaden. Wer daran stirbt oder danach unter ${pct(OPUS.gold)} Leben hat, wird zu Silber und gibt ${x(OPUS.cr)} Credits. Bosse und Rivalen verlieren ${pct(OPUS.boss)} ihres Lebens. Danach beginnt das Werk von vorn.`,
       );
     }
   }

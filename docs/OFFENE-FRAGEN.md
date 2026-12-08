@@ -137,6 +137,7 @@ Entschieden: Jackpot-Kiste (Dezember 2026).
 
 **F33 Silver.** Der Flüssigmetall-Mech heisst Silver, als Easter Egg für das Lieblingsspiel des Entwicklers, mit acht Zauberkugeln (Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit, Licht; zuerst stand dort „Geist“ statt Heilung, vom Nutzer korrigiert), je drei Wirkweisen, Mana statt Munition, Ringmenü und einem Spam-Modus am Ende.
 Entschieden vom Nutzer (Dezember 2026). Ausnahme von der Regel „keine Namen aus Spielen“: nur das Wort „Silver“ (ein gewöhnliches Wort, passt zum Flüssigmetall) und die Mechanik. Keine Figuren, Bilder, Töne, Orte oder weiteren Namen aus dem Spiel. Der Spam-Modus heisst „Sphärensturm“, nicht nach anderen Werken (später auf Wunsch des Nutzers „Opus“, siehe F35).
+Farben der Kugeln nach dem Farbblatt des Nutzers (Dezember 2026), die Zeichen sind selbst gezeichnet. Silver ist seit Dezember 2026 ein Mensch (alter Zauberer), kein Mech und kein Flüssigmetall: keine Waffen, keine Munition, keine Pfütze. Vom Vorbild-Cover nur der allgemeine Typ (alter, strenger Zauberer mit langem silberweissem Haar), nichts Bestimmtes daraus.
 
 **F34 Verbesserungen abschaltbar.** Für Spieler, die es schwer wollen: gekaufte Werkstatt-Stufen und Kalibrierung je Lauf abschalten (siehe `VORBILD-VS.md`).
 Empfehlung: ja, als Schalter im Einsatz-Reiter, mit kleinem Bonus auf Credits.
@@ -145,6 +146,10 @@ Offen.
 **F35 Silver-Effekte als Hommage.** Die Zauber sollen genauso wirken wie im Vorbild, als Tribut an das Lieblingsspiel des Entwicklers.
 Wunsch vom Nutzer (Dezember 2026). Übernommen wird die Wirkung (was ein Zauber tut, wie lange, wie die Stufen sich unterscheiden). Namen der Zauber, Bilder und Töne bleiben eigen, wie bei F33.
 Entschieden vom Nutzer (Dezember 2026): „Hommage genug, mach du die Effekte.“ Die Effekte sind eigen: Stufen mit eigener Wendung, Reaktionen zweier Kugeln, Grosses Werk im Opus. Der Spezialzustand heisst auf Wunsch des Nutzers „Opus“ statt „Sphärensturm“.
+
+**F36 Heilungs-Zeichen.** Die Heilungskugel zeigt ein rotes, gleicharmiges Kreuz mit Funken (nie rot auf Weiss). Das Rotkreuz-Zeichen ist in der Schweiz und international geschützt; auch ein rotes Kreuz ohne weissen Grund kann daran erinnern, und Spiele wurden deswegen schon um Änderungen gebeten.
+Empfehlung: rot bleiben, aber das Zeichen wechseln, z. B. ein rotes Herz mit kleinem Funken (passt zu „Leben (Heilung)“ auf dem Farbblatt), dasselbe Motiv für die Heilquelle im Spiel. Kein weisses Kreuz auf Rot (Schweizerkreuz).
+Offen.
 
 ## Runde 2 (hängt von Runde 1 ab)
 

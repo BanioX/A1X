@@ -144,7 +144,6 @@ export const EN: Record<string, string> = {
   Schaden: 'Damage',
   Leben: 'Health',
   Credits: 'Credits',
-  'Abklingzeit von Verwandlung, Schild und Pfütze': 'Cooldown of transform, shield and pool',
   Sammler: 'Collector',
   Köder: 'Decoy',
   Störbot: 'Jammer Bot',
@@ -162,7 +161,6 @@ export const EN: Record<string, string> = {
   '35 % mehr Schaden': '35 % more damage',
   '35 % weniger Leben': '35 % less health',
   'Verwandlung lädt 40 % schneller': 'Transform charges 40 % faster',
-  'Schild und Pfütze laden 40 % langsamer': 'Shield and pool charge 40 % slower',
   '60 % mehr Credits': '60 % more credits',
   'Gegner haben 20 % mehr Leben': 'Enemies have 20 % more health',
   'Begleiter laden 40 % schneller': 'Companions charge 40 % faster',
@@ -268,8 +266,6 @@ export const EN: Record<string, string> = {
   'nicht gefunden': 'not found',
   'Zeit steht fast still': 'Time almost stops',
   'Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.': 'Not found yet. Bosses, wardens and rivals bring orbs and levels.',
-  'Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen. Jede gefundene Stufe bleibt wählbar: tiefere Stufen kosten weniger Mana (Stufen-Knopf unter dem Ring, im Ring oder Taste X).':
-    'Mana instead of ammo, the only mech that works this way. In a run, the round button top left opens the ring menu (on a computer: V or right mouse button): pick an orb, then Enemy, Self or Area. Bosses, wardens and rivals bring new orbs and levels. Every level you found stays selectable: lower levels cost less mana (level button below the ring, inside the ring or key X).',
   'Feuerball: explodiert beim Aufschlag und lässt Glut liegen': 'Fireball: explodes on impact and leaves embers',
   'Flammenmantel: verbrennt alles, was dir zu nahe kommt': 'Flame cloak: burns anything that gets too close',
   'Feuerring: Explosion rundum': 'Fire ring: explosion all around',
@@ -292,7 +288,6 @@ export const EN: Record<string, string> = {
   Heilung: 'Healing',
   'Heilen: stellt Leben her, mehr je Stufe': 'Heal: restores health, more per level',
   'Heilwelle: heilt dich und trifft alle rundum': 'Healing wave: heals you and hits everything around',
-  'Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffenleiste. Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.': 'Liquid metal with eight magic orbs: mana instead of ammo, ring menu instead of a weapon bar. Silver staff, silver bolts, tow chain. Turns into a puddle, then iron spikes.',
   'Silver: Kugel finden': 'Silver: find an orb',
   'Silver: alle Kugeln voll': 'Silver: max all orbs',
   // ---------- Silver: Stufen, Reaktionen, Opus ----------
@@ -371,7 +366,16 @@ export const EN: Record<string, string> = {
   'jede Kugel': 'any orb',
   'Reaktionen auf demselben Ziel': 'Reactions on the same target',
   'Jede Stufe bringt eine neue Wendung. Zwei verschiedene Kugeln auf demselben Gegner lösen eine Reaktion aus:': 'Every level adds a new twist. Two different orbs on the same enemy set off a reaction:',
-  'Die Verwandlung lässt alle Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, schwache Gegner werden zu Silber und geben doppelte Credits.': 'The transformation sets all orbs spinning, spells cost nothing and fire at a fast pace. Every spell, reaction and kill fills the Work: Nigredo, Albedo, Rubedo. When full it becomes the Great Work: all eight orbs strike all around, weak enemies turn to silver and give double credits.',
-  'kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts, und das Werk vollendet sich zum Grossen Werk.': 'comes with all eight orbs. Then all orbs spin, spells cost nothing, and the Work completes itself into the Great Work.',
-  'Alle Kugeln kreisen, Zaubern kostet nichts, das Grosse Werk verwandelt schwache Gegner zu Silber': 'All orbs spin, spells cost nothing, the Great Work turns weak enemies to silver',
+  'Abklingzeit von Verwandlung und Schild': 'Cooldown of transform and shield',
+  'Schild lädt 40 % langsamer': 'Shield charges 40 % slower',
+  'kein Schild (Silver: kein Bannkreis)': 'no shield (Silver: no ward)',
+  'eigener Knopf': 'own button',
+  Bannkreis: 'Ward',
+  'Keine Waffen: kämpft nur mit Zauberkugeln': 'No weapons: fights with spell orbs only',
+  'Silver kämpft ohne Waffen.': 'Silver fights without weapons.',
+  'Die Waffen hier gehören den anderen Mechs.': 'The weapons here belong to the other mechs.',
+  'Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen auf eigenen Knöpfen beim Schild, einer je gefundene Kugel. Die Wirkstufe wählst du dort, wo sonst die Waffen sind (am Rechner 1 bis 3): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.':
+    'No weapons, no ammo: only the eight orbs and mana. The round button at the top left opens the ring menu (on a computer V or right mouse button): pick an orb, then Enemy or Area for the fire button. The Self spells sit on their own buttons next to the shield, one per orb found. You pick the spell level where the weapons usually are (on a computer 1 to 3): lower levels cost less mana. Bosses, guardians and rivals bring new orbs and levels.',
+  'Die Verwandlung lässt alle gefundenen Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, schwache Gegner werden zu Silber und geben doppelte Credits. Mit allen acht Kugeln wirkt es voll.':
+    'The transformation sets every orb you have found spinning, spells cost nothing and fire at a fast pace. Every spell, reaction and kill fills the Work: Nigredo, Albedo, Rubedo. When full it becomes the Great Work: every orb you have found strikes all around, weak enemies turn to silver and give double credits. With all eight orbs it works in full.',
 };

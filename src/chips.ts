@@ -20,7 +20,7 @@ export interface ChipK {
   gun: number;
   /** Chance auf Elite-Gegner */
   elite: number;
-  /** Abklingzeiten: Begleiter, Verwandlung, Schild und Pfütze */
+  /** Abklingzeiten: Begleiter, Verwandlung, Schild */
   comp: number;
   ult: number;
   shield: number;
@@ -38,7 +38,7 @@ export interface ChipDef {
 
 export const CHIPS: Record<ChipId, ChipDef> = {
   glass: { name: 'Glaskanone', up: '35 % mehr Schaden', down: '35 % weniger Leben', bp: 2, k: { dmg: 1.35, hp: 0.65 } },
-  surge: { name: 'Kurzschluss', up: 'Verwandlung lädt 40 % schneller', down: 'Schild und Pfütze laden 40 % langsamer', bp: 2, k: { ult: 0.6, shield: 1.4 } },
+  surge: { name: 'Kurzschluss', up: 'Verwandlung lädt 40 % schneller', down: 'Schild lädt 40 % langsamer', bp: 2, k: { ult: 0.6, shield: 1.4 } },
   greed: { name: 'Gier', up: '60 % mehr Credits', down: 'Gegner haben 20 % mehr Leben', bp: 3, k: { cr: 1.6, foeHp: 1.2 } },
   swarm: { name: 'Schwarm', up: 'Begleiter laden 40 % schneller', down: '10 % weniger Schaden', bp: 3, k: { comp: 0.6, dmg: 0.9 } },
   hunt: { name: 'Jagdfieber', up: '60 % mehr Elite-Gegner, also mehr Fragmente und Funde', down: 'Gegner treffen 15 % härter', bp: 3, k: { elite: 1.6, foeDmg: 1.15 } },

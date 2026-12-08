@@ -1,5 +1,5 @@
 // Zeichen der Zauberkugeln: eigene Vektor-Zeichnungen, je Kugel ein Sinnbild mit dunklem Umriss
-// (Flamme, Felsbrocken, Kreuz, Blitz, Eiswürfel, Säuretropfen, Lichtstern, Sanduhr).
+// (Flamme, Felsbrocken in Lavakrone, Kreuz, Blitz, Eiswürfel, Säuretropfen, Lichtstern, Sanduhr).
 // Dieselben Bilder im Ringmenü, in der Anzeige und im Spiel (dort als vorgerenderte Sprites).
 import { ORBS, ORB_IDS, type OrbId } from './orbs';
 
@@ -30,8 +30,8 @@ interface Art {
 const FLAME = 'M16 3C17.3 7.3 21.8 9.5 23.6 14.2C25.4 19.1 23.2 24.8 18.3 26.5A8.2 8.2 0 0 1 7.8 20.1C7.2 16.7 8.7 13.8 10.4 11.8C10.6 13.8 11.4 15.1 12.6 15.8C12.2 10.7 13.5 6.4 16 3Z';
 const TONGUE = 'M21.6 5.2C23.4 6.7 24.3 8.9 23.4 10.9C22.6 9.6 21.5 8.8 20.3 8.4C21.2 7.5 21.6 6.4 21.6 5.2Z';
 const ROCK = 'M5 19.5L8.5 11L15.5 6.5L23.5 8.5L27.5 16.5L25 24.5L16 27.5L8.5 25.5Z';
-const PEB1 = 'M3 8L5.6 5.8L8.3 6.8L7.8 9.6L4.7 10.4Z';
-const PEB2 = 'M25.4 3.2L28.1 2.6L29.6 5L27.6 6.8L25.1 5.8Z';
+/** Lavakrone hinter dem Felsbrocken, wie auf dem Farbblatt: macht Erde auch auf dunklem Boden lesbar */
+const LAVA = 'M2.5 22L3.5 13L6.5 15.5L7 7.5L10.5 10.5L12.5 3L16 7.5L19.5 2.5L21.5 8.5L25 5L25 11.5L29 10L29.5 18L28 26L16 30L5 27.5Z';
 const CROSS = 'M11.5 4.5H20.5V11.5H27.5V20.5H20.5V27.5H11.5V20.5H4.5V11.5H11.5Z';
 const BOLT = 'M19.5 2.5L7.5 17.5H14.5L11 29.5L25 13H17.8L22.5 2.5Z';
 const CUBE = 'M16 4.5L26.5 10V22.5L16 28L5.5 22.5V10Z';
@@ -48,15 +48,17 @@ const ART: Record<OrbId, Art> = {
       <path d="M16.2 18C16.8 19.5 18.6 20.4 18.6 22.4C18.6 23.9 17.4 24.9 16 24.9C14.6 24.9 13.5 23.8 13.6 22.4C13.7 20.8 15.4 19.9 16.2 18Z" fill="#fff2a6"/>`,
   },
   earth: {
-    shape: `<path d="${ROCK}"/><path d="${PEB1}"/><path d="${PEB2}"/>`,
-    art: `<path d="M8.5 11L15.5 6.5L23.5 8.5L21 15.5L13.5 14.5Z" fill="#cf9d66"/>
+    defs: grad('g', ['#ffb03a', '#f05a1e', '#b82a12']),
+    shape: `<path d="${LAVA}"/><path d="${ROCK}"/>`,
+    art: `<path d="${LAVA}" fill="url(#g)"/><path d="${ROCK}" fill="${OUT}" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M8.5 11L15.5 6.5L23.5 8.5L21 15.5L13.5 14.5Z" fill="#cf9d66"/>
       <path d="M23.5 8.5L27.5 16.5L25 24.5L21 15.5Z" fill="#5d3b22"/>
       <path d="M17 21L21 15.5L25 24.5L16 27.5L8.5 25.5Z" fill="#764c2d"/>
       <path d="M5 19.5L8.5 11L13.5 14.5L17 21L8.5 25.5Z" fill="#9b6a40"/>
       <path d="M13.5 14.5L21 15.5L17 21Z" fill="#b5824f"/>
       <path d="M8.5 11L15.5 6.5L23.5 8.5" fill="none" stroke="#efc994" stroke-width=".8" stroke-linejoin="round"/>
       <path d="M15.5 6.5L14.6 9.8L16.2 12M19.5 19.5L21.5 22.5" fill="none" stroke="#3a2414" stroke-width=".8" stroke-linecap="round"/>
-      <path d="${PEB1}" fill="#a87448"/><path d="${PEB2}" fill="#8e6038"/>`,
+      <circle cx="5.2" cy="24" r=".9" fill="#ffd27a"/><circle cx="26.6" cy="20.5" r=".8" fill="#ffd27a"/>`,
   },
   heal: {
     defs: grad('g', ['#ff6a70', '#e8283a', '#a8101e'], 1, 1),
@@ -111,6 +113,16 @@ const ART: Record<OrbId, Art> = {
   },
 };
 
+/** Schein in der Farbe der Kugel; Erde leuchtet wie ihre Lavakrone, sonst verschwindet sie auf braunem Boden */
+const GLOW: Partial<Record<OrbId, readonly number[]>> = { earth: [255, 120, 50] };
+const glow = (id: OrbId) => (GLOW[id] ?? ORBS[id].c).join(',');
+/** "jede Kugel" (Reaktionen mit jeder Kugel): acht Punkte in den Kugelfarben im Kreis */
+const ANY = ORB_IDS.map((id, k) => {
+  const a = -Math.PI / 2 + (k * Math.PI) / 4;
+  return `<circle cx="${f(16 + Math.cos(a) * 10.5)}" cy="${f(16 + Math.sin(a) * 10.5)}" r="3.6" fill="rgb(${ORBS[id].c.join(',')})" stroke="${OUT}" stroke-width="1.4"/>`;
+}).join('');
+const anyUrl = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32">${ANY}</svg>`)}`;
+
 /** Zeichen einer Kugel als SVG-Text (64 px gross, damit es überall eine feste Grösse hat) */
 export function orbSvg(id: OrbId): string {
   const a = ART[id];
@@ -119,9 +131,14 @@ export function orbSvg(id: OrbId): string {
 const urls: Partial<Record<OrbId, string>> = {};
 export const orbUrl = (id: OrbId): string => (urls[id] ??= `data:image/svg+xml,${encodeURIComponent(orbSvg(id))}`);
 
-/** CSS: jedes <i data-o="…"> zeigt das Zeichen seiner Kugel statt der glatten Kugel, mit Schein in ihrer Farbe */
+/** CSS: jedes <i data-o="…"> zeigt das Zeichen seiner Kugel statt der glatten Kugel, mit Schein in ihrer Farbe.
+ *  Ecken nicht abrunden: die Zeichen reichen bis in die Ecken (Funken, Lavakrone). */
 export function orbCss(): string {
-  return ORB_IDS.map((id) => `i[data-o="${id}"]{background:url("${orbUrl(id)}") center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 0 3px rgba(${ORBS[id].c.join(',')},.75))}`).join('');
+  const base = 'center/contain no-repeat!important;box-shadow:none!important;border-radius:0!important';
+  return (
+    ORB_IDS.map((id) => `i[data-o="${id}"]{background:url("${orbUrl(id)}") ${base};filter:drop-shadow(0 0 3px rgba(${glow(id)},.75))}`).join('') +
+    `i[data-o="any"]{background:url("${anyUrl}") ${base}}`
+  );
 }
 
 // ---------- Spiel: vorgerenderte Sprites mit Schein ----------
@@ -137,10 +154,11 @@ export function orbSprite(id: OrbId, px: number): HTMLCanvasElement | null {
   if (!ready.has(id)) {
     if (!imgs[id]) {
       const im = (imgs[id] = new Image());
+      im.onload = () => ready.add(id);
       im.src = orbUrl(id);
       im.decode().then(
         () => ready.add(id),
-        () => (im.onload = () => ready.add(id)),
+        () => {},
       );
     }
     return null;
@@ -150,7 +168,7 @@ export function orbSprite(id: OrbId, px: number): HTMLCanvasElement | null {
     c = document.createElement('canvas');
   c.width = c.height = s + pad * 2;
   const x = c.getContext('2d')!;
-  x.shadowColor = `rgba(${ORBS[id].c.join(',')},0.8)`;
+  x.shadowColor = `rgba(${glow(id)},0.8)`;
   x.shadowBlur = s * 0.28;
   x.drawImage(imgs[id]!, pad, pad, s, s);
   sprites.set(key, c);
@@ -159,4 +177,19 @@ export function orbSprite(id: OrbId, px: number): HTMLCanvasElement | null {
 /** alle Zeichen vorladen (beim Start, damit im Spiel nichts nachlädt) */
 export function orbPreload(): void {
   for (const id of ORB_IDS) orbSprite(id, 8);
+}
+/** Grössen, in denen das Spiel die Zeichen zeichnet (mal Massstab K): Kugel im Flug, Kreis im Opus, Markierung */
+const SIZES = [2.7, 3, 3.3, 4.3];
+let warmK = 0;
+/** Sprites für Massstab K vorab bauen, damit der erste Opus-Moment nicht 16 Schein-Bilder auf einmal rechnet.
+ *  Gibt false zurück, solange noch Bilder laden (dann später nochmal aufrufen). */
+export function orbWarm(K: number): boolean {
+  if (K === warmK) return true;
+  if (ORB_IDS.some((id) => !ready.has(id))) {
+    orbPreload();
+    return false;
+  }
+  for (const id of ORB_IDS) for (const z of SIZES) orbSprite(id, z * K);
+  warmK = K;
+  return true;
 }

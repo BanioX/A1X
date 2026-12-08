@@ -1821,8 +1821,8 @@ button.small {
   margin-right: 6px;
 }
 #bFire .orbi {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   margin: 0;
 }
 #bRing {
@@ -1845,14 +1845,6 @@ button.small {
   width: 30px;
   height: 30px;
 }
-#bRing.wpn i {
-  background: none;
-  box-shadow: none;
-  width: auto;
-  height: auto;
-  color: var(--steel);
-  font-size: 22px;
-}
 #bRing em {
   position: absolute;
   left: calc(100% + 8px);
@@ -1862,7 +1854,7 @@ button.small {
   font-style: normal;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--oc, 200, 210, 222));
+  color: rgb(var(--ot, var(--oc, 200, 210, 222)));
   text-shadow: 0 0 3px #000;
   white-space: nowrap;
 }
@@ -1879,7 +1871,7 @@ button.small {
   gap: 1px;
   border: 1px solid var(--line2);
   background: rgba(9, 12, 18, 0.86);
-  color: rgb(var(--oc, 200, 210, 222));
+  color: rgb(var(--ot, var(--oc, 200, 210, 222)));
   touch-action: none;
 }
 #bLv small {
@@ -1934,8 +1926,7 @@ button.small {
     --D: min(46vw, 82vh, 330px);
   }
 }
-.rorb,
-.rwpn {
+.rorb {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1949,7 +1940,7 @@ button.small {
 }
 .rorb {
   width: 66px;
-  margin: -26px 0 0 -33px;
+  margin: -29px 0 0 -33px;
   transform: rotate(var(--a)) translate(calc(var(--D) * 0.385)) rotate(calc(-1 * var(--a)));
   color: var(--steel);
 }
@@ -1959,18 +1950,36 @@ button.small {
   transition: transform 0.1s;
 }
 .rorb b {
+  margin-top: 6px;
   font: 800 9px 'JetBrains Mono', monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-shadow: 0 0 3px #000;
 }
 .rorb.sel i {
-  transform: scale(1.12);
-  outline: 2px solid rgba(var(--oc), 0.9);
-  outline-offset: 2px;
+  transform: scale(1.08);
+}
+/* Auswahl: runder Ring hinter dem Zeichen (die Zeichen selbst sind eckig, ein Umriss würde eckig) */
+.rorb.sel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -4px;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border: 2px solid rgba(var(--oc), 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(var(--oc), 0.45);
+  pointer-events: none;
+}
+.rorb.off.sel::before {
+  border-color: rgba(200, 210, 222, 0.35);
+  box-shadow: none;
 }
 .rorb.cur b {
-  color: rgb(var(--oc));
+  color: rgb(var(--ot, var(--oc)));
 }
 .rorb.off i {
   filter: grayscale(1) brightness(0.35);
@@ -1992,22 +2001,6 @@ button.small {
 .dots s.on {
   background: rgb(var(--oc));
   box-shadow: 0 0 4px rgb(var(--oc));
-}
-.rwpn {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  place-items: center;
-  transform: rotate(var(--a)) translate(calc(var(--D) * 0.19)) rotate(calc(-1 * var(--a)));
-  border: 1px solid var(--line2);
-  border-radius: 50%;
-  background: rgba(9, 12, 18, 0.9);
-  color: var(--steel);
-  font-size: 17px;
-}
-.rwpn.cur {
-  border-color: var(--cyan);
-  color: var(--cyan);
 }
 .rcen {
   position: absolute;
@@ -2179,6 +2172,7 @@ button.small {
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: center;
+  align-content: start;
 }
 .rlist small {
   grid-column: 1 / -1;
@@ -2205,7 +2199,7 @@ button.small {
   font-size: 12px;
 }
 .orow b {
-  color: rgb(var(--oc));
+  color: rgb(var(--ot, var(--oc)));
 }
 .orow small {
   color: var(--dim);

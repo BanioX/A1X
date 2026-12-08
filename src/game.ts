@@ -1030,7 +1030,7 @@ export class Game {
   private crK(): number {
     return (1 + 0.06 * upl('credit') + 0.05 * relicLvl('schrott')) * (1 + 0.15 * this.mk('credit')) * (1 + calK('cr')) * this.ck.cr * ocLoot(save.oc) * this.heatLoot();
   }
-  /** Abklingzeit-Faktor für Schild und Pfütze */
+  /** Abklingzeit-Faktor für den Schild (Silver: Bannkreis) */
   private shieldK(): number {
     return (1 - 0.15 * this.mk('shield')) * (1 - calK('cd')) * this.ck.shield;
   }

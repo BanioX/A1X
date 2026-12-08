@@ -13,6 +13,7 @@ const TABU = [
   'src/models.ts',
   'src/heroes.ts',
   'src/themes.ts',
+  'src/orbart.ts',
   'src/paints.ts',
   'src/icons.ts',
   'src/main.ts',

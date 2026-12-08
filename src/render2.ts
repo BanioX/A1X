@@ -10,7 +10,7 @@ import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
 import { EVENT, EVENTS, WARES } from './events';
 import { save } from './meta';
 import { OPUS, ORB_IDS, ORBS, type OrbId } from './orbs';
-import { orbSprite } from './orbart';
+import { orbSprite, orbWarm } from './orbart';
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -534,6 +534,8 @@ export class PixelRenderer {
   private effects(g: Game, S: number): void {
     const ctx = this.ctx,
       K = this.k * S;
+    // Silver: Kugel-Sprites für diesen Massstab vorab bauen (einmal je Massstab, nicht mitten im Opus)
+    if (g.silver()) orbWarm(K);
     const P = (x: number, y: number, z: number): [number, number] => {
       const [a, b] = this.proj(x, y, z + g.gz(x, y));
       return [a * S, b * S];

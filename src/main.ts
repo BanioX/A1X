@@ -214,7 +214,8 @@ const ring = $('ring'),
   bLv = $('bLv');
 let ringSel: OrbId = 'fire';
 const lastMode: Partial<Record<OrbId, CastMode>> = {};
-const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')}`;
+/** --oc: Kugelfarbe für Schein und Punkte; --ot: aufgehellt für Schrift (dunkle Kugeln wie Erde bleiben lesbar) */
+const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')};--ot:${ORBS[id].c.map((v) => Math.round(v + (255 - v) * 0.35)).join(',')}`;
 /** Kugel mit ihrem Zeichen (Bild kommt aus orbCss) */
 const orbI = (id: OrbId) => `<i class="orbi" data-o="${id}" style="${orbStyle(id)}"></i>`;
 // Zeichen der Kugeln als CSS, Sprites fürs Spiel vorladen
@@ -241,7 +242,7 @@ const reactLine = (id: OrbId): string => {
     const partner = r.a === id ? r.b : r.b === id || r.b === '*' ? r.a : null;
     if (!partner || partner === id) continue;
     const any = partner === '*';
-    items.push(`<span title="${t(r.info)}">${any ? '<i class="orbi" style="--oc:255,255,255"></i>' : orbI(partner)}${any ? t('jede Kugel') : t(ORBS[partner].name)}: <b>${t(r.name)}</b></span>`);
+    items.push(`<span title="${t(r.info)}">${any ? '<i class="orbi" data-o="any" style="--oc:255,255,255"></i>' : orbI(partner)}${any ? t('jede Kugel') : t(ORBS[partner].name)}: <b>${t(r.name)}</b></span>`);
   }
   return `<div class="rreact"><small>${t('Reaktionen auf demselben Ziel')}</small>${items.join('')}</div>`;
 };

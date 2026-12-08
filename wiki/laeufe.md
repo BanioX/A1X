@@ -55,7 +55,7 @@ Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Pun
 | **Knappe Reparatur** | −40 % Reparatur aus Fundstücken und nach Bossen | 2 | 1 | Erfolg [Tiefe 25](erfolge.md) |
 | **Frühe Störungen** | Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1 | 1 | 2 | Erfolg [Härtetest](erfolge.md) |
 | **Hoher Druck** | Druck startet bei 1 und fällt nie unter 0,5 | 1 | 2 | Erfolg [Gestählt](erfolge.md) |
-| **Ohne Deckung** | kein Schild (Silver: keine Pfütze) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
+| **Ohne Deckung** | kein Schild (Silver: kein Bannkreis) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
 
 ## Chips
 
@@ -64,7 +64,7 @@ Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du ba
 | Chip | Vorteil | Haken | Baupläne |
 |---|---|---|---:|
 | **Glaskanone** | 35 % mehr Schaden | 35 % weniger Leben | 2 |
-| **Kurzschluss** | Verwandlung lädt 40 % schneller | Schild und Pfütze laden 40 % langsamer | 2 |
+| **Kurzschluss** | Verwandlung lädt 40 % schneller | Schild lädt 40 % langsamer | 2 |
 | **Gier** | 60 % mehr Credits | Gegner haben 20 % mehr Leben | 3 |
 | **Schwarm** | Begleiter laden 40 % schneller | 10 % weniger Schaden | 3 |
 | **Jagdfieber** | 60 % mehr Elite-Gegner, also mehr Fragmente und Funde | Gegner treffen 15 % härter | 3 |

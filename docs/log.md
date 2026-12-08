@@ -216,3 +216,13 @@ Wunsch vom Nutzer: „Hommage genug, mach du die Effekte. Gib dir Mühe und nenn
 - **Opus** (vorher Sphärensturm): Bodenkreis mit zwei Ringen, Dreieck, Viereck und acht Kugelpunkten. Zauber, Reaktionen und Abschüsse füllen das Werk in drei Stufen (Nigredo, Albedo, Rubedo, Begriffe der historischen Alchemie). Voll: Grosses Werk, acht Kugeln treffen rundum, wer daran stirbt oder danach schwach ist, wird zu Silber und gibt doppelte Credits, Bosse verlieren 5 %. Zähler `stats.transmute`, Erfolg Grosses Werk.
 - Bildrate im Opus mit vielen Reaktionen: 59 statt 60 FPS (Schriftzüge der Reaktionen höchstens alle 0,3 s, Bodenkreis ohne Schatten-Glow).
 - Nachjustieren nach dem Ausprobieren: Werk-Füllung (`OPUS.cast`, `react`, `kill`), Schaden der Reaktionen (`RV`), Schwelle für Silber (`OPUS.gold`).
+
+## [2026-12-08] umsetzung | Silver: Wirkstufe wählbar
+
+Wunsch vom Nutzer: „Bei den Zaubern kann man Level hin und her wechseln, wegen Mana-Scaling.“ Jede gefundene Stufe einer Kugel ist jetzt wählbar, tiefere Stufen kosten weniger Mana (Feuerball auf Gegner: 10, 13, 15 Mana).
+
+- Wahl im Ringmenü (Zeile „Wirkstufe“ mit 1, 2, 3; nicht gefundene Stufen gedämpft), mit dem Stufen-Knopf unter dem Ring-Knopf (tippen: 1, 2, 3, wieder 1) oder am Rechner mit X. Der Ring-Knopf zeigt jetzt Wirkweise und Kosten.
+- Neues Feld `orbSel` im Spielstand, je Kugel. Fehlt die Wahl, gilt die höchste Stufe, so wirkt eine neu gefundene Stufe sofort. Alte Spielstände laden ohne Änderung.
+- Damit Stufe 1 nicht wie Stufe 3 wirkt: Selbst-Zauber merken sich ihre Stufe (`magic.lv`), Flächen (`zone.lv`), Markierungen (`foe.markL`) und Zeitschuld (`foe.debtK`) auch. Reaktionen wachsen mit den Stufen beider Treffer statt mit den gefundenen.
+- Im Opus wirkt immer die volle Stufe, Zaubern kostet dort nichts.
+

@@ -91,6 +91,8 @@ export interface Save {
   chip: ChipId | '';
   /** Silver: gefundene Zauberkugeln und ihre Stufe (fehlt = nicht gefunden) */
   orbs: Partial<Record<OrbId, number>>;
+  /** Silver: gewählte Wirkstufe je Kugel (fehlt = höchste gefundene) */
+  orbSel: Partial<Record<OrbId, number>>;
   /** Stand der Kugel-Regeln: 2 = Silver beginnt mit einer Kugel */
   orbV: number;
 }
@@ -146,6 +148,7 @@ function fresh(): Save {
     chips: [],
     chip: '',
     orbs: Object.fromEntries(ORB_START.map((id) => [id, 1])),
+    orbSel: {},
     orbV: 2,
   };
 }
@@ -222,6 +225,7 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
     // Stand v19: die Heilkugel hiess „Geist“ (spirit)
     orbs: { ...f.orbs, ...Object.fromEntries(Object.entries(o.orbs ?? {}).map(([id, l]) => [id === 'spirit' ? 'heal' : id, l] as const).filter(([id, l]) => id in ORBS && typeof l === 'number' && l > 0).map(([id, l]) => [id, Math.min(ORBS[id as OrbId].max, l as number)])) },
+    orbSel: Object.fromEntries(Object.entries(o.orbSel ?? {}).filter(([id, l]) => id in ORBS && typeof l === 'number' && l >= 1).map(([id, l]) => [id, Math.floor(l as number)])),
     v: SAVE_V,
   };
 }
@@ -706,6 +710,16 @@ const ADMIN_HASH = 'cdca328d755f078502b8a00e4de6b686bcad9328163145515212666cbd33
 /** Admin-Werkzeug: alles freischalten und füllen */
 // ---------- Silver: Zauberkugeln ----------
 export const orbLv = (id: OrbId): number => save.orbs[id] ?? 0;
+/** Stufe, auf der eine Kugel gewirkt wird: die gewählte, höchstens die gefundene */
+export const spellLv = (id: OrbId): number => Math.max(1, Math.min(orbLv(id), save.orbSel[id] ?? orbLv(id)));
+/** Wirkstufe wählen; die höchste Stufe wird nicht gespeichert, damit neue Stufen gleich gelten */
+export function spellLvSet(id: OrbId, L: number): void {
+  if (!orbLv(id)) return;
+  L = Math.max(1, Math.min(orbLv(id), Math.round(L)));
+  if (L >= orbLv(id)) delete save.orbSel[id];
+  else save.orbSel[id] = L;
+  store();
+}
 export const orbsAll = (): boolean => ORB_IDS.every((id) => orbLv(id) > 0);
 /** Nächster Fund: zuerst neue Kugeln in fester Reihenfolge, dann Stufen (zufällig), Licht zuletzt. null = alles voll */
 export function orbFind(): { id: OrbId; L: number } | null {

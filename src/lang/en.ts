@@ -268,8 +268,8 @@ export const EN: Record<string, string> = {
   'nicht gefunden': 'not found',
   'Zeit steht fast still': 'Time almost stops',
   'Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.': 'Not found yet. Bosses, wardens and rivals bring orbs and levels.',
-  'Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.':
-    'Mana instead of ammo, the only mech that works this way. In a run, the round button top left opens the ring menu (on a computer: V or right mouse button): pick an orb, then Enemy, Self or Area. Bosses, wardens and rivals bring new orbs and levels.',
+  'Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen. Jede gefundene Stufe bleibt wählbar: tiefere Stufen kosten weniger Mana (Stufen-Knopf unter dem Ring, im Ring oder Taste X).':
+    'Mana instead of ammo, the only mech that works this way. In a run, the round button top left opens the ring menu (on a computer: V or right mouse button): pick an orb, then Enemy, Self or Area. Bosses, wardens and rivals bring new orbs and levels. Every level you found stays selectable: lower levels cost less mana (level button below the ring, inside the ring or key X).',
   'Feuerball: explodiert beim Aufschlag und lässt Glut liegen': 'Fireball: explodes on impact and leaves embers',
   'Flammenmantel: verbrennt alles, was dir zu nahe kommt': 'Flame cloak: burns anything that gets too close',
   'Feuerring: Explosion rundum': 'Fire ring: explosion all around',
@@ -296,6 +296,8 @@ export const EN: Record<string, string> = {
   'Silver: Kugel finden': 'Silver: find an orb',
   'Silver: alle Kugeln voll': 'Silver: max all orbs',
   // ---------- Silver: Stufen, Reaktionen, Opus ----------
+  Wirkstufe: 'Cast level',
+  'tiefer = weniger Mana': 'lower = less mana',
   'Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf': 'Light lance: pierces everything in a line, dissolves barriers',
   'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum': 'Halo: briefly invulnerable, heals, blinds nearby enemies',
   'Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse': 'Light flood: hits every enemy in the room, erases enemy shots',

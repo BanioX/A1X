@@ -5,7 +5,7 @@ import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOE
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { orbFind, orbLv, orbsAll, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { orbFind, orbLv, orbsAll, spellLv, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -144,6 +144,8 @@ export interface Zone {
   /** Silver: Fläche einer Kugel markiert, wer drin steht; Heilquelle heilt dps Anteil je Sekunde; Flammenkreis wirkt nur am Rand (halbe Breite) */
   orb?: OrbId;
   band?: number;
+  /** Stufe der Kugel, die die Fläche gelegt hat */
+  lv?: number;
 }
 export interface Mine {
   x: number;
@@ -412,6 +414,9 @@ export interface Foe {
   /** Silver: Markierung der letzten Kugel (für Reaktionen), Zeitschuld, zu Silber verwandelt */
   mark?: OrbId;
   markT?: number;
+  /** Stufe der Kugel, die markiert hat; Zeitschuld-Anteil der Falle */
+  markL?: number;
+  debtK?: number;
   debt?: number;
   debtT?: number;
   gold?: boolean;
@@ -622,9 +627,10 @@ export class Game {
   manaMax = 100;
   spell: { o: OrbId; m: CastMode } | null = null;
   castCD = 0;
-  magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0, regen: 0 };
-  /** Silver: Kugel des laufenden Zaubers (für Markierung und Reaktion), Reaktion läuft, Werk im Opus */
+  magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0, regen: 0, lv: {} as Partial<Record<OrbId, number>> };
+  /** Silver: Kugel und Stufe des laufenden Zaubers (für Markierung und Reaktion), Reaktion läuft, Werk im Opus */
   castOrb: OrbId | null = null;
+  private castL = 1;
   private reacting = false;
   private reactTxt = 0;
   werk = 0;
@@ -732,9 +738,10 @@ export class Game {
     this.mana = this.manaMax;
     this.spell = this.silver() ? { o: ORB_IDS.find((o) => orbLv(o) > 0) ?? 'fire', m: 'foe' } : null;
     this.castCD = 0;
-    this.magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0, regen: 0 };
+    this.magic = { fire: 0, ice: 0, iceK: 1, bolt: 0, boltT: 0, stone: 0, stoneHp: 0, pure: 0, haste: 0, regen: 0, lv: {} };
     this.werk = 0;
     this.castOrb = null;
+    this.castL = 1;
     this.ringOpen = false;
     this.poolCD = 0;
     save.stats.runs++;
@@ -1660,18 +1667,18 @@ export class Game {
       src = o.src && !o.src.dead ? o.src : null;
     if (M.ice > 0) {
       dmg = Math.max(1, Math.round(dmg * M.iceK));
-      if (src) this.chillFoe(src, SPELL.iceArmor(orbLv('ice') || 1).chill);
+      if (src) this.chillFoe(src, SPELL.iceArmor(this.bL('ice')).chill);
     }
     // Stufe 2: wer Silver im Flammenmantel trifft, fängt Feuer
     if (M.fire > 0 && src) {
-      const b = SPELL.fireCloak(orbLv('fire') || 1).burn;
+      const b = SPELL.fireCloak(this.bL('fire')).burn;
       if (b) {
         src.burn = Math.max(src.burn, 2.5);
         src.burnD = Math.max(src.burnD, b * this.pw());
       }
     }
     if (M.stoneHp > 0) {
-      const v = SPELL.stone(orbLv('earth') || 1),
+      const v = SPELL.stone(this.bL('earth')),
         a = Math.min(M.stoneHp, dmg);
       M.stoneHp -= a;
       dmg -= a;
@@ -1691,7 +1698,7 @@ export class Game {
     if (M.pure > 0) {
       o = { src: o.src };
       // Stufe 3: Säurehaut verätzt, wer dich trifft
-      const sk = SPELL.cleanse(orbLv('acid') || 1).skin;
+      const sk = SPELL.cleanse(this.bL('acid')).skin;
       if (sk && src) {
         this.withOrb('acid', () => this.hitFoe(src, sk.dmg * this.pw(), 0, 0, { proc: false }));
         src.amp = Math.max(src.amp, sk.amp);
@@ -2082,8 +2089,9 @@ export class Game {
     const o = st ? this.opusOrb() : sp.o;
     // im Opus wirken Selbst-Zauber auf die Fläche, Licht immer als Lanze
     const m: CastMode = st && o === 'light' ? 'foe' : st && sp.m === 'self' ? 'area' : sp.m;
-    const L = orbLv(o);
-    if (!L) return;
+    // im Opus kostet nichts, also volle Stufe; sonst die gewählte
+    const L = st ? orbLv(o) : spellLv(o);
+    if (!orbLv(o)) return;
     const tg = this.target(MANA.range, inp);
     const need = m === 'foe' && (o === 'bolt' || o === 'time' || o === 'heal');
     if (need && !tg.foe) {
@@ -2104,21 +2112,29 @@ export class Game {
     if (m === 'foe') h.a = tg.a;
     h.firing = 0.25;
     if (st) this.werkAdd(OPUS.cast);
-    this.spellFx(o, m, tg.foe, tg.a);
+    this.spellFx(o, m, tg.foe, tg.a, L);
   }
   /** Alles, was in fn trifft, zählt als Treffer dieser Kugel (Markierung, Reaktion) */
-  private withOrb(o: OrbId | null, fn: () => void): void {
-    const prev = this.castOrb;
+  private withOrb(o: OrbId | null, fn: () => void, L = o ? this.bL(o) : 1): void {
+    const prev = this.castOrb,
+      prevL = this.castL;
     this.castOrb = o;
+    this.castL = L;
     try {
       fn();
     } finally {
       this.castOrb = prev;
+      this.castL = prevL;
     }
   }
-  /** später wirken, als Treffer der Kugel o */
+  /** später wirken, als Treffer der Kugel o, auf der Stufe des laufenden Zaubers */
   private later(t: number, o: OrbId, fn: () => void): void {
-    this.delayed.push({ t, fn: () => this.withOrb(o, fn) });
+    const L = this.castL;
+    this.delayed.push({ t, fn: () => this.withOrb(o, fn, L) });
+  }
+  /** Stufe eines laufenden Selbst-Zaubers: so, wie er gewirkt wurde */
+  private bL(o: OrbId): number {
+    return this.magic.lv[o] ?? (orbLv(o) || 1);
   }
   /** Leben auffüllen: Anteil k vom Höchstwert, mit Zahl über dem Mech */
   private healHero(k: number): void {
@@ -2128,17 +2144,18 @@ export class Game {
     if (n >= 1) this.texts.push({ x: h.x, y: h.y, z: 30, s: `+${Math.round(n)}`, t: 1, c: [120, 255, 150] });
   }
   /** Wirkung eines Zaubers. f: Ziel (nur bei Gegner), a: Richtung */
-  private spellFx(o: OrbId, m: CastMode, f: Foe | null, a = this.hero.a): void {
-    this.withOrb(o, () => this.spellCore(o, m, f, a));
+  private spellFx(o: OrbId, m: CastMode, f: Foe | null, a = this.hero.a, L = orbLv(o) || 1): void {
+    this.withOrb(o, () => this.spellCore(o, m, f, a, L), L);
   }
-  private spellCore(o: OrbId, m: CastMode, f: Foe | null, a: number): void {
+  private spellCore(o: OrbId, m: CastMode, f: Foe | null, a: number, L: number): void {
     const h = this.hero,
-      L = orbLv(o) || 1,
       O = ORBS[o],
       c = O.c,
       P = this.pw(),
       M = this.magic;
     if (f) a = Math.atan2(f.y - h.y, f.x - h.x);
+    // Selbst-Zauber merken sich ihre Stufe, damit eine billige Stufe 1 nicht wie Stufe 3 wirkt
+    if (m === 'self') M.lv[o] = L;
     const shot = (sp: number, dmg: number, x: Partial<Proj>) => this.shoot('orb', a, sp, dmg, c, { t: 1.4, sz: 1.5 + 0.25 * L, spell: o, sL: L, hit: [], ...x });
     const ring = (r: number, x = h.x, y = h.y) => {
       this.rings.push({ x, y, r, t: 0.45, life: 0.45, c });
@@ -2148,7 +2165,7 @@ export class Game {
       for (let k = 0; k < n; k++) this.part(h.x, h.y, rnd(4, 20), 60, '*', c);
     };
     const zone = (x: number, y: number, z: Omit<Zone, 'x' | 'y' | 'tick' | 'max'>) => {
-      if (this.zones.length < 70) this.zones.push({ x, y, tick: 0, max: z.t, ...z });
+      if (this.zones.length < 70) this.zones.push({ x, y, tick: 0, max: z.t, lv: L, ...z });
     };
     if (m !== 'foe') this.texts.push({ x: h.x, y: h.y, z: 36, s: `${O.name.toUpperCase()}: ${(m === 'self' ? O.self : O.area).split(':')[0]!.toUpperCase()}`, t: 1, c });
     switch (o) {
@@ -2396,12 +2413,12 @@ export class Game {
         this.hitFoe(n, v.dmg * this.pw(), 0, 0, {});
         this.chillFoe(n, v.chill);
       }
-    });
+    }, L);
     this.rings.push({ x, y, r: v.r, t: 0.45, life: 0.45, c });
     this.flashes.push({ x, y, r: v.r * 1.6, i: 1.3, c: [0.75, 1.1, 1.3] });
     for (let k = 0; k < 20; k++) this.part(x, y, rnd(2, 12), v.r * 2, '*', k % 2 ? c : [255, 255, 255]);
     // Stufe 3: ein Eisfeld bleibt liegen
-    if (v.field && this.zones.length < 70) this.zones.push({ x, y, r: v.r * 0.8, t: v.field.t, max: v.field.t, dps: 3 * this.pw(), c: ICE, kind: 'ice', tick: 0, chill: v.field.chill, orb: 'ice' });
+    if (v.field && this.zones.length < 70) this.zones.push({ x, y, r: v.r * 0.8, t: v.field.t, max: v.field.t, dps: 3 * this.pw(), c: ICE, kind: 'ice', tick: 0, chill: v.field.chill, orb: 'ice', lv: L });
   }
   /** Zeitfalle: Ziel erstarrt (Bosse werden nur langsam), auf Stufe 3 mit Zeitschuld */
   private timeTrap(f: Foe, t: number, debt: number): void {
@@ -2411,13 +2428,14 @@ export class Game {
     if (debt) {
       f.debtT = t;
       f.debt = f.debt ?? 0;
+      f.debtK = debt;
     }
     this.rings.push({ x: f.x, y: f.y, r: f.def.r + 8, t: 0.6, life: 0.6, c });
     this.texts.push({ x: f.x, y: f.y, z: f.def.top + 6, s: 'ERSTARRT', t: 1, c });
   }
   /** Zeitschuld fällig: ein Teil des Schadens in der Falle trifft nochmals */
   private timeDebt(f: Foe): void {
-    const d = (f.debt ?? 0) * SPELL.trap(orbLv('time') || 1).debt;
+    const d = (f.debt ?? 0) * (f.debtK ?? 0);
     f.debt = 0;
     f.debtT = 0;
     if (d < 1 || f.dead) return;
@@ -2438,7 +2456,7 @@ export class Game {
     const L = p.sL ?? 1;
     if (p.spell === 'fire') {
       const v = SPELL.fireball(L);
-      if (this.zones.length < 70) this.zones.push({ x: p.x, y: p.y, r: p.sub ? 8 : v.emberR, t: v.emberT, max: v.emberT, dps: v.ember * this.pw(), c: ORBS.fire.c, kind: 'fire', tick: 0, orb: 'fire' });
+      if (this.zones.length < 70) this.zones.push({ x: p.x, y: p.y, r: p.sub ? 8 : v.emberR, t: v.emberT, max: v.emberT, dps: v.ember * this.pw(), c: ORBS.fire.c, kind: 'fire', tick: 0, orb: 'fire', lv: L });
       // Stufe 3: zerplatzt in kleine Feuerbälle
       if (v.split && !p.sub) {
         const a0 = Math.atan2(p.vy, p.vx);
@@ -2473,13 +2491,16 @@ export class Game {
     if (!r || !m) {
       f.mark = o;
       f.markT = REACT_T;
+      f.markL = this.castL;
       return;
     }
+    const mL = f.markL ?? (orbLv(m) || 1);
     f.mark = undefined;
     f.markT = 0;
+    // Reaktion wächst mit den Stufen, auf denen beide Kugeln gewirkt wurden
     const x = f.x,
       y = f.y,
-      k = this.pw() * (1 + 0.15 * (orbLv(m) + orbLv(o) - 2));
+      k = this.pw() * (1 + 0.15 * (mL + this.castL - 2));
     this.delayed.push({
       t: 0.05,
       fn: () => {
@@ -2689,11 +2710,11 @@ export class Game {
       M = this.magic;
     this.castCD -= dt;
     this.manaMsg -= dt;
-    const hasteL = M.haste > 0 ? SPELL.haste(orbLv('time') || 1) : null;
+    const hasteL = M.haste > 0 ? SPELL.haste(this.bL('time')) : null;
     this.mana = Math.min(this.manaMax, this.mana + MANA.regen * dt * (hasteL ? hasteL.mana : 1));
     if (M.fire > 0) {
       M.fire -= dt;
-      const v = SPELL.fireCloak(orbLv('fire') || 1);
+      const v = SPELL.fireCloak(this.bL('fire'));
       for (const f of this.nearFoes(h.x, h.y, v.r)) {
         f.hp -= v.dps * this.pw() * dt;
         f.hitT = 0;
@@ -2713,14 +2734,14 @@ export class Game {
       M.ice -= dt;
       if (Math.random() < dt * 12) this.part(h.x, h.y, rnd(4, 18), 20, '*', ORBS.ice.c);
       // Stufe 3: der Panzer zerspringt zur Frostnova
-      const L = orbLv('ice') || 1;
+      const L = this.bL('ice');
       if (M.ice <= 0 && SPELL.iceArmor(L).nova) this.frostNova(L, h.x, h.y);
     }
     if (M.bolt > 0) {
       M.bolt -= dt;
       M.boltT -= dt;
       if (M.boltT <= 0) {
-        const v = SPELL.charge(orbLv('bolt') || 1);
+        const v = SPELL.charge(this.bL('bolt'));
         M.boltT = v.every;
         const f = this.nearFoe(h.x, h.y, v.r);
         if (f) {
@@ -2740,7 +2761,7 @@ export class Game {
       h.slow = h.burn = h.stun = h.jam = h.web = 0;
       if (Math.random() < dt * 10) this.part(h.x, h.y, rnd(4, 18), 20, '.', ORBS.acid.c);
       // Stufe 2: die Säurehülle frisst feindliche Schüsse in der Nähe
-      const eat = SPELL.cleanse(orbLv('acid') || 1).eat;
+      const eat = SPELL.cleanse(this.bL('acid')).eat;
       if (eat)
         for (const p of this.projs)
           if (p.foe && !p.ghost && Math.hypot(p.x - h.x, p.y - h.y) < eat) {
@@ -2754,7 +2775,7 @@ export class Game {
     }
     if (M.regen > 0) {
       M.regen -= dt;
-      const r = SPELL.heal(orbLv('heal') || 1).regen;
+      const r = SPELL.heal(this.bL('heal')).regen;
       if (r) h.hp = Math.min(h.max, h.hp + h.max * r.hp * dt);
       if (Math.random() < dt * 8) this.parts.push({ x: h.x + rnd(-5, 5), y: h.y + rnd(-3, 3), z: this.hz + rnd(2, 10), vx: 0, vy: 0, vz: 18, t: 0.5, ch: '+', c: ORBS.heal.c, fl: true });
     }
@@ -2773,7 +2794,7 @@ export class Game {
   }
   /** Schild und Ausweichen laden schneller, solange Hast auf Stufe 3 wirkt */
   private hasteCool(): number {
-    return this.magic.haste > 0 ? SPELL.haste(orbLv('time') || 1).cool : 1;
+    return this.magic.haste > 0 ? SPELL.haste(this.bL('time')).cool : 1;
   }
   /** Kugeln, die um Silver kreisen: im Opus alle gefundenen, sonst die gewählte (für den Renderer) */
   orbPos(): [number, number, number, RGB][] {
@@ -5959,6 +5980,7 @@ export class Game {
     for (const p of this.projs) {
       p.t -= dt;
       this.castOrb = p.spell ?? null;
+      this.castL = p.sL ?? 1;
       if (p.kind === 'lob' || p.kind === 'erocket') {
         const q = 1 - Math.max(0, p.t) / (p.t0 ?? 1);
         p.x = p.sx! + (p.tx! - p.sx!) * q;
@@ -6188,6 +6210,7 @@ export class Game {
       }
     }
     this.castOrb = null;
+    this.castL = 1;
     this.projs = this.projs.filter((p) => p.t > 0);
 
     // Flächen (Giftdrüse verstärkt Säure und Feuer)
@@ -6269,6 +6292,7 @@ export class Game {
             if (z.orb && !((f.markT ?? 0) > 0)) {
               f.mark = z.orb;
               f.markT = 1;
+              f.markL = z.lv;
             }
             if (z.frz && z.t <= 0) this.chillFoe(f, 1);
             f.hp -= z.dps * dt;
@@ -6309,6 +6333,7 @@ export class Game {
             if (z.orb && !f.def.loot && !((f.markT ?? 0) > 0)) {
               f.mark = z.orb;
               f.markT = 1;
+              f.markL = z.lv;
             }
             f.hitT = 0;
             if (f.hp <= 0) this.hitFoe(f, 1, 0, 0);
@@ -6904,7 +6929,7 @@ export class Game {
       this.dashCD = M.dashCD * (1 - 0.03 * relicLvl('eis')) * (1 - 0.15 * this.mk('dash')) * (1 - CV.hook.dash(this.compLv('hook')));
       if (this.mk('reflex')) h.reflex = 1.5;
       // Silver: Ladung auf Stufe 3 entlädt beim Ausweichen einen Blitzring
-      const cz = this.magic.bolt > 0 ? SPELL.charge(orbLv('bolt') || 1).dash : null;
+      const cz = this.magic.bolt > 0 ? SPELL.charge(this.bL('bolt')).dash : null;
       if (cz) {
         this.withOrb('bolt', () => this.explode(h.x, h.y, cz.r, cz.dmg * this.pw(), ORBS.bolt.c, { stun: 0.4 }));
         for (let k = 0; k < 5; k++) {

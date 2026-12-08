@@ -238,7 +238,7 @@ function mechs(): string {
     }
     if (m.id === 'liquid') {
       body.push(
-        `**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: ${MANA.max} plus ${MANA.lvl} je Mech-Stufe, lädt ${MANA.regen} je Sekunde nach, ${MANA.kill} je Abschuss, ${MANA.pick} je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen ${MODE_NAME.foe}, auf dich ${MODE_NAME.self}, auf die ${MODE_NAME.area} rundum. Kosten steigen je Stufe um ${pct(MANA.lvCost)}.`,
+        `**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: ${MANA.max} plus ${MANA.lvl} je Mech-Stufe, lädt ${MANA.regen} je Sekunde nach, ${MANA.kill} je Abschuss, ${MANA.pick} je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen ${MODE_NAME.foe}, auf dich ${MODE_NAME.self}, auf die ${MODE_NAME.area} rundum. Kosten steigen je Stufe um ${pct(MANA.lvCost)}. Jede gefundene Stufe bleibt wählbar (Ringmenü, Stufen-Knopf unter dem Ring oder Taste X): tiefere Stufen kosten weniger Mana.`,
         `Am Anfang hat Silver ${ORB_START.map((o) => ORBS[o].name).join(', ')}. Bosse, Wächter und Rivalen bringen der Reihe nach ${ORB_FIND.map((o) => ORBS[o].name).join(', ')}, danach Stufen. ${ORBS.light.name} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.`,
         table(
           ['Kugel', 'Stufen', ...MODES.map((md) => `${MODE_NAME[md]} (Mana auf Stufe 1)`)],

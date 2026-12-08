@@ -11,6 +11,8 @@ import {
   adminFill,
   orbLv,
   orbsAll,
+  spellLv,
+  spellLvSet,
   adminGive,
   adminUnlock,
   type AdminGive,
@@ -210,16 +212,25 @@ for (let i = 0; i < 9; i++) {
 const ring = $('ring'),
   ringCirc = $('ringCirc'),
   ringInfo = $('ringInfo'),
-  bRing = $('bRing');
+  bRing = $('bRing'),
+  bLv = $('bLv');
 let ringSel: OrbId = 'fire';
 const lastMode: Partial<Record<OrbId, CastMode>> = {};
 const orbStyle = (id: OrbId) => `--oc:${ORBS[id].c.join(',')}`;
 const dots = (L: number, mx: number) => Array.from({ length: mx }, (_, i) => `<s class="${i < L ? 'on' : ''}"></s>`).join('');
-/** Stufe 2 und 3 einer Wirkweise: erreichte hell, kommende gedämpft */
-const lvList = (id: OrbId, m: CastMode, L: number): string => {
+/** Stufe 2 und 3 einer Wirkweise: gewählte hell, gefundene aber abgewählte halb, kommende gedämpft */
+const lvList = (id: OrbId, m: CastMode, L: number, own: number): string => {
   const up = ORBS[id].up?.[m];
-  return up ? `<ul class="lvs">${up.map((u, i) => `<li class="${L >= i + 2 ? 'on' : ''}"><i>${i + 2}</i>${t(u)}</li>`).join('')}</ul>` : '';
+  return up ? `<ul class="lvs">${up.map((u, i) => `<li class="${L >= i + 2 ? 'on' : own >= i + 2 ? 'got' : ''}"><i>${i + 2}</i>${t(u)}</li>`).join('')}</ul>` : '';
 };
+/** Wirkstufe der aktuellen Kugel eins weiter: 1, 2, 3, wieder 1 */
+function lvCycle(id: OrbId): void {
+  const own = orbLv(id);
+  if (own < 2) return;
+  const L = spellLv(id);
+  spellLvSet(id, L >= own ? 1 : L + 1);
+  sfx.click();
+}
 /** Reaktionen dieser Kugel: Partner-Kugel und Name */
 const reactLine = (id: OrbId): string => {
   const items: string[] = [];
@@ -250,13 +261,19 @@ function drawRing(): void {
   const ws = game.slots.map((w, i) => ({ w, i })).filter((x) => game.lv(x.w) > 0);
   const wpn = ws.map(({ w, i }, k) => `<button class="rwpn ${!cur && game.cur === i ? 'cur' : ''}" data-rw="${i}" style="--a:${-90 + (k * 360) / ws.length}deg" aria-label="${WEAPONS[w].name}">${icon(w)}</button>`).join('');
   ringCirc.innerHTML = `${orbs}${wpn}<div class="rcen">${icon('ult')}<small>${game.opus() ? t(OPUS.name) : t('Zeit steht fast still')}</small></div>`;
-  const L = orbLv(ringSel),
+  const own = orbLv(ringSel),
+    L = own ? spellLv(ringSel) : 0,
     O = ORBS[ringSel];
   const lm = lastMode[ringSel] ?? (cur?.o === ringSel ? cur.m : 'foe');
+  // Wirkstufe: jede gefundene Stufe ist wählbar, tiefere kosten weniger Mana
+  const lvSel =
+    O.max > 1
+      ? `<div class="rlv"><small>${t('Wirkstufe')}</small>${Array.from({ length: O.max }, (_, i) => `<button data-lv="${i + 1}" class="${i + 1 === L ? 'on' : i + 1 > own ? 'off' : ''}">${i + 1}</button>`).join('')}<em>${t('tiefer = weniger Mana')}</em></div>`
+      : '';
   ringInfo.setAttribute('style', orbStyle(ringSel));
-  ringInfo.innerHTML = L
-    ? `<h3><i class="orbi"></i>${t(O.name)} <small>${t('Stufe')} ${L} / ${O.max}</small></h3>
-      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L)}</button>`).join('')}</div>${reactLine(ringSel)}`
+  ringInfo.innerHTML = own
+    ? `<h3><i class="orbi"></i>${t(O.name)} <small>${t('Stufe')} ${own} / ${O.max}</small></h3>${lvSel}
+      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`).join('')}</div>${reactLine(ringSel)}`
     : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
 }
 ring.addEventListener('pointerdown', (e) => {
@@ -271,6 +288,12 @@ ring.addEventListener('pointerdown', (e) => {
   if (d.orb) {
     ringSel = d.orb as OrbId;
     drawRing();
+  } else if (d.lv) {
+    if (Number(d.lv) <= orbLv(ringSel)) {
+      spellLvSet(ringSel, Number(d.lv));
+      sfx.click();
+      drawRing();
+    }
   } else if (d.mode && orbLv(ringSel)) {
     lastMode[ringSel] = d.mode as CastMode;
     game.useSpell(ringSel, d.mode as CastMode);
@@ -285,13 +308,26 @@ bRing.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
   ringShow(!game.ringOpen);
 });
-// Rechner: V oder rechte Maustaste öffnet den Ring; offen wählen 1 bis 8 die Kugel mit der zuletzt genutzten Wirkweise
+// Stufen-Knopf unter dem Ring: wechselt die Wirkstufe des aktuellen Zaubers, ohne den Ring zu öffnen
+bLv.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (game.spell && game.phase === 'play') lvCycle(game.spell.o);
+});
+// Rechner: V oder rechte Maustaste öffnet den Ring; offen wählen 1 bis 8 die Kugel mit der zuletzt genutzten Wirkweise; X wechselt die Wirkstufe
 addEventListener(
   'keydown',
   (e) => {
     if (typing(e) || !game.silver() || game.phase !== 'play') return;
     if (e.code === 'KeyV') {
       ringShow(!game.ringOpen);
+      e.preventDefault();
+      return;
+    }
+    if (e.code === 'KeyX') {
+      const o = game.ringOpen ? ringSel : game.spell?.o;
+      if (o) lvCycle(o);
+      if (game.ringOpen) drawRing();
       e.preventDefault();
       return;
     }
@@ -374,6 +410,7 @@ function hud(): void {
   const sv = game.silver();
   wbar.hidden = sv;
   bRing.hidden = !sv;
+  if (!sv) bLv.hidden = true;
   $('manaWrap').hidden = !sv;
   if (sv) {
     // im Opus zeigt die Leiste das Werk statt Mana
@@ -382,13 +419,19 @@ function hud(): void {
     set('mana', `${op ? (game.werk / OPUS.need) * 100 : (game.mana / game.manaMax) * 100}%`, 'width');
     set('manaN', op ? `${OPUS.stages[game.werkStage()]!.name} ${Math.floor((game.werk / OPUS.need) * 100)} %` : String(Math.floor(game.mana)));
     const sp = game.spell;
-    const rk = sp ? `${sp.o}|${sp.m}` : `w|${id}`;
+    // Stufe und Kosten gehören zur Anzeige: wer Stufe 1 wählt, sieht gleich den kleineren Preis
+    const own = sp ? orbLv(sp.o) : 0,
+      sL = sp ? spellLv(sp.o) : 0;
+    const rk = sp ? `${sp.o}|${sp.m}|${sL}|${own}|${op}` : `w|${id}`;
     if (bRing.dataset.k !== rk) {
       bRing.dataset.k = rk;
       bRing.setAttribute('style', sp ? orbStyle(sp.o) : '');
       bRing.classList.toggle('wpn', !sp);
       $('ringOrb').innerHTML = sp ? '' : icon(id);
-      set('ringMode', sp ? t(MODE_NAME[sp.m]) : '');
+      set('ringMode', sp ? `${t(MODE_NAME[sp.m])}${op ? '' : ` · ${orbCost(sp.o, sp.m, sL)}`}` : '');
+      bLv.hidden = !sp || own < 2 || op;
+      bLv.setAttribute('style', sp ? orbStyle(sp.o) : '');
+      if (sp) bLv.innerHTML = `<small>${t('Stufe')}</small><b>${sL}</b><span class="dots">${dots(sL, own)}</span>`;
     }
     if (game.ringOpen && game.phase !== 'play') ringShow(false);
   }
@@ -790,7 +833,7 @@ function mechTab(): string {
       // Silver: Zauberkugeln mit Stufen, Mana statt Munition, Ringmenü
       const n = ORB_IDS.filter((o) => orbLv(o) > 0).length;
       extra += `<div class="special orbs"><h3>${icon('ult')} ${t('Zauberkugeln')} <small>${n} / 8</small></h3>
-        <p class="dim">${t('Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.')}</p>
+        <p class="dim">${t('Mana statt Munition, als einziger Mech. Im Spiel öffnet der runde Knopf oben links das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner, Selbst oder Fläche. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen. Jede gefundene Stufe bleibt wählbar: tiefere Stufen kosten weniger Mana (Stufen-Knopf unter dem Ring, im Ring oder Taste X).')}</p>
         <div class="olist">${ORB_IDS.map((o) => {
           const L = orbLv(o),
             O = ORBS[o];

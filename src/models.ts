@@ -4,6 +4,7 @@
 import type { FoeKind } from './foes';
 import type { MechId } from './arsenal';
 import { HERO } from './heroes';
+import { COMP_IDS, type CompId } from './companions';
 
 export type RGB = [number, number, number];
 
@@ -287,6 +288,30 @@ const droneVox =
     if (z === 3 && Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 0.8 && r <= R) return M.STEEL;
     if (z === 4 && r > R * 0.75 && r <= R && (Math.abs(x - c) < 1.5 || Math.abs(y - c) < 1.5 || Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 1)) return M.CHROME;
     return 0;
+  };
+
+/** Begleiter: kleine Schwebe-Drohne, Hülle und Leuchtfarbe je Art, dazu ein eigenes Merkmal */
+const compVox =
+  (id: CompId): Voxel =>
+  (x, y, z) => {
+    const dx = x - 4,
+      dy = y - 4,
+      r = Math.hypot(dx, dy);
+    const [shell, glow] =
+      id === 'collector' ? [M.HAZARD, M.FLAME] : id === 'decoy' ? [M.GUN, M.ORANGE] : id === 'disrupt' ? [M.STEEL, M.CYAN] : id === 'pulse' ? [M.DARK, M.GREEN] : id === 'hook' ? [M.STEEL, M.CYAN] : [M.WHITE, M.CYAN];
+    // Merkmale
+    if (id === 'collector' && z <= 1 && (y === 2 || y === 6) && x >= 3 && x <= 5) return M.CHROME;
+    if (id === 'decoy' && r < 0.8 && z >= 5) return z === 6 ? M.ORANGE : M.STEEL;
+    if (id === 'disrupt' && x === 4 && (y === 2 || y === 6) && z >= 5) return z === 6 ? M.CYAN : M.STEEL;
+    if (id === 'pulse' && z === 3 && Math.abs(r - 3.6) < 0.6) return M.GREEN;
+    if (id === 'hook' && y === 4 && ((z === 2 && x >= 6 && x <= 8) || (x === 8 && z >= 1 && z <= 3))) return M.CHROME;
+    if (id === 'frostbot' && z >= 5 && ((r < 0.8 && z <= 7) || (z === 5 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.6 && r < 2.2))) return M.GLASS;
+    // Körper
+    const e = (dx / 2.7) ** 2 + (dy / 2.7) ** 2 + ((z - 3) / 2.2) ** 2;
+    if (e > 1) return 0;
+    if (dx >= 1.6 && Math.abs(dy) < 1 && z === 3) return glow;
+    if (z === 1 && r < 1) return glow;
+    return z === 4 && id !== 'pulse' ? (id === 'frostbot' ? M.GLASS : M.GUN) : shell;
   };
 
 /** Leitkern: Sockel im Abgrund, Kapsel mit leuchtenden Schlitzen, zwei schräge Ringe, Arme, Antenne. offen = Schlitze glühen */
@@ -727,6 +752,8 @@ export interface Models {
   column: Model;
   crystal: Model;
   crate: Model[];
+  /** Begleiter je Art, in allen Richtungen */
+  comp: Record<CompId, Model[]>;
   /** Ereignisse im Lauf */
   shrine: Model;
   altar: Model;
@@ -937,6 +964,7 @@ export function buildModels(): Models {
     column: mk(8, 8, 31, columnVox),
     crystal: mk(11, 11, 16, crystalVox),
     crate: rot(10, 8, 8, crateVox),
+    comp: Object.fromEntries(COMP_IDS.map((id) => [id, rot(9, 9, 8, compVox(id), HERO_TAG)])) as Record<CompId, Model[]>,
     shrine: mk(10, 10, 27, shrineVox),
     altar: mk(14, 10, 16, altarVox),
     trader: mk(14, 14, 12, traderVox),

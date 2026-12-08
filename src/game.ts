@@ -4,8 +4,9 @@ import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
-import { addMxp, augOf, bossBeaten, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, upl, wl, worldOpen } from './meta';
+import { addMxp, augOf, bossBeaten, bossSp, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
+import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
 import { MODS, offer, type ModId } from './mods';
 import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
@@ -200,6 +201,39 @@ export interface Wall {
   aug: number;
   tick: number;
 }
+/** Begleiter im Einsatz: Platz 0 mit Knopf, Platz 1 löst von selbst aus */
+export interface Comp {
+  id: CompId;
+  lv: number;
+  slot: 0 | 1;
+  /** Abklingzeit der Fähigkeit, Höchstwert, Takt der Daueraktion, kurzes Leuchten nach dem Auslösen */
+  cd: number;
+  max: number;
+  t: number;
+  act: number;
+  x: number;
+  y: number;
+}
+/** Trugbild des Köders: zieht Gegner im Umkreis auf sich */
+export interface Lure {
+  x: number;
+  y: number;
+  t: number;
+  max: number;
+  hp: number;
+  dmg: number;
+  r: number;
+}
+/** Hakenzug des Greifhakens */
+interface HookPull {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  t: number;
+  max: number;
+  dmg: number;
+}
 /** Prisma: Spiegeldrohne kreist um den Mech */
 export interface Mirror {
   a: number;
@@ -292,6 +326,8 @@ export interface InputState {
   cycle: number;
   /** Verwandlung auslösen */
   ult: boolean;
+  /** Fähigkeit des Begleiters auf Platz 1 */
+  comp?: boolean;
 }
 
 type FoeState = 'idle' | 'lurk' | 'approach' | 'windup' | 'recover' | 'stagger' | 'charge';
@@ -349,6 +385,9 @@ export interface Foe {
   /** Kryo: aufgebaute Kälte (1 = friert ein), Sekunden gefroren */
   chill?: number;
   frz?: number;
+  /** zielt gerade auf das Trugbild; Störfeld: lädt nicht nach */
+  lure?: boolean;
+  jam?: number;
 }
 
 /** Ereignis im Raum: Ring zum Hineinstellen (q = Ladung), Händler mit Feldern */
@@ -472,6 +511,11 @@ export class Game {
   turrets: Turret[] = [];
   walls: Wall[] = [];
   mirrors: Mirror[] = [];
+  /** Begleiter, Trugbild, Taktsprung, Hakenzug */
+  comps: Comp[] = [];
+  lure: Lure | null = null;
+  buffT = 0;
+  private hook: HookPull | null = null;
   /** Bastion: Sekunden im Stillstand. Bohrer: Stösse gezählt. Kryo: Eisspur. Prisma: Brennglas-Ziel und Hitze. */
   private still = 0;
   private drillN = 0;
@@ -593,6 +637,8 @@ export class Game {
     this.resetGuns();
     this.mxpPend = 0;
     this.mirrors = [];
+    this.comps = compTeam().map((c) => ({ ...c, cd: 0, max: compCd(c.id, c.lv), t: 1 + c.slot, act: 0, x: 0, y: 0 }));
+    this.buffT = 0;
     this.still = 0;
     this.lensK = 1;
     this.lensId = -1;
@@ -923,6 +969,12 @@ export class Game {
     this.mines = [];
     this.turrets = [];
     this.walls = [];
+    this.lure = null;
+    this.hook = null;
+    for (const c of this.comps) {
+      c.x = h.x + (c.slot ? 13 : -13);
+      c.y = h.y + 6;
+    }
     this.pickups = [];
     this.rings = [];
     this.delayed = [];
@@ -1708,7 +1760,7 @@ export class Game {
   }
   /** Waffenkern-Skill und der Grundfaktor deines Mechs */
   private pw(): number {
-    return (1 + 0.05 * save.skills.power) * PLAYER.dmg * (1 + 0.02 * relicLvl('giesserei')) * (this.hero.reflex > 0 ? 1 + 0.2 * this.mk('reflex') : 1);
+    return (1 + 0.05 * save.skills.power) * PLAYER.dmg * (1 + 0.02 * relicLvl('giesserei')) * (this.hero.reflex > 0 ? 1 + 0.2 * this.mk('reflex') : 1) * (1 + this.pulseDmg());
   }
   /** Schilddauer mit Skill und Sternenkompass */
   shieldDur(): number {
@@ -2075,7 +2127,7 @@ export class Game {
     if (id === 'gatling' && this.overheat) return;
     const ext = form >= 1;
     // mit Zweitarm feuern beide Waffen langsamer, in der Verwandlung nicht
-    const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server')) * (1 + STAR.rate * this.starOf(id));
+    const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server')) * (1 + STAR.rate * this.starOf(id)) * (this.buffT > 0 ? 1 + CV.pulse.rate(this.compLv('pulse')) : 1);
     let cd = (W.cd * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate')) * (this.combo.length > 1 && h.ult <= 0 ? 1 + TWIN.slow : 1)) / rate;
     const dmg = this.dmgOf(id),
       RG = this.rangeOf(id);
@@ -2954,6 +3006,307 @@ export class Game {
     h.mvx = h.mvy = 0;
     sfx.zap(0);
   }
+  // ---------- Begleiter ----------
+  compOf(id: CompId): Comp | undefined {
+    return this.comps.find((c) => c.id === id);
+  }
+  private compLv(id: CompId): number {
+    return this.compOf(id)?.lv ?? 0;
+  }
+  /** Taktgeber: Dauer-Schaden, im Taktsprung mehr */
+  private pulseDmg(): number {
+    const L = this.compLv('pulse');
+    return L ? CV.pulse.dmg(L) + (this.buffT > 0 ? CV.pulse.bdmg(L) : 0) : 0;
+  }
+  /** nächster sichtbarer Gegner (keine Kiste) */
+  private nearFoe(x: number, y: number, r: number): Foe | null {
+    let best: Foe | null = null,
+      bd = r;
+    for (const f of this.foes) {
+      if (f.dead || f.def.loot || !this.visible(f)) continue;
+      const d = Math.hypot(f.x - x, f.y - y);
+      if (d < bd) {
+        bd = d;
+        best = f;
+      }
+    }
+    return best;
+  }
+  private nearCount(r: number): number {
+    const h = this.hero;
+    let n = 0;
+    for (const f of this.foes) if (!f.dead && !f.def.loot && Math.hypot(f.x - h.x, f.y - h.y) < r) n++;
+    return n;
+  }
+  /** gerader Strahl vom Begleiter zu einem Punkt */
+  private compBeam(c: Comp, x: number, y: number, w = 1): void {
+    this.bolts.push({ pts: [[c.x, c.y, this.hz + 13], [x, y, this.gz(x, y) + 3]], t: 0.25, life: 0.25, c: COMPS[c.id].c, w });
+  }
+
+  /** Begleiter folgen dir, Daueraktion im Takt, Fähigkeit auf Knopfdruck (Platz 1) oder von selbst (Platz 2) */
+  private updateComps(dt: number, inp: InputState): void {
+    const h = this.hero;
+    this.buffT = Math.max(0, this.buffT - dt);
+    for (const c of this.comps) {
+      const k = Math.min(1, dt * 6);
+      c.x += (h.x + (c.slot ? 13 : -13) - c.x) * k;
+      c.y += (h.y + 6 - c.y) * k;
+      c.cd = Math.max(0, c.cd - dt);
+      c.act = Math.max(0, c.act - dt);
+      c.t -= dt;
+      if (c.t <= 0) this.compPassive(c);
+      if (c.slot === 0 && inp.comp && c.cd > 0) this.say(`${COMPS[c.id].name} lädt: ${Math.ceil(c.cd)} s`, 0.8);
+      if (c.cd > 0 || h.stun > 0 || !(c.slot === 0 ? inp.comp : this.compAuto(c))) continue;
+      if (this.compActive(c, inp)) {
+        c.cd = c.max;
+        c.act = 0.6;
+        this.texts.push({ x: c.x, y: c.y, z: 30, s: COMPS[c.id].act.toUpperCase(), t: 1, c: COMPS[c.id].c });
+      }
+    }
+    this.updateLure(dt);
+  }
+
+  private compPassive(c: Comp): void {
+    const L = c.lv;
+    switch (c.id) {
+      case 'collector': {
+        c.t = CV.collector.every(L);
+        let best: Pickup | null = null,
+          bd = CV.collector.r(L);
+        for (const p of this.pickups) {
+          if (p.vac || !VALUABLE.includes(p.kind)) continue;
+          const d = Math.hypot(p.x - c.x, p.y - c.y);
+          if (d < bd) {
+            bd = d;
+            best = p;
+          }
+        }
+        if (best) {
+          best.vac = true;
+          this.compBeam(c, best.x, best.y);
+        }
+        break;
+      }
+      case 'disrupt': {
+        c.t = CV.disrupt.every;
+        const f = this.nearFoe(c.x, c.y, CV.disrupt.near);
+        if (!f) break;
+        this.bolts.push(this.makeBolt([c.x, c.y, this.hz + 13], [f.x, f.y, this.gz(f.x, f.y) + f.def.ht * 0.6], COMPS.disrupt.c, 0.25));
+        this.hitFoe(f, this.autoDmg(CV.disrupt.zap(L)), 0, 0, { stun: 0.3, proc: false });
+        sfx.zap(0);
+        break;
+      }
+      case 'frostbot': {
+        c.t = CV.frostbot.every;
+        const f = this.nearFoe(c.x, c.y, CV.frostbot.near);
+        if (!f) break;
+        const a = Math.atan2(f.y - c.y, f.x - c.x);
+        this.projs.push({ kind: 'pellet', x: c.x, y: c.y, z: this.hz + 8, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, t: 0.6, dmg: this.autoDmg(4), c: ICE, foe: false, hit: [], chill: CV.frostbot.chill(L) });
+        break;
+      }
+      default:
+        c.t = 9;
+    }
+  }
+
+  /** Platz 2: wann der Begleiter von selbst auslöst */
+  private compAuto(c: Comp): boolean {
+    const h = this.hero,
+      L = c.lv;
+    switch (c.id) {
+      case 'collector': {
+        let n = 0;
+        for (const p of this.pickups) if (!p.vac && VALUABLE.includes(p.kind)) n++;
+        return n >= 4 || this.foes.some((f) => !f.dead && f.def.loot && !f.def.blast && Math.hypot(f.x - h.x, f.y - h.y) < CV.collector.crate(L));
+      }
+      case 'decoy':
+        return this.nearCount(90) >= 3;
+      case 'disrupt': {
+        let n = 0;
+        for (const p of this.projs) if (p.foe && !p.ghost && Math.hypot(p.x - h.x, p.y - h.y) < 60) n++;
+        return n >= 3 || this.nearCount(CV.disrupt.r(L)) >= 3;
+      }
+      case 'pulse':
+        return h.firing > 0 && (!!this.boss() || this.nearCount(150) >= 3);
+      case 'hook':
+        return h.hp < h.max * 0.35 && this.nearCount(60) >= 2;
+      case 'frostbot': {
+        const b = this.boss();
+        return this.nearCount(CV.frostbot.r(L)) >= 3 || (!!b && Math.hypot(b.x - h.x, b.y - h.y) < CV.frostbot.r(L) + b.def.r);
+      }
+    }
+  }
+
+  /** Fähigkeit auslösen; false = ging nicht (keine Abklingzeit) */
+  private compActive(c: Comp, inp: InputState): boolean {
+    const h = this.hero,
+      L = c.lv,
+      col = COMPS[c.id].c;
+    switch (c.id) {
+      case 'collector': {
+        for (const p of this.pickups) if (VALUABLE.includes(p.kind)) p.vac = true;
+        const R = CV.collector.crate(L);
+        for (const f of this.foes)
+          if (!f.dead && f.def.loot && !f.def.blast && Math.hypot(f.x - h.x, f.y - h.y) < R) {
+            this.compBeam(c, f.x, f.y, 2);
+            this.hitFoe(f, f.hp + 1, 0, 0, { proc: false });
+          }
+        this.rings.push({ x: h.x, y: h.y, r: R, t: 0.5, life: 0.5, c: col });
+        sfx.chime();
+        break;
+      }
+      case 'decoy': {
+        const T = this.terr;
+        let x = h.x + Math.cos(h.a) * 34,
+          y = h.y + Math.sin(h.a) * 34;
+        if (x < 10 || y < 12 || x > this.room.w - 10 || y > this.room.h - 8 || (T && (T.isWall(T.cell(x, y)) || T.isPit(T.cell(x, y))))) {
+          x = h.x;
+          y = h.y;
+        }
+        const t = CV.decoy.t(L);
+        this.lure = { x, y, t, max: t, hp: CV.decoy.hp(L) * dmgMul(this.roomIndex) * FOE_DMG, dmg: this.autoDmg(CV.decoy.blast(L)), r: CV.decoy.r };
+        this.rings.push({ x, y, r: CV.decoy.r, t: 0.6, life: 0.6, c: col });
+        for (let k = 0; k < 12; k++) this.part(x, y, 8, 40, '*', col);
+        sfx.swish();
+        break;
+      }
+      case 'disrupt': {
+        const R = CV.disrupt.r(L),
+          T = CV.disrupt.t(L);
+        this.projs = this.projs.filter((p) => !(p.foe && !p.ghost && Math.hypot(p.x - h.x, p.y - h.y) < R));
+        for (const f of this.foes) {
+          if (f.dead || f.def.loot || Math.hypot(f.x - h.x, f.y - h.y) > R + f.def.r) continue;
+          const boss = f.def.ai === 'boss';
+          f.jam = Math.max(f.jam ?? 0, boss ? T / 2 : T);
+          if (!boss) {
+            if (f.st === 'windup') f.st = 'lurk';
+            this.tele = this.tele.filter((w) => w.from !== f);
+          }
+          for (let k = 0; k < 4; k++) this.part(f.x, f.y, f.def.ht * 0.6, 30, '+', col);
+        }
+        this.rings.push({ x: h.x, y: h.y, r: R, t: 0.5, life: 0.5, c: col });
+        this.flashes.push({ x: h.x, y: h.y, r: R * 1.4, i: 1.1, c: [0.5, 1, 1.3] });
+        sfx.zap(2);
+        break;
+      }
+      case 'pulse':
+        this.buffT = CV.pulse.t;
+        this.dashCD = 0;
+        this.rings.push({ x: h.x, y: h.y, r: 26, t: 0.4, life: 0.4, c: col });
+        this.flashes.push({ x: h.x, y: h.y, r: 60, i: 1, c: [0.6, 1.3, 0.7] });
+        sfx.combo();
+        break;
+      case 'hook': {
+        let a = h.a;
+        if (c.slot === 1) {
+          // weg von den Gegnern in der Nähe
+          let sx = 0,
+            sy = 0;
+          for (const f of this.foes) if (!f.dead && !f.def.loot && Math.hypot(f.x - h.x, f.y - h.y) < 90) {
+            sx += f.x - h.x;
+            sy += f.y - h.y;
+          }
+          a = Math.atan2(-sy, -sx);
+        } else if (Math.hypot(inp.mx, inp.my) > 0.12) a = Math.atan2(inp.my, inp.mx);
+        return this.hookPull(c, a);
+      }
+      case 'frostbot': {
+        const R = CV.frostbot.r(L);
+        for (const f of this.foes) {
+          if (f.dead || f.def.loot || Math.hypot(f.x - h.x, f.y - h.y) > R + f.def.r) continue;
+          this.chillFoe(f, 9);
+          if (f.def.ai !== 'boss' && f.frz) {
+            f.frz = Math.max(f.frz, CV.frostbot.frz(L));
+            f.stun = Math.max(f.stun, f.frz);
+          }
+        }
+        this.rings.push({ x: h.x, y: h.y, r: R, t: 0.5, life: 0.5, c: ICE });
+        for (let k = 0; k < 24; k++) {
+          const b = (k / 24) * Math.PI * 2;
+          this.part(h.x + Math.cos(b) * R * 0.7, h.y + Math.sin(b) * R * 0.6, 3, 30, '*', k % 2 ? ICE : [255, 255, 255]);
+        }
+        this.flashes.push({ x: h.x, y: h.y, r: R * 1.4, i: 1.2, c: [0.7, 1, 1.4] });
+        sfx.zap(1);
+        break;
+      }
+    }
+    return true;
+  }
+
+  /** Greifhaken: weitester freier Halt in Richtung a, auch hinter Abgrund, Kante oder Mauer */
+  private hookPull(c: Comp, a: number): boolean {
+    const h = this.hero,
+      T = this.terr,
+      sol = this.solids();
+    let bx = NaN,
+      by = NaN;
+    for (let s = CV.hook.range(c.lv); s >= 16; s -= 4) {
+      const x = h.x + Math.cos(a) * s,
+        y = h.y + Math.sin(a) * s;
+      if (x < 8 || y < 10 || x > this.room.w - 8 || y > this.room.h - 6) continue;
+      if (T && (T.isWall(T.cell(x, y)) || T.isPit(T.cell(x, y)))) continue;
+      if (sol.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 6)) continue;
+      bx = x;
+      by = y;
+      break;
+    }
+    if (Number.isNaN(bx)) {
+      if (c.slot === 0) this.say('Greifhaken: kein Halt in dieser Richtung', 1);
+      return false;
+    }
+    const d = Math.hypot(bx - h.x, by - h.y);
+    this.hook = { x0: h.x, y0: h.y, x1: bx, y1: by, t: 0, max: 0.16 + d / 520, dmg: this.autoDmg(CV.hook.hit(c.lv)) };
+    h.inv = Math.max(h.inv, this.hook.max + 0.2);
+    h.dash = 0;
+    sfx.swish();
+    return true;
+  }
+  /** Hakenzug: du fliegst am Seil zum Halt, am Ende ein Stoss */
+  private hookStep(dt: number): void {
+    const h = this.hero,
+      P = this.hook!;
+    P.t += dt;
+    const k = Math.min(1, P.t / P.max),
+      e = 1 - (1 - k) * (1 - k);
+    h.x = P.x0 + (P.x1 - P.x0) * e;
+    h.y = P.y0 + (P.y1 - P.y0) * e;
+    h.vx = h.vy = h.mvx = h.mvy = 0;
+    this.last.set(h, [h.x, h.y]);
+    this.dashCD -= dt;
+    this.bolts.push({ pts: [[h.x, h.y, this.hz + 12], [P.x1, P.y1, this.gz(P.x1, P.y1) + 2]], t: 0.04, life: 0.04, c: COMPS.hook.c, w: 1 });
+    if (Math.random() < 0.6) this.part(h.x, h.y, this.hz + 6, 20, '.', COMPS.hook.c);
+    if (k < 1) return;
+    this.hook = null;
+    this.wave2(h.x, h.y, 30, P.dmg, 0.4, false);
+    this.rings.push({ x: h.x, y: h.y, r: 30, t: 0.3, life: 0.3, c: COMPS.hook.c });
+    for (let k2 = 0; k2 < 10; k2++) this.part(h.x, h.y, 1, 50, '.', [200, 190, 170]);
+    this.shake = Math.max(this.shake, 0.15);
+    sfx.thump();
+  }
+
+  /** Trugbild: läuft ab oder wird zerstört, dann explodiert es */
+  private updateLure(dt: number): void {
+    const L = this.lure;
+    if (!L) return;
+    L.t -= dt;
+    if (Math.random() < dt * 2.5) this.rings.push({ x: L.x, y: L.y, r: 14, t: 0.4, life: 0.4, c: COMPS.decoy.c });
+    if (L.t <= 0) this.lureEnd();
+  }
+  private hitLure(dmg: number): void {
+    const L = this.lure;
+    if (!L) return;
+    L.hp -= dmg;
+    for (let k = 0; k < 3; k++) this.part(L.x, L.y, 10, 30, '*', COMPS.decoy.c);
+    if (L.hp <= 0) this.lureEnd();
+  }
+  private lureEnd(): void {
+    const L = this.lure;
+    if (!L) return;
+    this.lure = null;
+    this.explode(L.x, L.y, 40, L.dmg, COMPS.decoy.c, {});
+    sfx.boom(1);
+  }
+
   /** Felsstacheln als Bild (Bohrer) */
   private rockSpikes(x: number, y: number, R: number, n: number): void {
     for (let k = 0; k < n; k++) {
@@ -3209,6 +3562,7 @@ export class Game {
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
+        if (bossSp(this.roomIndex)) this.delayed.push({ t: 2.2, fn: () => this.say('+1 Skillpunkt für Begleiter und Pilot', 2.4) });
         this.hero.hp = Math.min(this.hero.max, this.hero.hp + this.hero.max * 0.4 * this.repK());
         save.stats.heat = Math.max(save.stats.heat, this.heatP);
       }
@@ -3253,11 +3607,16 @@ export class Game {
       }
       if (this.has(f, 'cloak') && !this.visible(f) && Math.random() < dt * 3) this.parts.push({ x: f.x + rnd(-4, 4), y: f.y, z: rnd(4, f.def.ht), vx: 0, vy: 0, vz: 4, t: 0.4, ch: '.', c: [150, 150, 190], fl: true });
       if (f.def.loot) continue;
-      const dx = h.x - f.x,
-        dy = h.y - f.y,
+      // Trugbild in der Nähe: Gegner (ausser Bossen) greifen es statt dich an
+      const lu = this.lure && f.def.ai !== 'boss' && Math.hypot(this.lure.x - f.x, this.lure.y - f.y) < this.lure.r ? this.lure : null;
+      f.lure = !!lu;
+      const tg = lu ?? h;
+      if (f.jam) f.jam = Math.max(0, f.jam - dt);
+      const dx = tg.x - f.x,
+        dy = tg.y - f.y,
         d = Math.hypot(dx, dy),
         toHero = Math.atan2(dy, dx);
-      f.cd = Math.max(0, f.cd - dt * f.spd * (1 + DIRECTOR.cd * this.pressure()));
+      f.cd = Math.max(0, f.cd - dt * f.spd * (1 + DIRECTOR.cd * this.pressure()) * (f.jam ? 0 : 1));
       f.sk -= dt;
       f.dodge -= dt;
       if (f.def.ai === 'boss') {
@@ -3309,7 +3668,7 @@ export class Game {
             sp = D.ai === 'flyer' ? D.speed : D.ai === 'melee' ? 20 : D.speed * 0.8;
           }
           // Spinnen-Bot spuckt ein Netz an deine Stelle
-          if (f.kind === 'spider' && this.roomIndex >= this.from(DEBUFF.web.from) && f.sk <= 0 && f.sees && d > 40 && d < 120) {
+          if (!f.lure && f.kind === 'spider' && this.roomIndex >= this.from(DEBUFF.web.from) && f.sk <= 0 && f.sees && d > 40 && d < 120) {
             this.webShot(f);
             break;
           }
@@ -3363,7 +3722,8 @@ export class Game {
           f.t -= dt;
           if (D.ai === 'flyer' && !f.done && d < D.r + 6) {
             f.done = true;
-            this.hitHero(D.dmg * f.mul, Math.cos(f.a) * 120, Math.sin(f.a) * 120, { src: f });
+            if (f.lure) this.hitLure(D.dmg * f.mul);
+            else this.hitHero(D.dmg * f.mul, Math.cos(f.a) * 120, Math.sin(f.a) * 120, { src: f });
           }
           if (f.t <= 0) {
             f.st = 'lurk';
@@ -3384,7 +3744,7 @@ export class Game {
       f.losT -= dt;
       if (f.losT <= 0) {
         f.losT = 0.3;
-        f.sees = this.losFrom(f.x, f.y, this.gz(f.x, f.y) + 12, h.x, h.y);
+        f.sees = this.losFrom(f.x, f.y, this.gz(f.x, f.y) + 12, tg.x, tg.y);
       }
       const ranged = D.ai === 'ranged' || D.ai === 'caster' || D.ai === 'sniper' || D.ai === 'rocket';
       // Gelände: über Treppen zum Helden statt gegen die Kante
@@ -3603,7 +3963,10 @@ export class Game {
       case 'melee':
         if (this.stomps(f)) break;
         this.slashes.push({ x: f.x, y: f.y, a: f.a, t: 0.2, life: 0.2, c: [255, 120, 90], r: D.reach * 0.72 });
-        if (d < D.reach && angDiff(toHero, f.a) < 1.1) this.hitHero(D.dmg * f.mul, Math.cos(f.a) * 140, Math.sin(f.a) * 140, { src: f });
+        if (d < D.reach && angDiff(toHero, f.a) < 1.1) {
+          if (f.lure) this.hitLure(D.dmg * f.mul);
+          else this.hitHero(D.dmg * f.mul, Math.cos(f.a) * 140, Math.sin(f.a) * 140, { src: f });
+        }
         sfx.swish();
         break;
       case 'ranged':
@@ -3612,7 +3975,7 @@ export class Game {
         if (this.roomIndex > 12 && D.ai === 'static') this.delayed.push({ t: 0.15, fn: () => !f.dead && this.eshot(f, D.shot ?? 'red', f.a, gz + 13) });
         break;
       case 'caster':
-        this.eshot(f, 'violet', toHero, gz + 16);
+        this.eshot(f, 'violet', f.lure ? toHero : this.aim(f, 0, true), gz + 16);
         break;
       case 'sniper':
         // Strahl ist in updateTele
@@ -3638,7 +4001,10 @@ export class Game {
         break;
       case 'bomber':
         f.dead = true;
-        if (d < D.reach) this.hitHero(D.dmg * f.mul, Math.cos(toHero) * 180, Math.sin(toHero) * 180, { src: f });
+        if (d < D.reach) {
+          if (f.lure) this.hitLure(D.dmg * f.mul);
+          else this.hitHero(D.dmg * f.mul, Math.cos(toHero) * 180, Math.sin(toHero) * 180, { src: f });
+        }
         this.rings.push({ x: f.x, y: f.y, r: D.reach, t: 0.3, life: 0.3, c: [255, 150, 60] });
         for (let k = 0; k < 16; k++) this.part(f.x, f.y, 4, 70, '*', [255, 170, 80]);
         this.flashes.push({ x: f.x, y: f.y, r: 80, i: 1.5, c: [1.3, 0.7, 0.3] });
@@ -3651,7 +4017,12 @@ export class Game {
   }
 
   /** Zielen mit Vorhalten: tiefer und mit mehr Druck genauer auf deinen Weg */
-  private aim(f: Foe, sp: number): number {
+  private aim(f: Foe, sp: number, noLead = false): number {
+    if (f.lure && this.lure) return Math.atan2(this.lure.y - f.y, this.lure.x - f.x);
+    // Köder: ein Teil der Schüsse gilt ihm
+    const dec = this.compOf('decoy');
+    if (dec && Math.random() < CV.decoy.lure(dec.lv)) return Math.atan2(dec.y - f.y, dec.x - f.x);
+    if (noLead) return Math.atan2(this.hero.y - f.y, this.hero.x - f.x);
     const h = this.hero,
       L = Math.min(1, (this.roomIndex >= SMART.leadFrom ? SMART.lead : 0) + DIRECTOR.lead * Math.min(1, this.pressure())),
       t = (Math.hypot(h.x - f.x, h.y - f.y) / sp) * L;
@@ -4056,6 +4427,13 @@ export class Game {
             p.hit = [];
           } else p.t = 0;
           for (let k = 0; k < 3; k++) this.part(p.x, p.y, p.z - this.hz, 30, '*', [150, 255, 130]);
+          continue;
+        }
+        // Trugbild fängt Geschosse ab
+        const lu = this.lure;
+        if (lu && !p.ghost && Math.hypot(lu.x - p.x, lu.y - p.y) < 8) {
+          this.hitLure(p.dmg);
+          p.t = 0;
           continue;
         }
         // Schild schluckt Geschosse; Klingen zerschneiden sie
@@ -4652,6 +5030,7 @@ export class Game {
         sfx.shield();
       } else if (inp.shield && h.shieldCD > 0 && h.shield <= 0) this.say(`Schild lädt: ${Math.ceil(h.shieldCD)} s`, 0.8);
       this.move(dt, inp);
+      this.updateComps(dt, inp);
       this.updatePool(dt);
       // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit (nicht als Pfütze)
       this.ownShots = 0;
@@ -4835,6 +5214,10 @@ export class Game {
       M = this.mech;
     // Betäubt: keine Bewegung, kein Ausweichen
     const inp = h.stun > 0 ? { ...inp0, mx: 0, my: 0, dash: false } : inp0;
+    if (this.hook) {
+      this.hookStep(dt);
+      return;
+    }
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
     const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1) * (this.pool ? 0.75 : 1);
@@ -4849,7 +5232,7 @@ export class Game {
       }
       h.dash = M.dash;
       h.inv = Math.max(h.inv, M.dash + 0.08);
-      this.dashCD = M.dashCD * (1 - 0.03 * relicLvl('eis')) * (1 - 0.15 * this.mk('dash'));
+      this.dashCD = M.dashCD * (1 - 0.03 * relicLvl('eis')) * (1 - 0.15 * this.mk('dash')) * (1 - CV.hook.dash(this.compLv('hook')));
       if (this.mk('reflex')) h.reflex = 1.5;
       sfx.dash();
     }
@@ -5005,6 +5388,19 @@ export class Game {
     if (this.phase === 'play')
       for (const [mx, my, m] of this.mirrorPos()) if (m.t > 1 || Math.sin(this.time * 30) > 0) out.push({ m: md.mirror, x: mx, y: my, z: this.hz + 10 + Math.round(Math.sin(this.time * 4 + m.a) * 2), g: this.hz, sh: 3 });
     const h = this.hero;
+    if (this.phase === 'play') {
+      // Begleiter schweben neben dir, beim Auslösen hüpfen sie kurz
+      for (const c of this.comps) {
+        const g0 = this.gz(c.x, c.y);
+        out.push({ m: dir(md.comp[c.id], h.a), x: c.x, y: c.y, z: Math.max(g0, this.hz) + 11 + Math.round(Math.sin(this.time * 3 + c.slot * 2) * 1.5 + c.act * 8), g: g0, sh: 3 });
+      }
+      // Trugbild: dein Mech als flackernde Kopie
+      const L = this.lure;
+      if (L && (L.t > 0.8 || Math.sin(this.time * 30) > 0) && Math.sin(this.time * 17) > -0.6) {
+        const g0 = this.gz(L.x, L.y);
+        out.push({ m: dir(md.hero(this.mechId, false, tierOf(mechLvl(this.mechId)))[1]!, Math.atan2(L.y - h.y, L.x - h.x)), x: L.x, y: L.y, z: g0, g: g0, sh: 7 });
+      }
+    }
     if (this.pool && this.phase === 'play') {
       const P = this.pool,
         fr = md.puddle[P.lvl]!;
@@ -5038,6 +5434,12 @@ export class Game {
     for (const t of this.turrets) out.push({ x: t.x, y: t.y, r: 22, i: 0.6, c: [0.5, 1.2, 0.5] });
     for (const w of this.walls) out.push({ x: w.x, y: w.y, r: w.len * 0.8, i: 0.5 * Math.min(1, w.t), c: [0.5, 1.3, 0.6] });
     for (const [mx, my] of this.mirrorPos()) out.push({ x: mx, y: my, r: 26, i: 0.7, c: [1.2, 0.7, 1.2] });
+    for (const c of this.comps) {
+      const k = COMPS[c.id].c;
+      out.push({ x: c.x, y: c.y, r: 20 + c.act * 30, i: 0.6 + c.act, c: [k[0] / 220, k[1] / 220, k[2] / 220] });
+    }
+    if (this.lure) out.push({ x: this.lure.x, y: this.lure.y, r: 44, i: 0.8 + Math.sin(this.time * 6) * 0.2, c: [1.2, 0.7, 0.3] });
+    if (this.buffT > 0) out.push({ x: h.x, y: h.y, r: 40, i: 0.6 + Math.sin(this.time * 10) * 0.15, c: [0.5, 1.3, 0.6] });
     out.push(...this.flashes);
     if (!this.dark)
       for (const p of this.room.props)

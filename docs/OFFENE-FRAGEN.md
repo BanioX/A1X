@@ -67,6 +67,20 @@ Entschieden: (c) Mischung (Dezember 2026). Dazu gewählt: Härtegrade, Ereigniss
 **F17 Erfolge.** Etwa 50 Erfolge schalten Mechs, Waffen, Welten, Bosse und Lackierungen frei, die Sammlung in Prozent ist das grosse Ziel, in Raum 50 wartet ein End-Boss, danach geht es endlos weiter.
 Entschieden: ja (Dezember 2026). Umgesetzt: 58 Erfolge, Sammlung, Leitkern in Raum 50. Neue Mechs und Waffen als Freischaltung folgen nach F16.
 
+## Runde 1d: Begleiter und Bosse
+
+**F18 Begleiter im Einsatz.** Sechs Helfer-Bots (Sammler, Köder, Störbot, Taktgeber, Greifhaken, Frostbot), je mit kleiner Daueraktion und starker Fähigkeit auf Knopfdruck. Einer mit eigenem Knopf, später ein zweiter Platz, dessen Begleiter von selbst auslöst.
+Entschieden: ja (Dezember 2026).
+
+**F19 Skillpunkte.** Begleiter und Pilot-Skills teilen sich die Skillpunkte. Dafür gibt jeder Boss und jeder Zwischenboss beim ersten Sieg je Raum-Nummer 1 Skillpunkt extra.
+Entschieden: ja (Dezember 2026).
+
+**F20 Boss-Takt.** In Raum 3 jedes Abschnitts wartet ein Wächter (Zwischenboss mit Lebensbalken, eigenem Angriff, guter Beute). Die grossen Bosse bleiben alle 5 Räume.
+Entschieden: ja (Dezember 2026).
+
+**F21 Neue Bosse.** Zwei neue grosse Bosse, dann 6 im Wechsel.
+Entschieden: ja (Dezember 2026).
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

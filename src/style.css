@@ -682,6 +682,36 @@ button {
   color: #fff;
   pointer-events: none;
 }
+/* Begleiter: Ring füllt sich (--q) in der Farbe des Begleiters (--cc) */
+#bComp {
+  --q: 1;
+  --cc: 255, 194, 58;
+  right: 17px;
+  bottom: 178px;
+  width: 52px;
+  height: 52px;
+  border-color: rgba(var(--cc), 0.55) !important;
+  color: rgb(var(--cc)) !important;
+  background:
+    radial-gradient(circle, rgba(10, 12, 20, 0.95) 0 60%, transparent 62%),
+    conic-gradient(rgba(var(--cc), 0.85) calc(var(--q) * 360deg), rgba(52, 66, 90, 0.5) 0) !important;
+}
+#bComp[hidden] {
+  display: none;
+}
+#bComp span {
+  font-size: 24px;
+  opacity: 0.4;
+}
+#bComp.ready span {
+  opacity: 1;
+}
+#bComp b {
+  position: absolute;
+  font: 900 13px Orbitron, sans-serif;
+  color: #fff;
+  pointer-events: none;
+}
 @keyframes ultReady {
   50% {
     box-shadow:
@@ -1593,4 +1623,51 @@ button.small {
 #hBody .hpips button.on {
   background: #ff5a3c !important;
   box-shadow: 0 0 10px rgba(255, 90, 60, 0.6);
+}
+
+/* Begleiter im Pilot-Reiter: Plätze oben, Karten in der Farbe des Helfers */
+.cslot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.cslot > span:first-child {
+  font: 800 10px 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  min-width: 58px;
+}
+.cslot small {
+  flex-basis: 100%;
+  padding-left: 66px;
+}
+.card.comp {
+  border-left: 3px solid rgb(var(--cc));
+}
+.card.comp h2 i,
+.card.comp h2 svg {
+  color: rgb(var(--cc));
+}
+.card.comp p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.card.comp.locked p {
+  opacity: 0.75;
+}
+.card.comp .pips i.on {
+  background: rgb(var(--cc));
+  border-color: rgb(var(--cc));
+}
+.card.comp .row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.card.comp .row button {
+  flex: 1;
 }

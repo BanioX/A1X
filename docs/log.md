@@ -134,3 +134,12 @@ Rückmeldung: „Mehr Mechs, mehr von allem, mehr Wiederspielwert.“ Gewählt: 
 - 13 neue Erfolge (jetzt 71), die Sammlung zählt Verschmelzungen als siebten Bereich.
 - Nebenbei: Die Barriere lädt sich nur noch bei der Elite-Eigenschaft Barriere selbst auf, nicht nach einer Schirmdrohne.
 - Nachjustieren nach dem Ausprobieren: Stärke der neuen Mechs, Kältespule, Preise der Händler-Drohne.
+
+## [2026-12-08] entscheidung | Begleiter, Wächter, zwei neue Bosse
+
+Rückmeldung: „Begleiter als kleine Helferlein, mit Skillpunkten bezahlt und aufgewertet. Bosse kommen zu selten.“ Alle vier Empfehlungen angenommen (F18 bis F21).
+
+- **Begleiter:** sechs Helfer-Bots mit kleiner Daueraktion und starker Fähigkeit auf Knopfdruck: Sammler, Köder, Störbot, Taktgeber, Greifhaken, Frostbot. Ein Platz mit eigenem Knopf, später ein zweiter Platz, dessen Begleiter von selbst auslöst.
+- **Skillpunkte:** ein Topf für Pilot-Skills und Begleiter. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt extra. Wer schon Bosse besiegt hat, bekommt diese Punkte einmalig gutgeschrieben.
+- **Wächter:** Zwischenboss in Raum 3 jedes Abschnitts, mit Lebensbalken, eigenem Angriff und guter Beute. Die grossen Bosse bleiben alle 5 Räume, Relikte und Freischaltungen bleiben gleich.
+- **Zwei neue grosse Bosse**, dann sechs im Wechsel.

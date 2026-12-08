@@ -48,6 +48,13 @@ const P: Record<string, string> = {
   beam: '<rect x="2" y="9" width="6" height="6"/><path d="M8 12h14M14 8.5h7M14 15.5h7"/>',
   mirror: '<path d="M12 3l6 9-6 9-6-9z"/><path d="M2 6l10 6 10-6"/>',
   lens: '<ellipse cx="9" cy="12" rx="2.5" ry="8"/><path d="M2 7h7M2 17h7M11.5 7L21 12l-9.5 5"/>',
+  // Begleiter
+  collector: '<circle cx="12" cy="9" r="4"/><path d="M5 9h3M16 9h3M9 13l-3 5M15 13l3 5M6 18h3M15 18h3"/><path d="M12 17v4" stroke-dasharray="1.5 1.5"/>',
+  decoy: '<path d="M8 3h8v5H8zM6 8h12v6H6zM8 14l-2 5M16 14l2 5" stroke-dasharray="2.2 1.6"/><circle cx="12" cy="11" r="1.4" fill="currentColor"/>',
+  disrupt: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke-width="1.2"/>',
+  pulse: '<path d="M2 12h4l2-5 3 10 3-14 3 13 2-4h3"/>',
+  hook: '<path d="M12 2v10"/><path d="M12 12a5 5 0 1 0 5 5"/><path d="M17 17l3-3M17 17h4"/>',
+  frostbot: '<circle cx="12" cy="12" r="4"/><path d="M12 2v6M12 16v6M3.3 7l5.2 3M15.5 14l5.2 3M3.3 17l5.2-3M15.5 10l5.2-3"/>',
   // Anzeige
   ult: '<path d="M12 2l6.5 7L12 22 5.5 9z"/><path d="M5.5 9h13M12 2v20" stroke-width="1.1"/><path d="M1.5 6l2.5 1M22.5 6L20 7M1.5 14l2.5-1M22.5 14L20 13"/>',
   relic: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l3.5 5-3.5 5-3.5-5z"/>',

@@ -7,6 +7,7 @@ import { RELIC_MAX, THEMES } from './themes';
 import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
+import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
 
 export interface Save {
   credits: number;
@@ -66,6 +67,14 @@ export interface Save {
   heat: Partial<Record<HeatId, number>>;
   /** Meisterschaft: gesammelte Erfahrung je Mech */
   mxp: Partial<Record<MechId, number>>;
+  /** Begleiter: Stufe je Begleiter (0 = nicht gekauft), gewählt für Platz 1 und 2, zweiter Platz gekauft */
+  comp: Partial<Record<CompId, number>>;
+  compSel: [CompId | '', CompId | ''];
+  comp2: boolean;
+  /** höchster Raum-Index, für dessen Boss oder Wächter es schon einen Skillpunkt gab */
+  spRoom: number;
+  /** höchster Wächter-Raum mit Skillpunkt */
+  spWard: number;
 }
 
 export const SAVE_V = 3;
@@ -106,6 +115,11 @@ function fresh(): Save {
     evos: [],
     heat: {},
     mxp: {},
+    comp: {},
+    compSel: ['', ''],
+    comp2: false,
+    spRoom: -1,
+    spWard: -1,
   };
 }
 
@@ -135,6 +149,11 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     o.up = up;
     delete o.combo;
   }
+  // Skillpunkte je Boss (neu): schon besiegte Bosse zählen einmalig nach
+  if (o.spRoom === undefined) {
+    o.spBonus = (o.spBonus ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BOSS_SP;
+    o.spRoom = (o.bossBest ?? 0) - 1;
+  }
   for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[])
     if (m)
       for (const [a, b] of RENAMED)
@@ -156,6 +175,8 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     mbest: { ...o.mbest },
     heat: { ...o.heat },
     mxp: { ...o.mxp },
+    comp: { ...o.comp },
+    compSel: [o.compSel?.[0] ?? '', o.compSel?.[1] ?? ''],
     evos: [...(o.evos ?? [])],
     v: SAVE_V,
   };
@@ -192,7 +213,59 @@ export function pilot(): { lvl: number; cur: number; need: number } {
 }
 export function spFree(): number {
   const spent = Object.values(save.skills).reduce((a, b) => a + b, 0);
-  return pilot().lvl + save.spBonus - spent;
+  return pilot().lvl + save.spBonus - spent - compSpent();
+}
+
+// ---------- Begleiter ----------
+export const compLv = (id: CompId): number => Math.min(COMP_MAX, save.comp[id] ?? 0);
+/** Skillpunkte in Begleitern und im zweiten Platz */
+export function compSpent(): number {
+  return COMP_IDS.reduce((a, id) => a + compSum(compLv(id)), 0) + (save.comp2 ? COMP_SLOT2.sp : 0);
+}
+export const canComp = (id: CompId): boolean => compLv(id) < COMP_MAX && spFree() >= compCost(compLv(id) + 1);
+/** Kaufen oder eine Stufe höher; der erste gekaufte kommt gleich auf Platz 1 */
+export function buyComp(id: CompId): boolean {
+  if (!canComp(id)) return false;
+  save.comp[id] = compLv(id) + 1;
+  if (!save.compSel[0]) save.compSel[0] = id;
+  store();
+  return true;
+}
+export const canComp2 = (): boolean => !save.comp2 && pilot().lvl >= COMP_SLOT2.pilot && spFree() >= COMP_SLOT2.sp;
+export function buyComp2(): boolean {
+  if (!canComp2()) return false;
+  save.comp2 = true;
+  store();
+  return true;
+}
+/** Begleiter auf Platz 0 oder 1 setzen; steht er schon auf dem anderen, tauschen beide. Nochmal tippen nimmt ihn heraus. */
+export function setComp(id: CompId, slot: 0 | 1): boolean {
+  if (!compLv(id) || (slot === 1 && !save.comp2)) return false;
+  const o = slot ? 0 : 1;
+  if (save.compSel[slot] === id) save.compSel[slot] = '';
+  else {
+    if (save.compSel[o] === id) save.compSel[o] = save.compSel[slot];
+    save.compSel[slot] = id;
+  }
+  store();
+  return true;
+}
+/** Begleiter im Einsatz: Platz 1 mit Knopf, Platz 2 nur mit gekauftem Platz */
+export function compTeam(): { id: CompId; lv: number; slot: 0 | 1 }[] {
+  const out: { id: CompId; lv: number; slot: 0 | 1 }[] = [];
+  save.compSel.forEach((id, k) => {
+    if (id && compLv(id) && (k === 0 || save.comp2)) out.push({ id, lv: compLv(id), slot: k as 0 | 1 });
+  });
+  return out;
+}
+/** Skillpunkt für Boss oder Wächter, nur beim ersten Sieg je Raum-Nummer */
+export function bossSp(idx: number, warden = false): boolean {
+  if (idx <= (warden ? save.spWard : save.spRoom)) return false;
+  if (warden) save.spWard = idx;
+  else save.spRoom = idx;
+  save.spBonus += BOSS_SP;
+  store();
+  return true;
 }
 
 export const wl = (id: WeaponId): number => save.wlvl[id] ?? 0;
@@ -263,7 +336,7 @@ export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: 
       (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)) ||
       (save.mechs.some((m) => MECHS[m].special === 'pool') && (['dur', 'rad', 'spike'] as const).some(canPool)),
     shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
-    skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill),
+    skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2(),
   };
 }
 

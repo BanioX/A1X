@@ -57,7 +57,14 @@ import {
   heatOpen,
   setHeat,
   mastInfo,
+  buyComp,
+  buyComp2,
+  canComp,
+  canComp2,
+  compLv,
+  setComp,
 } from './meta';
+import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
 import { MAST_PERK, MASTERY, mastReward } from './mastery';
 import { ANOMALY, bossKind } from './gen';
 import { FOES } from './foes';
@@ -121,7 +128,7 @@ const cv = $<HTMLCanvasElement>('cv');
 const renderer = new PixelRenderer(cv, 2);
 renderer.fit();
 new ResizeObserver(() => renderer.fit()).observe(cv);
-const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash'), ult: $('bUlt') });
+const input = new Input($('joyzone'), cv, $('joy'), $('knob'), { fire: $('bFire'), shield: $('bShield'), dash: $('bDash'), ult: $('bUlt'), comp: $('bComp') });
 input.setFixed(joyFixed);
 const mini = new MiniMap($<HTMLCanvasElement>('mm'));
 
@@ -275,6 +282,20 @@ function hud(): void {
   ub.classList.toggle('ready', h.ult <= 0 && h.ultCD <= 0 && !game.pool);
   ub.classList.toggle('act', h.ult > 0);
   set('ultCd', h.ult <= 0 && h.ultCD > 0 ? String(Math.ceil(h.ultCD)) : '');
+  // Begleiter auf Platz 1: Ring in seiner Farbe, Zahl bis bereit
+  const c0 = game.comps.find((c) => c.slot === 0);
+  const cb = $('bComp');
+  cb.hidden = !c0;
+  if (c0) {
+    if (cb.dataset.id !== c0.id) {
+      cb.dataset.id = c0.id;
+      cb.style.setProperty('--cc', COMPS[c0.id].c.join(', '));
+      set('compIc', icon(c0.id), 'html');
+    }
+    cb.style.setProperty('--q', (1 - c0.cd / c0.max).toFixed(3));
+    cb.classList.toggle('ready', c0.cd <= 0);
+    set('compCd', c0.cd > 0 ? String(Math.ceil(c0.cd)) : '');
+  }
   // Restliche Gegner: hilft, die letzten zu finden
   const left = game.foes.filter((f) => !f.dead && !f.def.loot).length;
   set('left', game.gateOpen ? 'SCHLEUSE OFFEN' : left ? `${left} FEIND${left === 1 ? '' : 'E'}` : '');
@@ -379,7 +400,7 @@ function markBuy(): void {
   hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (b.disabled) return;
     const d = b.dataset;
-    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.claim);
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.claim || d.comp || d.comp2);
     if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
     if (d.aug) {
       const [id, k] = d.aug.split(':');
@@ -667,6 +688,8 @@ function shopTab(): string {
 function skillTab(): string {
   const p = pilot();
   let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>${spFree() > 0 && !buyable().skill ? '<p class="dim">Alle Skills sind voll. Die Punkte bleiben für neue Skills.</p>' : ''}`);
+  h += compCards();
+  h += `<h3 class="grp">Pilot-Skills</h3>`;
   for (const id of Object.keys(SKILLS) as SkillId[]) {
     const s = SKILLS[id],
       v = save.skills[id];
@@ -679,6 +702,42 @@ function skillTab(): string {
     })
     .join('');
   h += card(`${icon('relic')} Relikte`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
+  return h;
+}
+
+/** Begleiter: zwei Plätze, dann je Helfer eine Karte mit Daueraktion, Fähigkeit, Stufen und Platz-Wahl */
+function compCards(): string {
+  const sel = save.compSel,
+    p2 = save.comp2;
+  const slot = (k: 0 | 1): string => {
+    const id = sel[k];
+    const who = id ? `<b style="color:rgb(${COMPS[id].c.join(',')})">${icon(id)} ${COMPS[id].name}</b>` : '<span class="dim">leer</span>';
+    if (k === 1 && !p2)
+      return `<div class="cslot"><span>Platz 2</span>${pilot().lvl < COMP_SLOT2.pilot ? `<span class="cap">${icon('lock')} ab Pilot ${COMP_SLOT2.pilot}</span>` : `<button data-comp2="1" ${canComp2() ? '' : 'disabled'}>Freischalten · ${COMP_SLOT2.sp} SP</button>`}</div>`;
+    return `<div class="cslot"><span>Platz ${k + 1}</span>${who}<small class="dim">${k ? 'löst von selbst aus' : 'Begleiter-Knopf, Taste F, Gamepad X'}</small></div>`;
+  };
+  let h = card(
+    `${icon('pulse')} Begleiter`,
+    `<p class="dim">Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte. Jeder Boss und jeder Wächter gibt beim ersten Sieg einen Skillpunkt dazu.</p>${slot(0)}${slot(1)}`,
+  );
+  for (const id of COMP_IDS) {
+    const c = COMPS[id],
+      L = compLv(id),
+      v = Math.max(1, L),
+      cost = compCost(L + 1);
+    const btn = L >= COMP_MAX ? '<span class="max">MAX</span>' : `<button data-comp="${id}" ${canComp(id) ? '' : 'disabled'}>${L ? '+1' : 'Kaufen'} · ${cost} SP</button>`;
+    const put = L
+      ? `<div class="row">${([0, 1] as const)
+          .filter((k) => k === 0 || p2)
+          .map((k) => `<button data-cslot="${id}:${k}" class="${sel[k] === id ? 'on' : ''}">Platz ${k + 1}</button>`)
+          .join('')}</div>`
+      : '';
+    h += `<div class="card comp ${L ? '' : 'locked'}" style="--cc:${c.c.join(',')}"><h2>${icon(id)} ${c.name}<small>${L ? `Stufe ${L} / ${COMP_MAX}` : 'nicht gekauft'}</small></h2>
+      <p><b>Dauernd:</b> ${c.passive(v)}.</p>
+      <p><b>${c.act}</b> <small class="dim">alle ${Math.round(compCd(id, v))} s</small>: ${c.active(v)}.</p>
+      <p class="dim">Auf Platz 2: ${c.auto}.</p>
+      <div class="lvl"><div class="pips">${Array.from({ length: COMP_MAX }, (_, i) => `<i class="${i < L ? 'on' : ''}"></i>`).join('')}</div>${btn}</div>${put}</div>`;
+  }
   return h;
 }
 
@@ -758,6 +817,12 @@ hBody.addEventListener('click', (e) => {
     const [id, k] = d.aug.split(':');
     ok = setAug(id as WeaponId, Number(k) as 1 | 2);
   } else if (d.skill) ok = skillUp(d.skill as SkillId);
+  else if (d.comp) ok = buyComp(d.comp as CompId);
+  else if (d.comp2) ok = buyComp2();
+  else if (d.cslot) {
+    const [id, k] = d.cslot.split(':');
+    ok = setComp(id as CompId, Number(k) as 0 | 1);
+  }
   else if (d.shop) ok = buyUp(d.shop as UpId);
   else if (d.pool) ok = buyPool(d.pool as 'dur' | 'rad' | 'spike');
   else if (d.claim) ok = claim(d.claim);
@@ -865,7 +930,7 @@ function loop(now: number): void {
   const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
-  if (!paused) game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, slot: -1, cycle: 0, mx: 0, my: 0 });
+  if (!paused) game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, slot: -1, cycle: 0, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
     if (hangar.hidden) mini.draw(game);

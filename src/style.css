@@ -6,8 +6,9 @@
   --red: #ff3a30;
   --gold: #ffc23a;
   --violet: #c88cff;
-  --panel: rgba(10, 14, 22, 0.88);
-  --line: rgba(95, 232, 255, 0.25);
+  --magenta: #ff44c8;
+  --panel: rgba(10, 14, 22, 0.9);
+  --line: rgba(95, 232, 255, 0.28);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
@@ -16,11 +17,16 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 html,
 body {
   margin: 0;
   height: 100%;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--bg);
   color: var(--steel);
   overflow: hidden;
@@ -122,6 +128,21 @@ button {
   background: var(--cyan);
   box-shadow: 0 0 8px var(--cyan);
 }
+.ult {
+  height: 6px;
+}
+.ult i {
+  background: linear-gradient(90deg, #7040b0, #c88cff);
+}
+.ult i.ready {
+  background: linear-gradient(90deg, #ffc23a, #5fe8ff);
+  box-shadow: 0 0 8px var(--gold);
+}
+.ult i.on {
+  background: linear-gradient(90deg, #5fe8ff, #ffc23a, #ff44c8);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: blink 0.4s infinite;
+}
 .heat {
   height: 6px;
 }
@@ -136,7 +157,7 @@ button {
 }
 @keyframes blink {
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
 .cash {
@@ -153,21 +174,22 @@ button {
   color: var(--violet);
 }
 
-/* Waffenleiste: 9 Slots in einer Linie, links */
+/* Waffenleiste: 9 Kombo-Slots + Slot 10 Verwandlung */
 #wbar {
   position: absolute;
+  z-index: 3;
   left: calc(var(--safe-l) + 8px);
-  top: calc(var(--safe-t) + 90px);
+  top: calc(var(--safe-t) + 96px);
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 #wbar button {
   position: relative;
-  width: min(9.6vw, 44px);
-  height: min(9.6vw, 44px);
+  width: min(8.6vw, 41px);
+  height: min(8.6vw, 41px);
   padding: 0;
   border: 1px solid #3c4656;
-  background: rgba(8, 11, 18, 0.82);
+  background: rgba(8, 11, 18, 0.84);
   display: grid;
   place-items: center;
   touch-action: none;
@@ -176,13 +198,13 @@ button {
   position: absolute;
   left: 2px;
   top: 0;
-  font: 700 9px 'JetBrains Mono', monospace;
+  font: 700 8px 'JetBrains Mono', monospace;
   text-decoration: none;
   color: var(--dim);
 }
 #wbar i {
   font-style: normal;
-  font-size: min(5vw, 21px);
+  font-size: min(4.6vw, 19px);
   line-height: 1;
   font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
@@ -190,7 +212,7 @@ button {
   position: absolute;
   right: 2px;
   top: 0;
-  font: 700 9px 'JetBrains Mono', monospace;
+  font: 700 8px 'JetBrains Mono', monospace;
   color: #fff;
 }
 #wbar em {
@@ -198,9 +220,9 @@ button {
   bottom: 0;
   left: 0;
   right: 0;
-  font: 700 8px 'JetBrains Mono', monospace;
+  font: 700 7px 'JetBrains Mono', monospace;
   font-style: normal;
-  color: #ffb860;
+  color: var(--cyan);
   text-align: center;
 }
 #wbar .f1 {
@@ -210,21 +232,79 @@ button {
   border-color: var(--gold);
   box-shadow: inset 0 0 8px rgba(255, 194, 58, 0.35);
 }
+#wbar .f3 {
+  border-color: var(--magenta);
+  box-shadow: inset 0 0 10px rgba(255, 68, 200, 0.45);
+}
 #wbar .cur {
-  background: rgba(30, 80, 110, 0.85);
+  background: rgba(25, 76, 108, 0.88);
   outline: 2px solid var(--cyan);
-  box-shadow: 0 0 12px rgba(95, 232, 255, 0.6);
+  box-shadow: 0 0 12px rgba(95, 232, 255, 0.65);
 }
 #wbar .off {
   opacity: 0.35;
 }
-#wbar .empty em {
-  color: var(--red);
+#wbar .ultBtn {
+  margin-left: 3px;
+  border-color: var(--violet);
+  background: rgba(34, 14, 52, 0.9);
+}
+#wbar .ultBtn.ready {
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 14px rgba(255, 194, 58, 0.75);
+}
+#wbar .ultBtn.active {
+  border-color: var(--cyan);
+  outline: 2px solid var(--cyan);
+  background: rgba(20, 80, 120, 0.95);
+  box-shadow: 0 0 16px rgba(95, 232, 255, 0.9);
+}
+#wbar .ultBtn.cd {
+  opacity: 0.55;
+}
+#mm {
+  position: absolute;
+  right: calc(var(--safe-r) + 8px);
+  top: calc(var(--safe-t) + 146px);
+  width: min(28vw, 124px);
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid #3c4656;
+  background: rgba(7, 9, 13, 0.78);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  touch-action: none;
+  z-index: 2;
+}
+#mm.big {
+  width: min(78vw, 360px);
+  opacity: 0.95;
+}
+#mm.fold {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  opacity: 0.72;
+}
+#left {
+  position: absolute;
+  right: calc(var(--safe-r) + 10px);
+  top: calc(var(--safe-t) + 128px);
+  font: 800 10px 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  color: #ff7a60;
+  text-shadow: 0 0 4px #000;
+  pointer-events: none;
+  z-index: 2;
+}
+#left.open {
+  color: #6aff7a;
+  animation: blink 0.8s infinite;
 }
 #boosts {
   position: absolute;
   left: calc(var(--safe-l) + 10px);
-  top: calc(var(--safe-t) + 140px);
+  top: calc(var(--safe-t) + 144px);
   font: 700 11px 'JetBrains Mono', monospace;
   color: var(--gold);
   text-shadow: 0 0 6px #000;
@@ -234,13 +314,13 @@ button {
 #msg {
   position: absolute;
   left: 50%;
-  top: 34%;
+  top: 22%;
   transform: translateX(-50%);
-  width: min(88vw, 440px);
+  width: min(88vw, 450px);
   text-align: center;
   font-size: 13px;
   color: #eef6ff;
-  background: rgba(6, 10, 16, 0.75);
+  background: rgba(6, 10, 16, 0.78);
   border: 1px solid var(--line);
   padding: 7px 12px;
   opacity: 0;
@@ -268,7 +348,7 @@ button {
   opacity: 1;
 }
 
-/* Joystick: linke Hälfte, erscheint unter dem Daumen */
+/* Joystick */
 #joyzone {
   position: absolute;
   left: 0;
@@ -292,6 +372,21 @@ button {
 #joy.on {
   opacity: 1;
 }
+#joy.fix {
+  left: calc(var(--safe-l) + 30px);
+  top: auto;
+  bottom: calc(var(--safe-b) + 36px);
+  opacity: 0.55;
+  transform: none;
+}
+#joy.fix.on {
+  opacity: 1;
+}
+#game.joyfix #joyzone {
+  top: auto;
+  height: max(230px, 42%);
+  width: min(55%, 330px);
+}
 #knob {
   position: absolute;
   left: 36px;
@@ -303,13 +398,13 @@ button {
   box-shadow: 0 0 14px rgba(95, 232, 255, 0.5);
 }
 
-/* Tasten rechts: Feuer gross, Schild und Ausweichen daneben */
+/* Tasten rechts: Feuer gross, Verwandlung, Schild und Ausweichen */
 #btns {
   position: absolute;
   right: calc(var(--safe-r) + 14px);
   bottom: calc(var(--safe-b) + 18px);
-  width: 190px;
-  height: 170px;
+  width: 200px;
+  height: 185px;
 }
 #btns button {
   position: absolute;
@@ -338,34 +433,63 @@ button {
   border-color: #b84a3a !important;
 }
 #bFire span {
-  font-size: 40px;
+  font-size: 36px;
+}
+#comboTag {
+  position: absolute;
+  bottom: 6px;
+  font: 800 10px Orbitron, monospace;
+  color: var(--cyan);
+  text-shadow: 0 0 4px #000;
+  pointer-events: none;
 }
 #bShield {
-  right: 108px;
+  right: 110px;
   bottom: 4px;
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
 }
 #bShield span {
-  font-size: 26px;
+  font-size: 24px;
 }
-#bShield.cd span {
+#bShield.cd span,
+#bUlt.cd span {
   opacity: 0.35;
 }
-#bShield b {
+#bShield b,
+#bUlt b {
   position: absolute;
-  font: 800 16px Orbitron, sans-serif;
+  font: 800 15px Orbitron, sans-serif;
   color: #fff;
   pointer-events: none;
 }
 #bDash {
-  right: 92px;
-  bottom: 84px;
+  right: 98px;
+  bottom: 78px;
   width: 54px;
   height: 54px;
 }
 #bDash span {
-  font-size: 22px;
+  font-size: 21px;
+}
+#bUlt {
+  right: 12px;
+  bottom: 112px;
+  width: 64px;
+  height: 64px;
+  border-color: var(--violet) !important;
+}
+#bUlt span {
+  font-size: 26px;
+}
+#bUlt.ready {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 16px rgba(255, 194, 58, 0.75) !important;
+}
+#bUlt.on {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 22px rgba(95, 232, 255, 0.95) !important;
+  background: rgba(25, 90, 120, 0.9) !important;
 }
 
 /* Hangar */
@@ -382,7 +506,7 @@ button {
   display: none;
 }
 .hwrap {
-  width: min(100%, 560px);
+  width: min(100%, 580px);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -416,14 +540,15 @@ button {
 }
 #tabs {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   margin: 10px 0 8px;
 }
 #tabs button {
   flex: 1;
-  min-height: 40px;
-  font: 600 12px Orbitron, sans-serif;
-  letter-spacing: 0.05em;
+  min-height: 38px;
+  padding: 2px 4px;
+  font: 600 11px Orbitron, sans-serif;
+  letter-spacing: 0.03em;
   background: rgba(10, 14, 22, 0.9);
   border: 1px solid #3c4656;
 }
@@ -495,8 +620,8 @@ button {
   padding: 0 2px 6px;
 }
 #hBody button {
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 34px;
+  padding: 4px 10px;
   background: linear-gradient(180deg, #1f5f7a, #12384a);
   border: 1px solid #5fb8d0;
   color: #fff;
@@ -538,6 +663,10 @@ button {
   background: linear-gradient(180deg, #c2402e, #7a1a12) !important;
   border-color: #ff8a70 !important;
 }
+.worldChips button.on {
+  background: linear-gradient(180deg, #226688, #12384e) !important;
+  border-color: var(--cyan) !important;
+}
 .test {
   display: block;
   margin-top: 8px;
@@ -554,9 +683,149 @@ button {
 .mech.cur {
   border-color: var(--cyan) !important;
 }
+.mechHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-color: #2f435a !important;
+}
+.ultTog.on {
+  background: linear-gradient(180deg, #b87c18, #6b3f08) !important;
+  border-color: var(--gold) !important;
+  color: #fff6d6 !important;
+}
+.mechGrid {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.mStage {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 10px;
+  border: 1px solid #2b384a;
+  background: radial-gradient(circle at 50% 56%, rgba(40, 175, 225, 0.16), rgba(10, 14, 22, 0.92) 74%);
+  overflow: hidden;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+}
+.mStage.ult {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 56%, rgba(255, 194, 58, 0.24), rgba(18, 12, 8, 0.94) 74%);
+}
+.mPrev {
+  display: block;
+  width: 126px;
+  height: 126px;
+  image-rendering: pixelated;
+}
+.mCode {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  text-align: center;
+  font: 700 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  color: #bfefff;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+.mStage.ult .mCode {
+  color: #ffe399;
+}
+.mInfo {
+  min-width: 0;
+}
+.mBars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 7px 0 6px;
+}
+.mBars span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--dim);
+  margin-bottom: 3px;
+}
+.mBars span b {
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mBars i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.mBars i b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #27b9e6, #7df0ff);
+}
+.skinBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: var(--dim);
+}
+.skinBar b {
+  color: #e4eef8;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+button.swatch {
+  margin-top: 0 !important;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0 !important;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28) !important;
+  background: linear-gradient(135deg, var(--sb) 52%, var(--sw) 52%) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+button.swatch.on {
+  border-color: #fff !important;
+  box-shadow: 0 0 8px var(--sw), 0 0 0 2px rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
+}
+.mech .ultBox {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--gold);
+  background: rgba(255, 194, 58, 0.08);
+  font-size: 12px;
+}
 .mech button,
 .skill button {
   margin-top: 6px;
+}
+@media (max-width: 540px) {
+  .mechGrid {
+    grid-template-columns: 1fr;
+  }
+  .mStage {
+    margin: 0 auto;
+  }
+  .mBars {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }
 .skill {
   display: grid;
@@ -579,6 +848,14 @@ button {
 .bar.xp i {
   background: var(--cyan);
 }
+.comboCard {
+  border-color: var(--cyan) !important;
+  box-shadow: inset 0 0 14px rgba(95, 232, 255, 0.12);
+}
+.ultCard {
+  border-color: var(--gold) !important;
+  box-shadow: inset 0 0 14px rgba(255, 194, 58, 0.14);
+}
 .wpn.off {
   opacity: 0.75;
 }
@@ -587,6 +864,12 @@ button {
 }
 .wpn.f2 {
   border-color: var(--gold) !important;
+}
+.wpn.f3 {
+  border-color: var(--magenta) !important;
+}
+.wpn.coupled {
+  box-shadow: 0 0 12px rgba(95, 232, 255, 0.25);
 }
 .uniq {
   font: 700 9px 'JetBrains Mono', monospace;
@@ -644,6 +927,9 @@ button {
   border-left-color: var(--cyan);
   background: rgba(95, 232, 255, 0.06);
 }
+.forms li.fusion {
+  border-left-color: var(--magenta);
+}
 .forms li.lock {
   opacity: 0.6;
 }
@@ -653,17 +939,22 @@ button {
   padding: 0 8px !important;
   margin-left: 6px;
 }
-.ammo {
+.wpnFoot {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  margin-top: 4px;
 }
-.ammo b {
-  color: #ffb860;
+.wpnFoot button.on {
+  background: linear-gradient(180deg, #257a94, #14485a) !important;
+  border-color: var(--cyan) !important;
 }
-.ammo button {
-  margin-left: auto;
+.upgCard {
+  border-color: #2f5466 !important;
+}
+.relicCard {
+  border-color: #54326e !important;
 }
 button.small {
   display: block;
@@ -695,8 +986,8 @@ button.small {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 8px;
-  max-height: 40%;
+  top: calc(var(--safe-t) + 140px);
+  max-height: 30%;
   overflow: auto;
   margin: 0;
   padding: 8px;
@@ -710,23 +1001,38 @@ button.small {
   display: none;
 }
 
-/* Querformat: Leiste bleibt oben links, Tasten rechts */
 @media (orientation: landscape) {
   #wbar button {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
   #wbar i {
-    font-size: 19px;
+    font-size: 18px;
+  }
+  #mm {
+    top: calc(var(--safe-t) + 58px);
+    width: min(22vw, 150px);
+  }
+  #left {
+    top: calc(var(--safe-t) + 42px);
+  }
+  #boosts {
+    top: calc(var(--safe-t) + 136px);
+  }
+  #msg {
+    top: calc(var(--safe-t) + 142px);
+    width: min(52vw, 440px);
   }
 }
 
-/* Im Hangar keine Spielanzeige */
 #game.hangar #hud,
 #game.hangar #wbar,
 #game.hangar #btns,
 #game.hangar #boosts,
 #game.hangar #msg,
+#game.hangar #mm,
+#game.hangar #left,
+#game.hangar #joy,
 #game.hangar #joyzone {
   display: none;
 }

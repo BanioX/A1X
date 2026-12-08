@@ -1,4 +1,5 @@
 // Räume als Daten. Gelände, Schleuse und Deko entstehen aus diesen Angaben (siehe gen.ts).
+import type { ThemeId } from './arsenal';
 import type { FoeKind } from './foes';
 import type { Anomaly } from './gen';
 import type { Models } from './models';
@@ -20,7 +21,7 @@ export interface RoomDef {
   name: string;
   task: string;
   /** Thema (themes.ts) */
-  theme: string;
+  theme: ThemeId;
   boss?: boolean;
   w: number;
   h: number;

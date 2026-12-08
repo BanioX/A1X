@@ -65,11 +65,25 @@ export const sfx = {
     tone(523, 0.6, 0.15);
     setTimeout(() => tone(784, 0.8, 0.15), 120);
   },
+  upgrade: () => {
+    tone(440, 0.25, 0.14, 'triangle', 1.4);
+    setTimeout(() => tone(660, 0.35, 0.14, 'triangle', 1.5), 90);
+    setTimeout(() => tone(990, 0.45, 0.12, 'sine', 1.2), 180);
+  },
+  ult: () => {
+    tone(160, 0.7, 0.22, 'sawtooth', 3.2);
+    burst(0.55, 2200, 0.7, 0.28, 'bandpass');
+    setTimeout(() => tone(640, 0.5, 0.15, 'square', 1.5), 140);
+  },
+  flame: () => burst(0.22, 650, 0.9, 0.22, 'lowpass'),
+  vortex: () => {
+    tone(240, 0.55, 0.18, 'sine', 0.35);
+    burst(0.45, 900, 1.5, 0.2);
+  },
   gate: () => {
     tone(330, 0.25, 0.12, 'square', 1.5);
     setTimeout(() => tone(495, 0.4, 0.12, 'square', 1.2), 140);
   },
-  /** 0 Plasma, 1 Schrot, 2 Gatling */
   shot: (k: number) => {
     if (k === 0) tone(880, 0.12, 0.08, 'square', 0.4);
     else if (k === 1) burst(0.22, 900, 0.7, 0.35, 'lowpass');
@@ -84,7 +98,6 @@ export const sfx = {
   },
   thump: () => tone(140, 0.15, 0.2, 'sine', 0.5),
   splash: () => burst(0.35, 1500, 1, 0.2),
-  /** 0 klein, 1 mittel, 2 gross */
   boom: (k: number) => {
     burst(0.25 + k * 0.25, 300 - k * 80, 0.5, 0.3 + k * 0.1, 'lowpass');
     tone(80 - k * 15, 0.3 + k * 0.2, 0.2, 'sine', 0.4);

@@ -1,0 +1,91 @@
+// Packt dist/ in einen einzigen Cloudflare-Worker (ohne Assets-Upload).
+// Nötig, wenn der Upload über die Assets-API nicht geht, z. B. hinter einem Proxy,
+// der den Authorization-Header ersetzt. Aufruf: node scripts/cf-embed.mjs <zielordner>
+// Jede Datei wird als Data-Modul (ArrayBuffer) eingebunden: kein Dekodieren pro Anfrage,
+// denn der Gratis-Plan erlaubt nur 10 ms Rechenzeit je Anfrage.
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { join, relative, extname } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const out = process.argv[2] ?? '.cf';
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
+  '.json': 'application/json',
+};
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, 'f'), { recursive: true });
+const imports = [];
+const table = [];
+const walk = (d) => {
+  for (const n of readdirSync(d)) {
+    const p = join(d, n);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (TYPES[extname(n)]) {
+      const i = imports.length;
+      const path = '/' + relative('dist', p).split('\\').join('/');
+      const fresh = path === '/index.html' || path === '/sw.js' || path.endsWith('.webmanifest');
+      copyFileSync(p, join(out, 'f', `${i}.bin`));
+      imports.push(`import f${i} from './f/${i}.bin';`);
+      const meta = {
+        t: TYPES[extname(n)],
+        e: '"' + createHash('sha1').update(readFileSync(p)).digest('hex').slice(0, 16) + '"',
+        c: path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : fresh ? 'no-cache' : 'public, max-age=86400',
+      };
+      table.push(`  ${JSON.stringify(path)}: [f${i}, ${JSON.stringify(meta)}],`);
+    }
+  }
+};
+walk('dist');
+const src = `${imports.join('\n')}
+const F = {
+${table.join('\n')}
+};
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    let p = url.pathname;
+    // Fehlermeldungen vom Handy: 7 Tage im KV-Speicher LOG
+    if (p === '/log' && req.method === 'POST') {
+      if (env.LOG) {
+        const body = (await req.text()).slice(0, 3000);
+        const key = new Date().toISOString() + '-' + Math.random().toString(36).slice(2, 7);
+        ctx.waitUntil(env.LOG.put(key, body, { expirationTtl: 604800 }));
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (p.endsWith('/')) p += 'index.html';
+    let f = F[p];
+    if (!f) {
+      const last = p.slice(p.lastIndexOf('/'));
+      if (last.includes('.')) return new Response('Nicht gefunden', { status: 404 });
+      f = F['/index.html'];
+    }
+    const [body, m] = f;
+    const h = { 'content-type': m.t, 'cache-control': m.c, etag: m.e, 'x-content-type-options': 'nosniff' };
+    if (req.headers.get('if-none-match') === m.e) return new Response(null, { status: 304, headers: h });
+    return new Response(req.method === 'HEAD' ? null : body, { headers: h });
+  },
+};
+`;
+writeFileSync(join(out, 'worker.js'), src);
+writeFileSync(
+  join(out, 'wrangler.jsonc'),
+  JSON.stringify(
+    {
+      name: 'a1x',
+      main: 'worker.js',
+      compatibility_date: '2025-09-01',
+      workers_dev: true,
+      ...(process.env.A1X_LOG_KV ? { kv_namespaces: [{ binding: 'LOG', id: process.env.A1X_LOG_KV }] } : {}),
+      ...(process.env.A1X_DOMAIN ? { routes: [{ pattern: process.env.A1X_DOMAIN, custom_domain: true }] } : {}),
+    },
+    null,
+    2,
+  ),
+);
+console.log(`${imports.length} Dateien in ${out}/worker.js`);

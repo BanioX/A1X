@@ -293,6 +293,9 @@ export const EN: Record<string, string> = {
   // ---------- Silver: Stufen, Reaktionen, Opus ----------
   Wirkstufe: 'Cast level',
   'tiefer = weniger Mana': 'lower = less mana',
+  // Zauberbuch: Selbst-Zauber unten rechts
+  'Knopf im Zauberbuch unten rechts': 'button in the spell book, bottom right',
+  frei: 'free',
   'Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf': 'Light lance: pierces everything in a line, dissolves barriers',
   'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum': 'Halo: briefly invulnerable, heals, blinds nearby enemies',
   'Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse': 'Light flood: hits every enemy in the room, erases enemy shots',
@@ -369,13 +372,12 @@ export const EN: Record<string, string> = {
   'Abklingzeit von Verwandlung und Schild': 'Cooldown of transform and shield',
   'Schild lädt 40 % langsamer': 'Shield charges 40 % slower',
   'kein Schild (Silver: kein Bannkreis)': 'no shield (Silver: no ward)',
-  'eigener Knopf': 'own button',
   Bannkreis: 'Ward',
   'Keine Waffen: kämpft nur mit Zauberkugeln': 'No weapons: fights with spell orbs only',
   'Silver kämpft ohne Waffen.': 'Silver fights without weapons.',
   'Die Waffen hier gehören den anderen Mechs.': 'The weapons here belong to the other mechs.',
-  'Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen auf eigenen Knöpfen beim Schild, einer je gefundene Kugel. Die Wirkstufe wählst du dort, wo sonst die Waffen sind (am Rechner 1 bis 3): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.':
-    'No weapons, no ammo: only the eight orbs and mana. The round button at the top left opens the ring menu (on a computer V or right mouse button): pick an orb, then Enemy or Area for the fire button. The Self spells sit on their own buttons next to the shield, one per orb found. You pick the spell level where the weapons usually are (on a computer 1 to 3): lower levels cost less mana. Bosses, guardians and rivals bring new orbs and levels.',
+  'Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen im Zauberbuch beim Schild, ein Knopf je gefundene Kugel (am Rechner 1 bis 8). Die Wirkstufe wählst du neben dem Ring, wo sonst die Waffen sind (am Rechner X): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.':
+    'No weapons, no ammo: only the eight orbs and mana. The round button at the top left opens the ring menu (on a computer V or right mouse button): pick an orb, then Foe or Area for the fire button. The self spells sit in the spell book next to the shield, one button per orb found (on a computer 1 to 8). You pick the cast level next to the ring, where other mechs have their weapons (on a computer X): lower levels cost less mana. Bosses, guardians and rivals bring new orbs and levels.',
   'Die Verwandlung lässt alle gefundenen Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, schwache Gegner werden zu Silber und geben doppelte Credits. Mit allen acht Kugeln wirkt es voll.':
     'The transformation sets every orb you have found spinning, spells cost nothing and fire at a fast pace. Every spell, reaction and kill fills the Work: Nigredo, Albedo, Rubedo. When full it becomes the Great Work: every orb you have found strikes all around, weak enemies turn to silver and give double credits. With all eight orbs it works in full.',
 };

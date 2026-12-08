@@ -88,6 +88,7 @@ import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
 import { orbCss, orbPreload } from './orbart';
+import { SelfBar } from './selfbar';
 import { initPlatform } from './platform';
 import { RELIC_MAX, THEMES } from './themes';
 import { MODS, type ModId } from './mods';
@@ -190,7 +191,8 @@ document.addEventListener('touchmove', (e) => e.touches.length > 1 && block(e), 
 
 // ---------- Waffenleiste: 9 Slots in einer Linie ----------
 const wbar = $('wbar');
-const placeBoss = () => (renderer.bossTop = wbar.getBoundingClientRect().bottom);
+// bei Silver ist die Leiste aus: dann unter Ring-Knopf und Wirkstufe
+const placeBoss = () => (renderer.bossTop = Math.max(wbar.getBoundingClientRect().bottom, $('bRing').getBoundingClientRect().bottom));
 addEventListener('resize', placeBoss);
 new ResizeObserver(placeBoss).observe(wbar);
 const wbtn: HTMLButtonElement[] = [];
@@ -210,8 +212,9 @@ for (let i = 0; i < 9; i++) {
 const ring = $('ring'),
   ringCirc = $('ringCirc'),
   ringInfo = $('ringInfo'),
-  bRing = $('bRing'),
-  bLv = $('bLv');
+  bRing = $('bRing');
+// Zauberbuch (Selbst-Zauber) und Wirkstufe oben links: src/selfbar.ts
+const sbar = new SelfBar(game, $('game'), $('btns'));
 let ringSel: OrbId = 'fire';
 const lastMode: Partial<Record<OrbId, CastMode>> = {};
 /** --oc: Kugelfarbe für Schein und Punkte; --ot: aufgehellt für Schrift (dunkle Kugeln wie Erde bleiben lesbar) */
@@ -266,7 +269,7 @@ function drawRing(): void {
   const own = orbLv(ringSel),
     L = own ? spellLv(ringSel) : 0,
     O = ORBS[ringSel];
-  const lm = lastMode[ringSel] ?? (cur?.o === ringSel ? cur.m : 'foe');
+  const lm = lastMode[ringSel] ?? (cur?.o === ringSel && cur.m !== 'self' ? cur.m : 'foe');
   // Wirkstufe: jede gefundene Stufe ist wählbar, tiefere kosten weniger Mana
   const lvSel =
     O.max > 1
@@ -275,7 +278,12 @@ function drawRing(): void {
   ringInfo.setAttribute('style', orbStyle(ringSel));
   ringInfo.innerHTML = own
     ? `<h3>${orbI(ringSel)}${t(O.name)} <small>${t('Stufe')} ${own} / ${O.max}</small></h3>${lvSel}
-      <div class="rmodes">${MODES.map((m) => `<button data-mode="${m}" class="${m === 'self' ? 'self' : m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana${m === 'self' ? ` · ${t('eigener Knopf')}` : ''}</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`).join('')}</div>${reactLine(ringSel)}`
+      <div class="rmodes">${MODES.map((m) =>
+        // Feuerknopf: Gegner oder Fläche; Selbst wirkt direkt aus dem Zauberbuch
+        m === 'self'
+          ? `<div class="rself"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small><small class="rhint">${t('Knopf im Zauberbuch unten rechts')}</small></div>`
+          : `<button data-mode="${m}" class="${m === lm ? 'on' : ''}"><b>${t(MODE_NAME[m])}</b><em>${orbCost(ringSel, m, L)} Mana</em><small>${t(O[m])}</small>${lvList(ringSel, m, L, own)}</button>`,
+      ).join('')}</div>${reactLine(ringSel)}`
     : `<h3 class="off">${t(O.name)}</h3><p class="dim">${t('Noch nicht gefunden. Bosse, Wächter und Rivalen bringen Kugeln und Stufen.')}</p>`;
 }
 ring.addEventListener('pointerdown', (e) => {
@@ -296,10 +304,6 @@ ring.addEventListener('pointerdown', (e) => {
       sfx.click();
       drawRing();
     }
-  } else if (d.mode === 'self' && orbLv(ringSel)) {
-    // Selbst-Zauber gehören auf die eigenen Knöpfe, im Ring wirken sie sofort und ändern den Feuerknopf nicht
-    game.castSelf(ringSel);
-    ringShow(false);
   } else if (d.mode && orbLv(ringSel)) {
     lastMode[ringSel] = d.mode as CastMode;
     game.useSpell(ringSel, d.mode as CastMode);
@@ -311,13 +315,8 @@ bRing.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
   ringShow(!game.ringOpen);
 });
-// Stufen-Knopf unter dem Ring: wechselt die Wirkstufe des aktuellen Zaubers, ohne den Ring zu öffnen
-bLv.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  if (game.spell && game.phase === 'play') lvCycle(game.spell.o);
-});
-// Rechner: V oder rechte Maustaste öffnet den Ring; offen wählen 1 bis 8 die Kugel mit der zuletzt genutzten Wirkweise; X wechselt die Wirkstufe
+// Rechner: V oder rechte Maustaste öffnet den Ring; offen wählen 1 bis 8 die Kugel mit der zuletzt genutzten Wirkweise, geschlossen wirken sie
+// den Selbst-Zauber; X wechselt die Wirkstufe
 addEventListener(
   'keydown',
   (e) => {
@@ -334,7 +333,16 @@ addEventListener(
       e.preventDefault();
       return;
     }
-    if (!game.ringOpen) return;
+    if (!game.ringOpen) {
+      // geschlossen: 1 bis 8 wirken den Selbst-Zauber am selben Platz im Zauberbuch
+      const k = /^Digit([1-8])$/.exec(e.code);
+      const o = k && ORB_IDS.filter((x) => orbLv(x) > 0)[Number(k[1]) - 1];
+      if (o) {
+        game.castSelf(o);
+        e.preventDefault();
+      }
+      return;
+    }
     const n = /^Digit([1-8])$/.exec(e.code);
     if (n) {
       const id = ORB_IDS[Number(n[1]) - 1]!;
@@ -404,8 +412,8 @@ function hud(): void {
   const sv = game.silver();
   wbar.hidden = sv;
   bRing.hidden = !sv;
-  if (!sv) bLv.hidden = true;
-  $('boosts').classList.toggle('lv', !bLv.hidden);
+  $('game').classList.toggle('sv', sv);
+  sbar.update();
   $('manaWrap').hidden = !sv;
   if (sv) {
     // im Opus zeigt die Leiste das Werk statt Mana
@@ -413,20 +421,14 @@ function hud(): void {
     $('manaWrap').classList.toggle('opus', op);
     set('mana', `${op ? (game.werk / OPUS.need) * 100 : (game.mana / game.manaMax) * 100}%`, 'width');
     set('manaN', op ? `${OPUS.stages[game.werkStage()]!.name} ${Math.floor((game.werk / OPUS.need) * 100)} %` : String(Math.floor(game.mana)));
+    // Wirkweise, Wirkstufe und Kosten stehen in der Leiste neben dem Ring (src/selfbar.ts)
     const sp = game.spell;
-    // Stufe und Kosten gehören zur Anzeige: wer Stufe 1 wählt, sieht gleich den kleineren Preis
-    const own = sp ? orbLv(sp.o) : 0,
-      sL = sp ? spellLv(sp.o) : 0;
-    const rk = sp ? `${sp.o}|${sp.m}|${sL}|${own}|${op}` : '-';
+    const rk = sp ? sp.o : '-';
     if (bRing.dataset.k !== rk) {
       bRing.dataset.k = rk;
       bRing.setAttribute('style', sp ? orbStyle(sp.o) : '');
       if (sp) $('ringOrb').dataset.o = sp.o;
       else delete $('ringOrb').dataset.o;
-      set('ringMode', sp ? `${t(MODE_NAME[sp.m])}${op ? '' : ` · ${orbCost(sp.o, sp.m, sL)}`}` : '');
-      bLv.hidden = !sp || own < 2 || op;
-      bLv.setAttribute('style', sp ? orbStyle(sp.o) : '');
-      if (sp) bLv.innerHTML = `<small>${t('Stufe')}</small><b>${sL}</b><span class="dots">${dots(sL, own)}</span>`;
     }
     if (game.ringOpen && game.phase !== 'play') ringShow(false);
   }
@@ -817,7 +819,7 @@ function mechTab(): string {
       // Silver: Zauberkugeln mit Stufen, Mana statt Munition, Ringmenü, Selbst-Knöpfe
       const n = ORB_IDS.filter((o) => orbLv(o) > 0).length;
       extra += `<div class="special orbs"><h3>${icon('ult')} ${t('Zauberkugeln')} <small>${n} / 8</small></h3>
-        <p class="dim">${t('Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen auf eigenen Knöpfen beim Schild, einer je gefundene Kugel. Die Wirkstufe wählst du dort, wo sonst die Waffen sind (am Rechner 1 bis 3): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.')}</p>
+        <p class="dim">${t('Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen im Zauberbuch beim Schild, ein Knopf je gefundene Kugel (am Rechner 1 bis 8). Die Wirkstufe wählst du neben dem Ring, wo sonst die Waffen sind (am Rechner X): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.')}</p>
         <div class="olist">${ORB_IDS.map((o) => {
           const L = orbLv(o),
             O = ORBS[o];

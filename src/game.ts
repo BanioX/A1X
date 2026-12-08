@@ -2112,7 +2112,8 @@ export class Game {
       case 'bolt':
         return q(M.bolt, SPELL.charge(L).t);
       case 'earth':
-        return q(M.stone, SPELL.stone(L).t);
+        // Steinhaut endet nach Zeit oder wenn sie aufgebraucht ist, was zuerst kommt
+        return M.stoneHp > 0 ? Math.min(q(M.stone, SPELL.stone(L).t), q(M.stoneHp, SPELL.stone(L).hp)) : 0;
       case 'acid':
         return q(M.pure, SPELL.cleanse(L).t);
       case 'time':
@@ -6624,8 +6625,10 @@ export class Game {
         const q = this.selfReq;
         if (q) {
           q.t -= dt;
-          if (h.stun <= 0 && this.castAs(q.o, 'self', inp)) this.selfReq = null;
-          else if (q.t <= 0 || h.stun > 0) this.selfReq = null;
+          // betäubt wirken nur Reinigung und Heilen mit Reinigung, weil sie die Betäubung lösen
+          const free = h.stun <= 0 || q.o === 'acid' || (q.o === 'heal' && !!SPELL.heal(this.opus() ? orbLv('heal') : spellLv('heal')).pure);
+          if (free && this.castAs(q.o, 'self', inp)) this.selfReq = null;
+          else if (q.t <= 0 || !free) this.selfReq = null;
         }
         if (inp.fire && h.stun <= 0) this.cast(inp);
         this.haloT = Math.max(0, this.haloT - dt);

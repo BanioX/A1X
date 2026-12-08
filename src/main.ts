@@ -771,7 +771,7 @@ function mastBlock(id: MechId): string {
     max = mi.lvl >= MASTERY.max;
   const say = (l: number): string => {
     const r = mastReward(l);
-    return r.paint ? 'Meisterlack' : r.title ? `Titel „${MECHS[id].name}-Meister“` : r.perk === 'stars' ? 'eigene Waffen starten mit 1 Stern' : r.perk === 'ult' ? 'Verwandlung lädt 15 % schneller' : r.cr ? `${fmt(r.cr)} Credits` : `${r.frags} Fragment${r.frags === 1 ? '' : 'e'}`;
+    return r.paint ? 'Meisterlack' : r.title ? `Titel „${MECHS[id].name}-Meister“` : r.perk === 'stars' ? (MECHS[id].caster ? t('jeder Lauf startet mit einem Manakern') : 'eigene Waffen starten mit 1 Stern') : r.perk === 'ult' ? 'Verwandlung lädt 15 % schneller' : r.cr ? `${fmt(r.cr)} Credits` : `${r.frags} Fragment${r.frags === 1 ? '' : 'e'}`;
   };
   const miles = [MAST_PERK.paint, MAST_PERK.title, MAST_PERK.stars.lvl, MAST_PERK.ult.lvl].map((l) => `<span class="${mi.lvl >= l ? 'on' : ''}">${l}: ${say(l)}</span>`).join('');
   return `<div class="mast"><div class="up"><span>Meisterschaft <b>${mi.lvl}</b></span><div class="bar xp"><i style="width:${max ? 100 : Math.round((100 * mi.cur) / mi.need)}%"></i></div>${max ? '<span class="max">MAX</span>' : `<span class="cap">${fmt(mi.cur)} / ${fmt(mi.need)}</span>`}</div>

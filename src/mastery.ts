@@ -14,7 +14,7 @@ export const MASTERY = {
 
 /** Fähigkeiten aus der Meisterschaft: ab Stufe 15 Sterne auf den eigenen Waffen, ab Stufe 20 schnellere Verwandlung */
 export const MAST_PERK = {
-  stars: { lvl: 15, n: 1, info: 'Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern' },
+  stars: { lvl: 15, n: 1, info: 'Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern (Silver: mit einem Manakern)' },
   ult: { lvl: 20, k: 0.85, info: 'Verwandlung lädt 15 % schneller' },
   paint: 5,
   title: 10,
@@ -57,5 +57,5 @@ export const MAST_PAINT: Record<MechId, [string, string, string]> = {
   bastion: ['#4a5a4a', '#1e261e', '#a0ff90'],
   cryo: ['#7ab0d0', '#2a4a60', '#e0f8ff'],
   prism: ['#d0d0e8', '#4a4a6a', '#ff9af0'],
-  liquid: ['#b8c4d4', '#4a5464', '#ffffff'],
+  liquid: ['#3e2c70', '#1a1238', '#ffd27a'],
 };

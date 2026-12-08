@@ -295,6 +295,7 @@ export const EN: Record<string, string> = {
   'tiefer = weniger Mana': 'lower = less mana',
   // Zauberbuch: Selbst-Zauber unten rechts
   'Knopf im Zauberbuch unten rechts': 'button in the spell book, bottom right',
+  'jeder Lauf startet mit einem Manakern': 'every run starts with a mana core',
   frei: 'free',
   'Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf': 'Light lance: pierces everything in a line, dissolves barriers',
   'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum': 'Halo: briefly invulnerable, heals, blinds nearby enemies',

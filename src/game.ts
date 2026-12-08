@@ -516,7 +516,7 @@ const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 
 const RARITY_C: RGB[] = [[200, 214, 230], [110, 190, 255], [200, 140, 255]];
 /** Tempo beim Ausweichen */
 const DASH_V: Record<MechId, number> = { android: 185, rover: 160, hover: 210, falcon: 240, weaver: 200, breaker: 150, driller: 135, bastion: 170, cryo: 215, prism: 0, liquid: 185 };
-const ULT_C: Record<MechId, RGB> = { android: [120, 220, 255], rover: [255, 170, 70], hover: [140, 200, 255], falcon: [255, 236, 150], weaver: [190, 120, 255], breaker: [255, 120, 50], driller: [255, 200, 110], bastion: [150, 255, 130], cryo: [170, 235, 255], prism: [255, 150, 240], liquid: [220, 232, 248] };
+const ULT_C: Record<MechId, RGB> = { android: [120, 220, 255], rover: [255, 170, 70], hover: [140, 200, 255], falcon: [255, 236, 150], weaver: [190, 120, 255], breaker: [255, 120, 50], driller: [255, 200, 110], bastion: [150, 255, 130], cryo: [170, 235, 255], prism: [255, 150, 240], liquid: [255, 214, 140] };
 /** Farben: Eis, Fels, Licht */
 const ICE: RGB = [170, 230, 255];
 const ROCK: RGB = [200, 165, 115];
@@ -732,6 +732,8 @@ export class Game {
     this.mods = this.run.mods;
     this.revives = upl('revive');
     this.manaMax = MANA.max + MANA.lvl * (mechLvl(this.mechId) - 1);
+    // Meisterschaft 15 bei Silver: statt des Sterns auf eigenen Waffen ein Manakern (wie der Stern beim Händler)
+    if (this.silver() && mastLv(this.mechId) >= MAST_PERK.stars.lvl) this.manaMax += Math.min(MANA.core, MANA.coreMax);
     this.mana = this.manaMax;
     this.spell = this.silver() ? { o: ORB_IDS.find((o) => orbLv(o) > 0) ?? 'fire', m: 'foe' } : null;
     this.castCD = 0;

@@ -121,7 +121,7 @@ Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis 20: 1 je Abschuss, 4 je
 | 12 | 5 564 | 1 Fragment |
 | 13 | 6 395 | 1 950 Cr |
 | 14 | 7 269 | 1 Fragment |
-| 15 | 8 184 | Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern, 4 Fragmente |
+| 15 | 8 184 | Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern (Silver: mit einem Manakern), 4 Fragmente |
 | 16 | 9 140 | 1 Fragment |
 | 17 | 10 134 | 2 550 Cr |
 | 18 | 11 166 | 1 Fragment |

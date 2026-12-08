@@ -7,10 +7,13 @@ import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
 import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
-import { EVENT, EVENTS, WARES } from './events';
-import { save } from './meta';
+import { EVENT, EVENTS, wareName } from './events';
+import { orbLv, save } from './meta';
 import { OPUS, ORB_IDS, ORBS, type OrbId } from './orbs';
 import { orbSprite, orbWarm } from './orbart';
+
+/** Silver: warmes Licht (Leuchtkante, Bannkreis) */
+const WARM_RIM: RGB = [255, 200, 130];
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -296,11 +299,12 @@ export class PixelRenderer {
     const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
     // Figuren (B 255, eigener Mech B 230) bekommen auch gegen Gelände (B 200) einen Umriss
     const obj = (n: number) => px[n * 4 + 2]! >= HERO_TAG && px[n * 4 + 3]! > 200;
-    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe
-    const RIM = MATS[M.P3]!.c,
+    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe, bei Silver warmes Licht von oben
+    const sv = g.silver(),
+      RIM = sv ? WARM_RIM : MATS[M.P3]!.c,
       fo = g.th.fog,
       gl = g.th.glow;
-    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende
+    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende. Silvers Bannkreis färbt nur die Kante warm.
     const hs = g.hero.shield,
       coat = hs > 0 && g.phase === 'play' && !(hs < 0.6 && Math.floor(g.time * 16) % 2),
       cw = 0.85 + 0.15 * Math.sin(g.time * 9);
@@ -344,7 +348,17 @@ export class PixelRenderer {
               }
             }
             if (coat && bt === HERO_TAG) {
-              if (edge) {
+              if (sv) {
+                if (edge) {
+                  r = 255 * cw;
+                  gg = 206 * cw;
+                  b = 130 * cw;
+                } else {
+                  r = r * 0.8 + 36;
+                  gg = gg * 0.8 + 24;
+                  b = b * 0.8 + 6;
+                }
+              } else if (edge) {
                 r = 150 * cw;
                 gg = 232 * cw;
                 b = 255;
@@ -673,7 +687,7 @@ export class PixelRenderer {
       ctx.setLineDash([]);
     }
     // Silver im Opus: Kreis des Werks am Boden. Zwei Ringe, Dreieck und Viereck drehen gegeneinander, eine Skala
-    // dazwischen, acht Kugelpunkte aussen. Der helle Bogen zeigt, wie weit das Werk ist, die Farbe seine Stufe.
+    // dazwischen, die gefundenen Kugeln aussen. Der helle Bogen zeigt, wie weit das Werk ist, die Farbe seine Stufe.
     if (g.opus() && g.phase === 'play') {
       const h = g.hero,
         c = OPUS.stages[g.werkStage()]!.c,
@@ -720,10 +734,15 @@ export class PixelRenderer {
         ctx.lineTo(bx, by);
       }
       ctx.stroke();
-      for (let k = 0; k < ORB_IDS.length; k++) {
-        const [px, py] = sp(t * 0.8 + (k / ORB_IDS.length) * Math.PI * 2, R1);
-        if (sprite(ORB_IDS[k]!, 2.7 * K, px, py)) continue;
-        ctx.fillStyle = col(ORBS[ORB_IDS[k]!].c, 0.95);
+      // nur gefundene Kugeln, gleichmässig verteilt
+      let n = 0,
+        k = 0;
+      for (const o of ORB_IDS) if (orbLv(o)) n++;
+      for (const o of ORB_IDS) {
+        if (!orbLv(o)) continue;
+        const [px, py] = sp(t * 0.8 + (k++ / n) * Math.PI * 2, R1);
+        if (sprite(o, 2.7 * K, px, py)) continue;
+        ctx.fillStyle = col(ORBS[o].c, 0.95);
         ctx.beginPath();
         ctx.arc(px, py, 1.1 * K, 0, 7);
         ctx.fill();
@@ -838,7 +857,7 @@ export class PixelRenderer {
             ctx.fillRect(x - 6 * K, y - 6 * K * Q, 12 * K * Math.min(1, p.q / EVENT.hold), 12 * K * Q);
           }
           if (!p.sold) {
-            tag(WARES[p.ware].name, x, y - 9 * K * Q, col(c));
+            tag(wareName(p.ware, g.silver()), x, y - 9 * K * Q, col(c));
             tag(`${p.price} ¢`, x, y + 3 * K * Q, save.credits >= p.price ? '#ffffff' : '#ff6a5a');
           }
         }
@@ -1051,8 +1070,33 @@ export class PixelRenderer {
         ctx.stroke();
       }
     }
-    // Schild um den Mech
-    if (h.shield > 0 && g.phase === 'play') {
+    // Schild um den Mech; Silver: Bannkreis, ein warmer Runenkreis am Boden, die Runen drehen langsam
+    if (h.shield > 0 && g.phase === 'play' && g.silver()) {
+      const [x, y] = PA(h.x, h.y, g.hz + 0.5);
+      const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
+      const ring = (r: number) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * K, r * K * Q, 0, 0, 7);
+      };
+      glow(WARM_RIM, 10);
+      ctx.fillStyle = col(WARM_RIM, 0.08 * fl);
+      ring(15);
+      ctx.fill();
+      ctx.lineWidth = lw * 0.8;
+      ctx.strokeStyle = col(WARM_RIM, 0.75 * fl);
+      ctx.stroke();
+      ring(11);
+      ctx.stroke();
+      ctx.beginPath();
+      for (let k = 0; k < 12; k++) {
+        const a = g.time * 0.8 + (k / 12) * Math.PI * 2,
+          r1 = k % 3 ? 13.2 : 14.4;
+        ctx.moveTo(x + Math.cos(a) * 11.8 * K, y + Math.sin(a) * 11.8 * K * Q);
+        ctx.lineTo(x + Math.cos(a) * r1 * K, y + Math.sin(a) * r1 * K * Q);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    } else if (h.shield > 0 && g.phase === 'play') {
       const [x, y] = PA(h.x, h.y, g.hz + 9);
       const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
       ctx.strokeStyle = `rgba(120,220,255,${0.45 * fl})`;

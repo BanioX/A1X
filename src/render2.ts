@@ -664,6 +664,23 @@ export class PixelRenderer {
       ell(x, y, rr);
       ctx.stroke();
     }
+    // Gegner am Boden markieren: roter Ring, Elite in ihrer Farbe. Kisten ohne Signal: schwacher goldener Ring.
+    ctx.lineWidth = lw * 0.8;
+    for (const f of g.foes) {
+      if (f.dead || f.sig || f.def.blast) continue;
+      if (f.def.loot) {
+        const [x, y] = P(f.x, f.y, 0.5);
+        ctx.strokeStyle = 'rgba(255,194,58,0.4)';
+        ell(x, y, f.def.r * 1.3);
+        ctx.stroke();
+        continue;
+      }
+      if (!g.seen(f)) continue;
+      const [x, y] = P(f.x, f.y, 0.5);
+      ctx.strokeStyle = col(f.elite.length ? AFFIXES[f.elite[0]!].c : [255, 70, 50], f.def.ai === 'boss' ? 0.75 : 0.55);
+      ell(x, y, f.def.r * 1.2);
+      ctx.stroke();
+    }
     // Ringe: Schockwelle, EMP, Explosionen
     for (const r of g.rings) {
       const q = 1 - r.t / r.life;

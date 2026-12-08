@@ -411,7 +411,7 @@ export async function adminUnlock(code: string): Promise<boolean> {
   store();
   return true;
 }
-const ADMIN_HASH = '1c5a8eb77ecaf95a2d758a3a9d391b4de3af036e26416531a6db7f45fe83c998';
+const ADMIN_HASH = 'cdca328d755f078502b8a00e4de6b686bcad9328163145515212666cbd335118';
 /** Admin-Werkzeug: alles freischalten und füllen */
 export function adminFill(): void {
   save.credits += 50000;

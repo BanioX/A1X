@@ -215,7 +215,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 ## 12. Flüssigmetall-Mech „Quecksilber“ (nur Admin)
 
-- Ein Unikat, nicht kaufbar. Freischalten: 7-mal auf das Logo tippen und den Code eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`).
+- Ein Unikat, nicht kaufbar. Freischalten: in den Einstellungen (Knopf oben rechts) den Geheimcode eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
 - **Spezial statt Schild:** wird zur Pfütze. Unverwundbar, 22 Schaden/s im Radius, verlangsamt, heilt 15 % des Schadens. Dauer 3 s, mit Stufen bis 9 s. Am Ende schiessen Eisendornen hoch: 70 Schaden (+40 % je Stufe), Betäubung.
 - Pfütze aufrüsten im Hangar unter „Mechs“: Dauer, Radius, Dornen.
 - **Nahkampf-Monster in Silber und Chrom.** Alle eigenen Schüsse ziehen ins Silber, beim Laufen tropft Chrom, Treffer sprühen Silberfunken.

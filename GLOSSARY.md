@@ -50,3 +50,6 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |
 | **Hülle** | Electron oder Capacitor um die Web-App, setzt `window.a1xHost` | `platform.ts` |
+| **Einstellungen** | Knopf oben rechts im Hangar: Anzeige, Geheimcode, Spielstand, Test, Steuerung | `tab === 'set'`, `setTab` |
+| **Geheimcode** | Schaltet das Unikat frei. Im Repo steht nur der Hash, nie der Code. | `ADMIN_HASH`, `adminUnlock` |
+| **Minimap-Fenster** | Bei langen Karten zeigt die Minimap nur einen Ausschnitt um den Mech, Linien am Rand zeigen, wo es weitergeht | `TALL`, `viewH` |

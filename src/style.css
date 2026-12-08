@@ -1376,3 +1376,53 @@ button.small {
   background: var(--gold);
   box-shadow: 0 0 6px var(--gold);
 }
+/* Einstellungen-Knopf im Kopf */
+.hright {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#bSet {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--dim);
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+#bSet span {
+  display: grid;
+}
+#bSet.on {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+/* Geheimcode */
+.code input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 10px;
+  font: 700 14px 'JetBrains Mono', monospace;
+  color: var(--hi);
+  background: #121722;
+  border: 1px solid var(--line2);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.code input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+#hBody p.ok {
+  color: var(--green);
+}
+#hBody p.bad {
+  color: var(--red);
+}
+.mech.locked {
+  opacity: 0.7;
+}

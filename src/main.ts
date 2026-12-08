@@ -128,7 +128,12 @@ $('mEnd').addEventListener('click', () => {
   pause(false);
   game.endRun();
 });
+const typing = (e: Event) => (e.target as HTMLElement | null)?.tagName === 'INPUT';
 addEventListener('keydown', (e) => {
+  if (typing(e)) {
+    if (e.code === 'Enter' && (e.target as HTMLInputElement).id === 'code') void tryAdmin((e.target as HTMLInputElement).value);
+    return;
+  }
   if (e.code === 'Escape' || e.code === 'KeyP') pause(!paused);
 });
 // App im Hintergrund: automatisch anhalten
@@ -139,7 +144,7 @@ $('dashIc').innerHTML = icon('dash');
 
 // ---------- Handy: langes Drücken, Doppeltipp und Zwei-Finger-Zoom sperren ----------
 const block = (e: Event) => {
-  if (e.cancelable) e.preventDefault();
+  if (e.cancelable && !typing(e)) e.preventDefault();
 };
 for (const ev of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gesturestart', 'gesturechange', 'gestureend']) {
   document.addEventListener(ev, block, { passive: false });
@@ -260,7 +265,7 @@ function hud(): void {
 // ---------- Hangar ----------
 const hangar = $('hangar'),
   hBody = $('hBody');
-type Tab = 'run' | 'mech' | 'wpn' | 'shop' | 'skill' | 'quest';
+type Tab = 'run' | 'mech' | 'wpn' | 'shop' | 'skill' | 'quest' | 'set';
 let tab: Tab = 'run';
 let startAt = 0;
 let lastRun: typeof game.run | null = null;
@@ -304,25 +309,20 @@ document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) =>
   }),
 );
 
-// Admin: 7× auf das Logo tippen, dann Code eingeben. Oder Adresse mit #admin=CODE öffnen.
-let logoN = 0,
-  logoT = 0;
-$('logo').addEventListener('click', () => {
-  const now = performance.now();
-  logoN = now - logoT < 900 ? logoN + 1 : 1;
-  logoT = now;
-  if (logoN < 7) return;
-  logoN = 0;
-  const code = prompt('Admin-Code');
-  if (code) void tryAdmin(code);
+// Einstellungen: Knopf oben rechts. Dort auch der Geheimcode (oder Adresse mit #admin=CODE öffnen).
+$('bSet').addEventListener('click', () => {
+  if (!save.mechs.length) return;
+  tab = tab === 'set' ? 'run' : 'set';
+  sfx.click();
+  renderHangar();
 });
+let codeMsg = '';
 async function tryAdmin(code: string): Promise<void> {
   const ok = await adminUnlock(code);
-  if (ok) {
-    sfx.chime();
-    tab = 'mech';
-    renderHangar();
-  } else sfx.click();
+  codeMsg = ok ? `Freigeschaltet: ${MECHS.liquid.name}. Er steht jetzt unter Mechs.` : 'Dieser Code passt nicht.';
+  if (ok) sfx.chime();
+  else sfx.click();
+  renderHangar();
 }
 const hashAdmin = /admin=([^&]+)/.exec(location.hash);
 if (hashAdmin) {
@@ -342,9 +342,10 @@ function renderHangar(): void {
     b.classList.toggle('dot', !!dot[b.dataset.tab ?? '']);
     b.disabled = !save.mechs.length;
   });
+  $('bSet').classList.toggle('on', tab === 'set');
   $<HTMLButtonElement>('go').disabled = !save.mechs.length;
   $('go').textContent = daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN';
-  const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab }[tab]();
+  const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab, set: setTab }[tab]();
   hBody.innerHTML = html;
   markBuy();
 }
@@ -407,15 +408,36 @@ function runTab(): string {
     `${icon('cal')} Tageslauf`,
     `<p class="dim">Heute für alle dieselben Räume. Start in Raum 1.</p><div class="row"><span>Heute bester Raum <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
   );
+  if (updateReady)
+    h =
+      card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
+  return h;
+}
+
+/** Einstellungen: Anzeige, Geheimcode, Spielstand, Test, Steuerung */
+function setTab(): string {
+  let h = card(
+    `${icon('sliders')} Einstellungen`,
+    '<p class="dim">Gilt nur auf diesem Gerät.</p>',
+  );
   h += card(
     'Anzeige',
     `<div class="chips">${[60, 30].map((v) => `<button data-fps="${v}" class="${fpsCap === v ? 'on' : ''}">${v} FPS</button>`).join('')}</div>
     <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>
     <div class="chips"><button data-joy="fix" class="${joyFixed ? 'on' : ''}">Joystick fest</button><button data-joy="free" class="${joyFixed ? '' : 'on'}">Joystick unter dem Daumen</button></div>`,
   );
-  if (updateReady)
-    h =
-      card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
+  h += card(
+    `${icon('lock')} Geheimcode`,
+    `<p class="dim">${save.admin ? `Freigeschaltet: ${MECHS.liquid.name} und Admin-Werkzeuge.` : 'Manche Dinge gibt es nur mit einem Code.'}</p>
+    <div class="row code"><input id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Geheimcode"><button data-code="1">Freischalten</button></div>
+    ${codeMsg ? `<p class="${save.admin ? 'ok' : 'bad'}">${codeMsg}</p>` : ''}`,
+  );
+  h += card(
+    'Spielstand',
+    `<p class="dim">Als Code sichern und auf einem anderen Gerät laden.</p>
+    <div class="row"><button data-save="export">Code kopieren</button><button data-save="import">Code laden</button></div>
+    <button class="ghost small" id="wipe">Spielstand löschen</button>`,
+  );
   h += card(
     'Test',
     `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : ''}</option>`).join('')}</select></label>
@@ -423,18 +445,12 @@ function runTab(): string {
   );
   h += card(
     'Steuerung',
-    `<p>Handy: Joystick unten links = fahren (im Hangar unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
+    `<p>Handy: Joystick unten links = fahren (in den Einstellungen unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
     <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
     <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#4696ff">blau</b> Munition, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
-    <p class="dim">Karte oben rechts antippen: gross. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zur Schleuse. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
+    <p class="dim">Karte oben rechts antippen: gross. Lange Karten zeigen einen Ausschnitt, der mit dir mitläuft. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zur Schleuse. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
     'help',
-  );
-  h += card(
-    'Spielstand',
-    `<p class="dim">Als Code sichern und auf einem anderen Gerät laden.</p>
-    <div class="row"><button data-save="export">Code kopieren</button><button data-save="import">Code laden</button></div>
-    <button class="ghost small" id="wipe">Spielstand löschen</button>`,
   );
   return h;
 }
@@ -446,7 +462,10 @@ function mechTab(): string {
     const m = MECHS[id],
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
-    if (m.admin && !save.admin) continue;
+    if (m.admin && !save.admin) {
+      if (!first) h += card(`${icon('lock')} Unikat`, '<p class="dim">Ein Mech, den es nur mit einem Geheimcode gibt. Eingeben in den Einstellungen (Knopf oben rechts).</p>', 'mech locked');
+      continue;
+    }
     const sp = m.uniq.map((w) => `<span class="w" style="color:${rc(rareOf(w))}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
     const btn = cur ? '<button disabled>Im Einsatz</button>' : own ? `<button data-mech="${id}">Wählen</button>` : first ? `<button data-mech="${id}">Diesen nehmen</button>` : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
     // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
@@ -643,6 +662,10 @@ hBody.addEventListener('click', (e) => {
   } else if (d.reload) {
     store();
     location.reload();
+    return;
+  } else if (d.code) {
+    const v = $<HTMLInputElement>('code').value;
+    if (v.trim()) void tryAdmin(v);
     return;
   } else if (d.admin === 'fill') adminFill();
   else if (d.save === 'export') {

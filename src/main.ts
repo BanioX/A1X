@@ -17,6 +17,7 @@ import {
   buyPool,
   buyUp,
   buyWeapon,
+  buyable,
   capNow,
   claim,
   equip,
@@ -329,17 +330,36 @@ function renderHangar(): void {
   const p = pilot();
   set('hCr', `${fmt(save.credits)}${CR}`, 'html');
   set('hFr', `${save.frags}${FR}`, 'html');
-  set('hLv', `Pilot ${p.lvl}${spFree() > 0 ? ` · ${spFree()} SP` : ''}`);
-  const open = questOpen().length;
+  // Gelber Punkt: dort gibt es gerade etwas abzuholen oder zu kaufen
+  const dot: Record<string, boolean> = { ...buyable(), quest: questOpen().length > 0 };
+  set('hLv', `Pilot ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.tab === tab);
-    b.classList.toggle('dot', (b.dataset.tab === 'quest' && open > 0) || (b.dataset.tab === 'skill' && spFree() > 0));
+    b.classList.toggle('dot', !!dot[b.dataset.tab ?? '']);
     b.disabled = !save.mechs.length;
   });
   $<HTMLButtonElement>('go').disabled = !save.mechs.length;
   $('go').textContent = daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN';
   const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab }[tab]();
   hBody.innerHTML = html;
+  markBuy();
+}
+
+/** Kauf-Knöpfe, die gerade gehen, gelb; ihre Karte bekommt eine gelbe Eckmarke. Wählen, Ausrüsten und Einsetzen bleiben blau. */
+function markBuy(): void {
+  hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+    if (b.disabled) return;
+    const d = b.dataset;
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.claim);
+    if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
+    if (d.aug) {
+      const [id, k] = d.aug.split(':');
+      buy = !((save.augOwn[id as WeaponId] ?? 0) & Number(k));
+    }
+    if (!buy) return;
+    b.classList.add('buy');
+    b.closest('.card')?.classList.add('hasbuy');
+  });
 }
 
 const card = (title: string, body: string, cls = '', side = '') => `<div class="card ${cls}"><h2>${title}${side ? `<small>${side}</small>` : ''}</h2>${body}</div>`;
@@ -403,7 +423,7 @@ function runTab(): string {
     <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
     <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#4696ff">blau</b> Munition, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
-    <p class="dim">Karte oben rechts antippen: gross. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen Pfeile den Weg zur Schleuse.</p>`,
+    <p class="dim">Karte oben rechts antippen: gross. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zur Schleuse. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
     'help',
   );
   h += card(
@@ -532,7 +552,7 @@ function shopTab(): string {
 
 function skillTab(): string {
   const p = pilot();
-  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
+  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>${spFree() > 0 && !buyable().skill ? '<p class="dim">Alle Skills sind voll. Die Punkte bleiben für neue Skills.</p>' : ''}`);
   for (const id of Object.keys(SKILLS) as SkillId[]) {
     const s = SKILLS[id],
       v = save.skills[id];

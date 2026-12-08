@@ -441,12 +441,16 @@ export class PixelRenderer {
     this.ms = [this.ms[0]! + (t1 - t0 - this.ms[0]!) * a, this.ms[1]! + (t2 - t1 - this.ms[1]!) * a, this.ms[2]! + (t3 - t2 - this.ms[2]!) * a, 0];
   }
 
-  /** Wegweiser: Pfeile am Boden entlang des Wegs zur offenen Schleuse, ein Puls läuft voraus */
+  /** Wegweiser: Pfeile am Boden entlang des Wegs zur offenen Schleuse (blau) oder zum nächsten Gegner (rot), ein Puls läuft voraus */
   private guide(g: Game, S: number, P: (x: number, y: number, z: number) => [number, number]): void {
-    if (!g.gateOpen || g.phase !== 'play' || g.exitPath.length < 2) return;
+    if (g.phase !== 'play') return;
+    if (g.gateOpen) this.trail(g, S, P, g.exitPath, '95,232,255');
+    else this.trail(g, S, P, g.huntPath, '255,90,68');
+  }
+  private trail(g: Game, S: number, P: (x: number, y: number, z: number) => [number, number], pts: [number, number][], rgb: string): void {
+    if (pts.length < 2) return;
     const ctx = this.ctx,
       K = this.k * S,
-      pts = g.exitPath,
       n = Math.min(pts.length, 26),
       head = (g.time * 10) % 6;
     ctx.lineWidth = 1.6 * this.dpr;
@@ -458,7 +462,7 @@ export class PixelRenderer {
       const a = Math.atan2(y - py, x - px);
       const pulse = Math.max(0, 1 - Math.abs(((i / 2) % 6) - head) / 1.5);
       const al = (1 - i / n) * (0.35 + 0.65 * pulse);
-      ctx.strokeStyle = `rgba(95,232,255,${al})`;
+      ctx.strokeStyle = `rgba(${rgb},${al})`;
       const r = 1.6 * K;
       ctx.beginPath();
       ctx.moveTo(x - Math.cos(a - 0.7) * r, y - Math.sin(a - 0.7) * r);
@@ -468,7 +472,7 @@ export class PixelRenderer {
     }
   }
 
-  /** Randpfeile: zur Schleuse, wenn sie offen ist; zu den letzten Gegnern, wenn nur noch wenige übrig sind */
+  /** Randpfeile: zur Schleuse, wenn sie offen ist; zum nächsten Gegner, wenn länger keiner auf dem Bild war */
   private edges(g: Game, P: (x: number, y: number, z: number) => [number, number]): void {
     if (g.phase !== 'play') return;
     const ctx = this.ctx,
@@ -477,9 +481,10 @@ export class PixelRenderer {
       m = 34 * this.dpr,
       h = g.hero;
     const [hx, hy] = P(h.x, h.y, 10);
+    const inside = (x: number, y: number) => x > m && x < W - m && y > m * 2 && y < H - m * 2;
     const arrow = (wx: number, wy: number, c: string, label: string) => {
       const [x, y] = P(wx, wy, 6);
-      if (x > m && x < W - m && y > m * 2 && y < H - m * 2) return;
+      if (inside(x, y)) return;
       // Strahl vom Mech zum Ziel, am Rand abschneiden
       const dx = x - hx,
         dy = y - hy;
@@ -507,8 +512,17 @@ export class PixelRenderer {
       const d = Math.round(Math.hypot(g.room.gateX - h.x, h.y) / 8);
       arrow(g.room.gateX, 0, '#5fe8ff', `AUSGANG ${d}`);
     } else {
-      const left = g.foes.filter((f) => !f.dead && !f.def.loot);
-      if (left.length && left.length <= 3) for (const f of left) arrow(f.x, f.y, '#ff5a44', '');
+      // Ein Gegner ist auf dem Bild: der Wegweiser wartet wieder
+      for (const f of g.foes)
+        if (!f.dead && !f.def.loot && g.seen(f)) {
+          const [x, y] = P(f.x, f.y, 6);
+          if (inside(x, y)) {
+            g.foeSeen = g.time;
+            break;
+          }
+        }
+      const f = g.huntFoe;
+      if (f && !f.dead) arrow(f.x, f.y, '#ff5a44', `GEGNER ${Math.round(Math.hypot(f.x - h.x, f.y - h.y) / 8)}`);
     }
   }
 

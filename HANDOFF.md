@@ -194,9 +194,11 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 
 ## 10. Räume und Wegfindung
 
-- Räume sind 30–40 × 26–34 Zellen gross. Gegner, Kisten und Deko wachsen mit der Fläche.
+- Jeder normale Raum hat einen Grundriss (`PLANS` in `src/gen.ts`): Halle, Säulenhalle, Doppelhalle, Schlucht, Schacht, Korridor, Front, Winkel, zwischen 22 × 50 und 54 × 20 Zellen. Raum 1 ist immer eine Halle. Der Start liegt unten, mal Mitte, mal links, mal rechts. Gegner, Kisten und Deko wachsen mit der Fläche.
+- Jeder Lauf mischt die Reihenfolge der Welten neu (`worldOrder(seed)`), der Tageslauf ist für alle gleich.
 - Wegfeld zum Helden und Flussfeld zur Schleuse (`src/terrain.ts`). Gegner gehen in 8 Richtungen und schauen bis zu 5 Schritte voraus, ob sie gerade laufen können. Fernkämpfer ohne Sichtlinie suchen sich einen Weg.
-- Zum Ausgang führen: Pfeile am Boden, ein Randpfeil „AUSGANG“ mit Distanz, der Pfad auf der Minimap, die Anzeige der restlichen Gegner und Randpfeile zu den letzten 3.
+- Zum Ausgang führen: Pfeile am Boden, ein Randpfeil „AUSGANG“ mit Distanz, der Pfad auf der Minimap und die Anzeige der restlichen Gegner.
+- Gegner-Wegweiser: Ist 4 s lang kein Gegner auf dem Bild, zeigen rote Pfeile am Boden den Weg zum nächsten (nach Wegstrecke), dazu ein Randpfeil „GEGNER“ mit Distanz. Sobald einer auf dem Bild ist, verschwinden sie (`hunt()` in `game.ts`, `HUNT`).
 
 ## 11. Wiederspielwert
 

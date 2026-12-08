@@ -18,4 +18,19 @@ Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein
 | **Brutnest** | Brutkammer, Eierhalle, Schleimgang, Nest | Giftdrüse | +8 % Schaden durch Säure, Feuer und Gift je Stufe |
 | **Kernschacht** | Kernschacht | – | Boss-Arenen |
 
-Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe 10.
+Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe 10.
+
+## Grundrisse
+
+Jeder normale Raum bekommt einen Grundriss. Raum 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Die Schleuse liegt in der oberen Wand.
+
+| Grundriss | Grösse (Zellen) | Häufigkeit | Form |
+|---|---|---:|---|
+| **Halle** | 30–40 × 26–34 | 22 % | offen, mit Plateaus, Senken und Schächten |
+| **Säulenhalle** | 32–42 × 28–34 | 11 % | Raster aus Säulen, Deckung zum Umrunden |
+| **Doppelhalle** | 30–40 × 34–40 | 11 % | zwei Hallen, getrennt durch eine Mauer mit 2 bis 3 Durchgängen |
+| **Schlucht** | 32–42 × 30–38 | 11 % | ein Graben quer durch die Halle, 1 bis 2 Brücken |
+| **Schacht** | 34–42 × 30–36 | 11 % | ein grosser Schacht in der Mitte, gekämpft wird rundherum |
+| **Korridor** | 22–28 × 42–50 | 11 % | schmal und tief, die Schleuse weit oben |
+| **Front** | 46–54 × 20–24 | 11 % | breit und flach, Gegner auf ganzer Breite |
+| **Winkel** | 36–44 × 32–38 | 11 % | eine obere Ecke ist zu, der Weg führt ums Eck |

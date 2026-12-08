@@ -2,7 +2,7 @@
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 import { AUG_COST, CLASSES, EXT_LVL, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, SHIELD, SKILLS, TWIN, ULT, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, lvlCap, lvlMul, rangeK, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, ELITE, FOE_DMG, FOE_HP, FOES, SCALE, SHOT_INFO, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
-import { ANOM, ANOMALY, BOSSES, BOSS_TIP } from '../src/gen';
+import { ANOM, ANOMALY, BOSSES, BOSS_TIP, PLANS } from '../src/gen';
 import { icon } from '../src/icons';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
@@ -507,6 +507,16 @@ function loot(): string {
 }
 
 // ---------- Welten ----------
+const PLAN_INFO: Record<keyof typeof PLANS, string> = {
+  halle: 'offen, mit Plateaus, Senken und Schächten',
+  saeulen: 'Raster aus Säulen, Deckung zum Umrunden',
+  zwei: 'zwei Hallen, getrennt durch eine Mauer mit 2 bis 3 Durchgängen',
+  schlucht: 'ein Graben quer durch die Halle, 1 bis 2 Brücken',
+  schacht: 'ein grosser Schacht in der Mitte, gekämpft wird rundherum',
+  lang: 'schmal und tief, die Schleuse weit oben',
+  breit: 'breit und flach, Gegner auf ganzer Breite',
+  winkel: 'eine obere Ecke ist zu, der Weg führt ums Eck',
+};
 function worlds(): string {
   const body = [
     table(
@@ -514,7 +524,18 @@ function worlds(): string {
       THEMES.map((t) => [`**${t.world}**`, t.places.join(', '), t.relic ? t.relic.name : '–', t.relic ? t.relic.info : 'Boss-Arenen'],
       ),
     ),
-    `Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe ${RELIC_MAX}.`,
+    `Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe ${RELIC_MAX}.`,
+    '## Grundrisse',
+    'Jeder normale Raum bekommt einen Grundriss. Raum 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Die Schleuse liegt in der oberen Wand.',
+    table(
+      ['Grundriss', 'Grösse (Zellen)', 'Häufigkeit', 'Form'],
+      (Object.keys(PLANS) as (keyof typeof PLANS)[]).map((k) => {
+        const P = PLANS[k],
+          sum = Object.values(PLANS).reduce((a, q) => a + q.p, 0);
+        return [`**${P.name}**`, `${P.w[0]}–${P.w[1]} × ${P.h[0]}–${P.h[1]}`, pct(P.p / sum), PLAN_INFO[k]];
+      }),
+      [2],
+    ),
   ];
   return page('welten', 'Welten', 'Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.', body);
 }

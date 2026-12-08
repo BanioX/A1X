@@ -82,3 +82,9 @@ Antigravity darf neue Werkstatt-Stufen und Lauf-Module bauen, alles Visuelle ist
 ## [2026-12-08] entscheidung | Wiki aus den Spieldaten
 
 `wiki/` auf GitHub: Mechs (mit Bildern je Mech-Stufe und Verwandlung), Waffen (nach Klasse, nach Mech, Ranglisten, alle Werte je Stufe), Werkstatt, Module, Pilot, Gegner, Beute, Welten, Aufträge, Kampfregeln. `scripts/wiki.ts` erzeugt alles aus `src/`; die CI bricht ab, wenn das Wiki nicht zum Code passt. Dafür stehen weitere Werte jetzt als Daten statt in der Spielschleife: Härte mit der Tiefe, Elite-Chance, Sonderfaktoren (`SCALE`), Fundstücke (`PICKUP`), Kisten-Chancen, Modul-Gewichte, Schild, Pilot-Kurve, Boss-Hinweise.
+
+## [2026-12-08] entscheidung | Mehr Abwechslung, Gegner-Wegweiser, Kaufbar-Punkte
+
+- Räume fühlten sich gleich an: immer ein Rechteck, Start unten Mitte, Welten in fester Reihenfolge. Jetzt 8 Grundrisse (Halle, Säulenhalle, Doppelhalle, Schlucht, Schacht, Korridor, Front, Winkel), Start unten Mitte, links oder rechts, und je Lauf eine neu gemischte Reihenfolge der Welten. Der Spielstand bleibt unberührt.
+- Gegner-Wegweiser statt Randpfeilen zu den letzten 3: erst nach 4 s ohne Gegner auf dem Bild, dann rote Bodenpfeile und ein Randpfeil „GEGNER“ zum nächsten nach Wegstrecke.
+- Gelbe Punkte an den Hangar-Tabs nur, wenn dort wirklich etwas geht: bezahlbar, freigeschaltet, nicht voll. Der Pilot-Punkt kam vorher bei freien Skillpunkten, auch wenn alle Skills voll waren. Kaufbare Knöpfe sind gelb, ihre Karte bekommt eine gelbe Eckmarke.

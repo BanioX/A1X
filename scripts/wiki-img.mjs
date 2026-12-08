@@ -18,7 +18,9 @@ const open = async (opts) => {
   await p.waitForTimeout(800);
   return p;
 };
-/** Einsatz ohne Hangar starten, mit vorbereitetem Spielstand; fixed = fester Startwert 58: immer derselbe ruhige Platz auf dem Schrottplatz */
+/** Fester Startwert: Raum 1 ist dann immer derselbe ruhige Platz auf dem Schrottplatz (nach Änderungen an gen.ts neu suchen) */
+const SEED = 28;
+/** Einsatz ohne Hangar starten, mit vorbereitetem Spielstand; fixed = Startwert SEED */
 const run = (p, room, mech, lvl, extra = {}, fixed = false) =>
   p.evaluate(
     ([room, mech, lvl, extra, fixed]) => {
@@ -31,11 +33,11 @@ const run = (p, room, mech, lvl, extra = {}, fixed = false) =>
       document.getElementById('hangar').hidden = true;
       document.getElementById('game').classList.remove('hangar');
       const rnd = Math.random;
-      if (fixed) Math.random = () => 58e-9;
+      if (fixed) Math.random = () => (fixed + 0.5) / 1e9;
       a.game.startRun(room);
       Math.random = rnd;
     },
-    [room, mech, lvl, extra, fixed],
+    [room, mech, lvl, extra, fixed && SEED],
   );
 
 // Mechs: Nahaufnahme in der Mitte, Gegner aus dem Bild geschoben

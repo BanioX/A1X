@@ -196,6 +196,8 @@ export interface Puff {
 }
 /** Obergrenze für Rauch und Feuer; Spuren weichen zuerst */
 const PUFF_MAX = 260;
+/** Gegner-Wegweiser: so viele Sekunden ohne Gegner auf dem Bild, dann zeigt ein roter Weg zum nächsten */
+const HUNT = { delay: 4, steps: 400 };
 export interface Text {
   x: number;
   y: number;
@@ -401,6 +403,13 @@ export class Game {
   /** Weg vom Mech zur offenen Schleuse (Wegweiser und Minimap) */
   exitPath: [number, number][] = [];
   private exitFrom = -1;
+  /** Weg zum nächsten Gegner, wenn länger keiner zu sehen war */
+  huntPath: [number, number][] = [];
+  huntFoe: Foe | null = null;
+  /** Spielzeit, zu der zuletzt ein Gegner auf dem Bild war (setzt der Renderer) */
+  foeSeen = 0;
+  private huntFrom = -1;
+  private huntT = 0;
   /** Zielpunkt der aktuellen Waffe (für die Zielhilfe) */
   aimPt: { x: number; y: number; foe: Foe | null } | null = null;
   private pitLights: Light[] = [];
@@ -595,6 +604,9 @@ export class Game {
     this.terr.exitField(r.gateX, 2);
     this.exitPath = [];
     this.exitFrom = -1;
+    this.huntPath = [];
+    this.huntFoe = null;
+    this.foeSeen = this.time;
     this.gateOpen = false;
     this.gateAnim = 0;
     this.cam.x = r.start.x;
@@ -1941,6 +1953,37 @@ export class Game {
     return { pts, t: life, life, c };
   }
 
+  /** Gegner-Wegweiser: nach HUNT.delay Sekunden ohne Gegner auf dem Bild ein Weg zum nächsten (nach Wegstrecke) */
+  private hunt(dt: number): void {
+    const T = this.terr;
+    if (this.gateOpen || !T || this.time - this.foeSeen < HUNT.delay) {
+      this.huntPath = [];
+      this.huntFoe = null;
+      this.huntFrom = -1;
+      return;
+    }
+    this.huntT -= dt;
+    const c = T.cell(this.hero.x, this.hero.y);
+    if (c === this.huntFrom && this.huntT > 0 && this.huntFoe && !this.huntFoe.dead) return;
+    this.huntFrom = c;
+    this.huntT = 0.5;
+    // Weg-Feld zum Helden: der Gegner mit den wenigsten Schritten; ohne Weg zählt die Luftlinie
+    const d = T.dist,
+      h = this.hero;
+    let best: Foe | null = null,
+      bd = Infinity;
+    for (const f of this.live()) {
+      const v = d[T.cell(f.x, f.y)] ?? Infinity,
+        s = v < Infinity ? v : 1e5 + Math.hypot(f.x - h.x, f.y - h.y);
+      if (s < bd) {
+        bd = s;
+        best = f;
+      }
+    }
+    this.huntFoe = best;
+    this.huntPath = best && bd < 1e5 ? T.path(best.x, best.y, d, HUNT.steps).reverse() : [];
+  }
+
   /** Lebende Gegner, die zum Räumen zählen */
   private live(): Foe[] {
     return this.foes.filter((f) => !f.dead && !f.def.loot);
@@ -3169,6 +3212,7 @@ export class Game {
           this.exitPath = this.terr.path(h.x, h.y, this.terr.exit, 90);
         }
       }
+      this.hunt(dt);
       // Schleuse
       if (this.gateOpen && h.y < -2 && Math.abs(h.x - this.room.gateX) < 10) {
         // liegengebliebene Wertsachen gehen mit

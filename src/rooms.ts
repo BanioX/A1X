@@ -33,6 +33,8 @@ export interface RoomDef {
   guards: { kind: FoeKind; x: number; y: number }[];
   /** Lage des Raums (gen.ts) */
   anomaly: Anomaly;
+  /** Grundriss (gen.ts), bei Boss-Arenen leer */
+  plan?: string;
   /** Nachschub: diese Arten kommen als zweite Welle */
   wave?: FoeKind[];
 }

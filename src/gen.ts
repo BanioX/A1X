@@ -45,23 +45,56 @@ export const ANOM = { from: 2, p: 0.5 };
 
 const NORMAL = THEMES.filter((t) => t.id !== 'kern');
 
-function build(idx: number, seed: number, run: number): RoomDef | null {
+/** Grundrisse: Form und Grösse der Halle in Zellen (Breite von–bis, Tiefe von–bis), dazu wie oft er vorkommt */
+export const PLANS = {
+  halle: { name: 'Halle', w: [30, 40], h: [26, 34], p: 2 },
+  saeulen: { name: 'Säulenhalle', w: [32, 42], h: [28, 34], p: 1 },
+  zwei: { name: 'Doppelhalle', w: [30, 40], h: [34, 40], p: 1 },
+  schlucht: { name: 'Schlucht', w: [32, 42], h: [30, 38], p: 1 },
+  schacht: { name: 'Schacht', w: [34, 42], h: [30, 36], p: 1 },
+  lang: { name: 'Korridor', w: [22, 28], h: [42, 50], p: 1 },
+  breit: { name: 'Front', w: [46, 54], h: [20, 24], p: 1 },
+  winkel: { name: 'Winkel', w: [36, 44], h: [32, 38], p: 1 },
+} satisfies Record<string, { name: string; w: [number, number]; h: [number, number]; p: number }>;
+export type Plan = keyof typeof PLANS;
+const PLAN_BAG = (Object.keys(PLANS) as Plan[]).flatMap((k) => Array<Plan>(PLANS[k].p).fill(k));
+
+/** Reihenfolge der Welten für einen Lauf: jeder Lauf mischt sie neu, der Tageslauf für alle gleich */
+const orders = new Map<number, typeof NORMAL>();
+function worldOrder(seed: number): typeof NORMAL {
+  let o = orders.get(seed);
+  if (o) return o;
+  const R = rng(seed ^ 0x5eed);
+  o = [...NORMAL];
+  for (let i = o.length - 1; i > 0; i--) {
+    const j = Math.floor(R() * (i + 1));
+    [o[i], o[j]] = [o[j]!, o[i]!];
+  }
+  if (orders.size > 50) orders.clear();
+  orders.set(seed, o);
+  return o;
+}
+
+function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef | null {
   const R = rng(seed);
   // ab Raum 3 bekommt etwa jeder zweite Raum eine Lage
   const anomaly: Anomaly = idx >= ANOM.from && R() < ANOM.p ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
   const ri = (a: number, b: number) => a + Math.floor(R() * (b - a + 1));
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
-  // Themen wechseln je Abschnitt (5 Räume bis zum Boss)
-  const TH = NORMAL[(Math.floor(idx / 5) + run) % NORMAL.length]!;
-  // grosse Hallen: etwa doppelt so viel Fläche wie früher
-  const cols = ri(30, 40),
-    rows = ri(26, 34);
+  // Grundriss: Raum 1 ist immer eine offene Halle
+  const plan: Plan = idx === 0 ? 'halle' : pick(PLAN_BAG);
+  const PL = PLANS[plan];
+  const cols = ri(PL.w[0], PL.w[1]),
+    rows = ri(PL.h[0], PL.h[1]);
   const areaK = Math.min(1.6, Math.max(1, (cols * rows) / 620));
   const base = pick([1, 1, 5, 3]);
   const g: number[][] = [];
   for (let r = 0; r < rows; r++) g.push(new Array<number>(cols).fill(r === 0 || r === rows - 1 ? -1 : base));
   for (let r = 0; r < rows; r++) g[r]![0] = g[r]![cols - 1] = -1;
   const inner = (c: number, r: number) => c > 0 && c < cols - 1 && r > 0 && r < rows - 1;
+  // Schleuse irgendwo in der oberen Wand, Start unten: mal Mitte, mal links, mal rechts
+  const gc = ri(4, cols - 5);
+  const sc = plan === 'lang' ? Math.floor(cols / 2) : pick([Math.floor(cols / 2), Math.floor(cols / 2), 5, cols - 6]);
   // Plateaus und Senken mit je einer Treppe
   const nRect = ri(2, 6);
   for (let k = 0; k < nRect; k++) {
@@ -90,8 +123,8 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
       }
     }
   }
-  // Abgründe
-  const nPit = ri(1, 5);
+  // Abgründe (Schlucht und Schacht haben schon ihren eigenen)
+  const nPit = plan === 'schlucht' || plan === 'schacht' ? ri(0, 2) : ri(1, 5);
   for (let k = 0; k < nPit; k++) {
     const w = ri(2, 4),
       h = ri(2, 3);
@@ -99,11 +132,52 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
       y = ri(3, rows - 5 - h);
     for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) g[r]![c] = -2;
   }
-  // Start unten in der Mitte, sicherer Boden
-  const sc = Math.floor(cols / 2);
+  // Form des Grundrisses; Start- und Schleusenbereich bleiben frei
+  const keep = (c: number, r: number) => r >= rows - 5 || (r <= 3 && Math.abs(c - gc) <= 2);
+  const put = (c: number, r: number, v: number) => {
+    if (inner(c, r) && !keep(c, r)) g[r]![c] = v;
+  };
+  const box = (x: number, y: number, w: number, h: number, v: number) => {
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) put(c, r, v);
+  };
+  if (plan === 'saeulen') {
+    // Säulenraster: Deckung zum Umrunden
+    const st = ri(7, 9),
+      ox = ri(3, 5);
+    for (let r = 4; r < rows - 6; r += st) for (let c = ox; c < cols - 3; c += st) box(c, r, 2, 2, -1);
+  } else if (plan === 'zwei') {
+    // zwei Hallen, getrennt durch eine Mauer mit 2 bis 3 Durchgängen
+    const wr = ri(Math.floor(rows * 0.4), Math.floor(rows * 0.55));
+    box(1, wr, cols - 2, 1, -1);
+    for (let k = ri(2, 3); k > 0; k--) {
+      const x = ri(2, cols - 6);
+      box(x, wr - 1, 4, 3, base);
+    }
+  } else if (plan === 'schlucht') {
+    // ein Graben quer durch die Halle, 1 bis 2 Brücken
+    const cr = ri(Math.floor(rows * 0.35), Math.floor(rows * 0.55)),
+      ch = ri(2, 3);
+    box(1, cr, cols - 2, ch, -2);
+    for (let k = ri(1, 2); k > 0; k--) {
+      const x = ri(3, cols - 7);
+      box(x, cr - 1, 3, ch + 2, base);
+    }
+  } else if (plan === 'schacht') {
+    // ein grosser Schacht in der Mitte, der Kampf läuft rundherum
+    const w = Math.floor(cols * ri(26, 34) / 100),
+      h = Math.floor(rows * ri(22, 30) / 100);
+    const x = Math.floor((cols - w) / 2),
+      y = Math.floor((rows - h) / 2) - 1;
+    box(x - 1, y - 1, w + 2, h + 2, base);
+    box(x, y, w, h, -2);
+  } else if (plan === 'winkel') {
+    // eine obere Ecke ist zu (auf der Seite ohne Schleuse): ein Winkel ums Eck
+    const w = Math.floor(cols * ri(36, 46) / 100),
+      h = Math.floor(rows * ri(34, 44) / 100);
+    box(gc < cols / 2 ? cols - 1 - w : 1, 1, w, h, -1);
+  }
+  // Start unten, sicherer Boden
   for (let r = rows - 3; r < rows - 1; r++) for (let c = sc - 2; c <= sc + 2; c++) g[r]![c] = g[rows - 2]![sc]! >= 0 ? g[rows - 2]![sc]! : base;
-  // Schleuse irgendwo in der oberen Wand
-  const gc = ri(4, cols - 5);
   if (g[1]![gc]! < 0) g[1]![gc] = base;
   if (g[2]![gc]! < 0) g[2]![gc] = g[1]![gc]!;
   g[0]![gc] = g[1]![gc]!;
@@ -191,6 +265,7 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
     props,
     guards,
     anomaly,
+    plan,
     wave: anomaly === 'reinforce' ? pool(idx + 4) : undefined,
   };
 }
@@ -286,7 +361,9 @@ export function roomAt(i: number, seed: number): RoomDef {
   if (hit) return hit;
   let r: RoomDef | null = null;
   if ((i + 1) % 5 === 0) r = bossRoom(i);
-  for (let t = 0; t < 60 && !r; t++) r = build(i, seed + i * 977 + t * 31, Math.abs(seed) % NORMAL.length);
+  // Welten wechseln je Abschnitt (5 Räume bis zum Boss), in einer Reihenfolge je Lauf
+  const TH = worldOrder(seed)[Math.floor(i / 5) % NORMAL.length]!;
+  for (let t = 0; t < 60 && !r; t++) r = build(i, seed + i * 977 + t * 31, TH);
   if (!r) r = bossRoom(i);
   if (cache.size > 200) cache.clear();
   cache.set(key, r);

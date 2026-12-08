@@ -1347,3 +1347,14 @@ button.small {
 .mlvl {
   margin-top: 8px;
 }
+/* Kaufbar: gelber Knopf, gelbe Eckmarke an der Karte */
+#hBody button.buy {
+  background: linear-gradient(180deg, #6b5416, #3a2d0b);
+  border-color: var(--gold);
+  color: #ffe9b0;
+}
+#hBody .card.hasbuy::before {
+  width: 34px;
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}

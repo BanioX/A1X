@@ -9,6 +9,9 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Abschnitt** | 5 Räume, der letzte ist ein Boss-Raum | `idx % 5` |
 | **Schleuse** | Der Ausgang eines Raums. Öffnet, wenn alle Gegner zerstört sind. | `gateX`, `gateOpen` |
 | **Raum-Lage** | Sonderregel eines Raums, z. B. Stromausfall, Schwarm, Lager | `gen.ts` |
+| **Grundriss** | Form und Grösse eines normalen Raums, z. B. Säulenhalle, Schlucht, Korridor | `PLANS` in `gen.ts` |
+| **Wegweiser** | Pfeile am Boden und am Bildrand: blau zur offenen Schleuse, rot zum nächsten Gegner, wenn länger keiner zu sehen war | `exitPath`, `huntPath` |
+| **Kaufbar-Punkt** | Gelber Punkt am Hangar-Tab und gelber Knopf: das geht gerade zu kaufen oder abzuholen | `buyable()` in `meta.ts` |
 | **Hangar** | Menü zwischen den Einsätzen | `main.ts` |
 | **Mech** | Spielfigur mit eigener Bewegung, eigenen Waffen (Slot 7, 8, 9) und Schild oder Spezial | `MECHS` |
 | **Mech-Stufe** | Stufe 1 bis 10 je Mech: mehr Leben und mehr Tempo | `save.mlvl`, `MECH_LVL` |

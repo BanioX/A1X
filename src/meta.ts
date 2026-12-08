@@ -213,9 +213,42 @@ export function reqOf(id: WeaponId): { ok: boolean; parts: { t: string; ok: bool
 /** höchste Stufe, die gerade erlaubt ist */
 export const capNow = (): number => (save.admin ? MAX_LVL : lvlCap(bossesBeaten()));
 
+// ---------- Was gerade kaufbar ist (für Knöpfe und die gelben Punkte im Hangar) ----------
+export const canBuyWeapon = (id: WeaponId): boolean => wl(id) === 0 && save.credits >= WEAPONS[id].price && reqOf(id).ok;
+export function canUpgrade(id: WeaponId): boolean {
+  const l = wl(id);
+  return l >= 1 && l < MAX_LVL && l < capNow() && save.credits >= upgradePrice(WEAPONS[id], l);
+}
+/** ein noch nicht gekauftes Augment ist bezahlbar */
+export const canAug = (id: WeaponId): boolean => wl(id) >= MAX_LVL && (save.augOwn[id] ?? 0) !== 3 && save.frags >= AUG_COST;
+export const canSkill = (id: SkillId): boolean => spFree() >= 1 && save.skills[id] < SKILLS[id].max;
+export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && save.credits >= (save.mechs.length ? MECHS[id].price : 0);
+export function canMechLvl(m: MechId): boolean {
+  const l = ml(m);
+  return save.mechs.includes(m) && l < MECH_LVL.max && save.credits >= MECH_LVL.price(l);
+}
+export function canBuyUp(id: UpId): boolean {
+  const l = upl(id);
+  return l < UPGRADES[id].max && bossesBeaten() >= (UPGRADES[id].bosses ?? 0) && save.credits >= upPrice(id, l);
+}
+export const canPool = (k: 'dur' | 'rad' | 'spike'): boolean => save.pool[k] < POOL_MAX[k] && save.credits >= POOL.price(k, save.pool[k]);
+/** Waffen, die man jetzt ansieht: alle Klassenwaffen und die eigenen des aktiven Mechs */
+const shownWeapons = (): WeaponId[] => [...CLASSES.flatMap((c) => c.list), ...MECHS[save.mech].uniq];
+/** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? Munition zählt nicht, die geht fast immer. */
+export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: boolean } {
+  return {
+    wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
+    mech:
+      (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)) ||
+      (save.mechs.some((m) => MECHS[m].special === 'pool') && (['dur', 'rad', 'spike'] as const).some(canPool)),
+    shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
+    skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill),
+  };
+}
+
 export function buyWeapon(id: WeaponId): boolean {
   const w = WEAPONS[id];
-  if (wl(id) > 0 || save.credits < w.price || !reqOf(id).ok) return false;
+  if (!canBuyWeapon(id)) return false;
   save.credits -= w.price;
   save.wlvl[id] = 1;
   save.ammo[id] = (save.ammo[id] ?? 0) + w.pack;
@@ -228,7 +261,7 @@ export function buyWeapon(id: WeaponId): boolean {
 export function upgrade(id: WeaponId): boolean {
   const l = wl(id),
     p = upgradePrice(WEAPONS[id], l);
-  if (l < 1 || l >= MAX_LVL || l >= capNow() || save.credits < p) return false;
+  if (!canUpgrade(id)) return false;
   save.credits -= p;
   save.wlvl[id] = l + 1;
   store();
@@ -275,7 +308,7 @@ export function buyMech(id: MechId): boolean {
   return true;
 }
 export function skillUp(id: SkillId): boolean {
-  if (spFree() < 1 || save.skills[id] >= SKILLS[id].max) return false;
+  if (!canSkill(id)) return false;
   save.skills[id]++;
   store();
   return true;
@@ -288,7 +321,7 @@ export const ml = (m: MechId): number => save.mlvl[m] ?? 1;
 export function buyMechLvl(m: MechId): boolean {
   const l = ml(m),
     p = MECH_LVL.price(l);
-  if (!save.mechs.includes(m) || l >= MECH_LVL.max || save.credits < p) return false;
+  if (!canMechLvl(m)) return false;
   save.credits -= p;
   save.mlvl[m] = l + 1;
   store();
@@ -300,7 +333,7 @@ export const relicLvl = (theme: string): number => Math.min(RELIC_MAX, save.reli
 export function buyUp(id: UpId): boolean {
   const l = upl(id),
     p = upPrice(id, l);
-  if (l >= UPGRADES[id].max || save.credits < p || bossesBeaten() < (UPGRADES[id].bosses ?? 0)) return false;
+  if (!canBuyUp(id)) return false;
   save.credits -= p;
   save.up[id] = l + 1;
   store();
@@ -312,7 +345,7 @@ const POOL_MAX = { dur: POOL.durMax, rad: POOL.radMax, spike: POOL.spikeMax };
 export function buyPool(k: 'dur' | 'rad' | 'spike'): boolean {
   const l = save.pool[k],
     p = POOL.price(k, l);
-  if (l >= POOL_MAX[k] || save.credits < p) return false;
+  if (!canPool(k)) return false;
   save.credits -= p;
   save.pool[k] = l + 1;
   store();

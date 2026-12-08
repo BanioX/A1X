@@ -1,4 +1,4 @@
-// Spieler-Mechs als Voxel: grösser und feiner als die Gegner, mit Chrom, Panzerfugen und Leuchtlack.
+// Spieler-Mechs als Voxel: grösser und feiner als die Gegner, mit Chrom, Panzerfugen und Leuchtlack (Silver als Mensch).
 // Jede Funktion baut Grundform und Verwandlung (ult). Achsen: x nach vorn (Waffe), y seitlich, z hoch.
 // Die Verwandlung darf über den Rahmen hinausragen: ox/oy geben den Zusatzrand je Seite an.
 import type { MechId } from './arsenal';
@@ -21,6 +21,8 @@ export interface HeroDef {
   slim?: [number, number, number];
   /** Material der Panzerteile ab Mech-Stufe 4 (Name aus M, wegen der gegenseitigen Importe), sonst der Lack */
   plate?: keyof typeof M;
+  /** keine Panzerteile auf den Mech-Stufen (Silver ist ein Mensch) */
+  bare?: boolean;
   vox: (step: number, ult: boolean) => Voxel;
 }
 
@@ -191,46 +193,79 @@ function hover(_s: number, ult: boolean): Voxel {
   };
 }
 
-/** Flüssigmetall: schlank, nahtlos, Glanz wandert in Bändern. Verwandlung: Dornen brechen aus Schultern und Rücken. */
-function liquid(s: number, ult: boolean): Voxel {
-  const lx = 7 + s * 2,
-    rx = 7 - s * 2;
-  const spikes: [V3, V3][] = [
-    [
-      [6, 1, 21],
-      [1, -2, 27],
-    ],
-    [
-      [6, 11, 21],
-      [1, 14, 27],
-    ],
-    [
-      [5, 6, 20],
-      [-1, 6, 26],
-    ],
-    [
-      [6, 2, 16],
-      [1, -2, 14],
-    ],
-    [
-      [6, 10, 16],
-      [1, 14, 14],
-    ],
+/** Silver: ein Mensch, kein Mech. Langes Haar links silbern, rechts kupfern, gelbe Augen, Gesicht und Hände halb
+ *  silbern, halb kupfern, dunkles Gewand mit Säumen in Silber (links) und Kupfer (rechts), Hände offen zum Zaubern.
+ *  Verwandlung (Opus): die Hände gehen hoch, Haar und Saum heben sich, Zeichen leuchten im Gewand. */
+function silver(s: number, ult: boolean): Voxel {
+  const cy = 6;
+  const side = (y: number, a: number, b: number) => (y < cy ? a : b);
+  const hair = (y: number, z: number) => ((y + z) % 2 ? side(y, M.LIQ, M.HAIRC) : side(y, M.LIQ2, M.COPPER));
+  const skin = (y: number) => side(y, M.SKINS, M.SKINC);
+  // Arme: Schulter, Ellbogen, Hand; im Opus erhoben
+  const arms: [V3, V3, V3][] = [
+    [[7, 1.8, 19.5], [7.4, 0.7, 15.8], ult ? [10.8, 0.2, 20.5] : [10.6, 1.6, 14.6]],
+    [[7, 10.2, 19.5], [7.4, 11.3, 15.8], ult ? [10.8, 11.8, 20.5] : [10.6, 10.4, 14.6]],
   ];
+  const feet = [7 + s * 1.6, 7 - s * 1.6];
   return (x, y, z) => {
-    const sheen = (base: number) => {
-      const q = (((x * 0.9 + z * 0.55 + y * 0.3) % 6) + 6) % 6;
-      return q < 1.1 ? M.LIQ : q < 3.6 ? M.LIQ2 : base;
-    };
-    if (z === 0 && ((y >= 1 && y <= 5 && Math.abs(x - lx) <= 2) || (y >= 7 && y <= 11 && Math.abs(x - rx) <= 2))) return M.LIQ2;
-    const lw = z < 6 ? 0 : 1;
-    if (z >= 1 && z <= 11 && ((y >= 2 && y <= 4 && Math.abs(x - lx) <= lw) || (y >= 8 && y <= 10 && Math.abs(x - rx) <= lw))) return sheen(M.LIQ3);
-    if (z >= 12 && z <= 22 && Math.abs(y - 6) <= 2.2 + (z - 12) * 0.3 && x >= 5 && x <= 9) return sheen(M.LIQ3);
-    if (z >= 13 && z <= 20 && y >= 0 && y <= 1 && x >= 6 && x <= 7) return sheen(M.LIQ3);
-    if (z >= 15 && z <= 19 && y >= 11 && y <= 12 && x >= 6 && x <= 14 - Math.abs(z - 17) * 2) return x > 10 ? M.LIQ : sheen(M.LIQ2);
-    if (ell(x, y, z, 7, 6, 26.5, 2.3, 2, 3.8) <= 1) return sheen(M.LIQ2);
-    if (ult)
-      for (const [a, b] of spikes) if (seg(x, y, z, a, b) < 1.3 * (1 - segT) + 0.3) return segT > 0.6 ? M.LIQ : M.LIQ2;
+    const dy = y - cy,
+      ay = Math.abs(dy);
+    // Stiefel unter dem Saum, im Schritt vor und zurück
+    if (z <= 1) {
+      for (let k = 0; k < 2; k++) {
+        const fx = feet[k]!,
+          y0 = k ? 8.5 : 3.5;
+        if (Math.abs(y - y0) <= 1 && x >= fx - 1.5 && x <= fx + 2) return z === 1 && x >= fx + 1 ? M.RUST : M.RUBBER;
+      }
+      return 0;
+    }
+    // Hände und Ärmel
+    for (let k = 0; k < 2; k++) {
+      const [sh, el, ha] = arms[k]!;
+      const hy = ha[1] + (k ? 0.3 : -0.3);
+      if (ell(x, y, z, ha[0] + 1, hy, ha[2], 1, 0.9, 1) <= 1) return skin(y);
+      if (seg(x, y, z, sh, el) < 1.35) return M.ROBE;
+      const d = seg(x, y, z, el, ha);
+      if (d < 1.15 + segT * 0.65) return segT > 0.78 ? (k ? M.COPPER : M.CHROME) : M.ROBE;
+    }
+    // Kopf: Haar zuerst (Kappe, Rücken, Strähnen), dann Gesicht
+    const up = ult ? 1.5 : 0;
+    if (z >= 21) {
+      const cap = ell(x, y, z, 6.9, cy, 25.2, 2.65, 2.4, 2.9) <= 1;
+      const face = x > 8.3 && z < 26.7;
+      if (cap && !face) return hair(y, z);
+      if (ell(x, y, z, 7.4, cy, 24.6, 2.3, 2, 2.7) <= 1) {
+        if (z === 25 && x >= 8.8 && ay >= 0.9 && ay <= 1.7) return M.EYE;
+        if (z === 26 && x >= 8.6 && ay >= 0.6 && ay <= 1.9) return M.ROBE2;
+        return skin(y);
+      }
+      if (z === 24 && ay < 0.5 && x >= 9.4 && x <= 10.2) return skin(y);
+      if (z === 21 && ay <= 0.9 && x >= 6.3 && x <= 7.8) return skin(y);
+      // im Opus heben sich einzelne Strähnen über den Kopf
+      if (ult && z >= 27.5 && z <= 30.5 && x >= 5 && x <= 7.5 && ay <= 1.9 && (y + Math.round(z)) % 2 === 0) return hair(y, z);
+    }
+    // langes Haar über den Rücken, unten ungleich lang
+    if (x >= 4.2 && x <= 6.6 && z >= 14.5 + up + ((y * 7) % 3) * 0.7 && z <= 25 && ay <= 2.4 + (z > 21 ? 0 : -(21 - z) * 0.08)) return hair(y, z);
+    // Strähnen vorn neben dem Gesicht bis auf die Schultern
+    if (ay >= 2 && ay <= 2.9 && x >= 6.4 && x <= 8.6 && z >= 17.5 + up && z <= 24) return hair(y, z);
+    // Gewand: weiter Rock, Gürtel, Brust, Schultern
+    if (z <= 20) {
+      const skirt = z <= 11;
+      const sway = z < 8 ? (s * 0.45 * (8 - z)) / 6 : 0;
+      const cx = 7 + sway;
+      const ry = skirt ? 4.6 - (z - 2) * 0.17 + (ult && z < 6 ? 0.9 : 0) : z === 12 ? 3 : z >= 19 ? 4.1 : 3 + (z - 13) * 0.12;
+      const rx = skirt ? 3.2 - (z - 2) * 0.12 + (ult && z < 6 ? 0.5 : 0) : z >= 17 ? 2.4 : 2.1;
+      if (((x - cx) / rx) ** 2 + (dy / ry) ** 2 <= 1) {
+        const front = x >= cx + rx * 0.72;
+        if (z === 2) return side(y, M.CHROME, M.COPPER);
+        if (z === 11 || z === 12) return front && ay < 0.7 ? M.GOLD : M.RUST;
+        if (front && ay < 0.6) return M.ROBE2;
+        if (front && ay < 1.5) return side(y, M.CHROME, M.COPPER);
+        if (z >= 19 && front && ay < 2.4) return side(y, M.CHROME, M.COPPER);
+        if (ult && front && (z === 6 || z === 9 || z === 15) && ay >= 2 && ay <= 2.8) return M.EYE;
+        return skirt && (y + (z >> 2)) % 3 === 0 ? M.ROBE2 : M.ROBE;
+      }
+    }
     return 0;
   };
 }
@@ -620,7 +655,7 @@ export const HERO: Record<MechId, HeroDef> = {
   android: { w: 15, d: 13, h: 30, ox: 0, oy: 3, uh: 30, vox: android },
   rover: { w: 21, d: 15, h: 16, ox: 0, oy: 0, uh: 16, vox: rover },
   hover: { w: 18, d: 15, h: 16, ox: 3, oy: 4, uh: 16, fly: true, slim: [0.8, 0.8, 0.86], vox: hover },
-  liquid: { w: 15, d: 13, h: 32, ox: 2, oy: 3, uh: 32, plate: 'STEEL', vox: liquid },
+  liquid: { w: 15, d: 13, h: 32, ox: 1, oy: 1, uh: 32, bare: true, vox: silver },
   falcon: { w: 22, d: 23, h: 10, ox: 2, oy: 3, uh: 10, fly: true, vox: falcon },
   weaver: { w: 22, d: 22, h: 13, ox: 0, oy: 0, uh: 15, vox: weaver },
   breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, slim: [0.85, 0.64, 0.86], vox: breaker },

@@ -73,6 +73,13 @@ export const M = {
   R1: 42,
   R2: 43,
   R3: 44,
+  /** Silver (Mensch): Haut silbern und kupfern, Augen, Gewand hell und dunkel, Kupferhaar */
+  SKINS: 45,
+  SKINC: 46,
+  EYE: 47,
+  ROBE: 48,
+  ROBE2: 49,
+  HAIRC: 50,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -122,6 +129,12 @@ def(M.BONE, '#a6bad2', 0.08);
 def(M.R1, '#7a1c26');
 def(M.R2, '#24262e');
 def(M.R3, '#ff3448', 1);
+def(M.SKINS, '#aeb4be');
+def(M.SKINC, '#c98a5a');
+def(M.EYE, '#ffd23a', 1);
+def(M.ROBE, '#30333e');
+def(M.ROBE2, '#1d1f27');
+def(M.HAIRC, '#d8823c', 0.12);
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -1040,7 +1053,7 @@ function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2, rival = false): Mode
   const sets = (H.fly ? [0] : [-1, 0, 1]).map((s) => {
     const v = H.vox(s, ult);
     const pl = H.plate ? M[H.plate] : M.P2;
-    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), tier, rival ? toRival(pl) : pl);
+    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), H.bare ? 0 : tier, rival ? toRival(pl) : pl);
     return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, rival ? 255 : HERO_TAG);
   });
   return H.fly ? [sets[0]!, sets[0]!, sets[0]!] : sets;

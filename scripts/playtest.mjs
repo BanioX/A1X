@@ -45,6 +45,9 @@ await p.evaluate(() => {
 await p.goto('about:blank');
 await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
 await p.waitForTimeout(900);
+// Titel überspringen: der erste Knopf öffnet den Hangar
+await p.evaluate(() => document.getElementById('tGo')?.click());
+await p.waitForTimeout(150);
 await p.evaluate((m) => {
   const a = window.a1x;
   if (m === 'liquid' && !a.save.mechs.includes('liquid')) return;

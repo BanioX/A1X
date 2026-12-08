@@ -34,7 +34,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/chips.ts` | Chips: Regeln für einen Lauf, Vorteil mit Haken, Preis in Bauplänen |
 | `src/orbs.ts` | Silver: 8 Zauberkugeln mit je 3 Wirkweisen und Stufen-Wendungen, Mana, Werte je Stufe (`SPELL`), Reaktionen (`REACTS`, `RV`), Opus mit Grossem Werk (`OPUS`), Fundreihenfolge |
 | `src/orbart.ts` | Zeichen der Zauberkugeln: eigene SVG-Zeichnungen je Kugel, CSS für `<i data-o>`, vorgerenderte Sprites fürs Spiel |
-| `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text) |
+| `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text), Texte nur für die Demo in `EN_DEMO` |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Pfütze |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
@@ -44,6 +44,8 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
+| `src/title.ts` | Titelmenü vor dem Hangar (Weiter/Neues Spiel, Einstellungen, Über), Seite „Über A1X“ (Entwurf, Stellen mit `ENTWURF` markiert), Schluss-Seite der Demo; Tastatur und Gamepad |
+| `src/demo.ts` | Demo-Schalter (`DEMO` aus `VITE_DEMO`), `demoSave()` mit Android voll ausgebaut aus den Spieldaten, Ende nach `DEMO_ROOMS` |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |
@@ -70,6 +72,14 @@ Nichts Kaufbares macht stärker, keine Spielwährung für Geld, keine bezahlten 
 - `node scripts/playtest.mjs <name> <raum> <mech> [land]` macht Screenshots und misst FPS (Skill `playtest`).
 - Im Hangar unter „Einsatz“: „Test: direkt in Raum“ startet in jedem Raum (jeder 5. ist ein Boss).
 - Im Browser: `window.a1x.game` und `window.a1x.save`.
+- Das Spiel startet auf dem Titel. Skripte klicken zuerst `#tGo`, das öffnet den Hangar.
+
+## Demo
+
+- `npm run build:demo` baut nach `dist-demo/` (Modus `demo`, `VITE_DEMO=1`). Ansehen: `npx vite preview --outDir dist-demo`, entwickeln: `npm run dev -- --mode demo`.
+- Inhalt: nur Android, voll ausgebaut (`demoSave()` in `src/demo.ts`), bis Raum 10, danach die Schluss-Seite. Kein Silver, kein Geheimcode, Kaufen aus („Im vollen Spiel“), kein Test-Start.
+- Spielstand unter `a1x-demo-v1`, bei jedem Aufruf und bei „Nochmal“ frisch. Der Spielstand des vollen Spiels (`a1x-save-v1`) bleibt unberührt.
+- Seitentitel, Manifest und Cache-Name des Service Workers (`a1x-demo-vN`) setzt der Build selbst. Im normalen Build bleibt vom Demo-Code nichts übrig.
 
 ## Veröffentlichung
 

@@ -16,6 +16,8 @@ const open = async (opts) => {
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(url);
   await p.waitForTimeout(800);
+  // Titel überspringen: der erste Knopf öffnet den Hangar
+  await p.evaluate(() => document.getElementById('tGo')?.click());
   return p;
 };
 /** Fester Startwert: Raum 1 ist dann immer derselbe ruhige Platz auf dem Schrottplatz (nach Änderungen an gen.ts neu suchen) */

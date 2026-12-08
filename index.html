@@ -119,6 +119,7 @@
             <h1 id="logo">A1X</h1>
             <div class="hright">
               <div class="wallet"><span id="hCr"></span><span id="hFr"></span><span id="hBp"></span><span id="hLv"></span></div>
+              <button id="bHome" aria-label="Startseite" data-ta="Startseite"><span data-ic="home"></span></button>
               <button id="bSet" aria-label="Einstellungen" data-ta="Einstellungen"><span data-ic="sliders"></span></button>
             </div>
           </header>
@@ -131,8 +132,30 @@
             <button data-tab="quest"><span data-ic="star"></span><em data-t="Erfolge">Erfolge</em></button>
           </nav>
           <section id="hBody"></section>
-          <footer><button id="go" data-t="EINSATZ STARTEN">EINSATZ STARTEN</button></footer>
+          <footer><button id="go" data-t="EINSATZ STARTEN">EINSATZ STARTEN</button><button id="hBack"><span data-ic="back"></span><em data-t="Zurück">Zurück</em></button></footer>
         </div>
+      </div>
+
+      <!-- Titel: vor dem Hangar, mit Weiter/Neues Spiel, Einstellungen, Über; dazu Über-Seite und Demo-Ende (src/title.ts) -->
+      <div id="title" hidden>
+        <canvas id="tcv" aria-hidden="true"></canvas>
+        <div class="tpage tmain" id="tMain">
+          <div class="thead">
+            <div class="tlogo"><h1>A1X</h1><em id="tDemo" hidden>DEMO</em></div>
+            <p class="tsub">Artificial <b>1</b>ntelligence X</p>
+          </div>
+          <nav class="tnav">
+            <button id="tGo" class="main"><span data-ic="play"></span><em></em></button>
+            <button id="tSet"><span data-ic="sliders"></span><em data-t="Einstellungen">Einstellungen</em></button>
+            <button id="tAbout"><span data-ic="info"></span><em data-t="Über">Über</em></button>
+          </nav>
+          <p class="tstudio"><b>ONESTRAND</b> STUDIO</p>
+        </div>
+        <div class="tpage tabout" id="tAboutPage" hidden>
+          <header><button id="tAboutBack" class="tback" aria-label="Zurück" data-ta="Zurück"><span data-ic="back"></span></button><h2 data-t="Über A1X">Über A1X</h2></header>
+          <div class="tscroll" id="tAboutBody"></div>
+        </div>
+        <div class="tpage tend" id="tEnd" hidden></div>
       </div>
 
       <button id="dbgBtn" aria-label="Debug-Anzeige" data-ta="Debug-Anzeige"></button>

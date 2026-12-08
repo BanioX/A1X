@@ -17,6 +17,7 @@ import { RELIC_MAX, theme, type Theme } from './themes';
 import { HEAT_IDS, HEAT_K, type HeatId } from './heat';
 import { ATK_TIP, RIVAL, RIVAL_ATK, rivalLoadout, rivalPick } from './rivals';
 import { MANA, OPUS, ORB_IDS, ORBS, REACT_T, RV, SPELL, orbCost, reactOf, type CastMode, type OrbId, type ReactDef } from './orbs';
+import { DEMO, DEMO_ROOMS } from './demo';
 import { BLESS_IDS, EVENT, EVENTS, EVENT_IDS, WARES, WARE_IDS, blessOf, wareName, warePrice, type EventKind, type Ware } from './events';
 
 export interface Sprite {
@@ -590,6 +591,8 @@ export class Game {
   flashes: Light[] = [];
   gateOpen = false;
   gateAnim = 0;
+  /** Demo: durch die Schleuse des letzten Demo-Raums gegangen, der Lauf ist zu Ende */
+  demoDone = false;
   wave = 0;
   cam = { x: 0, y: 0 };
   shake = 0;
@@ -740,6 +743,7 @@ export class Game {
     this.castOrb = null;
     this.castL = 1;
     this.ringOpen = false;
+    this.demoDone = false;
     save.stats.runs++;
     const h = this.hero;
     h.max = this.maxHp();
@@ -6754,7 +6758,11 @@ export class Game {
         }
         h.hp = Math.min(h.max, h.hp + h.max * 0.1);
         store();
-        this.enterRoom(this.roomIndex + 1);
+        // Demo: nach dem letzten Demo-Raum ist Schluss, die Anzeige zeigt das Demo-Ende
+        if (DEMO && this.roomIndex + 1 >= DEMO_ROOMS) {
+          this.demoDone = true;
+          this.endRun();
+        } else this.enterRoom(this.roomIndex + 1);
       }
       this.saveT -= dt;
       if (this.saveT <= 0) {

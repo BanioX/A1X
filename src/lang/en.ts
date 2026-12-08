@@ -374,4 +374,41 @@ export const EN: Record<string, string> = {
   'Die Verwandlung lässt alle Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: alle acht Kugeln treffen rundum, schwache Gegner werden zu Silber und geben doppelte Credits.': 'The transformation sets all orbs spinning, spells cost nothing and fire at a fast pace. Every spell, reaction and kill fills the Work: Nigredo, Albedo, Rubedo. When full it becomes the Great Work: all eight orbs strike all around, weak enemies turn to silver and give double credits.',
   'kommt mit allen acht Kugeln. Dann kreisen alle Kugeln, Zaubern kostet nichts, und das Werk vollendet sich zum Grossen Werk.': 'comes with all eight orbs. Then all orbs spin, spells cost nothing, and the Work completes itself into the Great Work.',
   'Alle Kugeln kreisen, Zaubern kostet nichts, das Grosse Werk verwandelt schwache Gegner zu Silber': 'All orbs spin, spells cost nothing, the Great Work turns weak enemies to silver',
+
+  // ---------- Titel, Über, Demo ----------
+  'Neues Spiel': 'New game',
+  Weiter: 'Continue',
+  Über: 'About',
+  'Über A1X': 'About A1X',
+  Zurück: 'Back',
+  Startseite: 'Title screen',
+  'Zur Startseite': 'Back to title',
+  'Der Name': 'The name',
+  'A1X steht für Artificial 1ntelligence X. Die Eins an der Stelle des I ist kein Tippfehler, sondern Absicht.': 'A1X stands for Artificial 1ntelligence X. The one in place of the I is not a typo, it is on purpose.',
+  'Sie passt zum Studio dahinter: ONESTRAND, ein einziger Strang, in dem Mensch und Maschine zusammenarbeiten. Das Motto dazu heisst „human feat. ai“.': 'It fits the studio behind the game: ONESTRAND, a single strand in which human and machine work together. Its motto is “human feat. ai”.',
+  'Wie A1X entstand': 'How A1X came to be',
+  'Am Anfang stand eine kleine Pixel-Engine aus einem früheren Prototyp. Sie baut Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.': 'It started with a small pixel engine from an earlier prototype. It builds figures from many stacked pixel layers that turn like little models.',
+  'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle, kleine Begleiter-Bots und der Zauberer Silver.': 'Room by room it grew into an endless mech shooter: mechs with their own weapons, bosses and wardens, rival duels, small companion bots and the sorcerer Silver.',
+  'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.': 'A1X is built with AI as a working partner. It runs in the browser, on phone and computer alike, and you need no account.',
+  'Über mich': 'About me',
+  'Ich bin Indie-Entwickler aus der Schweiz und mache Spiele unter dem Namen ONESTRAND. „human feat. ai“ heisst für mich: Mensch und Maschine arbeiten an einem Strang. Mir ist wichtig, dass nichts Kaufbares stärker macht und du ohne Konto sofort loslegen kannst.': 'I am an indie developer from Switzerland and make games under the name ONESTRAND. To me, “human feat. ai” means human and machine pulling on the same strand. It matters to me that nothing you can buy makes you stronger and that you can start right away without an account.',
+  'Danke fürs Spielen.': 'Thanks for playing.',
+};
+
+/** Nur im Demo-Build (src/i18n.ts mischt sie dazu), im normalen Build fallen sie weg */
+export const EN_DEMO: Record<string, string> = {
+  'Demo starten': 'Start demo',
+  'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.': 'Room by room it grew into an endless mech shooter: mechs with their own weapons, bosses and wardens, rival duels and small companion bots.',
+  'Raum {n} geschafft': 'Room {n} cleared',
+  'Demo geschafft': 'Demo complete',
+  Räume: 'Rooms',
+  Zerstört: 'Destroyed',
+  'Im vollen Spiel warten mehr Mechs, Welten und Bosse.': 'The full game has more mechs, worlds and bosses waiting.',
+  Nochmal: 'Again',
+  'Im vollen Spiel': 'In the full game',
+  Demo: 'Demo',
+  'Android mit voller Ausrüstung: alle Waffen auf der höchsten Stufe, Werkstatt und Pilot voll, zwei Begleiter. Die Demo geht bis Raum 10, dort wartet der zweite Boss.': 'Android fully equipped: all weapons at the highest level, workshop and pilot maxed, two companions. The demo runs to room 10, where the second boss waits.',
+  'Im vollen Spiel: weitere Mechs und Startpunkte, Übertaktung, Härtegrade, Chips und der Tageslauf.': 'In the full game: more mechs and start points, overclock, heat, chips and the daily run.',
+  'Die Demo beginnt bei jedem Aufruf neu. Ein Spielstand aus dem vollen Spiel bleibt unberührt.': 'The demo starts fresh on every visit. A save from the full game stays untouched.',
+  'In der Demo fährst du Android, voll ausgebaut. Die anderen Mechs gibt es im vollen Spiel.': 'In the demo you pilot Android, fully upgraded. The other mechs come with the full game.',
 };

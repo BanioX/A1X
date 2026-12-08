@@ -83,6 +83,10 @@ const P: Record<string, string> = {
   paint: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
   sliders: '<path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h13M20 18h1"/><rect x="14" y="4" width="4" height="4"/><rect x="6" y="10" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/>',
   reroll: '<path d="M20 8a8 8 0 0 0-14-3L4 7M4 16a8 8 0 0 0 14 3l2-2"/><path d="M4 3v4h4M20 21v-4h-4"/>',
+  // Titel und Startseite
+  home: '<path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><path d="M12 7v.4" stroke-width="2.4"/>',
+  back: '<path d="M10 5l-7 7 7 7M3 12h18"/>',
 };
 
 export type IconId = keyof typeof P;

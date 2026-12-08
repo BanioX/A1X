@@ -234,3 +234,19 @@ Wunsch vom Nutzer, mit einem Farbblatt der acht Kugeln: „Farbe der Magiekugeln
 - **Zeichen** (`src/orbart.ts`): Flamme, Eiswürfel, Kreuz mit Funken, Blitz, Felsbrocken mit zwei Steinen, Säuretropfen mit Blasen, Sanduhr, Strahlenstern. Selbst gezeichnet als SVG mit dunklem Umriss. Die Bilder aus dem Blatt sind nicht übernommen: das Blatt zeigt neben den Mastern auch die Original-Sprites des Vorbilds, und fremde Assets sind tabu. Das Kreuz steht nie rot auf Weiss, damit es nicht wie das geschützte Rotkreuz-Zeichen aussieht.
 - **Wo:** Ringmenü, Ring- und Feuerknopf, Reaktionslisten, Silver-Karte im Hangar (CSS über `<i data-o>`), im Spiel als vorgerenderte Sprites: die kreisende Kugel um Silver, die Markierung über getroffenen Gegnern und die acht Punkte im Opus-Bodenkreis. Solange ein Bild noch lädt, zeichnet das Spiel die alte Glanzkugel.
 - **Korrektur aus v23:** Der Stufen-Knopf blieb sichtbar, auch wenn er versteckt sein sollte (bei anderen Mechs als leeres Kästchen), weil `display: grid` das `hidden` überstimmte. Jetzt in der Liste der versteckbaren Knöpfe; die Boost-Anzeige rückt unter den Stufen-Knopf, statt darunter zu liegen.
+
+## [2026-12-08] entscheidung | Titelmenü und Demo
+
+- **Name:** A1X bleibt der Name und steht für „Artificial 1ntelligence X“.
+- **Titelmenü vor dem Hangar:** grosses A1X, die Zeile mit dem Namen, ONESTRAND Studio. Knöpfe: Weiter (mit Fortschritt) oder Neues Spiel (ohne), Einstellungen, Über. Kein Knopf löscht den Spielstand. „Danke fürs Spielen.“ steht nur auf der Seite „Über“ und am Ende der Demo. Im Hangar führt das Haus-Symbol zurück zum Titel.
+- **Demo:** Android voll ausgebaut (alle Waffen auf der höchsten Stufe, Werkstatt, Skills, Kalibrierung, Pilot 30, zwei Begleiter), bis Raum 10. Danach die Schluss-Seite „Demo geschafft“ mit Nochmal und Zur Startseite. Kein Silver, kein Geheimcode, Kaufen aus, andere Mechs sichtbar mit „Im vollen Spiel“.
+- **Demo-Spielstand:** eigener Schlüssel `a1x-demo-v1`, bei jedem Aufruf frisch. Grund: Die Demo soll für alle gleich beginnen, und Fortschritt gibt es dort ohnehin keinen zu behalten. Der Spielstand des vollen Spiels bleibt unberührt.
+- **Hosting:** eigener Cloudflare-Worker `a1x-demo` für den Demo-Link, getrennt vom vollen Spiel.
+
+## [2026-12-08] umsetzung | Titelmenü und Demo-Build
+
+- `src/title.ts`: Titel, Seite „Über A1X“ (Texte als Entwurf, im Code mit `ENTWURF` markiert), Schluss-Seite der Demo. Bedienung mit Tippen, Pfeiltasten und Enter/Leertaste, Gamepad mit Stick oder Steuerkreuz und A (B zurück). Der Hintergrund (treibende Pixel, 30 Bilder je Sekunde) läuft nur, solange der Titel sichtbar ist; das Spiel dahinter läuft wie hinter dem Hangar mit 15 Bildern.
+- Einstellungen vom Titel aus: der Hangar zeigt nur die Einstellungen, „Zurück“ führt zum Titel. Neuladen aus dem Hangar (Sprache, neue Version) landet wieder im Hangar.
+- `npm run build:demo` baut mit `VITE_DEMO=1` nach `dist-demo/`. Der Build setzt Seitentitel und Manifest auf „A1X Demo“ und den Cache-Namen des Service Workers auf `a1x-demo-vN`. Der Service Worker räumt nur noch eigene Caches auf, so stören sich Spiel und Demo nicht.
+- Im normalen Build bleibt vom Demo-Code nichts übrig (geprüft: kein Demo-Schlüssel, keine Demo-Texte im Bundle). Englische Texte nur für die Demo stehen deshalb getrennt in `EN_DEMO`.
+- `scripts/playtest.mjs` und `scripts/wiki-img.mjs` klicken zuerst den Titel weg.

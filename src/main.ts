@@ -1,5 +1,6 @@
 import './style.css';
-import { Game, PICK_NAME, today } from './game';
+import { Game, today } from './game';
+import { PICK_NAME } from './loot';
 import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
@@ -29,7 +30,6 @@ import {
   poolMax,
   questDone,
   questOpen,
-  RELIC_MAX,
   relicLvl,
   reqOf,
   save,
@@ -53,7 +53,7 @@ import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
 import { initPlatform } from './platform';
-import { THEMES } from './themes';
+import { RELIC_MAX, THEMES } from './themes';
 import { MODS, type ModId } from './mods';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;

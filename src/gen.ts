@@ -1,7 +1,7 @@
 // Raum-Generator: baut aus einem Startwert Räume mit Ebenen, Treppen, Abgründen, Deko, Gegnern und Kisten.
 // Jeder Raum wird geprüft: Start, Schleuse und alle Gegner müssen zu Fuss erreichbar sein.
 // Räume entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Raum ist ein Boss-Raum.
-import type { FoeKind } from './foes';
+import { FOES, type FoeKind } from './foes';
 import type { Prop, RoomDef } from './rooms';
 import { C, Terrain } from './terrain';
 import { THEMES } from './themes';
@@ -40,13 +40,15 @@ export const ANOMALY: Record<Anomaly, { name: string; info: string }> = {
   reinforce: { name: 'Nachschub', info: 'eine zweite Welle kommt durch die Schleuse' },
 };
 const ANOMS: Anomaly[] = ['dark', 'elite', 'swarm', 'loot', 'overload', 'reinforce'];
+/** Raum-Lagen ab diesem Raum-Index, mit dieser Chance */
+export const ANOM = { from: 2, p: 0.5 };
 
 const NORMAL = THEMES.filter((t) => t.id !== 'kern');
 
 function build(idx: number, seed: number, run: number): RoomDef | null {
   const R = rng(seed);
   // ab Raum 3 bekommt etwa jeder zweite Raum eine Lage
-  const anomaly: Anomaly = idx >= 2 && R() < 0.5 ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
+  const anomaly: Anomaly = idx >= ANOM.from && R() < ANOM.p ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
   const ri = (a: number, b: number) => a + Math.floor(R() * (b - a + 1));
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
   // Themen wechseln je Abschnitt (5 Räume bis zum Boss)
@@ -195,6 +197,13 @@ function build(idx: number, seed: number, run: number): RoomDef | null {
 
 /** Boss-Reihenfolge: Koloss, Spinnenkönigin, Belagerer, Abgrund-Titan, dann von vorn (stärker) */
 export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege', 'abyss'];
+/** Hinweis beim Betreten der Boss-Arena */
+export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
+  titan: 'Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.',
+  queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
+  siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
+  abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
+};
 export const bossKind = (idx: number): FoeKind => BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!;
 
 /** Boss-Arena. Koloss und Abgrund-Titan: Abgrund oben, sie steigen daraus empor. Andere: offene Halle mit Podesten und Schächten am Rand. */
@@ -219,13 +228,6 @@ function bossRoom(idx: number): RoomDef {
     map.push(row);
   }
   const n = Math.round((idx + 1) / 5);
-  const names: Record<string, string> = { titan: 'Koloss', queen: 'Spinnenkönigin', siege: 'Belagerer', abyss: 'Abgrund-Titan' };
-  const tasks: Record<string, string> = {
-    titan: 'Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.',
-    queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
-    siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
-    abyss: 'Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
-  };
   const props: RoomDef['props'] =
     kind === 'abyss'
       ? [
@@ -255,8 +257,8 @@ function bossRoom(idx: number): RoomDef {
   props.push({ m: 'lamp', x: 40, y: 3, light: true }, { m: 'lamp', x: 168, y: 3, light: true });
   return {
     id: `boss${idx}`,
-    name: `${names[kind]} ${n}`,
-    task: tasks[kind]!,
+    name: `${FOES[kind].name} ${n}`,
+    task: BOSS_TIP[kind]!,
     theme: 'kern',
     boss: true,
     w: 0,

@@ -78,3 +78,7 @@ Alle Mechs etwa 15 % kleiner und schmaler. Mech-Stufe 1 bis 10 je Mech: +8 % Leb
 ## [2026-12-08] entscheidung | Antigravity nur für neue Upgrades
 
 Antigravity darf neue Werkstatt-Stufen und Lauf-Module bauen, alles Visuelle ist tabu (Grafik, Modelle, Farben, Icons, Hangar, HUD, Effekte). Regeln in `AGENTS.md`. Gearbeitet wird auf `antigravity/*`-Branches mit Pull Request; `scripts/scope.mjs` und die CI brechen ab, sobald eine Tabu-Datei geändert ist.
+
+## [2026-12-08] entscheidung | Wiki aus den Spieldaten
+
+`wiki/` auf GitHub: Mechs (mit Bildern je Mech-Stufe und Verwandlung), Waffen (nach Klasse, nach Mech, Ranglisten, alle Werte je Stufe), Werkstatt, Module, Pilot, Gegner, Beute, Welten, Aufträge, Kampfregeln. `scripts/wiki.ts` erzeugt alles aus `src/`; die CI bricht ab, wenn das Wiki nicht zum Code passt. Dafür stehen weitere Werte jetzt als Daten statt in der Spielschleife: Härte mit der Tiefe, Elite-Chance, Sonderfaktoren (`SCALE`), Fundstücke (`PICKUP`), Kisten-Chancen, Modul-Gewichte, Schild, Pilot-Kurve, Boss-Hinweise.

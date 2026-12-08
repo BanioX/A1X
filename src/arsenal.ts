@@ -172,6 +172,8 @@ export interface UltDef {
 export const ULT = { rate: 2, dmg: 1.5, taken: 0.6, speed: 1.2 };
 /** Overdrive-Pickup: kurz und heftig. Dauer, Schaden, Feuertempo */
 export const OVER = { t: 6, dmg: 2, rate: 1.4 };
+/** Schild: Abklingzeit nach dem Schild (Sekunden), je Skillpunkt kürzer, nie unter min */
+export const SHIELD = { cd: 12, skill: 0.6, min: 4 };
 /** Grund-Feuertempo aller Waffen */
 export const FIRE_PACE = 0.88;
 
@@ -307,6 +309,9 @@ export const POOL = {
   cd: 11,
   price: (k: 'dur' | 'rad' | 'spike', l: number): number => Math.round({ dur: 500, rad: 800, spike: 600 }[k] * Math.pow(1.7, l)),
 };
+
+/** Pilot-Stufen: EXP für die erste Stufe, jede weitere braucht so viel mal mehr. Jede Stufe gibt 1 Skillpunkt. */
+export const PILOT = { first: 100, mul: 1.18 };
 
 export type SkillId = 'armor' | 'speed' | 'shield' | 'power';
 export const SKILLS: Record<SkillId, { name: string; info: string; max: number }> = {

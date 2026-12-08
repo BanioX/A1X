@@ -10,6 +10,10 @@ Mech-Shooter ohne Ende, fürs Handy und später für PC. Du wählst einen Mech, 
 - Werkstatt, Übertaktung (freiwillig schwerer, mehr Beute), Tageslauf, Aufträge, Lackierungen
 - Elite-Gegner, Raum-Lagen, 3 Bosse im Wechsel, jeder Einsatz neu erzeugt
 
+## Wiki
+
+Alle Mechs, Waffen, Upgrades und Werte mit Bildern: [wiki/](wiki/README.md). Die Seiten werden aus den Spieldaten erzeugt (`npm run wiki`).
+
 ## Starten
 
 ```

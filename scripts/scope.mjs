@@ -29,7 +29,7 @@ const TABU = [
   '.github/',
 ];
 /** Bereich für neue Upgrades */
-const OK = ['src/workshop.ts', 'src/mods.ts', 'src/game.ts', 'docs/log.md', 'GLOSSARY.md'];
+const OK = ['src/workshop.ts', 'src/mods.ts', 'src/game.ts', 'docs/log.md', 'GLOSSARY.md', 'wiki/'];
 
 const hit = (f, list) => list.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
 const sh = (c) => execSync(c, { encoding: 'utf8' }).split('\n').filter(Boolean);

@@ -14,6 +14,7 @@ A1X ist ein mobiler Mech-Shooter (Vite, TypeScript strict, Canvas 2D). Gebaut wi
 3. **Doku**
    - Ein Eintrag `## [Datum] balance | Titel` am Ende von `docs/log.md`: Was ist neu, mit welchen Werten?
    - Neue Begriffe gehören in `GLOSSARY.md`.
+   - Danach `npm run wiki` und den geänderten Ordner `wiki/` mitcommitten. Das Wiki entsteht aus den Daten, von Hand änderst du dort nichts.
 
 So baust du ein Upgrade:
 - Die Wirkung ist klein und klar, z. B. „+6 % Credits je Stufe“. Der Infotext nennt die Zahl.

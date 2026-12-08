@@ -5,6 +5,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 ## Immer
 
 - Vor jedem Commit: `npx tsc --noEmit && npm run build`. Nur committen, wenn beides fehlerfrei durchläuft.
+- Nach Änderungen an Spieldaten: `npm run wiki` und `wiki/` mitcommitten (die CI prüft das). Nach sichtbaren Änderungen an Mechs: `npm run wiki:img` (braucht die Vorschau auf Port 4173).
 - Antworten an den Nutzer auf Deutsch, mit „du“.
 - Keine fremden Assets, Namen oder Figuren aus Spielen oder Filmen. Stil darf an Mecha- und Cyborg-Filme erinnern, kopiert wird nichts.
 - Datengetrieben: Waffen, Mechs, Gegner, Räume und Themen stehen als Daten in eigenen Dateien.
@@ -34,6 +35,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
+| `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
 | `GLOSSARY.md` | Feste Begriffe |
 | `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Recherche, Log |

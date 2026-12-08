@@ -27,6 +27,9 @@ export interface Theme {
   world: string;
 }
 
+/** Höchste Relikt-Stufe je Welt */
+export const RELIC_MAX = 10;
+
 const hex = (s: string): RGB => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 
 export const THEMES: Theme[] = [

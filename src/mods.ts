@@ -54,13 +54,16 @@ export const MODS: Record<ModId, ModDef> = {
 };
 export const MOD_IDS = Object.keys(MODS) as ModId[];
 
+/** Gewicht je Seltenheit (Standard, Selten, Episch) nach normalen Räumen und nach Bossen; Glück hebt Seltene und Epische je Stufe */
+export const MOD_W = { room: [6, 3, 1.2], boss: [1, 3, 4], luck: 0.15 };
+
 /** Zufällige Module: keine doppelten, keine vollen; nach Bossen öfter seltene */
 export function offer(have: Partial<Record<ModId, number>>, boss: boolean, luck: number, n = 3): ModId[] {
   const open = MOD_IDS.filter((id) => (have[id] ?? 0) < MODS[id].max && (boss || !MODS[id].boss));
   const w = (id: ModId) => {
     const r = MODS[id].rare;
-    const base = boss ? [1, 3, 4][r]! : [6, 3, 1.2][r]!;
-    return base * (r > 0 ? 1 + 0.15 * luck : 1);
+    const base = (boss ? MOD_W.boss : MOD_W.room)[r]!;
+    return base * (r > 0 ? 1 + MOD_W.luck * luck : 1);
   };
   const out: ModId[] = [];
   const pool = [...open];

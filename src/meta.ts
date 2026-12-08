@@ -1,8 +1,9 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, CLASSES, MAX_LVL, MECHS, MECH_LVL, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
+import { AUG_COST, CLASSES, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { QUESTS, type Quest, type StatId } from './quests';
 import { has } from './store';
+import { RELIC_MAX } from './themes';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 
 export interface Save {
@@ -159,12 +160,12 @@ export function store(): void {
 /** Pilotenstufe aus EXP: jede Stufe braucht etwas mehr */
 export function pilot(): { lvl: number; cur: number; need: number } {
   let l = 0,
-    need = 100,
+    need = PILOT.first,
     e = save.exp;
   while (e >= need) {
     e -= need;
     l++;
-    need = Math.round(need * 1.18);
+    need = Math.round(need * PILOT.mul);
   }
   return { lvl: l, cur: e, need };
 }
@@ -295,7 +296,6 @@ export function buyMechLvl(m: MechId): boolean {
 }
 
 // ---------- Relikte ----------
-export const RELIC_MAX = 10;
 export const relicLvl = (theme: string): number => Math.min(RELIC_MAX, save.relics[theme] ?? 0);
 export function buyUp(id: UpId): boolean {
   const l = upl(id),

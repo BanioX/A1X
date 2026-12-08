@@ -1,14 +1,4 @@
-// Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert.
-//  melee  : umkreist, greift einzeln an
-//  ranged : hält Abstand, schiesst Plasma (Farbe = Wirkung)
-//  caster : hält Abstand, wirft suchende Kugeln, springt weg
-//  flyer  : schwebt, stürzt sich auf dich
-//  bomber : rennt auf dich zu und explodiert
-//  rocket : hält Abstand, feuert Raketensalven mit Warnkreisen
-//  sniper : weit weg, Laservisier, dann ein harter Strahl
-//  medic  : repariert Verbündete, flieht vor dir
-//  static : bewegt sich nicht (Geschützturm schiesst, Kiste wartet)
-//  boss   : eigener Ablauf in game.ts
+// Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
 import type { RGB } from './models';
 
 export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss';
@@ -19,6 +9,19 @@ export type Shot = 'red' | 'green' | 'blue' | 'violet';
 export const FOE_HP = 1.3;
 export const FOE_DMG = 1.2;
 export const SHOT_C: Record<Shot, RGB> = { red: [255, 70, 60], green: [110, 255, 90], blue: [90, 160, 255], violet: [200, 110, 255] };
+export const SHOT_INFO: Record<Shot, string> = { red: 'rot, schnell', green: 'grün, Säure am Boden', blue: 'blau, verlangsamt', violet: 'violett, sucht dich' };
+
+/** Härte mit der Tiefe (Raum-Index ab 0): Leben, Schaden, Credits */
+export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
+export const dmgMul = (i: number): number => 1 + 0.05 * i;
+export const crMul = (i: number): number => 1 + 0.1 * i;
+/** Sonderfaktoren: Bosse und Schwarm-Gegner mit weniger Leben, Kisten wachsen langsamer, EXP mit der Tiefe, Elite-Bonus auf Credits und EXP */
+export const SCALE = { boss: 0.8, swarm: 0.6, crate: 0.05, xp: 0.08, eliteCr: 3, eliteXp: 2.5 };
+export const xpMul = (i: number): number => 1 + SCALE.xp * i;
+
+/** Elite-Chance je Gegner: steigt mit der Tiefe bis zur Kappe, Übertaktung kommt dazu, Elite-Trupp verdreifacht */
+export const ELITE = { base: 0.04, step: 0.008, cap: 0.35, max: 0.7, room: 3 };
+export const eliteChance = (i: number, ocAdd: number, eliteRoom: boolean): number => Math.min(ELITE.max, (Math.min(ELITE.cap, ELITE.base + i * ELITE.step) + ocAdd) * (eliteRoom ? ELITE.room : 1));
 
 export interface FoeDef {
   name: string;
@@ -48,6 +51,20 @@ export interface FoeDef {
   cr: number;
   xp: number;
 }
+
+/** Verhalten in Worten */
+export const AI_INFO: Record<FoeDef['ai'], string> = {
+  melee: 'umkreist dich, greift einzeln an',
+  ranged: 'hält Abstand, schiesst Plasma',
+  caster: 'hält Abstand, wirft suchende Kugeln, springt weg',
+  flyer: 'schwebt, stürzt sich auf dich',
+  bomber: 'rennt auf dich zu und explodiert',
+  rocket: 'hält Abstand, feuert Raketensalven mit Warnkreisen',
+  sniper: 'weit weg, Laservisier, dann ein harter Strahl',
+  medic: 'repariert Verbündete, flieht vor dir',
+  static: 'bewegt sich nicht',
+  boss: 'eigener Ablauf',
+};
 
 export const FOES: Record<FoeKind, FoeDef> = {
   soldier: { name: 'Android-Soldat', ai: 'ranged', hp: 45, r: 7, ht: 14, top: 30, sense: 110, want: 80, speed: 34, trig: 0, reach: 0, windup: 0.7, recover: 1.4, dmg: 9, shot: 'red', sh: 6, cr: 4, xp: 6 },

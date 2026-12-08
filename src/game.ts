@@ -1,16 +1,16 @@
 // Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, TWIN, ULT, WEAPONS, formOf, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
-import { AFFIXES, AFFIX_IDS, FOE_DMG, FOE_HP, FOES, SHOT_C, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
+import { FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PLAYER, POOL, SHIELD, TWIN, ULT, WEAPONS, formOf, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId } from './arsenal';
+import { AFFIXES, AFFIX_IDS, FOE_DMG, FOE_HP, FOES, SHOT_C, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt } from './gen';
 import type { RoomDef } from './rooms';
-import { RELIC_MAX, augOf, bossBeaten, ml as mechLvl, packSize, relicLvl, save, slotsOf, store, upl, wl } from './meta';
-import { CRATE_C, CRATE_LOOT, FOE_LOOT, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
+import { augOf, bossBeaten, ml as mechLvl, packSize, relicLvl, save, slotsOf, store, upl, wl } from './meta';
+import { CRATE_C, CRATE_LOOT, FOE_LOOT, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
 import { MODS, offer, type ModId } from './mods';
 import { ocDmg, ocElite, ocHp, ocLoot } from './workshop';
 import { sfx } from './sfx';
 import { C, Terrain } from './terrain';
-import { theme, type Theme } from './themes';
+import { RELIC_MAX, theme, type Theme } from './themes';
 
 export interface Sprite {
   m: Model;
@@ -324,13 +324,7 @@ const angDiff = (a: number, b: number) => {
 };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** Härte mit der Tiefe: Leben, Schaden, Beute */
-export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
-const dmgMul = (i: number): number => 1 + 0.05 * i;
-const crMul = (i: number): number => 1 + 0.1 * i;
-
 const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 60], turbo: [255, 220, 60], nano: [90, 210, 255], ammo: [255, 160, 60], cr: [255, 194, 58], frag: [200, 140, 255], sp: [255, 242, 160], core: [95, 232, 255], relic: [255, 214, 120] };
-export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt' };
 /** Leuchtfarbe der Verwandlung */
 /** Seltenheit der Module: Standard, Selten, Episch */
 const RARITY_C: RGB[] = [[200, 214, 230], [110, 190, 255], [200, 140, 255]];
@@ -568,7 +562,7 @@ export class Game {
     this.lance = null;
     this.foes = [];
     this.tele = [];
-    const eliteP = Math.min(0.7, (Math.min(0.35, 0.04 + i * 0.008) + ocElite(save.oc)) * (r.anomaly === 'elite' ? 3 : 1));
+    const eliteP = eliteChance(i, ocElite(save.oc), r.anomaly === 'elite');
     // Bergung: zusätzliche Kisten auf freiem Boden
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
     if (!r.boss && this.terr) {
@@ -622,9 +616,9 @@ export class Game {
     const def = FOES[kind],
       i = this.roomIndex;
     let hp = def.hp * hpMul(i) * ocHp(save.oc) * FOE_HP;
-    if (def.ai === 'boss') hp *= 0.8;
-    if (this.room.anomaly === 'swarm' && !def.loot) hp *= 0.6;
-    if (def.loot) hp = def.hp * (1 + i * 0.05);
+    if (def.ai === 'boss') hp *= SCALE.boss;
+    if (this.room.anomaly === 'swarm' && !def.loot) hp *= SCALE.swarm;
+    if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     const over = this.room.anomaly === 'overload';
     const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG, spd: over ? 1.3 : 1, chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3 };
     this.foes.push(f);
@@ -907,15 +901,15 @@ export class Game {
     save.stats.kills++;
     const el = f.elite.length > 0;
     if (el) save.stats.elites++;
-    let cr = D.cr * crMul(i) * (el ? 3 : 1) * this.crK();
+    let cr = D.cr * crMul(i) * (el ? SCALE.eliteCr : 1) * this.crK();
     if (an === 'dark') cr *= 1.3;
     if (an === 'overload') cr *= 1.4;
     this.dropCr(Math.round(cr), f.x, f.y);
-    const xp = Math.round(D.xp * (1 + 0.08 * i) * (el ? 2.5 : 1) * ocLoot(save.oc));
+    const xp = Math.round(D.xp * xpMul(i) * (el ? SCALE.eliteXp : 1) * ocLoot(save.oc));
     save.exp += xp;
     this.run.xp += xp;
     if (D.ai === 'boss') {
-      for (let k = 0; k < 2 + Math.floor(i / 10); k++) this.dropLoot('frag', f.x, f.y);
+      for (let k = 0; k < bossFrags(i); k++) this.dropLoot('frag', f.x, f.y);
       this.dropLoot('repair', f.x - 10, f.y + 10);
       this.dropLoot('ammo', f.x + 10, f.y + 10);
       // Relikt der Welt, die der Boss bewacht hat
@@ -1371,7 +1365,7 @@ export class Game {
     const ext = form >= 1;
     // mit Zweitarm feuern beide Waffen langsamer, in der Verwandlung nicht
     const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server'));
-    let cd = (W.cd * (h.turbo > 0 ? 0.55 : 1) * (1 - 0.07 * this.mk('rate')) * (this.combo.length > 1 && h.ult <= 0 ? 1 + TWIN.slow : 1)) / rate;
+    let cd = (W.cd * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate')) * (this.combo.length > 1 && h.ult <= 0 ? 1 + TWIN.slow : 1)) / rate;
     const dmg = this.dmgOf(id),
       RG = this.rangeOf(id);
     const tg = this.target(RG, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket' || id === 'carpet' || id === 'gust' || id === 'brood');
@@ -3000,23 +2994,23 @@ export class Game {
     const h = this.hero;
     switch (p.kind) {
       case 'repair':
-        h.hp = Math.min(h.max, h.hp + h.max * 0.35);
+        h.hp = Math.min(h.max, h.hp + h.max * PICKUP.repair);
         break;
       case 'over':
         h.over = OVER.t;
         break;
       case 'turbo':
-        h.turbo = 10;
+        h.turbo = PICKUP.turbo;
         break;
       case 'nano':
         h.shieldCD = 0;
-        h.hp = Math.min(h.max, h.hp + 30);
+        h.hp = Math.min(h.max, h.hp + PICKUP.nano);
         break;
       case 'ammo': {
         const ws = this.slots.filter((w) => WEAPONS[w].pack && wl(w) > 0);
         const w = ws.includes(this.weapon()) ? this.weapon() : ws[Math.floor(Math.random() * ws.length)];
         if (w) {
-          const n = Math.ceil(packSize(w) * 0.25);
+          const n = Math.ceil(packSize(w) * PICKUP.ammo);
           save.ammo[w] = (save.ammo[w] ?? 0) + n;
           this.texts.push({ x: h.x, y: h.y, z: 34, s: `+${n} ${WEAPONS[w].name}`, t: 1.4, c: PICK_C.ammo });
         }
@@ -3083,7 +3077,7 @@ export class Game {
         else if (inp.shield && !this.pool) this.say(`Pfütze lädt: ${Math.ceil(this.poolCD)} s`, 0.8);
       } else if (inp.shield && h.shield <= 0 && h.shieldCD <= 0) {
         h.shield = this.shieldDur();
-        h.shieldCD = h.shield + Math.max(4, 12 - 0.6 * save.skills.shield) * this.shieldK();
+        h.shieldCD = h.shield + Math.max(SHIELD.min, SHIELD.cd - SHIELD.skill * save.skills.shield) * this.shieldK();
         // Schildnova: Druckwelle beim Einschalten
         const nv = upl('nova');
         if (nv) this.wave2(h.x, h.y, 36 + 6 * nv, (14 + 8 * nv) * this.pw(), 0.4, true);

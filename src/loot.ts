@@ -1,5 +1,6 @@
 // Beute als Daten: Kisten-Stufen, Beutetabellen je Quelle, Glück und Fragment-Garantie.
 // game.ts würfelt nur noch mit diesen Tabellen.
+import { OVER } from './arsenal';
 import type { FoeKind } from './foes';
 import type { RGB } from './models';
 
@@ -27,6 +28,21 @@ export function sigOf(d: Drop[]): Sig | null {
 /** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
 export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core' | 'relic';
 export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic'];
+/** Wirkung der Fundstücke: Reparatur-Anteil, Turbo (Dauer, Nachladezeit-Faktor), Nanoschild-Leben, Anteil eines Munitionspakets */
+export const PICKUP = { repair: 0.35, turbo: 10, turboCd: 0.55, nano: 30, ammo: 0.25 };
+export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt' };
+export const PICK_INFO: Record<PickKind, string> = {
+  repair: `repariert ${PICKUP.repair * 100} % Leben`,
+  over: `${OVER.t} s doppelter Schaden, Feuertempo ×${String(OVER.rate).replace('.', ',')}`,
+  turbo: `${PICKUP.turbo} s Nachladezeit −${Math.round((1 - PICKUP.turboCd) * 100)} %`,
+  nano: `Schild sofort bereit, +${PICKUP.nano} Leben`,
+  ammo: `${PICKUP.ammo * 100} % eines Pakets für die gewählte Waffe`,
+  cr: 'Credits, fliegen per Magnet zu dir',
+  frag: 'Fragment für Augmente',
+  sp: 'Skillpunkt für den Piloten',
+  core: 'gibt sofort ein Modul',
+  relic: 'Relikt-Stufe der Welt, dauerhaft',
+};
 
 /** Ein Wurf auf eine Tabelle */
 export type Drop = 'none' | 'repair' | 'boost' | 'ammo' | 'frag' | 'sp' | 'core';
@@ -95,13 +111,18 @@ export const FOE_LOOT = {
 };
 
 /** Kisten-Stufe beim Betreten eines Raums: tiefer und mit Glück öfter besser */
-export function crateTier(idx: number, luck: number, lootRoom: boolean, r: () => number): CrateKind {
+export function crateOdds(idx: number, luck: number, lootRoom: boolean): { vault: number; crate2: number } {
   const L = 1 + 0.2 * luck;
-  const pv = Math.min(0.14, 0.025 + idx * 0.002) * L * (lootRoom ? 2 : 1);
-  const p2 = Math.min(0.42, 0.18 + idx * 0.004) * L;
-  const q = r();
-  return q < pv ? 'vault' : q < pv + p2 ? 'crate2' : 'crate';
+  return { vault: Math.min(0.14, 0.025 + idx * 0.002) * L * (lootRoom ? 2 : 1), crate2: Math.min(0.42, 0.18 + idx * 0.004) * L };
 }
+export function crateTier(idx: number, luck: number, lootRoom: boolean, r: () => number): CrateKind {
+  const o = crateOdds(idx, luck, lootRoom);
+  const q = r();
+  return q < o.vault ? 'vault' : q < o.vault + o.crate2 ? 'crate2' : 'crate';
+}
+
+/** Fragmente vom Boss: 2, je 10 Räume Tiefe eins mehr. Dazu Reparatur, Munition, Relikt und ein Modul. */
+export const bossFrags = (i: number): number => 2 + Math.floor(i / 10);
 
 /** Ein Wurf auf eine Tabelle; Glück senkt das Gewicht von "nichts" */
 export function roll(t: Table, luck: number, r: () => number): Drop {

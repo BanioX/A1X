@@ -1,0 +1,94 @@
+<!-- Erzeugt von scripts/wiki.ts aus den Spieldaten. Nicht von Hand ändern, sondern: npm run wiki -->
+
+# Gegner
+
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Aufträge](auftraege.md) · [Kampfregeln](kampf.md)
+
+Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.
+
+## Gegner
+
+Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
+
+| Gegner | Verhalten | Leben | Schaden | Tempo | Credits | EXP | Besonderes |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Android-Soldat** | hält Abstand, schiesst Plasma | 59 | 11 | 34 | 4 | 6 | Plasma rot, schnell |
+| **Schild-Android** | hält Abstand, schiesst Plasma | 91 | 9,6 | 28 | 6 | 9 | Plasma blau, verlangsamt, Energieschild vorne, Geschosse prallen ab |
+| **Schwerer Android** | umkreist dich, greift einzeln an | 208 | 24 | 30 | 10 | 15 |  |
+| **Jagddrohne** | schwebt, stürzt sich auf dich | 34 | 9,6 | 64 | 3 | 4 | schwebt |
+| **Plasmadrohne** | hält Abstand, wirft suchende Kugeln, springt weg | 52 | 14 | 32 | 5 | 7 | Plasma violett, sucht dich, schwebt |
+| **Spinnen-Bot** | umkreist dich, greift einzeln an | 52 | 11 | 52 | 3 | 5 |  |
+| **Raketenpanzer** | hält Abstand, feuert Raketensalven mit Warnkreisen | 156 | 17 | 22 | 9 | 13 |  |
+| **Selbstzerstörer** | rennt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
+| **Geschützturm** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, Säure am Boden |
+| **Scharfschütze** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
+| **Werkstattdrohne** | repariert Verbündete, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
+
+## Härte mit der Tiefe
+
+Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.
+
+| Raum | Leben | Schaden | Credits | EXP | Elite-Chance |
+|---:|---:|---:|---:|---:|---:|
+| 1 | ×1,3 | ×1,2 | ×1 | ×1 | 4 % |
+| 5 | ×2,01 | ×1,44 | ×1,4 | ×1,32 | 7 % |
+| 10 | ×3,13 | ×1,74 | ×1,9 | ×1,72 | 11 % |
+| 15 | ×4,5 | ×2,04 | ×2,4 | ×2,12 | 15 % |
+| 20 | ×6,14 | ×2,34 | ×2,9 | ×2,52 | 19 % |
+| 30 | ×10,2 | ×2,94 | ×3,9 | ×3,32 | 27 % |
+| 50 | ×21,43 | ×4,14 | ×5,9 | ×4,92 | 35 % |
+
+## Elite
+
+Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Raum um 0,8 % bis 35 %, die [Übertaktung](werkstatt.md#übertaktung) kommt dazu. Im Elite-Trupp ist sie ×3, höchstens 70 %. Elite geben Credits ×3 und EXP ×2,5, öfter Beute und mit 35 % ein Fragment (im Elite-Trupp 50 %). Spätestens nach 5 Elite ohne Fragment kommt sicher eins.
+
+| Eigenschaft | Wirkung |
+|---|---|
+| **Gepanzert** | doppelte Panzerung |
+| **Überladen** | schneller, feuert öfter |
+| **Barriere** | Schild lädt sich auf |
+| **Explosiv** | explodiert beim Tod |
+| **Teilend** | zerfällt in Spinnen |
+| **Selbstheilend** | heilt sich und andere |
+| **Getarnt** | nur nah sichtbar |
+| **Saugend** | Treffer heilen ihn |
+
+## Bosse
+
+Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen.
+
+| Raum | Boss | Leben | Schaden | Credits | EXP | Fragmente |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | [Koloss](gegner.md#koloss) | 1 766 | 32 | 420 | 330 | 2 |
+| 10 | [Spinnenkönigin](gegner.md#spinnenkönigin) | 2 500 | 35 | 608 | 447 | 2 |
+| 15 | [Belagerer](gegner.md#belagerer) | 4 683 | 37 | 816 | 594 | 3 |
+| 20 | [Abgrund-Titan](gegner.md#abgrund-titan) | 6 141 | 51 | 1 102 | 756 | 3 |
+
+### Koloss
+
+Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.
+
+### Spinnenkönigin
+
+Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.
+
+### Belagerer
+
+Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.
+
+### Abgrund-Titan
+
+Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
+
+## Raum-Lagen
+
+Ab Raum 3 hat jeder Raum mit 50 % Chance eine Sonderregel. Im Schwarm haben die Gegner ×0,6 Leben.
+
+| Lage | Wirkung |
+|---|---|
+| **Stromausfall** | kaum Licht, +30 % Credits |
+| **Elite-Trupp** | viele Elite-Gegner, mehr Fragmente |
+| **Schwarm** | viele schwache Gegner |
+| **Lager** | viele Kisten |
+| **Überladung** | Gegner schneller, +40 % Credits |
+| **Nachschub** | eine zweite Welle kommt durch die Schleuse |

@@ -9,11 +9,13 @@ import {
   adminFill,
   adminUnlock,
   augOf,
+  bossesBeaten,
   buyAmmo,
   buyMech,
   buyPool,
   buyUp,
   buyWeapon,
+  capNow,
   claim,
   exportSave,
   importSave,
@@ -23,6 +25,7 @@ import {
   poolMax,
   questDone,
   questOpen,
+  reqOf,
   save,
   setAug,
   setOc,
@@ -442,7 +445,9 @@ function mechTab(): string {
 
 function wpnTab(): string {
   const m = MECHS[save.mech];
-  let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>`;
+  const cap = capNow();
+  let h = `<p class="dim pad">${m.name}: Slot 1–4, 6, 8 haben alle Mechs, Slot 5, 7, 9 nur dieser. Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}).</p>
+  <p class="dim pad">Jede Waffe braucht ihren Vorgänger auf einer bestimmten Stufe und eine Pilotstufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
   m.slots.forEach((id: WeaponId, i: number) => {
     const w = WEAPONS[id],
       L = wl(id),
@@ -451,8 +456,11 @@ function wpnTab(): string {
       own = save.augOwn[id] ?? 0;
     const cls = !L ? 'off' : `f${f}`;
     let body = '';
-    if (!L) body = `<p>${w.info}</p><button data-buy="${id}" ${save.credits < w.price ? 'disabled' : ''}>Freischalten ${w.price} ${CR}</button>`;
-    else {
+    if (!L) {
+      const R = reqOf(id);
+      const list = R.parts.length ? `<ul class="req">${R.parts.map((p) => `<li class="${p.ok ? 'ok' : ''}">${icon(p.ok ? 'ok' : 'lock')} ${p.t}</li>`).join('')}</ul>` : '';
+      body = `<p>${w.info}</p>${list}<button data-buy="${id}" ${!R.ok || save.credits < w.price ? 'disabled' : ''}>${R.ok ? `Freischalten ${w.price} ${CR}` : `gesperrt · ${w.price} ${CR}`}</button>`;
+    } else {
       const forms = [
         `<li class="${f === 0 ? 'on' : ''}"><b>Basis</b> ${w.info}</li>`,
         `<li class="${f >= 1 ? 'on' : 'lock'}"><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
@@ -460,7 +468,7 @@ function wpnTab(): string {
       ].join('');
       const pr = upgradePrice(w, L);
       body = `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
-        ${L < MAX_LVL ? `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>` : '<span class="max">MAX</span>'}</div>
+        ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Raum ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
         <ul class="forms">${forms}</ul>
         ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${packSize(id)} für ${ammoPrice(w)} ${CR}</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
     }

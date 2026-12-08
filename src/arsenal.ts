@@ -131,6 +131,32 @@ export const FORMS = ['Basis', 'Erweitert', 'Augmentiert'] as const;
 export const formOf = (lvl: number, aug: number): 0 | 1 | 2 => (lvl >= MAX_LVL && aug > 0 ? 2 : lvl >= EXT_LVL ? 1 : 0);
 /** +15 % Schaden je Stufe */
 export const lvlMul = (l: number): number => 1 + 0.15 * (l - 1);
+
+/**
+ * Freischalt-Kette je Slot (0 = Slot 1). Vorgänger als Slot-Nummer, damit Slot 5, 7, 9
+ * bei jedem Mech dessen eigene Waffe meinen. Dazu Mindest-Pilotstufe und besiegte Bosse.
+ * Jede Starter-Waffe wird irgendwo gebraucht: niemand kommt weiter, ohne sie aufzurüsten.
+ */
+export interface SlotReq {
+  /** [Slot, Mindeststufe] */
+  need: [number, number][];
+  pilot: number;
+  bosses: number;
+}
+export const SLOT_REQ: (SlotReq | null)[] = [
+  null, // 1 Kettensäge: von Anfang an
+  null, // 2 Streuflinte
+  null, // 3 Plasma-Laser
+  { need: [[2, 3]], pilot: 2, bosses: 0 }, // 4 Laser-Gatling: Plasma 3
+  { need: [[3, 3], [0, 3]], pilot: 4, bosses: 0 }, // 5 Mech-Waffe: Gatling 3, Säge 3
+  { need: [[1, 5]], pilot: 6, bosses: 1 }, // 6 Raketenwerfer: Streuflinte 5
+  { need: [[5, 3], [4, 4]], pilot: 9, bosses: 1 }, // 7 Mech-Waffe: Raketen 3, Slot 5 auf 4
+  { need: [[2, 7], [3, 5]], pilot: 12, bosses: 2 }, // 8 Schienenkanone: Plasma 7, Gatling 5
+  { need: [[7, 3], [6, 4]], pilot: 15, bosses: 3 }, // 9 Mech-Waffe: Schiene 3, Slot 7 auf 4
+];
+
+/** Höchste Waffenstufe: ohne Boss-Sieg 4, jeder besiegte Boss +2 (Stufe 5 = erweiterte Form nach dem ersten Boss) */
+export const lvlCap = (bosses: number): number => Math.min(MAX_LVL, 4 + 2 * bosses);
 /** Preis der nächsten Stufe: am Anfang billig, dann jede Stufe gut die Hälfte teurer */
 export const upgradePrice = (w: WeaponDef, l: number): number => Math.round((40 + w.price * 0.12) * Math.pow(1.55, l - 1));
 export const ammoPrice = (w: WeaponDef): number => Math.round(15 + w.price * 0.03);

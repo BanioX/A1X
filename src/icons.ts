@@ -29,6 +29,7 @@ const P: Record<string, string> = {
   credit: '<path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/>',
   frag: '<path d="M12 2l7 10-7 10-7-10z"/><path d="M5 12h14M12 2v20" stroke-width="1"/>',
   lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  ok: '<path d="M4 12.5l5 5L20 6"/>',
   play: '<path d="M7 4l12 8-12 8z"/>',
   mech: '<path d="M8 3h8v6H8zM6 9h12v7H6zM8 16l-2 5M16 16l2 5M18 11h4"/>',
   gun: '<path d="M2 10h16v4H2zM18 11h4M6 14l-1 6h4l1-6"/>',

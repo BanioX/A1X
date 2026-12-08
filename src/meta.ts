@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, MAX_LVL, MECHS, POOL, SKILLS, WEAPONS, ammoPrice, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, MAX_LVL, MECHS, POOL, SKILLS, SLOT_REQ, WEAPONS, ammoPrice, lvlCap, upgradePrice, type MechId, type SkillId, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { QUESTS, type Quest, type StatId } from './quests';
 import { has } from './store';
@@ -134,9 +134,26 @@ export function spFree(): number {
 export const wl = (id: WeaponId): number => save.wlvl[id] ?? 0;
 export const augOf = (id: WeaponId): number => (wl(id) >= MAX_LVL ? (save.aug[id] ?? 0) : 0);
 
+/** besiegte Bosse (jeder 5. Raum) */
+export const bossesBeaten = (): number => Math.floor(save.bossBest / 5);
+
+/** Was zum Freischalten fehlt: jede Bedingung mit Text und erfüllt ja/nein. Admin braucht nichts. */
+export function reqOf(id: WeaponId): { ok: boolean; parts: { t: string; ok: boolean }[] } {
+  let slots = MECHS[save.mech].slots;
+  if (!slots.includes(id)) slots = Object.values(MECHS).find((m) => m.slots.includes(id))?.slots ?? slots;
+  const R = SLOT_REQ[slots.indexOf(id)];
+  if (!R || save.admin) return { ok: true, parts: [] };
+  const parts = R.need.map(([s, l]) => ({ t: `${WEAPONS[slots[s]!].name} Stufe ${l}`, ok: wl(slots[s]!) >= l }));
+  if (R.pilot) parts.push({ t: `Pilot ${R.pilot}`, ok: pilot().lvl >= R.pilot });
+  if (R.bosses) parts.push({ t: `Boss in Raum ${R.bosses * 5} besiegt`, ok: bossesBeaten() >= R.bosses });
+  return { ok: parts.every((p) => p.ok), parts };
+}
+/** höchste Stufe, die gerade erlaubt ist */
+export const capNow = (): number => (save.admin ? MAX_LVL : lvlCap(bossesBeaten()));
+
 export function buyWeapon(id: WeaponId): boolean {
   const w = WEAPONS[id];
-  if (wl(id) > 0 || save.credits < w.price) return false;
+  if (wl(id) > 0 || save.credits < w.price || !reqOf(id).ok) return false;
   save.credits -= w.price;
   save.wlvl[id] = 1;
   save.ammo[id] = (save.ammo[id] ?? 0) + w.pack;
@@ -146,7 +163,7 @@ export function buyWeapon(id: WeaponId): boolean {
 export function upgrade(id: WeaponId): boolean {
   const l = wl(id),
     p = upgradePrice(WEAPONS[id], l);
-  if (l < 1 || l >= MAX_LVL || save.credits < p) return false;
+  if (l < 1 || l >= MAX_LVL || l >= capNow() || save.credits < p) return false;
   save.credits -= p;
   save.wlvl[id] = l + 1;
   store();

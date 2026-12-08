@@ -1,10 +1,12 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
-import { AUG_COST, BASE_IDS, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, POOL, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
+import { CORES, CORE_IDS } from '../src/cores';
+import { RIVAL } from '../src/rivals';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
 import { PAINTS } from '../src/paints';
@@ -58,10 +60,10 @@ const PAGES: [string, string, string][] = [
   ['werkstatt', 'Werkstatt', 'dauerhafte Upgrades und Übertaktung'],
   ['module', 'Module', 'Lauf-Module nach Seltenheit'],
   ['pilot', 'Pilot', 'Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge'],
-  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Raum-Lagen, Härte mit der Tiefe'],
+  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Raum-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
-  ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Ereignisse, Mech-Meisterschaft'],
+  ['laeufe', 'Läufe', 'Sterne, Verschmelzungen, Härtegrade, Kerne, Ereignisse, Mech-Meisterschaft'],
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
@@ -141,7 +143,8 @@ function start(): string {
       [
         ['Credits', 'Gegner, Kisten, Bosse, Erfolge', 'Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt'],
         ['Fragmente', 'Elite-Gegner, Kisten, Tresore, Erfolge', `Augmente: ${AUG_COST} Fragmente je Augment auf Stufe ${MAX_LVL}`],
-        ['EXP und Skillpunkte', 'jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt', `Pilot-Stufen und [Pilot-Skills](pilot.md#skills)`],
+        ['EXP und Skillpunkte', 'jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg', `Pilot-Stufen, [Pilot-Skills](pilot.md#skills), [Begleiter](pilot.md#begleiter), danach ohne Ende die [Kalibrierung](pilot.md#kalibrierung)`],
+        ['Baupläne', `nur Siege: ${BP.boss} je Boss beim ersten Mal, ${BP.duel} je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern`, '[Mechs](mechs.md) und [Kerne](laeufe.md#kerne)'],
       ],
     ),
     'Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).',
@@ -177,7 +180,7 @@ function mechs(): string {
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
         m.special === 'pool' ? 'Pfütze' : sek(m.shield),
         `alle ${sek(m.dashCD)}`,
-        m.admin ? 'Unikat' : `${cr(m.price)}${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
+        m.admin ? 'Unikat' : `${m.bp} Baupläne${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
         m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
@@ -209,7 +212,7 @@ function mechs(): string {
           ['Haftung', m.grip >= 1 ? 'voll' : `${pct(m.grip)} (gleitet)`],
           [m.special === 'pool' ? 'Spezial' : 'Schild', m.special === 'pool' ? 'Pfütze, siehe unten' : sek(m.shield)],
           ['Ausweichen', `${sek(m.dash)} lang, alle ${sek(m.dashCD)}`],
-          ['Preis', m.admin ? 'Unikat' : cr(m.price)],
+          ['Preis', m.admin ? 'Unikat' : `${m.bp} Baupläne`],
           ...(featFor('mech', m.id) ? [['Freischalten', `Erfolg [${featFor('mech', m.id)!.name}](erfolge.md): ${featFor('mech', m.id)!.info}`]] : []),
         ],
       ),
@@ -420,6 +423,17 @@ function pilot(): string {
     '## Skills',
     'Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.',
     table(['Skill', 'Wirkung', 'Höchststufe'], (Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((id) => [`**${SKILLS[id].name}**`, SKILLS[id].info, SKILLS[id].max]), [2]),
+    '## Kalibrierung',
+    `Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillpunkt, ohne Obergrenze. Jeder Punkt bringt etwas weniger als der vorige: Wert nach n Punkten = Grenze × (1 − (1 − k)^n). Die Grenze wird nie ganz erreicht.`,
+    table(
+      ['Kalibrierung', 'wirkt auf', '1. Punkt', 'nach 10', 'nach 50', 'nach 100', 'Grenze'],
+      (Object.keys(CAL) as CalId[]).map((id) => {
+        const c = CAL[id],
+          sg = id === 'cd' ? '−' : '+';
+        return [`**${c.name}**`, c.what, ...[1, 10, 50, 100].map((k) => sg + pct(calVal(id, k), 1)), sg + pct(c.cap)];
+      }),
+      [2, 3, 4, 5, 6],
+    ),
     '## Begleiter',
     `Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf ${COMP_COST[0]}, dann ${COMP_COST.slice(1).join(', ')} für Stufe 2 bis ${COMP_MAX}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot ${COMP_SLOT2.pilot} für ${COMP_SLOT2.sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer ${BOSS_SP} Skillpunkt.`,
     table(
@@ -511,13 +525,13 @@ function foes(): string {
   }
   body.push('## Wächter');
   body.push(
-    `In Raum 3 jedes Abschnitts (Raum 3, 8, 13, …) wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
+    `In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale](#rivalen-duelle). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
   );
   body.push(
     table(
       ['Raum', 'Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'],
       MINIS.map((k, j) => {
-        const i = 5 * j + 2;
+        const i = 10 * j + 2;
         const f = FOES[k];
         return [i + 1, f.name, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))];
       }),
@@ -527,6 +541,20 @@ function foes(): string {
   for (const k of MINIS) {
     body.push(`### ${FOES[k].name}`);
     body.push(MINI_TIP[k] ?? '');
+  }
+  body.push('## Rivalen-Duelle');
+  body.push(
+    `In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 eigenen Waffen und eine Klassenwaffe, die mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter ${pct(RIVAL.shieldAt)} Leben getroffen wird (alle ${sek(RIVAL.shieldCd)}), Ausweichschritt gegen Schüsse (alle ${sek(RIVAL.dashCd)}), Verwandlung bei ${pct(RIVAL.ultAt)} Leben für ${sek(RIVAL.ultT)} mit ${x(RIVAL.ultDmg)} Schaden. Sein Leben hängt vom Mech ab: ${pct(RIVAL.hpBase)} Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt ${plural(BP.duel, 'Bauplan', 'Baupläne')} (beim ersten Mal je Raum ${BP.duel + BP.first}), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.`,
+  );
+  {
+    const f = FOES.rival;
+    body.push(
+      table(
+        ['Raum', 'Leben (Grundwert)', 'Schaden', 'Credits', 'EXP'],
+        [7, 17, 27, 37].map((i) => [i + 1, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))]),
+        [0, 1, 2, 3, 4],
+      ),
+    );
   }
   {
     const i = CORE.every - 1,
@@ -659,6 +687,9 @@ function runs(): string {
       }),
       [2, 3],
     ),
+    '## Kerne',
+    `Ein Kern ist ein Regel-Chip für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Kerne mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.`,
+    table(['Kern', 'Vorteil', 'Haken', 'Baupläne'], CORE_IDS.map((id) => [`**${CORES[id].name}**`, CORES[id].up, CORES[id].down, CORES[id].bp]), [3]),
     '## Ereignisse',
     `Ab Raum ${EVENT.from + 1} hat jeder normale Raum mit ${pct(EVENT.chance)} Chance ein Ereignis. Kurz in den Ring stellen (${sek(EVENT.hold)}) löst es aus, es gibt keine Pause.`,
     table(['Ereignis', 'Wirkung', 'Anteil'], EVENT_IDS.map((k) => [`**${EVENTS[k].name}**`, EVENTS[k].info, pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
@@ -671,7 +702,7 @@ function runs(): string {
     `Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis ${MASTERY.max}: ${MASTERY.kill} je Abschuss, ${MASTERY.elite} je Elite, ${MASTERY.room} je geräumtem Raum, ${MASTERY.boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.`,
     table(['Stufe', 'Erfahrung gesamt', 'Belohnung'], mastRows, [0, 1]),
   ];
-  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
+  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Kerne davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
 }
 
 // ---------- Erfolge und Lackierungen ----------

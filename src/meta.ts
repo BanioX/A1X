@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, BASE_IDS, CLASSES, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, classOf, lvlCap, upgradePrice, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, POOL, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, calVal, classOf, lvlCap, upgradePrice, type CalId, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
@@ -7,6 +7,7 @@ import { RELIC_MAX, THEMES } from './themes';
 import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
+import { CORES, CORE_IDS, type CoreId } from './cores';
 import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
 
 export interface Save {
@@ -77,6 +78,16 @@ export interface Save {
   spWard: number;
   /** schon gezeigte Erklärungen (einmal je Spielstand) */
   tips: string[];
+  /** Baupläne: Währung für Mechs und Kerne, nur aus Siegen */
+  bp: number;
+  /** höchster Duell-Raum mit Extra-Bauplan, höchster Boss-Raum mit Bauplan */
+  bpDuel: number;
+  bpBoss: number;
+  /** Kalibrierung: Skillpunkte je Wert, ohne Obergrenze */
+  cal: Partial<Record<CalId, number>>;
+  /** Kerne: gebaut und gewählt (leer = keiner) */
+  cores: CoreId[];
+  core: CoreId | '';
 }
 
 export const SAVE_V = 3;
@@ -123,6 +134,12 @@ function fresh(): Save {
     spRoom: -1,
     spWard: -1,
     tips: [],
+    bp: 0,
+    bpDuel: -1,
+    bpBoss: -1,
+    cal: {},
+    cores: [],
+    core: '',
   };
 }
 
@@ -157,6 +174,11 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     o.spBonus = (o.spBonus ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BOSS_SP;
     o.spRoom = (o.bossBest ?? 0) - 1;
   }
+  // Baupläne (neu): schon besiegte Bosse zählen einmalig nach
+  if (o.bpBoss === undefined) {
+    o.bp = (o.bp ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BP.boss;
+    o.bpBoss = (o.bossBest ?? 0) - 1;
+  }
   for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[])
     if (m)
       for (const [a, b] of RENAMED)
@@ -182,6 +204,9 @@ function migrate(o: Partial<Save> & { combo?: unknown }): Save {
     compSel: [o.compSel?.[0] ?? '', o.compSel?.[1] ?? ''],
     evos: [...(o.evos ?? [])],
     tips: [...(o.tips ?? [])],
+    cal: { ...o.cal },
+    cores: (o.cores ?? []).filter((id) => id in CORES),
+    core: o.core && o.core in CORES && o.cores?.includes(o.core) ? o.core : '',
     v: SAVE_V,
   };
 }
@@ -217,7 +242,23 @@ export function pilot(): { lvl: number; cur: number; need: number } {
 }
 export function spFree(): number {
   const spent = Object.values(save.skills).reduce((a, b) => a + b, 0);
-  return pilot().lvl + save.spBonus - spent - compSpent();
+  return pilot().lvl + save.spBonus - spent - compSpent() - calSpent();
+}
+
+// ---------- Kalibrierung ----------
+export const CAL_IDS = Object.keys(CAL) as CalId[];
+export const calLv = (id: CalId): number => save.cal[id] ?? 0;
+export const calSpent = (): number => CAL_IDS.reduce((a, id) => a + calLv(id), 0);
+/** Bonus der Kalibrierung als Anteil (0,05 = +5 %) */
+export const calK = (id: CalId): number => calVal(id, calLv(id));
+/** offen, sobald alle Pilot-Skills voll sind */
+export const calOpen = (): boolean => (Object.keys(SKILLS) as SkillId[]).every((id) => save.skills[id] >= SKILLS[id].max);
+export const canCal = (): boolean => calOpen() && spFree() >= 1;
+export function calUp(id: CalId): boolean {
+  if (!canCal()) return false;
+  save.cal[id] = calLv(id) + 1;
+  store();
+  return true;
 }
 
 // ---------- Begleiter ----------
@@ -272,6 +313,25 @@ export function bossSp(idx: number, warden = false): boolean {
   return true;
 }
 
+// ---------- Kerne ----------
+export const canCore = (id: CoreId): boolean => !save.cores.includes(id) && save.bp >= CORES[id].bp;
+/** Kern bauen; der erste kommt gleich in den Platz */
+export function buyCore(id: CoreId): boolean {
+  if (!canCore(id)) return false;
+  save.bp -= CORES[id].bp;
+  save.cores.push(id);
+  if (!save.core) save.core = id;
+  store();
+  return true;
+}
+/** Kern in den Platz setzen; nochmal tippen nimmt ihn heraus */
+export function setCore(id: CoreId): boolean {
+  if (!save.cores.includes(id)) return false;
+  save.core = save.core === id ? '' : id;
+  store();
+  return true;
+}
+
 /** Erklärung nur beim ersten Mal: true, wenn sie jetzt gezeigt werden soll */
 export function tipOnce(id: string): boolean {
   if (save.tips.includes(id)) return false;
@@ -279,6 +339,26 @@ export function tipOnce(id: string): boolean {
   store();
   return true;
 }
+
+/** Baupläne für einen Sieg (siehe BP); gibt die Anzahl zurück */
+export function bpWin(idx: number, kind: 'duel' | 'boss' | 'core'): number {
+  let n = 0;
+  if (kind === 'duel') {
+    n = BP.duel;
+    if (idx > save.bpDuel) {
+      save.bpDuel = idx;
+      n += BP.first;
+    }
+  } else if (idx > save.bpBoss) {
+    save.bpBoss = idx;
+    n = kind === 'core' ? BP.core : BP.boss;
+  }
+  save.bp += n;
+  store();
+  return n;
+}
+/** Preis eines Mechs: der erste ist frei, sonst Baupläne */
+export const mechPrice = (id: MechId): number => (save.mechs.length ? MECHS[id].bp : 0);
 
 export const wl = (id: WeaponId): number => save.wlvl[id] ?? 0;
 export const augOf = (id: WeaponId): number => (wl(id) >= MAX_LVL ? (save.aug[id] ?? 0) : 0);
@@ -328,7 +408,7 @@ export function canUpgrade(id: WeaponId): boolean {
 /** ein noch nicht gekauftes Augment ist bezahlbar */
 export const canAug = (id: WeaponId): boolean => wl(id) >= MAX_LVL && (save.augOwn[id] ?? 0) !== 3 && save.frags >= AUG_COST;
 export const canSkill = (id: SkillId): boolean => spFree() >= 1 && save.skills[id] < SKILLS[id].max;
-export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && mechOpen(id) && save.credits >= (save.mechs.length ? MECHS[id].price : 0);
+export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && mechOpen(id) && save.bp >= mechPrice(id);
 export function canMechLvl(m: MechId): boolean {
   const l = ml(m);
   return save.mechs.includes(m) && l < MECH_LVL.max && save.credits >= MECH_LVL.price(l);
@@ -341,14 +421,15 @@ export const canPool = (k: 'dur' | 'rad' | 'spike'): boolean => save.pool[k] < P
 /** Waffen, die man jetzt ansieht: alle Klassenwaffen und die eigenen des aktiven Mechs */
 const shownWeapons = (): WeaponId[] => [...CLASSES.flatMap((c) => c.list), ...MECHS[save.mech].uniq];
 /** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? Munition zählt nicht, die geht fast immer. */
-export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: boolean } {
+export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: boolean; run: boolean } {
   return {
+    run: CORE_IDS.some(canCore),
     wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
     mech:
       (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)) ||
       (save.mechs.some((m) => MECHS[m].special === 'pool') && (['dur', 'rad', 'spike'] as const).some(canPool)),
     shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
-    skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2(),
+    skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2() || canCal(),
   };
 }
 
@@ -405,10 +486,10 @@ export function buyMech(id: MechId): boolean {
   }
   if (MECHS[id].admin && !save.admin) return false;
   if (!mechOpen(id)) return false;
-  // erster Mech ist geschenkt
-  const price = save.mechs.length ? MECHS[id].price : 0;
-  if (save.credits < price) return false;
-  save.credits -= price;
+  // erster Mech ist geschenkt, sonst Baupläne
+  const price = mechPrice(id);
+  if (save.bp < price) return false;
+  save.bp -= price;
   save.mechs.push(id);
   save.mech = id;
   store();

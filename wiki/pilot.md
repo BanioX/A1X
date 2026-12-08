@@ -54,6 +54,17 @@ Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs
 | **Schild** | +0,3 s Dauer, −0,6 s Abklingzeit | 10 |
 | **Waffenkern** | +5 % Schaden aller Waffen | 20 |
 
+## Kalibrierung
+
+Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillpunkt, ohne Obergrenze. Jeder Punkt bringt etwas weniger als der vorige: Wert nach n Punkten = Grenze × (1 − (1 − k)^n). Die Grenze wird nie ganz erreicht.
+
+| Kalibrierung | wirkt auf | 1. Punkt | nach 10 | nach 50 | nach 100 | Grenze |
+|---|---|---:|---:|---:|---:|---:|
+| **Zielrechner** | Schaden | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
+| **Panzerguss** | Leben | +1 % | +8,9 % | +28,7 % | +36,8 % | +40 % |
+| **Beutescanner** | Credits | +2 % | +18,3 % | +63,6 % | +86,7 % | +100 % |
+| **Taktgeber** | Abklingzeit von Verwandlung, Schild und Pfütze | −0,5 % | −4,5 % | −14,4 % | −18,4 % | −20 % |
+
 ## Begleiter
 
 Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf 2, dann 1, 2, 2, 3 für Stufe 2 bis 5. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot 12 für 4 Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt.

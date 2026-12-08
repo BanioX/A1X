@@ -5,7 +5,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, POOL, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminUnlock,
@@ -63,10 +63,19 @@ import {
   canComp2,
   compLv,
   setComp,
+  CAL_IDS,
+  calLv,
+  calOpen,
+  calUp,
+  canCal,
+  buyCore,
+  canCore,
+  setCore,
 } from './meta';
+import { CORES, CORE_IDS, type CoreId } from './cores';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
 import { MAST_PERK, MASTERY, mastReward } from './mastery';
-import { ANOMALY, bossKind, isMini, miniKind } from './gen';
+import { ANOMALY, bossKind, isDuel, isMini, miniKind } from './gen';
 import { FOES } from './foes';
 import { OC_MAX, UPGRADES, UP_IDS, ocHp, ocLoot, upPrice, type UpId } from './workshop';
 import { FEATS, GROUPS, featFor, type Feat, type FeatGroup } from './feats';
@@ -201,7 +210,8 @@ function set(id: string, v: string, prop: 'text' | 'width' | 'html' = 'text'): v
 }
 const fmt = (n: number) => (n >= 100000 ? `${Math.floor(n / 1000)}k` : n >= 10000 ? `${(n / 1000).toFixed(1)}k` : String(Math.floor(n)));
 const CR = icon('credit', 'cr'),
-  FR = icon('frag', 'fr');
+  FR = icon('frag', 'fr'),
+  BPI = icon('bp', 'bp');
 /** Farbe und Schild einer Seltenheit */
 const rc = (k: number): string => RARE[k]!.c;
 const rtag = (k: number): string => `<span class="rt" style="--rc:${rc(k)}">${RARE[k]!.name}</span>`;
@@ -214,7 +224,8 @@ function hud(): void {
   const an = ANOMALY[r.anomaly];
   // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
-  set('path', `${r.boss ? 'Boss' : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
+  const rv = r.duel ? game.rival() : null;
+  set('path', `${r.boss ? 'Boss' : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
   wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
@@ -378,6 +389,7 @@ function renderHangar(): void {
   const p = pilot();
   set('hCr', `${fmt(save.credits)}${CR}`, 'html');
   set('hFr', `${save.frags}${FR}`, 'html');
+  set('hBp', `${save.bp}${BPI}`, 'html');
   // Gelber Punkt: dort gibt es gerade etwas abzuholen oder zu kaufen
   const dot: Record<string, boolean> = { ...buyable(), quest: featOpen().length > 0 };
   const tl = titleNow();
@@ -400,7 +412,7 @@ function markBuy(): void {
   hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (b.disabled) return;
     const d = b.dataset;
-    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.claim || d.comp || d.comp2);
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.pool || d.skill || d.cal || d.corebuy || d.claim || d.comp || d.comp2);
     if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
     if (d.aug) {
       const [id, k] = d.aug.split(':');
@@ -424,6 +436,7 @@ function runTab(): string {
       `<div class="stats">
       <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
+      ${r.bp || r.duels || r.core ? `<p class="dim">${r.core ? `Kern: ${CORES[r.core].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
       ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Verschmelzungen: ${r.evos}</p>` : ''}
       ${r.mxp ? `<p class="dim">Meisterschaft: +${fmt(r.mxp)} EP${r.mup.length ? `, Stufe ${r.mup.join(', ')} erreicht` : ''}</p>` : ''}
       <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
@@ -449,6 +462,7 @@ function runTab(): string {
     `${oc} / ${save.ocMax}`,
   );
   h += heatCard();
+  h += coreCard();
   // Tageslauf
   const best = save.daily.d === today() ? save.daily.best : 0;
   h += card(
@@ -459,6 +473,25 @@ function runTab(): string {
     h =
       card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
   return h;
+}
+
+/** Kerne: ein Regel-Chip für den Lauf, gebaut mit Bauplänen */
+function coreCard(): string {
+  const rows = CORE_IDS.map((id) => {
+    const c = CORES[id],
+      own = save.cores.includes(id),
+      on = save.core === id;
+    const btn = own
+      ? `<button data-core="${id}" class="${on ? 'on' : ''}">${on ? 'im Platz' : 'Einsetzen'}</button>`
+      : `<button data-corebuy="${id}" ${canCore(id) ? '' : 'disabled'}>Bauen ${c.bp} ${BPI}</button>`;
+    return `<div class="hrow core ${on ? 'act' : ''} ${own ? '' : 'off'}"><div><b>${c.name}</b><div class="small up">+ ${c.up}</div><div class="small down">− ${c.down}</div></div>${btn}</div>`;
+  }).join('');
+  return card(
+    `${icon('core')} Kern`,
+    `<p class="dim">Ein Regel-Chip für den ganzen Lauf: ein Vorteil mit einem Haken. Kerne baust du mit Bauplänen, wechseln kostet nichts. Nicht im Tageslauf.</p>${rows}`,
+    '',
+    save.core ? CORES[save.core].name : 'leer',
+  );
 }
 
 /** Härtegrade: Erschwernisse für mehr Beute, je eine Zeile mit Stufen */
@@ -510,7 +543,7 @@ function setTab(): string {
   );
   h += card(
     'Test',
-    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : ''}</option>`).join('')}</select></label>
+    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : isDuel(i) ? ' · Duell' : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
   );
   h += card(
@@ -540,7 +573,13 @@ function mastBlock(id: MechId): string {
 
 function mechTab(): string {
   const first = !save.mechs.length;
-  let h = first ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen schaltest du mit Credits frei.</p>') : '';
+  let h = first
+    ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen baust du mit Bauplänen.</p>')
+    : card(
+        `${icon('bp')} Baupläne: ${save.bp}`,
+        `<p class="dim">Mechs und Kerne baust du mit Bauplänen, nicht mit Credits. Baupläne gibt es nur für Siege: ${BP.boss} für jeden Boss beim ersten Mal, ${BP.duel} für jedes Duell gegen einen Rivalen (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern. Rivalen sind Mechs, die du noch nicht hast.</p>`,
+        'bpinfo',
+      );
   for (const id of Object.keys(MECHS) as MechId[]) {
     const m = MECHS[id],
       own = save.mechs.includes(id),
@@ -559,7 +598,7 @@ function mechTab(): string {
           ? `<p class="gate">${icon('lock')} Erfolg „${gate.name}“: ${gate.info} (${Math.min(gate.need, featProgress(gate))} / ${gate.need})</p>`
           : first
             ? `<button data-mech="${id}">Diesen nehmen</button>`
-            : `<button data-mech="${id}" ${save.credits < m.price ? 'disabled' : ''}>Kaufen ${fmt(m.price)} ${CR}</button>`;
+            : `<button data-mech="${id}" ${save.bp < m.bp ? 'disabled' : ''}>Bauen ${m.bp} ${BPI}</button>`;
     // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
     const lv = ml(id),
       lp = MECH_LVL.price(lv);
@@ -687,7 +726,7 @@ function shopTab(): string {
 
 function skillTab(): string {
   const p = pilot();
-  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>${spFree() > 0 && !buyable().skill ? '<p class="dim">Alle Skills sind voll. Die Punkte bleiben für neue Skills.</p>' : ''}`);
+  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
   h += compCards();
   h += `<h3 class="grp">Pilot-Skills</h3>`;
   for (const id of Object.keys(SKILLS) as SkillId[]) {
@@ -695,6 +734,7 @@ function skillTab(): string {
       v = save.skills[id];
     h += `<div class="card skill"><h2>${s.name} <small>${v} / ${s.max}</small></h2><p class="dim">${s.info}</p><button data-skill="${id}" ${spFree() < 1 || v >= s.max ? 'disabled' : ''}>+1</button></div>`;
   }
+  h += calCards();
   const rel = THEMES.filter((t) => t.relic)
     .map((t) => {
       const lv = relicLvl(t.id);
@@ -702,6 +742,27 @@ function skillTab(): string {
     })
     .join('');
   h += card(`${icon('relic')} Relikte`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
+  return h;
+}
+
+/** Prozent mit einer Nachkommastelle, Komma als Trenner */
+const pct = (v: number): string => `${(v * 100).toFixed(1).replace('.', ',')} %`;
+
+/** Kalibrierung: endlos Skillpunkte ausgeben, sobald alle Pilot-Skills voll sind */
+function calCards(): string {
+  const full = (Object.keys(SKILLS) as SkillId[]).reduce((a, id) => a + save.skills[id], 0),
+    max = (Object.keys(SKILLS) as SkillId[]).reduce((a, id) => a + SKILLS[id].max, 0);
+  if (!calOpen())
+    return `<h3 class="grp">Kalibrierung</h3>` + `<div class="card skill locked"><h2>${icon('lock')} Kalibrierung <small>${full} / ${max}</small></h2><p class="dim">Öffnet sich, sobald alle Pilot-Skills voll sind. Dann nimmt sie jeden weiteren Skillpunkt, ohne Ende. Jeder Punkt bringt etwas weniger als der vorige.</p></div>`;
+  let h = `<h3 class="grp">Kalibrierung<small>ohne Ende</small></h3>`;
+  for (const id of CAL_IDS) {
+    const c = CAL[id],
+      n = calLv(id),
+      now = calVal(id, n),
+      nx = calVal(id, n + 1) - now;
+    const sign = id === 'cd' ? '−' : '+';
+    h += `<div class="card skill"><h2>${c.name} <small>${n} SP</small></h2><p class="dim">${c.what}: <b>${sign}${pct(now)}</b> · nächster Punkt ${sign}${pct(nx)}</p><button data-cal="${id}" ${canCal() ? '' : 'disabled'}>+1</button></div>`;
+  }
   return h;
 }
 
@@ -793,6 +854,8 @@ hBody.addEventListener('click', (e) => {
     testRoom = 0;
     daily = false;
   } else if (d.oc) setOc(Number(d.oc));
+  else if (d.corebuy) ok = buyCore(d.corebuy as CoreId);
+  else if (d.core) ok = setCore(d.core as CoreId);
   else if (d.heat) {
     const [id, l] = d.heat.split(':');
     setHeat(id as HeatId, Number(l));
@@ -817,6 +880,7 @@ hBody.addEventListener('click', (e) => {
     const [id, k] = d.aug.split(':');
     ok = setAug(id as WeaponId, Number(k) as 1 | 2);
   } else if (d.skill) ok = skillUp(d.skill as SkillId);
+  else if (d.cal) ok = calUp(d.cal as CalId);
   else if (d.comp) ok = buyComp(d.comp as CompId);
   else if (d.comp2) ok = buyComp2();
   else if (d.cslot) {

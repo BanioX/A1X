@@ -245,7 +245,8 @@ export interface MechDef {
   shield: number;
   /** schwebt über Abgründe */
   hover: boolean;
-  price: number;
+  /** Preis in Bauplänen (der erste Mech ist frei) */
+  bp: number;
   /** eigene Waffen auf Slot 7, 8, 9 */
   uniq: [WeaponId, WeaponId, WeaponId];
   /** Spezialfähigkeit statt Schild */
@@ -282,50 +283,56 @@ export const FIRE_PACE = 0.88;
 
 export const MECHS: Record<MechId, MechDef> = {
   android: {
-    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, price: 12000, uniq: ['tesla', 'blades', 'orbital'],
+    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, bp: 3, uniq: ['tesla', 'blades', 'orbital'],
     ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 5, cd: 34, tick: 0.45 },
   },
   rover: {
-    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, price: 12000, uniq: ['grenade', 'shock', 'acid'],
+    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, bp: 3, uniq: ['grenade', 'shock', 'acid'],
     ult: { name: 'Belagerung', info: 'fährt Werfer aus, Granaten hageln auf alles in Reichweite', dur: 5, cd: 36, tick: 0.5 },
   },
   hover: {
-    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, price: 14000, uniq: ['mines', 'emp', 'swarm'],
+    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, bp: 4, uniq: ['mines', 'emp', 'swarm'],
     ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 5, cd: 35, tick: 0.55 },
   },
   falcon: {
-    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, price: 16000, uniq: ['needle', 'gust', 'carpet'],
+    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, bp: 4, uniq: ['needle', 'gust', 'carpet'],
     ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 5, cd: 34, tick: 0.4 },
   },
   weaver: {
-    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 17000, uniq: ['net', 'brood', 'venom'], acidProof: true,
+    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, bp: 4, uniq: ['net', 'brood', 'venom'], acidProof: true,
     ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Spinnlinge', dur: 5, cd: 36, tick: 0.5 },
   },
   breaker: {
-    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, price: 20000, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
+    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, bp: 5, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
     ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 5.5, cd: 37, tick: 0.7 },
   },
   driller: {
-    id: 'driller', name: 'Bohrer', info: 'gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem Beben wieder aus', move: 'gräbt', hp: 150, speed: 56, turn: Infinity, grip: 1, dashCD: 1.3, dash: 0.5, shield: 3, hover: false, price: 18000, uniq: ['drill', 'spike', 'tmine'],
+    id: 'driller', name: 'Bohrer', info: 'gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem Beben wieder aus', move: 'gräbt', hp: 150, speed: 56, turn: Infinity, grip: 1, dashCD: 1.3, dash: 0.5, shield: 3, hover: false, bp: 5, uniq: ['drill', 'spike', 'tmine'],
     ult: { name: 'Beben', info: 'Felsstacheln brechen laufend unter Gegnern in der Nähe aus', dur: 5, cd: 35, tick: 0.5 },
   },
   bastion: {
-    id: 'bastion', name: 'Bastion', info: 'langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen', move: 'stapft', hp: 190, speed: 48, turn: Infinity, grip: 1, dashCD: 1.2, dash: 0.25, shield: 3.6, hover: false, price: 19000, uniq: ['turret', 'mortar', 'wall'],
+    id: 'bastion', name: 'Bastion', info: 'langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen', move: 'stapft', hp: 190, speed: 48, turn: Infinity, grip: 1, dashCD: 1.2, dash: 0.25, shield: 3.6, hover: false, bp: 5, uniq: ['turret', 'mortar', 'wall'],
     ult: { name: 'Festung', info: 'Mörser feuern von selbst auf die nächsten Gegner, Türme schiessen doppelt so schnell', dur: 5.5, cd: 37, tick: 0.6 },
   },
   cryo: {
-    id: 'cryo', name: 'Kryo', info: 'schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur', move: 'schlittert', hp: 115, speed: 60, turn: Infinity, grip: 0.5, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, price: 18000, uniq: ['frost', 'shard', 'cold'],
+    id: 'cryo', name: 'Kryo', info: 'schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur', move: 'schlittert', hp: 115, speed: 60, turn: Infinity, grip: 0.5, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, bp: 5, uniq: ['frost', 'shard', 'cold'],
     ult: { name: 'Eiszeit', info: 'Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum', dur: 5, cd: 35, tick: 0.5 },
   },
   prism: {
-    id: 'prism', name: 'Prisma', info: 'schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'gleitet', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, hover: false, price: 20000, uniq: ['beam', 'mirror', 'lens'],
+    id: 'prism', name: 'Prisma', info: 'schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'gleitet', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, hover: false, bp: 5, uniq: ['beam', 'mirror', 'lens'],
     ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
   },
   liquid: {
-    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, price: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
+    id: 'liquid', name: 'Quecksilber', info: 'Flüssigmetall, Nahkampf-Monster: Silberstab, Silberbolzen, Zugkette. Wird zur Pfütze, dann Eisendornen.', move: 'fliesst', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 0, hover: false, bp: 0, uniq: ['staff', 'sbolt', 'chain'], special: 'pool', admin: true,
     ult: { name: 'Dornenflut', info: 'Dornen brechen unter Gegnern in der Nähe aus', dur: 5, cd: 34, tick: 0.5 },
   },
 };
+
+/**
+ * Baupläne: eigene Währung für Mechs und Kerne. Es gibt sie nur aus Siegen, nicht für Credits, damit volle Konten
+ * nicht alles freikaufen. Duell: 1, beim ersten Sieg je Raum-Nummer 1 mehr. Boss beim ersten Sieg je Raum-Nummer 1, Leitkern 3.
+ */
+export const BP = { duel: 1, first: 1, boss: 1, core: 3 };
 
 /** Dein Mech: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
 export const PLAYER = { dmg: 0.5, hp: 0.5 };
@@ -466,3 +473,14 @@ export const SKILLS: Record<SkillId, { name: string; info: string; max: number }
   shield: { name: 'Schild', info: '+0,3 s Dauer, −0,6 s Abklingzeit', max: 10 },
   power: { name: 'Waffenkern', info: '+5 % Schaden aller Waffen', max: 20 },
 };
+
+/** Kalibrierung: Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind.
+ *  Wert nach n Punkten: cap · (1 − (1 − k)^n). Der erste Punkt bringt cap · k, jeder weitere etwas weniger, die Grenze cap wird nie erreicht. */
+export type CalId = 'dmg' | 'hp' | 'cr' | 'cd';
+export const CAL: Record<CalId, { name: string; what: string; cap: number; k: number }> = {
+  dmg: { name: 'Zielrechner', what: 'Schaden', cap: 0.4, k: 0.025 },
+  hp: { name: 'Panzerguss', what: 'Leben', cap: 0.4, k: 0.025 },
+  cr: { name: 'Beutescanner', what: 'Credits', cap: 1, k: 0.02 },
+  cd: { name: 'Taktgeber', what: 'Abklingzeit von Verwandlung, Schild und Pfütze', cap: 0.2, k: 0.025 },
+};
+export const calVal = (id: CalId, n: number): number => CAL[id].cap * (1 - Math.pow(1 - CAL[id].k, n));

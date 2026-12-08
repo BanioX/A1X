@@ -16,6 +16,8 @@
   --red: #ff3a30;
   --gold: #ffc23a;
   --violet: #c88cff;
+  /* Baupläne: Blaupausen-Blau */
+  --bp: #6ab4ff;
   --green: #6aff7a;
   --cut: 9px;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -62,6 +64,10 @@ button {
 }
 .ic.fr {
   color: var(--violet);
+  margin-left: 0.25em;
+}
+.ic.bp {
+  color: var(--bp);
   margin-left: 0.25em;
 }
 /* abgeschnittene Ecken: oben links und unten rechts */
@@ -766,6 +772,9 @@ button {
 }
 #hFr {
   color: var(--violet);
+}
+#hBp {
+  color: var(--bp);
 }
 #hLv {
   color: var(--cyan);
@@ -1623,6 +1632,24 @@ button.small {
 #hBody .hpips button.on {
   background: #ff5a3c !important;
   box-shadow: 0 0 10px rgba(255, 90, 60, 0.6);
+}
+
+/* Kerne im Einsatz-Reiter: Vorteil grün, Haken rot, gewählter Kern blau */
+.hrow.core .up {
+  color: #7dffb0;
+}
+.hrow.core .down {
+  color: #ff8a7a;
+}
+.hrow.core.act {
+  border-color: rgba(106, 180, 255, 0.8);
+  background: rgba(14, 30, 60, 0.5);
+}
+.hrow.core button {
+  flex: none;
+}
+.hrow.core > div {
+  min-width: 0;
 }
 
 /* Begleiter im Pilot-Reiter: Plätze oben, Karten in der Farbe des Helfers */

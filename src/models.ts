@@ -69,6 +69,10 @@ export const M = {
   NAVY2: 39,
   HORN: 40,
   BONE: 41,
+  /** Rivalen-Lack: Karmin, Graphit, rotes Leuchten (statt P1, P2, P3) */
+  R1: 42,
+  R2: 43,
+  R3: 44,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -115,6 +119,9 @@ def(M.NAVY, '#1d2440');
 def(M.NAVY2, '#34406a');
 def(M.HORN, '#141a2e');
 def(M.BONE, '#a6bad2', 0.08);
+def(M.R1, '#7a1c26');
+def(M.R2, '#24262e');
+def(M.R3, '#ff3448', 1);
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -869,6 +876,8 @@ export interface FoeModels {
 export interface Models {
   /** Spieler-Mech: 3 Schrittbilder je 16 Richtungen, normal oder verwandelt, je Ausbaustufe; erst bei Bedarf gebaut */
   hero(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
+  /** derselbe Mech als Rivale im Duell */
+  rival(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][];
   spike: Model;
   /** Felsstachel (Bohrer), Wachturm (Bastion, 16 Richtungen), Spiegeldrohne (Prisma) */
   rspike: Model;
@@ -1016,17 +1025,23 @@ function plate(G: Grid, tier: 0 | 1 | 2, mat: number = M.P2): Grid {
   return { w: W, d: D, h: H, g };
 }
 
-/** Schrittbilder eines Spieler-Mechs; Schwebende haben nur ein Bild */
-function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] {
-  const H = HERO[id];
+/** Spieler-Lack auf Rivalen-Lack umfärben */
+const RIVAL_MAT: Record<number, number> = { [M.P1]: M.R1, [M.P2]: M.R2, [M.P3]: M.R3 };
+const toRival = (m: number): number => RIVAL_MAT[m] ?? m;
+
+/** Schrittbilder eines Spieler-Mechs; Schwebende haben nur ein Bild. Als Rivale im Rivalen-Lack und ohne Leuchtkante. */
+function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2, rival = false): Model[][] {
+  const H0 = HERO[id],
+    H = rival ? { ...H0, vox: (s: number, u: boolean) => { const v = H0.vox(s, u); return (x: number, y: number, z: number) => toRival(v(x, y, z)); } } : H0;
   // Verwandlung: Rand auf beiden Seiten, damit die Drehachse gleich bleibt
   const w = ult ? H.w + 2 * H.ox : H.w,
     d = ult ? H.d + 2 * H.oy : H.d,
     h = ult ? H.uh : H.h;
   const sets = (H.fly ? [0] : [-1, 0, 1]).map((s) => {
     const v = H.vox(s, ult);
-    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), tier, H.plate ? M[H.plate] : M.P2);
-    return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, HERO_TAG);
+    const pl = H.plate ? M[H.plate] : M.P2;
+    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), tier, rival ? toRival(pl) : pl);
+    return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, rival ? 255 : HERO_TAG);
   });
   return H.fly ? [sets[0]!, sets[0]!, sets[0]!] : sets;
 }
@@ -1040,8 +1055,15 @@ export function buildModels(): Models {
     if (!s) cache.set(key, (s = heroSet(id, ult, tier)));
     return s;
   };
+  const rival = (id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] => {
+    const key = `r${id}${ult ? '+' : ''}${tier}`;
+    let s = cache.get(key);
+    if (!s) cache.set(key, (s = heroSet(id, ult, tier, true)));
+    return s;
+  };
   return {
     hero,
+    rival,
     foe: {
       soldier: set(12, 10, 24, (s) => androidVox(s, M.REDPAINT, M.RED, M.RED)),
       guard: set(12, 10, 24, (s) => androidVox(s, M.WHITE, M.CYAN, M.CYAN, true, true)),
@@ -1061,6 +1083,8 @@ export function buildModels(): Models {
       ram: set(21, 19, 29, (s, up) => ramVox(s, up)),
       howitzer: set(22, 18, 21, (s, up) => howitzerVox(s, up)),
       nexus: set(20, 20, 15, (_, up) => nexusVox(up)),
+      // Platzhalter: der Rivale wird mit dem Modell seines Mechs gezeichnet (rival oben)
+      rival: set(12, 10, 24, (st) => androidVox(st, M.R1, M.R3, M.R3)),
       pylon: still(mk(9, 9, 18, pylonVox)),
       cruiser: set(40, 32, 18, (_, up) => grow(2, cruiserVox(up))),
       quartz: set(32, 32, 44, (_, up) => grow(2, quartzVox(up))),

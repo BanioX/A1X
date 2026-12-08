@@ -24,6 +24,8 @@ export interface RoomDef {
   boss?: boolean;
   /** Wächter (Zwischenboss) in diesem Raum */
   mini?: FoeKind;
+  /** Duell: ein Rivale (anderer Mech) in einer eigenen Arena */
+  duel?: boolean;
   w: number;
   h: number;
   gateX: number;

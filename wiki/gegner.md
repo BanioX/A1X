@@ -127,13 +127,13 @@ Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann 
 
 ## Wächter
 
-In Raum 3 jedes Abschnitts (Raum 3, 8, 13, …) wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
+In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale](#rivalen-duelle). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
 
 | Raum | Wächter | Leben | Schaden | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Rammbock | 601 | 26 | 168 | 116 |
-| 8 | Haubitze | 1 101 | 23 | 255 | 156 |
-| 13 | Schaltknoten | 1 255 | 19 | 330 | 196 |
+| 13 | Haubitze | 1 631 | 27 | 330 | 196 |
+| 23 | Schaltknoten | 2 320 | 25 | 480 | 276 |
 
 ### Rammbock
 
@@ -146,6 +146,17 @@ Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte 
 ### Schaltknoten
 
 Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.
+
+## Rivalen-Duelle
+
+In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 eigenen Waffen und eine Klassenwaffe, die mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter 75 % Leben getroffen wird (alle 12 s), Ausweichschritt gegen Schüsse (alle 3 s), Verwandlung bei 50 % Leben für 9 s mit ×1,25 Schaden. Sein Leben hängt vom Mech ab: 70 % Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt 1 Bauplan (beim ersten Mal je Raum 2), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.
+
+| Raum | Leben (Grundwert) | Schaden | Credits | EXP |
+|---:|---:|---:|---:|---:|
+| 8 | 847 | 15 | 272 | 187 |
+| 18 | 1 746 | 20 | 432 | 283 |
+| 28 | 2 977 | 25 | 592 | 379 |
+| 38 | 4 541 | 31 | 752 | 475 |
 
 ### Leitkern (End-Boss)
 

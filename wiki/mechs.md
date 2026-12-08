@@ -10,16 +10,16 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 
 |  | Mech | Bewegung | Leben (Stufe 1 → 10) | Tempo (1 → 10) | Schild | Ausweichen | Preis | Eigene Waffen |
 |---|---|---|---:|---:|---:|---|---:|---|
-| <img src="img/mech-android-1.png" width="56" alt=""> | [Android](mechs.md#android) | läuft | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 12 000 Cr | [Tesla-Bogen](waffen.md#tesla-bogen), [Klingensturm](waffen.md#klingensturm), [Orbitalschlag](waffen.md#orbitalschlag) |
-| <img src="img/mech-rover-1.png" width="56" alt=""> | [Radpanzer](mechs.md#radpanzer) | rollt | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 12 000 Cr | [Granatwerfer](waffen.md#granatwerfer), [Schockwelle](waffen.md#schockwelle), [Säure-Plasmabombe](waffen.md#säure-plasmabombe) |
-| <img src="img/mech-hover-1.png" width="56" alt=""> | [Schwebe-Mech](mechs.md#schwebe-mech) | schwebt | 60 → 103 | 60 → 68 | 2,4 s | alle 0,75 s | 14 000 Cr | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
-| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 16 000 Cr, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
-| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 17 000 Cr, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
-| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 20 000 Cr, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
-| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | gräbt | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 18 000 Cr, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Bohrkopf](waffen.md#bohrkopf), [Erdstachel](waffen.md#erdstachel), [Tunnelmine](waffen.md#tunnelmine) |
-| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 19 000 Cr, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
-| <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 18 000 Cr, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
-| <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 20 000 Cr, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
+| <img src="img/mech-android-1.png" width="56" alt=""> | [Android](mechs.md#android) | läuft | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 3 Baupläne | [Tesla-Bogen](waffen.md#tesla-bogen), [Klingensturm](waffen.md#klingensturm), [Orbitalschlag](waffen.md#orbitalschlag) |
+| <img src="img/mech-rover-1.png" width="56" alt=""> | [Radpanzer](mechs.md#radpanzer) | rollt | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 3 Baupläne | [Granatwerfer](waffen.md#granatwerfer), [Schockwelle](waffen.md#schockwelle), [Säure-Plasmabombe](waffen.md#säure-plasmabombe) |
+| <img src="img/mech-hover-1.png" width="56" alt=""> | [Schwebe-Mech](mechs.md#schwebe-mech) | schwebt | 60 → 103 | 60 → 68 | 2,4 s | alle 0,75 s | 4 Baupläne | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
+| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 4 Baupläne, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
+| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 4 Baupläne, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
+| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 5 Baupläne, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
+| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | gräbt | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 5 Baupläne, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Bohrkopf](waffen.md#bohrkopf), [Erdstachel](waffen.md#erdstachel), [Tunnelmine](waffen.md#tunnelmine) |
+| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
+| <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
+| <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
 | <img src="img/mech-liquid-1.png" width="56" alt=""> | [Quecksilber](mechs.md#quecksilber) | fliesst | 65 → 112 | 62 → 70 | Pfütze | alle 0,55 s | Unikat | [Silberstab](waffen.md#silberstab), [Silberbolzen](waffen.md#silberbolzen), [Zugkette](waffen.md#zugkette) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
@@ -57,7 +57,7 @@ Läuft, wendig, schnelle Ausweichschritte.
 | Haftung | voll |
 | Schild | 3 s |
 | Ausweichen | 0,22 s lang, alle 0,5 s |
-| Preis | 12 000 Cr |
+| Preis | 3 Baupläne |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Tesla-Bogen](waffen.md#tesla-bogen) · Slot 8 <img src="img/w-blades.svg" width="16" height="16" alt=""> [Klingensturm](waffen.md#klingensturm) · Slot 9 <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Orbitalschlag](waffen.md#orbitalschlag)
 
@@ -79,7 +79,7 @@ Rollt, viel Panzerung, rammt beim Ausweichen.
 | Haftung | voll |
 | Schild | 3 s |
 | Ausweichen | 0,4 s lang, alle 1,1 s |
-| Preis | 12 000 Cr |
+| Preis | 3 Baupläne |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Granatwerfer](waffen.md#granatwerfer) · Slot 8 <img src="img/w-shock.svg" width="16" height="16" alt=""> [Schockwelle](waffen.md#schockwelle) · Slot 9 <img src="img/w-acid.svg" width="16" height="16" alt=""> [Säure-Plasmabombe](waffen.md#säure-plasmabombe)
 
@@ -101,7 +101,7 @@ Gleitet, schwebt über Abgründe. Besonderheiten: schwebt über Abgründe.
 | Haftung | 22 % (gleitet) |
 | Schild | 2,4 s |
 | Ausweichen | 0,26 s lang, alle 0,75 s |
-| Preis | 14 000 Cr |
+| Preis | 4 Baupläne |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-mines.svg" width="16" height="16" alt=""> [Magnetminen](waffen.md#magnetminen) · Slot 8 <img src="img/w-emp.svg" width="16" height="16" alt=""> [EMP-Puls](waffen.md#emp-puls) · Slot 9 <img src="img/w-swarm.svg" width="16" height="16" alt=""> [Drohnenschwarm](waffen.md#drohnenschwarm)
 
@@ -123,7 +123,7 @@ Fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen. Besonderheite
 | Haftung | 45 % (gleitet) |
 | Schild | 2,6 s |
 | Ausweichen | 0,24 s lang, alle 0,6 s |
-| Preis | 16 000 Cr |
+| Preis | 4 Baupläne |
 | Freischalten | Erfolg [Bosskenner](erfolge.md): Besiege 3 Bosse |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · Slot 8 <img src="img/w-gust.svg" width="16" height="16" alt=""> [Windhose](waffen.md#windhose) · Slot 9 <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Bombenteppich](waffen.md#bombenteppich)
@@ -146,7 +146,7 @@ Krabbelt, säurefest, springt beim Ausweichen über Abgründe. Besonderheiten: S
 | Haftung | voll |
 | Schild | 3 s |
 | Ausweichen | 0,3 s lang, alle 0,7 s |
-| Preis | 17 000 Cr |
+| Preis | 4 Baupläne |
 | Freischalten | Erfolg [Spurensucher](erfolge.md): Zerstöre 50 Elite-Gegner |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · Slot 8 <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · Slot 9 <img src="img/w-venom.svg" width="16" height="16" alt=""> [Giftstachel](waffen.md#giftstachel)
@@ -169,7 +169,7 @@ Stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer. B
 | Haftung | voll |
 | Schild | 3,4 s |
 | Ausweichen | 0,3 s lang, alle 1 s |
-| Preis | 20 000 Cr |
+| Preis | 5 Baupläne |
 | Freischalten | Erfolg [Fuhrpark](erfolge.md): Besitze 3 Mechs |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammhammer](waffen.md#rammhammer) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Kettenanker](waffen.md#kettenanker) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
@@ -192,7 +192,7 @@ Gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem B
 | Haftung | voll |
 | Schild | 3 s |
 | Ausweichen | 0,5 s lang, alle 1,3 s |
-| Preis | 18 000 Cr |
+| Preis | 5 Baupläne |
 | Freischalten | Erfolg [Tiefbohrung](erfolge.md): Erreiche Raum 30 |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · Slot 8 <img src="img/w-spike.svg" width="16" height="16" alt=""> [Erdstachel](waffen.md#erdstachel) · Slot 9 <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Tunnelmine](waffen.md#tunnelmine)
@@ -215,7 +215,7 @@ Langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +
 | Haftung | voll |
 | Schild | 3,6 s |
 | Ausweichen | 0,25 s lang, alle 1,2 s |
-| Preis | 19 000 Cr |
+| Preis | 5 Baupläne |
 | Freischalten | Erfolg [Stellung halten](erfolge.md): Besiege 5 Bosse |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachturm](waffen.md#wachturm) · Slot 8 <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Mörser](waffen.md#mörser) · Slot 9 <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schutzwall](waffen.md#schutzwall)
@@ -238,7 +238,7 @@ Schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zersprin
 | Haftung | 50 % (gleitet) |
 | Schild | 3 s |
 | Ausweichen | 0,3 s lang, alle 0,7 s |
-| Preis | 18 000 Cr |
+| Preis | 5 Baupläne |
 | Freischalten | Erfolg [Kaltblütig](erfolge.md): Zerstöre 100 Elite-Gegner |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) · Slot 8 <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) · Slot 9 <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld)
@@ -261,7 +261,7 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 | Haftung | 60 % (gleitet) |
 | Schild | 2,6 s |
 | Ausweichen | 0,12 s lang, alle 0,9 s |
-| Preis | 20 000 Cr |
+| Preis | 5 Baupläne |
 | Freischalten | Erfolg [Lichtblick](erfolge.md): Besitze 5 Mechs |
 
 **Eigene Waffen:** Slot 7 <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) · Slot 8 <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) · Slot 9 <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas)

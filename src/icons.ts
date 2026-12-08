@@ -63,6 +63,12 @@ const P: Record<string, string> = {
   pool: '<ellipse cx="12" cy="17" rx="9" ry="3.5"/><path d="M12 3c2.5 3.5 3.5 5.5 3.5 7.5a3.5 3.5 0 0 1-7 0c0-2 1-4 3.5-7.5z"/>',
   credit: '<path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/>',
   frag: '<path d="M12 2l7 10-7 10-7-10z"/><path d="M5 12h14M12 2v20" stroke-width="1"/>',
+  // Bauplan: Blatt mit Eselsohr und Linien
+  bp: '<path d="M4 3h11l5 5v13H4z"/><path d="M15 3v5h5M8 11h8M8 15h8M8 19h4" stroke-width="1.4"/>',
+  // Duell: zwei gekreuzte Klingen
+  duel: '<path d="M4 4l12 12M20 4L8 16"/><path d="M14 18l4-4M10 18l-4-4M5 21l3-3M19 21l-3-3"/>',
+  // Kern: Chip mit Beinchen
+  core: '<rect x="7" y="7" width="10" height="10"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   ok: '<path d="M4 12.5l5 5L20 6"/>',
   play: '<path d="M7 4l12 8-12 8z"/>',

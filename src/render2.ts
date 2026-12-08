@@ -6,7 +6,7 @@ import { HERO_TAG, M, MATS, Q, Z, hsh, type Model, type RGB } from './models';
 import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
-import { RARE, WEAPONS, rareOf } from './arsenal';
+import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
 import { EVENT, EVENTS, WARES } from './events';
 import { save } from './meta';
 
@@ -1297,7 +1297,7 @@ export class PixelRenderer {
       }
       ctx.font = `700 ${Math.round(11 * this.dpr)}px Orbitron, "JetBrains Mono", monospace`;
       ctx.fillStyle = '#ffd0c0';
-      ctx.fillText((g.room.boss ? g.room.name : `Wächter · ${bo.def.name}`).toUpperCase() + (bo.elite.length ? ` · ${bo.elite.map((a) => AFFIXES[a].name.toUpperCase()).join(' ')}` : ''), W / 2, by0 - 9 * this.dpr);
+      ctx.fillText((g.room.boss ? g.room.name : bo.rv ? `Rivale · ${MECHS[bo.rv.mech].name}${bo.rv.ult > 0 ? ' · verwandelt' : ''}` : `Wächter · ${bo.def.name}`).toUpperCase() + (bo.elite.length ? ` · ${bo.elite.map((a) => AFFIXES[a].name.toUpperCase()).join(' ')}` : ''), W / 2, by0 - 9 * this.dpr);
     }
     // Warnzeichen und Zahlen
     ctx.font = `700 ${Math.round(12 * this.dpr)}px "JetBrains Mono", monospace`;

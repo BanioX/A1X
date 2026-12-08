@@ -248,7 +248,7 @@ function build(idx: number, seed: number, TH: (typeof NORMAL)[number]): RoomDef 
     guards.push({ kind, x: best[0], y: best[1] });
   }
   // Wächter: Zwischenboss weit weg vom Start, dafür weniger andere Gegner
-  const mini = idx % 5 === 2 ? miniKind(idx) : undefined;
+  const mini = isMini(idx) ? miniKind(idx) : undefined;
   if (mini) {
     guards.splice(0, Math.floor(guards.length * 0.4));
     let best = take();
@@ -317,8 +317,63 @@ export const MINI_TIP: Partial<Record<FoeKind, string>> = {
   howitzer: 'Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder spring raus.',
   nexus: 'Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.',
 };
-export const isMini = (idx: number): boolean => idx % 5 === 2;
-export const miniKind = (idx: number): FoeKind => MINIS[Math.floor(idx / 5) % MINIS.length]!;
+/** Raum 3 jedes Abschnitts: im Wechsel Wächter (Raum 3, 13, 23 ...) und Duell gegen einen Rivalen (Raum 8, 18, 28 ...) */
+export const isMini = (idx: number): boolean => idx % 10 === 2;
+export const isDuel = (idx: number): boolean => idx % 10 === 7;
+export const miniKind = (idx: number): FoeKind => MINIS[Math.floor(idx / 10) % MINIS.length]!;
+export const DUEL_TIP = 'Duell: Ein Rivale fordert dich heraus. Er hat Schild, Ausweichen und Verwandlung wie du.';
+
+/** Duell-Arena in der Welt des Abschnitts: offene Fläche, vier Säulen als Deckung, Schächte an den Seiten */
+function duelRoom(idx: number, TH: (typeof THEMES)[number]): RoomDef {
+  const cols = 26,
+    rows = 22;
+  const map: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    let row = '';
+    for (let c = 0; c < cols; c++) {
+      if (r === 0) row += c === 12 ? '5' : '#';
+      else if (r === rows - 1 || c === 0 || c === cols - 1) row += '#';
+      else {
+        const pit = (c <= 2 || c >= cols - 3) && r >= 8 && r <= 13;
+        const pod = (c >= 11 && c <= 14 && r >= 9 && r <= 11);
+        row += pit ? '~' : pod ? '6' : '5';
+      }
+    }
+    map.push(row);
+  }
+  const deco = TH.deco[0]!;
+  const props: RoomDef['props'] = [
+    { m: 'column', x: 56, y: 56, r: 5 },
+    { m: 'column', x: 152, y: 56, r: 5 },
+    { m: 'column', x: 56, y: 128, r: 5 },
+    { m: 'column', x: 152, y: 128, r: 5 },
+    { m: deco[0], x: 30, y: 30, r: deco[1], light: deco[2] },
+    { m: deco[0], x: 178, y: 30, r: deco[1], light: deco[2] },
+    { m: 'lamp', x: 40, y: 3, light: true },
+    { m: 'lamp', x: 168, y: 3, light: true },
+  ];
+  return {
+    id: `duel${idx}`,
+    name: `Duell ${Math.floor(idx / 10) + 1}`,
+    task: DUEL_TIP,
+    theme: TH.id,
+    mini: 'rival',
+    duel: true,
+    w: 0,
+    h: 0,
+    gateX: 12 * C + C / 2,
+    start: { x: 104, y: 150 },
+    amb: [TH.amb[0] * 0.9, TH.amb[1] * 0.9, TH.amb[2] * 0.9],
+    hmap: map,
+    props,
+    guards: [
+      { kind: 'rival', x: 104, y: 46 },
+      { kind: 'crate', x: 14, y: 160 },
+      { kind: 'crate', x: 194, y: 160 },
+    ],
+    anomaly: 'none',
+  };
+}
 
 /** Boss eines Raums; jeder 50. Raum ist der Leitkern (End-Boss), danach geht es endlos weiter */
 export const bossKind = (idx: number): FoeKind => ((idx + 1) % CORE.every === 0 ? 'core' : BOSSES[(Math.round((idx + 1) / 5) - 1) % BOSSES.length]!);
@@ -413,6 +468,7 @@ export function roomAt(i: number, seed: number): RoomDef {
   if ((i + 1) % 5 === 0) r = bossRoom(i);
   // Welten wechseln je Abschnitt (5 Räume bis zum Boss), in einer Reihenfolge je Lauf
   const TH = worldOrder(seed)[Math.floor(i / 5) % NORMAL.length]!;
+  if (!r && isDuel(i)) r = duelRoom(i, TH);
   for (let t = 0; t < 60 && !r; t++) r = build(i, seed + i * 977 + t * 31, TH);
   if (!r) r = bossRoom(i);
   if (cache.size > 200) cache.clear();

@@ -32,6 +32,8 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
+| `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
+| `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
 | `GLOSSARY.md` | Feste Begriffe |
 | `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Recherche, Log |
@@ -39,6 +41,10 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 ## Skills (`.claude/skills/`)
 
 `befragen` (Entscheidungen klären), `balance` (Werte prüfen), `playtest` (Screenshots, FPS), `aufraeumen` (Code und Texte), `veroeffentlichen` (Artifact).
+
+## Antigravity
+
+Antigravity arbeitet auf `antigravity/*`-Branches nur an neuen Upgrades, Optik ist dort tabu (`AGENTS.md`). Vor dem Übernehmen: `node scripts/scope.mjs` auf dem Branch, Werte gegen den Skill `balance` prüfen, Punkte unter „Braucht Optik“ selbst im eigenen Stil bauen.
 
 ## Regeln für Käufe
 

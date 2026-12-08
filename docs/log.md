@@ -74,3 +74,7 @@ Slot 1 bis 6 sind Klassen: Pistole, Flinte, Maschinengewehr, Gewehr, Scharfschü
 ## [2026-12-08] entscheidung | Schlanke Mechs, Mech-Stufen mit Panzerteilen
 
 Alle Mechs etwa 15 % kleiner und schmaler. Mech-Stufe 1 bis 10 je Mech: +8 % Leben und +1,5 % Tempo je Stufe, Panzerplatten ab Stufe 4, volle Panzerung ab Stufe 8.
+
+## [2026-12-08] entscheidung | Antigravity nur für neue Upgrades
+
+Antigravity darf neue Werkstatt-Stufen und Lauf-Module bauen, alles Visuelle ist tabu (Grafik, Modelle, Farben, Icons, Hangar, HUD, Effekte). Regeln in `AGENTS.md`. Gearbeitet wird auf `antigravity/*`-Branches mit Pull Request; `scripts/scope.mjs` und die CI brechen ab, sobald eine Tabu-Datei geändert ist.

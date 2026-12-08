@@ -198,3 +198,7 @@ Rückmeldung: „Nach langem Spiel deutlich zu op. Grössere Welten, wo man selb
 
 Korrektur vom Nutzer: Silvers acht Kugeln sind Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit, Licht. Die Kugel „Geist“ heisst jetzt Heilung (ID `heal`, Spielstände mit `spirit` ziehen um). Reihenfolge im Ringmenü wie in seiner Liste. Am Anfang: Feuer, Eis, Heilung. Funde: Blitz, Erde, Säure, Zeit, danach Stufen, Licht zuletzt. Wer Blitz schon hat, behält ihn.
 
+## [2026-12-08] umsetzung | Silver beginnt mit einer Kugel
+
+Wunsch vom Nutzer: „Nur 1 Kugel zu Beginn.“ Silver startet mit Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen, Licht zuletzt. Spielstände, die nur die geschenkten Startkugeln haben (Stand v19 und v20), beginnen neu mit Feuer. Wer schon eine Kugel gefunden oder eine Stufe gewonnen hat, behält alles. Neues Feld `orbV` im Spielstand.
+

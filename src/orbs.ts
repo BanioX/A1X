@@ -66,9 +66,9 @@ export const SPELL = {
 /** Sphärensturm: Silvers Verwandlung, sobald alle acht Kugeln gefunden sind. Zaubern kostet nichts und geht im Takt cd, die Kugeln wechseln sich ab. */
 export const STORM = { name: 'Sphärensturm', cd: 0.12 };
 
-/** Kugeln finden: diese drei hat Silver von Anfang an, die anderen bringen Bosse, Wächter und Rivalen in dieser Reihenfolge. Danach steigen die Stufen. Licht kommt zuletzt, wenn die anderen sieben auf Stufe 3 sind. */
-export const ORB_START: OrbId[] = ['fire', 'ice', 'heal'];
-export const ORB_FIND: OrbId[] = ['bolt', 'earth', 'acid', 'time'];
+/** Kugeln finden: Silver beginnt mit einer Kugel, die anderen bringen Bosse, Wächter und Rivalen in dieser Reihenfolge. Danach steigen die Stufen. Licht kommt zuletzt, wenn die anderen sieben auf Stufe 3 sind. */
+export const ORB_START: OrbId[] = ['fire'];
+export const ORB_FIND: OrbId[] = ['ice', 'heal', 'bolt', 'earth', 'acid', 'time'];
 
 /** Manakosten einer Kugel auf Stufe L */
 export const orbCost = (id: OrbId, m: CastMode, L: number): number => Math.round(ORBS[id].cost[m] * (1 + MANA.lvCost * (L - 1)));

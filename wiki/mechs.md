@@ -303,7 +303,7 @@ Flüssigmetall mit acht Zauberkugeln: Mana statt Munition, Ringmenü statt Waffe
 
 **Zauberkugeln:** Silver zaubert mit Mana statt mit Munition, als einziger Mech. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Munitionsfund. Gewählt wird im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Kosten steigen je Stufe um 25 %.
 
-Am Anfang hat Silver Feuer, Eis, Heilung. Bosse, Wächter und Rivalen bringen der Reihe nach Blitz, Erde, Säure, Zeit, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
+Am Anfang hat Silver Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
 
 | Kugel | Stufen | Gegner (Mana auf Stufe 1) | Selbst (Mana auf Stufe 1) | Fläche (Mana auf Stufe 1) |
 |---|---|---|---|---|

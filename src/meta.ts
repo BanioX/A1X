@@ -91,6 +91,8 @@ export interface Save {
   chip: ChipId | '';
   /** Silver: gefundene Zauberkugeln und ihre Stufe (fehlt = nicht gefunden) */
   orbs: Partial<Record<OrbId, number>>;
+  /** Stand der Kugel-Regeln: 2 = Silver beginnt mit einer Kugel */
+  orbV: number;
 }
 
 export const SAVE_V = 3;
@@ -144,6 +146,7 @@ function fresh(): Save {
     chips: [],
     chip: '',
     orbs: Object.fromEntries(ORB_START.map((id) => [id, 1])),
+    orbV: 2,
   };
 }
 
@@ -162,6 +165,12 @@ const comboRefund = (l: number): number => {
 };
 function migrate(o: Partial<Save> & { combo?: unknown }): Save {
   const f = fresh();
+  // Kugel-Regeln 2: Silver beginnt mit einer Kugel. Wer nur die geschenkten Startkugeln hat (Stand v19 und v20), beginnt neu mit Feuer; Gefundenes bleibt.
+  if ((o.orbV ?? 0) < 2) {
+    const own = Object.entries(o.orbs ?? {}).filter(([, l]) => (l ?? 0) > 0);
+    if (own.every(([id, l]) => l === 1 && ['fire', 'ice', 'bolt', 'heal', 'spirit'].includes(id))) o.orbs = {};
+    o.orbV = 2;
+  }
   // Stand 2 -> 3: Waffenklassen, keine Kopplung mehr. Pistole ist frei, Kombinator wird erstattet.
   if ((o.v ?? 0) < 3) {
     o.wlvl = { ...o.wlvl, pistol: Math.max(1, o.wlvl?.pistol ?? 0) };

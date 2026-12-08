@@ -251,7 +251,7 @@ Hiess früher „Quecksilber“. Der Name ist ein Easter Egg für das Lieblingss
 
 - **Zauberkugeln** (`src/orbs.ts`): Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit (je 3 Stufen) und Licht (1 Stufe). Jede wirkt auf einen Gegner, auf dich selbst oder auf die Fläche rundum. Mana statt Munition, als einziger Mech: lädt nach, steigt je Abschuss, Munitionsfunde geben Mana.
 - **Ringmenü** statt Waffenleiste: runder Knopf oben links (Rechner: V oder rechte Maustaste). Aussen die acht Kugeln, innen die Waffen, darunter die drei Wirkweisen mit Manakosten. Solange es offen ist, läuft die Zeit fast nicht.
-- **Kugeln finden:** Feuer, Eis, Heilung am Anfang. Bosse, Wächter und Rivalen bringen Blitz, Erde, Säure, Zeit, danach Stufen. Licht zuletzt.
+- **Kugeln finden:** Feuer am Anfang. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht zuletzt.
 - **Sphärensturm:** Mit allen acht Kugeln wird die Verwandlung dazu. Alle Kugeln kreisen um Silver, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst.
 
 - Ein Unikat, nicht kaufbar. Freischalten: in den Einstellungen (Knopf oben rechts) den Geheimcode eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.

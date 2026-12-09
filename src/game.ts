@@ -1,4 +1,4 @@
-// Spielzustand und Regeln: ein Schiff im offenen Raum, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Wächter, Beute, Sektoren ohne Ende.
+// Spielzustand und Regeln: ein Schiff im offenen Sektor, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Wächter, Beute, Sektoren ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { BRACE, BURROW, EVO, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, SYS, ULT, WEAPONS, MAIN_IDS, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
@@ -29,7 +29,7 @@ export interface Sprite {
   /** Bodenhöhe unter dem Objekt (Schatten) */
   g?: number;
   tint?: number;
-  /** eigener Mech: Leuchtkante */
+  /** eigenes Schiff: Leuchtkante */
   hero?: boolean;
 }
 export interface Light {
@@ -127,7 +127,7 @@ export interface Zone {
   kind: 'acid' | 'fire' | 'tesla' | 'eacid' | 'wind' | 'web' | 'eweb' | 'gas' | 'ice';
   tick: number;
   chain?: boolean;
-  /** Kältefeld: Kälte je Sekunde, wandert mit dem Mech, friert am Ende alles ein */
+  /** Kältefeld: Kälte je Sekunde, wandert mit dem Schiff, friert am Ende alles ein */
   chill?: number;
   follow?: boolean;
   frz?: boolean;
@@ -159,7 +159,7 @@ export interface Pickup {
   t: number;
   /** Wert: Credits, Fragmente */
   v?: number;
-  /** Magnet: Tempo zum Mech, eingesogen */
+  /** Magnet: Tempo zum Schiff, eingesogen */
   s?: number;
   vac?: boolean;
   /** Wurf beim Fallen */
@@ -241,7 +241,7 @@ interface HookPull {
   max: number;
   dmg: number;
 }
-/** Prisma: Spiegeldrohne kreist um den Mech */
+/** Prisma: Spiegeldrohne kreist um das Schiff */
 export interface Mirror {
   a: number;
   t: number;
@@ -401,7 +401,7 @@ export interface Foe {
   /** Rivale im Duell */
   rv?: RivalState;
 }
-/** Rivale: sein Mech, seine Waffen, Schild, Ausweichen, Verwandlung */
+/** Rivale: sein Schiff, seine Waffen, Schild, Ausweichen, Verwandlung */
 export interface RivalState {
   mech: MechId;
   wpn: WeaponId[];
@@ -419,7 +419,7 @@ export interface RivalState {
   sideT: number;
 }
 
-/** Ereignis im Raum: Ring zum Hineinstellen (q = Ladung), Händler mit Feldern */
+/** Ereignis im Sektor: Ring zum Hineinstellen (q = Ladung), Händler mit Feldern */
 export interface RunEvent {
   kind: EventKind;
   x: number;
@@ -465,7 +465,7 @@ export interface RunStats {
   /** Durchbrüche und ausgelöste Ereignisse in diesem Lauf */
   evos: number;
   events: number;
-  /** Meisterschaft: Erfahrung des Mechs in diesem Lauf, erreichte Stufen */
+  /** Meisterschaft: Erfahrung des Schiffs in diesem Lauf, erreichte Stufen */
   mxp: number;
   mup: number[];
   /** Reiseziel dieser Etappe (id aus cosmos.ts, leer = Lauf ohne Ziel), geschaffte Etappen, neu entdeckte Orte */
@@ -544,13 +544,13 @@ export class Game {
   dashCD = 0;
   heat = 0;
   overheat = false;
-  /** Spielleiter: Druck, Rekord beim Start, verlorenes Leben im Raum, Ruhe seit dem letzten Treffer, Rudel im Raum */
+  /** Spielleiter: Druck, Rekord beim Start, verlorenes Leben im Sektor, Ruhe seit dem letzten Treffer, Rudel im Sektor */
   press = 0;
   best0 = 0;
   lost = 0;
   calmT = 0;
   packN = 0;
-  /** Schild im Raum benutzt (für Erfolge), Erfolge, die schon gemeldet sind */
+  /** Schild im Sektor benutzt (für Erfolge), Erfolge, die schon gemeldet sind */
   usedShield = false;
   featSeen = new Set<string>();
   plasmaN = 0;
@@ -587,7 +587,7 @@ export class Game {
   slashes: Slash[] = [];
   parts: Part[] = [];
   puffs: Puff[] = [];
-  /** Brandflecken gibt es im Raum nicht mehr: bleibt leer, bis der Renderer die Liste nicht mehr liest */
+  /** Brandflecken gibt es im Sektor nicht mehr: bleibt leer, bis der Renderer die Liste nicht mehr liest */
   scorchQ: { x: number; y: number; r: number }[] = [];
   texts: Text[] = [];
   flashes: Light[] = [];
@@ -602,7 +602,7 @@ export class Game {
   phaseT = 0;
   msg = { text: '', t: 0 };
   run: RunStats = freshRun(0);
-  /** Etappe zum Reiseziel: Farbwelt und Raumnamen (undefined = Lauf ohne Ziel) */
+  /** Etappe zum Reiseziel: Farbwelt und Sektornamen (undefined = Lauf ohne Ziel) */
   leg?: Leg;
   /** gerade angekommen: Ort und Belohnung der ersten Ankunft, bis Weiterreisen oder Rasten gewählt ist */
   arrival: { id: string; first: boolean; cr: number; frags: number } | null = null;
@@ -615,7 +615,7 @@ export class Game {
   /** Faktoren des Chips in diesem Lauf */
   ck: ChipK = chipK('');
   heatP = 0;
-  /** Ereignisse im aktuellen Raum */
+  /** Ereignisse im aktuellen Sektor */
   events: RunEvent[] = [];
   /** Lauf-Module: Stufe je Modul */
   mods: Partial<Record<ModId, number>> = {};
@@ -626,7 +626,7 @@ export class Game {
   /** Zeitlupe nach einer Parade (echte Sekunden) */
   slowT = 0;
   private parried = false;
-  /** Abgrund-Titan: Sekunden, in denen sein Kern offen liegt (doppelter Schaden) */
+  /** Leerengreifer: Sekunden, in denen sein Kern offen liegt (doppelter Schaden) */
   coreOpen = 0;
   private crAcc = 0;
   private crAccT = 0;
@@ -662,7 +662,7 @@ export class Game {
   private wasDash = false;
   /** zählt Ausweichschritte, damit ein Rammstoss je Schritt nur einmal wirkt */
   private dashN = 0;
-  /** Welt des letzten normalen Raums: deren Relikt fällt beim Boss */
+  /** Welt des letzten normalen Sektors: deren Relikt fällt beim Boss */
   private world = 'fabrik';
   /** eigene Geschosse in der Luft (Obergrenze für flüssige Bilder) */
   private ownShots = 0;
@@ -755,7 +755,7 @@ export class Game {
   }
 
   // ---------- Ereignisse ----------
-  /** Ein Ereignis je Sektor, mit Glück: Ort im freien Raum, weg vom Start und vom Wurmloch */
+  /** Ein Ereignis je Sektor, mit Glück: Ort im freien Sektor, weg vom Start und vom Wurmloch */
   private placeEvent(i: number): void {
     this.events = [];
     const r = this.room;
@@ -814,7 +814,7 @@ export class Game {
         continue;
       }
       if (e.done) continue;
-      // Fluch-Altar: nur solange der Raum nicht geräumt ist
+      // Fluch-Altar: nur solange der Sektor nicht geräumt ist
       if (e.kind === 'altar' && this.gateOpen) {
         e.done = true;
         continue;
@@ -1049,7 +1049,7 @@ export class Game {
     this.foes = [];
     this.tele = [];
     const eliteP = Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') * this.ck.elite + DIRECTOR.elite * this.pressure()) + HEAT_K.elite * this.ht('elite');
-    // Bergung: zusätzliche Erzasteroiden im freien Raum
+    // Bergung: zusätzliche Erzasteroiden im freien Sektor
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
     if (!r.boss)
       for (let k = 0; k < upl('salvage'); k++)
@@ -1397,7 +1397,7 @@ export class Game {
     this.hitStop = Math.max(this.hitStop, 0.05);
   }
 
-  /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
+  /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Schiff. */
   /** Inhalt eines Asteroiden beim Einflug würfeln, damit seine Adern zeigen können, was drin ist */
   private fillCrate(f: Foe): void {
     if (!isCrate(f.kind)) return;
@@ -1450,7 +1450,7 @@ export class Game {
     save.exp += xp;
     this.run.xp += xp;
     if (f.rv) {
-      // Rivale: Baupläne, Fragmente, Reparatur, Stern; beim ersten Sieg je Raum ein Skillpunkt
+      // Rivale: Baupläne, Fragmente, Reparatur, Stern; beim ersten Sieg je Sektor ein Skillpunkt
       const name = MECHS[f.rv.mech].name,
         n = bpWin(i, 'duel');
       for (let k = 0; k < 1 + Math.floor(i / 10); k++) this.dropLoot('frag', f.x, f.y);
@@ -1466,7 +1466,7 @@ export class Game {
       return;
     }
     if (D.mini) {
-      // Wächter: Fragmente, Reparatur, Waffenfund, Stern; beim ersten Sieg je Raum ein Skillpunkt
+      // Wächter: Fragmente, Reparatur, Waffenfund, Stern; beim ersten Sieg je Sektor ein Skillpunkt
       for (let k = 0; k < 1 + Math.floor(i / 10); k++) this.dropLoot('frag', f.x, f.y);
       this.dropLoot('repair', f.x - 10, f.y + 10);
       this.gunDrop(f.x, f.y - 10);
@@ -1642,11 +1642,11 @@ export class Game {
     store();
     this.phase = 'debrief';
   }
-  /** Ziel dieser Etappe: der Raum mit dem Wächter davor ist ihr letzter */
+  /** Ziel dieser Etappe: der Sektor mit dem Wächter davor ist ihr letzter */
   get goal() {
     return this.run.dest ? BODY[this.run.dest] : undefined;
   }
-  /** steht der Mech im letzten Raum der Etappe? */
+  /** steht das Schiff im letzten Sektor der Etappe? */
   private atGoal(): boolean {
     const g = this.goal;
     return !!g && this.roomIndex === stageEnd(g);
@@ -1790,7 +1790,7 @@ export class Game {
     const i = this.slots.indexOf(w);
     return i === 0 || i === 1 ? EVOS.find((e) => e.a === w) : undefined;
   }
-  /** Beim Räumen: Bordgeschütz und erstes System mit 5 Sternen werden zu ihrer Durchbruch-Waffe */
+  /** Beim Sektoren: Bordgeschütz und erstes System mit 5 Sternen werden zu ihrer Durchbruch-Waffe */
   private evolve(): void {
     for (const i of [0, 1]) {
       const a = this.slots[i]!,
@@ -1884,7 +1884,7 @@ export class Game {
   rangeOf(id: WeaponId): number {
     return WEAPONS[id].range * rangeK(this.lv(id)) * (1 + 0.03 * relicLvl('grube'));
   }
-  /** Waffenkern-Skill und der Grundfaktor deines Mechs */
+  /** Waffenkern-Skill und der Grundfaktor deines Schiffs */
   private pw(): number {
     return (1 + 0.05 * save.skills.power) * (1 + calK('dmg')) * this.ck.dmg * PLAYER.dmg * (1 + 0.02 * relicLvl('giesserei')) * (this.hero.reflex > 0 ? 1 + 0.2 * this.mk('reflex') : 1) * (1 + this.pulseDmg());
   }
@@ -1902,7 +1902,7 @@ export class Game {
     for (const w of this.slots) L = Math.max(L, this.lv(w));
     return base * lvlMul(L) * this.pw() * (1 + 0.12 * this.mk('dmg'));
   }
-  /** Leuchtfarbe der Verwandlung je Mech */
+  /** Leuchtfarbe der Verwandlung je Schiff */
   ultC(): RGB {
     return ULT_C[this.mechId];
   }
@@ -1950,7 +1950,7 @@ export class Game {
     return this.mech.ult.name;
   }
 
-  /** Dauerattacke der Verwandlung, je Mech eigen */
+  /** Dauerattacke der Verwandlung, je Schiff eigen */
   private ultAttack(): void {
     const h = this.hero,
       c = this.ultC();
@@ -3777,7 +3777,7 @@ export class Game {
     this.director(dt);
   }
 
-  /** Schwerer Android stampft statt zu schlagen (ab Raum stomp.from, jeder zweite Angriff) */
+  /** Schwerer Android stampft statt zu schlagen (ab Sektor stomp.from, jeder zweite Angriff) */
   private stomps(f: Foe): boolean {
     return f.kind === 'heavy' && this.roomIndex >= this.from(DEBUFF.stomp.from) && f.n % DEBUFF.stomp.every === 0;
   }
@@ -3801,7 +3801,7 @@ export class Game {
     this.zones.push({ x, y, r: G.r, t: G.life, max: G.life, dps: 3 * mul, c: [150, 230, 70], kind: 'gas', tick: 0 });
   }
 
-  /** Spielleiter: Druck aus dem Lauf, dazu Druck je Raum über deinem Rekord */
+  /** Spielleiter: Druck aus dem Lauf, dazu Druck je Sektor über deinem Rekord */
   pressure(): number {
     const rec = Math.min(DIRECTOR.recMax, Math.max(0, this.roomIndex + 1 - this.best0) * DIRECTOR.record);
     return Math.min(DIRECTOR.max, this.press + rec);
@@ -3848,7 +3848,7 @@ export class Game {
       },
     });
   }
-  /** Nach dem Räumen: Druck rauf, wenn es zu leicht war, runter, wenn es eng wurde */
+  /** Nach dem Sektoren: Druck rauf, wenn es zu leicht war, runter, wenn es eng wurde */
   private judge(): void {
     const h = this.hero,
       q = this.lost / h.max,
@@ -4067,7 +4067,7 @@ export class Game {
     sfx.eshot(s);
   }
 
-  /** Plasmadrohne springt weg, wenn der Mech zu nah kommt */
+  /** Plasmadrohne springt weg, wenn das Schiff zu nah kommt */
   private blink(f: Foe): void {
     const h = this.hero,
       r = this.room;
@@ -4114,7 +4114,7 @@ export class Game {
       if (this.coreOpen > 0) this.coreOpen -= dt;
       if (Math.random() < dt * 26) this.part(f.x + rnd(-34, 34), f.y + rnd(-6, 8), 2, 5, '~', [140, 200, 235]);
     }
-    // Bewegung: Königin kreist eng um dich (aus der Ferne holt sie schnell auf), Belagerer hält Abstand
+    // Bewegung: Muttersonde kreist eng um dich (aus der Ferne holt sie schnell auf), Belagerer hält Abstand
     if (f.kind === 'queen' && f.st !== 'charge') {
       const want = BOSS_WANT.queen,
         side = Math.sin(this.time * 0.6) > 0 ? 1 : -1,
@@ -4241,7 +4241,7 @@ export class Game {
   }
 
   // ---------- Rivale im Duell ----------
-  /** Rivale: Mech nach Raum und Sammlung (zuerst die, die du nicht hast), Leben nach seinem Mech, volles Loadout */
+  /** Rivale: Schiff nach Sektor und Sammlung (zuerst die, die du nicht hast), Leben nach seinem Schiff, volles Loadout */
   private initRival(f: Foe): void {
     const i = this.roomIndex,
       m = rivalPick(i, this.mechId, save.mechs),
@@ -4249,7 +4249,7 @@ export class Game {
     f.max = f.hp = f.max * (RIVAL.hpBase + (1 - RIVAL.hpBase) * (Mx.hp / 120));
     f.rv = { mech: m, wpn: rivalLoadout(m, i), k: 0, intro: 1.8, shield: 0, shCd: 4, dash: 0, dashCd: 2, da: 0, ult: 0, ulted: false, side: Math.random() < 0.5 ? 1 : -1, sideT: 2 };
   }
-  /** Mech des Rivalen im Raum (für Anzeige und Balken) */
+  /** Schiff des Rivalen im Sektor (für Anzeige und Balken) */
   rival(): Foe | null {
     return this.foes.find((f) => f.rv && !f.dead) ?? null;
   }
@@ -4805,7 +4805,7 @@ export class Game {
     }
   }
 
-  /** Abgrund-Titan: Kettenblitz, Kernstrahl, Klauenschlag (danach liegt der Kern offen), Schattendrohnen */
+  /** Leerengreifer: Kettenblitz, Kernstrahl, Klauenschlag (danach liegt der Kern offen), Schattendrohnen */
   private abyssAttack(f: Foe, pick: number, rage: boolean, adds: number): void {
     const h = this.hero,
       M = f.mul,
@@ -5464,7 +5464,7 @@ export class Game {
       },
     });
   }
-  /** Kettenanker: Gegner fliegt zum Mech */
+  /** Kettenanker: Gegner fliegt zum Schiff */
   private yank(g: Foe): void {
     if (g.dead || g.def.ai === 'boss' || g.def.ai === 'static' || g.def.loot) return;
     const h = this.hero,
@@ -5709,7 +5709,7 @@ export class Game {
         }
         h.hp = Math.min(h.max, h.hp + h.max * 0.1);
         store();
-        // Demo: nach dem letzten Demo-Raum ist Schluss, die Anzeige zeigt das Demo-Ende
+        // Demo: nach dem letzten Demo-Sektor ist Schluss, die Anzeige zeigt das Demo-Ende
         const goal = this.atGoal() ? this.goal : undefined;
         if (goal) {
           // Ankunft: der Ort kommt ins Logbuch, die Raststätte zieht dorthin
@@ -5754,7 +5754,7 @@ export class Game {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
-      // im Raum fällt nichts: Teilchen treiben aus und werden dabei langsamer
+      // im Sektor fällt nichts: Teilchen treiben aus und werden dabei langsamer
       if (!p.fl) {
         const k = 1 - dt * 1.8;
         p.vx *= k;
@@ -5908,7 +5908,7 @@ export class Game {
         this.texts.push({ x: f.x, y: f.y, z: f.def.top + 4, s: 'STOSS', t: 0.6, c: [255, 220, 120] });
         this.shake = Math.max(this.shake, 0.06);
       }
-      // Radpanzer rammt
+      // Kanonenboot rammt
       if (this.mechId === 'rover')
         for (const f of this.nearFoes(h.x, h.y, 16))
           if (f.hitT > 0.4) this.hitFoe(f, 25 * this.pw() * lvlMul(mechLvl('rover')), Math.cos(h.da) * 200, Math.sin(h.da) * 200, { stun: 0.6 });
@@ -6048,7 +6048,7 @@ export class Game {
         const g0 = this.gz(c.x, c.y);
         out.push({ m: dir(md.comp[c.id], h.a), x: c.x, y: c.y, z: Math.max(g0, this.hz) + 11 + Math.round(Math.sin(this.time * 3 + c.slot * 2) * 1.5 + c.act * 8), g: g0, sh: 3 });
       }
-      // Trugbild: dein Mech als flackernde Kopie
+      // Trugbild: dein Schiff als flackernde Kopie
       const L = this.lure;
       if (L && (L.t > 0.8 || Math.sin(this.time * 30) > 0) && Math.sin(this.time * 17) > -0.6) {
         const g0 = this.gz(L.x, L.y);

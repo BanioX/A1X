@@ -2,13 +2,13 @@
 
 # Pilot
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · **Pilot** · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/pilot.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · **Pilot** · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/pilot.md)
 
 Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.
 
 ## Pilot-Stufen
 
-Jeder Abschuss gibt EXP. Die erste Stufe braucht 100 EXP, jede weitere 18 % mehr. Jede Stufe gibt 1 Skillpunkt, Kisten geben manchmal einen dazu.
+Jeder Abschuss gibt EXP. Die erste Stufe braucht 100 EXP, jede weitere 18 % mehr. Jede Stufe gibt 1 Skillpunkt, Asteroiden geben manchmal einen dazu.
 
 | Stufe | EXP für diese Stufe | EXP gesamt |
 |---:|---:|---:|
@@ -45,7 +45,7 @@ Jeder Abschuss gibt EXP. Die erste Stufe braucht 100 EXP, jede weitere 18 % meh
 
 ## Skills
 
-Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.
+Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Schiffe.
 
 | Skill | Wirkung | Höchststufe |
 |---|---|---:|
@@ -67,12 +67,12 @@ Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillp
 
 ## Begleiter
 
-Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf 2, dann 1, 2, 2, 3 für Stufe 2 bis 5. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot 12 für 4 Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer 1 Skillpunkt.
+Kleine Helfer-Bots fliegen neben deinem Schiff. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf 2, dann 1, 2, 2, 3 für Stufe 2 bis 5. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot 12 für 4 Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Sektor-Nummer 1 Skillpunkt.
 
 | Begleiter | Dauernd (Stufe 1 / 5) | Fähigkeit (Stufe 1 / 5) | Abklingzeit | Auf Platz 2 |
 |---|---|---|---|---|
-| **Sammler** | holt alle 2,3 s eine Wertsache im Umkreis von 14 Feldern zu dir / holt alle 1,1 s eine Wertsache im Umkreis von 22 Feldern zu dir | **Sammelsturm**: alle Wertsachen im Raum fliegen zu dir, Kisten im Umkreis von 8 Feldern springen auf / alle Wertsachen im Raum fliegen zu dir, Kisten im Umkreis von 16 Feldern springen auf | 20 / 16 s | sobald 4 Wertsachen am Boden liegen oder eine Kiste nah ist |
-| **Köder** | 12 % der Schüsse von Schützen zielen auf ihn statt auf dich / 28 % der Schüsse von Schützen zielen auf ihn statt auf dich | **Trugbild**: ein Trugbild deines Mechs zieht Gegner im Umkreis 4 s lang auf sich, hält 90 Schaden aus und explodiert am Ende / ein Trugbild deines Mechs zieht Gegner im Umkreis 6 s lang auf sich, hält 210 Schaden aus und explodiert am Ende | 18 / 14 s | sobald 3 Gegner nah bei dir sind |
+| **Sammler** | holt alle 2,3 s eine Wertsache im Umkreis von 14 Feldern zu dir / holt alle 1,1 s eine Wertsache im Umkreis von 22 Feldern zu dir | **Sammelsturm**: alle Wertsachen im Sektor fliegen zu dir, Asteroiden im Umkreis von 8 Feldern brechen auf / alle Wertsachen im Sektor fliegen zu dir, Asteroiden im Umkreis von 16 Feldern brechen auf | 20 / 16 s | sobald 4 Wertsachen herumtreiben oder ein Asteroid nah ist |
+| **Köder** | 12 % der Schüsse von Schützen zielen auf ihn statt auf dich / 28 % der Schüsse von Schützen zielen auf ihn statt auf dich | **Trugbild**: ein Trugbild deines Schiffs zieht Gegner im Umkreis 4 s lang auf sich, hält 90 Schaden aus und explodiert am Ende / ein Trugbild deines Schiffs zieht Gegner im Umkreis 6 s lang auf sich, hält 210 Schaden aus und explodiert am Ende | 18 / 14 s | sobald 3 Gegner nah bei dir sind |
 | **Störbot** | alle 3 s ein Stromschlag auf einen Gegner in der Nähe (Grundschaden 9, kurz betäubt) / alle 3 s ein Stromschlag auf einen Gegner in der Nähe (Grundschaden 21, kurz betäubt) | **Störfeld**: löscht feindliche Geschosse im Umkreis von 10 Feldern, bricht Angriffe ab, Gegner darin laden 3 s lang nicht nach (Bosse halb so lang) / löscht feindliche Geschosse im Umkreis von 15 Feldern, bricht Angriffe ab, Gegner darin laden 5 s lang nicht nach (Bosse halb so lang) | 20 / 16 s | sobald 3 Gegner oder 3 Geschosse nah sind |
 | **Taktgeber** | +2 % Schaden / +10 % Schaden | **Taktsprung**: 5 s lang +20 % Feuertempo und +15 % Schaden, Ausweichen sofort bereit / 5 s lang +40 % Feuertempo und +35 % Schaden, Ausweichen sofort bereit | 24 / 19 s | sobald du auf einen Boss oder eine Gruppe feuerst |
 | **Greifhaken** | Ausweichen lädt 4 % schneller / Ausweichen lädt 20 % schneller | **Hakenzug**: zieht dich bis zu 12 Felder weit in Laufrichtung, über Abgründe, Kanten und Mauern; am Ziel ein Stoss (Grundschaden 15) / zieht dich bis zu 19 Felder weit in Laufrichtung, über Abgründe, Kanten und Mauern; am Ziel ein Stoss (Grundschaden 35) | 12 / 10 s | wenn dein Leben unter 35 % fällt und Gegner nah sind: zieht dich weg |

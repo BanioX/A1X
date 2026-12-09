@@ -1,4 +1,4 @@
-// Erfolge: Ziele über viele Läufe. Sie schalten Inhalte frei: Mechs, Welten, Lauf-Module, Lackierungen, Titel.
+// Erfolge: Ziele über viele Läufe. Sie schalten Inhalte frei: Schiffe, Welten, Lauf-Module, Lackierungen, Titel.
 // Dazu Credits und Fragmente. Nichts läuft ab, nichts kostet Geld. Die Sammlung in Prozent ist das grosse Ziel.
 // Die IDs der früheren Aufträge sind geblieben, damit Abgeholtes abgeholt bleibt.
 import type { MechId } from './arsenal';
@@ -14,7 +14,7 @@ export type StatId =
   | 'best'
   | 'ocBoss'
   | 'mechs'
-  /** Räume ohne Schaden, überstandene Rudel, höchste Druck-Stufe, beste Kill-Kombo, Verwandlungen, Tagesläufe */
+  /** Sektoren ohne Schaden, überstandene Rudel, höchste Druck-Stufe, beste Kill-Kombo, Verwandlungen, Tagesläufe */
   | 'perfect'
   | 'packs'
   | 'press'
@@ -31,10 +31,10 @@ export type StatId =
   /** höchste Härte bei einem Boss-Sieg, entdeckte Durchbrüche (berechnet) */
   | 'heat'
   | 'evos'
-  /** berechnet: höchste Meisterschaft, Mechs mit Meisterschaft 5 */
+  /** berechnet: höchste Meisterschaft, Schiffe mit Meisterschaft 5 */
   | 'mast'
   | 'mast5'
-  /** berechnet: Relikt-Stufen, Waffen auf voller Stufe, Augmente, höchste Mech-Stufe, Welten mit Relikt, Sammlung in Prozent */
+  /** berechnet: Relikt-Stufen, Waffen auf voller Stufe, Augmente, höchste Schiffsstufe, Welten mit Relikt, Sammlung in Prozent */
   | 'relics'
   | 'wmax'
   | 'augs'
@@ -49,14 +49,14 @@ export type StatId =
   | 'jackpots';
 
 export type FeatGroup = 'kampf' | 'tiefe' | 'bosse' | 'mechs' | 'sammeln';
-export const GROUPS: Record<FeatGroup, string> = { kampf: 'Kampf', tiefe: 'Tiefe und Können', bosse: 'Bosse', mechs: 'Mechs', sammeln: 'Sammeln' };
+export const GROUPS: Record<FeatGroup, string> = { kampf: 'Kampf', tiefe: 'Tiefe und Können', bosse: 'Bosse', mechs: 'Schiffe', sammeln: 'Sammeln' };
 
 export interface Reward {
   cr?: number;
   frags?: number;
   paint?: string;
   title?: string;
-  /** Welt (Theme-ID), Lauf-Modul, Mech, Härtegrad: werden erst mit dem Erfolg verfügbar */
+  /** Welt (Theme-ID), Lauf-Modul, Schiff, Härtegrad: werden erst mit dem Erfolg verfügbar */
   world?: string;
   mod?: string;
   mech?: MechId;
@@ -68,7 +68,7 @@ export interface Feat {
   name: string;
   info: string;
   group: FeatGroup;
-  /** Zähler und Ziel, oder bester Raum mit einem bestimmten Mech */
+  /** Zähler und Ziel, oder bester Sektor mit einem bestimmten Schiff */
   stat?: StatId;
   mech?: MechId;
   need: number;
@@ -95,18 +95,18 @@ export const FEATS: Feat[] = [
   F('ult200', 'kampf', 'Daueraufladung', 'Verwandle dich 200-mal', 'ults', 200, { title: 'Wandler' }),
   F('pack10', 'kampf', 'Rudelbrecher', 'Überstehe 10 Rudel', 'packs', 10, { mod: 'cool' }),
   F('pack50', 'kampf', 'Hordenbrecher', 'Überstehe 50 Rudel', 'packs', 50, { paint: 'rudel' }),
-  F('curse5', 'kampf', 'Fluchbrecher', 'Brich 5 Flüche (Fluch-Altar auslösen und den Raum räumen)', 'curses', 5, { frags: 4 }),
+  F('curse5', 'kampf', 'Fluchbrecher', 'Brich 5 Flüche (Fluch-Altar auslösen und den Sektor räumen)', 'curses', 5, { frags: 4 }),
   F('curse30', 'kampf', 'Teufelsaustreiber', 'Brich 30 Flüche', 'curses', 30, { paint: 'fluch', title: 'Fluchbrecher' }),
   // Tiefe und Können
-  F('r10', 'tiefe', 'Tiefe 10', 'Erreiche Raum 10', 'best', 10, { frags: 2, heat: 'harsh' }),
-  F('r25', 'tiefe', 'Tiefe 25', 'Erreiche Raum 25', 'best', 25, { paint: 'tiefsee', heat: 'scarce' }),
-  F('r30', 'tiefe', 'Tiefbohrung', 'Erreiche Raum 30', 'best', 30, { cr: 3000, mech: 'driller' }),
-  F('r40', 'tiefe', 'Tiefe 40', 'Erreiche Raum 40', 'best', 40, { world: 'eis' }),
-  F('r50', 'tiefe', 'Tiefe 50', 'Erreiche Raum 50', 'best', 50, { frags: 10 }),
-  F('r75', 'tiefe', 'Tiefe 75', 'Erreiche Raum 75', 'best', 75, { title: 'Tiefgänger' }),
-  F('r100', 'tiefe', 'Tiefe 100', 'Erreiche Raum 100', 'best', 100, { paint: 'abgrund' }),
-  F('perfect10', 'tiefe', 'Unberührt', 'Räume 10 Räume, ohne Leben zu verlieren', 'perfect', 10, { mod: 'dash' }),
-  F('perfect100', 'tiefe', 'Makellos', 'Räume 100 Räume, ohne Leben zu verlieren', 'perfect', 100, { title: 'Makellos' }),
+  F('r10', 'tiefe', 'Tiefe 10', 'Erreiche Sektor 10', 'best', 10, { frags: 2, heat: 'harsh' }),
+  F('r25', 'tiefe', 'Tiefe 25', 'Erreiche Sektor 25', 'best', 25, { paint: 'tiefsee', heat: 'scarce' }),
+  F('r30', 'tiefe', 'Tiefbohrung', 'Erreiche Sektor 30', 'best', 30, { cr: 3000, mech: 'driller' }),
+  F('r40', 'tiefe', 'Tiefe 40', 'Erreiche Sektor 40', 'best', 40, { world: 'eis' }),
+  F('r50', 'tiefe', 'Tiefe 50', 'Erreiche Sektor 50', 'best', 50, { frags: 10 }),
+  F('r75', 'tiefe', 'Tiefe 75', 'Erreiche Sektor 75', 'best', 75, { title: 'Tiefgänger' }),
+  F('r100', 'tiefe', 'Tiefe 100', 'Erreiche Sektor 100', 'best', 100, { paint: 'abgrund' }),
+  F('perfect10', 'tiefe', 'Unberührt', 'Sektoren 10 Sektoren, ohne Leben zu verlieren', 'perfect', 10, { mod: 'dash' }),
+  F('perfect100', 'tiefe', 'Makellos', 'Sektoren 100 Sektoren, ohne Leben zu verlieren', 'perfect', 100, { title: 'Makellos' }),
   F('press3', 'tiefe', 'Unter Druck', 'Erreiche Druck 3', 'press', 3, { mod: 'reflex' }),
   F('runs50', 'tiefe', 'Dauerschicht', 'Starte 50 Einsätze', 'runs', 50, { cr: 5000 }),
   F('runs200', 'tiefe', 'Veteran', 'Starte 200 Einsätze', 'runs', 200, { title: 'Veteran' }),
@@ -123,36 +123,36 @@ export const FEATS: Feat[] = [
   F('oc6', 'bosse', 'Volllast', 'Besiege einen Boss auf Übertaktung 6', 'ocBoss', 6, { frags: 5, title: 'Volllast' }),
   F('noshield', 'bosse', 'Ohne Deckung', 'Besiege einen Boss, ohne den Schild einzuschalten', 'noShield', 1, { world: 'giesserei', heat: 'noshield' }),
   F('nohit', 'bosse', 'Unantastbar', 'Besiege einen Boss, ohne Leben zu verlieren', 'noHit', 1, { paint: 'spiegel' }),
-  F('core1', 'bosse', 'Kernschmelze', 'Zerstöre den Leitkern in Raum 50', 'core', 1, { frags: 20, title: 'Kernbrecher' }),
+  F('core1', 'bosse', 'Kernschmelze', 'Zerstöre den Leitkern in Sektor 50', 'core', 1, { frags: 20, title: 'Kernbrecher' }),
   F('core3', 'bosse', 'Dreifache Schmelze', 'Zerstöre den Leitkern 3-mal', 'core', 3, { paint: 'kernglut' }),
   F('heat5', 'bosse', 'Härtetest', 'Besiege einen Boss mit Härte 5', 'heat', 5, { frags: 4, heat: 'early' }),
   F('heat10', 'bosse', 'Gestählt', 'Besiege einen Boss mit Härte 10', 'heat', 10, { frags: 6, heat: 'pressure' }),
   F('heat15', 'bosse', 'Unbeugsam', 'Besiege einen Boss mit Härte 15', 'heat', 15, { frags: 10, title: 'Unbeugsam' }),
   F('heat20', 'bosse', 'Glühende Hölle', 'Besiege einen Boss mit Härte 20', 'heat', 20, { paint: 'hoelle' }),
-  // Mechs
-  F('m3', 'mechs', 'Fuhrpark', 'Besitze 3 Mechs', 'mechs', 3, { cr: 2000, mech: 'breaker' }),
-  F('m5', 'mechs', 'Lichtblick', 'Besitze 5 Mechs', 'mechs', 5, { cr: 3000, mech: 'prism' }),
-  F('m6', 'mechs', 'Ganze Halle', 'Besitze 6 Mechs', 'mechs', 6, { title: 'Hallenchef' }),
-  F('mlvl10', 'mechs', 'Vollpanzer', 'Bring einen Mech auf Stufe 10', 'mlvl', 10, { title: 'Panzermeister' }),
-  F('mast10', 'mechs', 'Meisterhand', 'Bring einen Mech auf Meisterschaft 10', 'mast', 10, { frags: 6, world: 'grube' }),
-  F('mast20', 'mechs', 'Grossmeister', 'Bring einen Mech auf Meisterschaft 20', 'mast', 20, { frags: 15, title: 'Grossmeister' }),
-  F('mast5x6', 'mechs', 'Vielseitig', 'Bring 6 Mechs auf Meisterschaft 5', 'mast5', 6, { cr: 10000, title: 'Allrounder' }),
-  MF('android15', 'android', 'Laufprobe', 'Erreiche Raum 15 mit dem Android', 15, { cr: 1500 }),
-  MF('rover20', 'rover', 'Panzerfahrt', 'Erreiche Raum 20 mit dem Radpanzer', 20, { cr: 2500 }),
-  MF('hover20', 'hover', 'Schwebeflug', 'Erreiche Raum 20 mit dem Schwebe-Mech', 20, { cr: 2500 }),
-  MF('falcon20', 'falcon', 'Sturzflug', 'Erreiche Raum 20 mit dem Falken', 20, { frags: 4 }),
-  MF('weaver20', 'weaver', 'Netzwerk', 'Erreiche Raum 20 mit dem Weber', 20, { frags: 4 }),
-  MF('breaker20', 'breaker', 'Abriss', 'Erreiche Raum 20 mit dem Brecher', 20, { title: 'Abrissmeister' }),
-  MF('driller20', 'driller', 'Tiefgang', 'Erreiche Raum 20 mit dem Bohrer', 20, { frags: 4 }),
-  MF('bastion20', 'bastion', 'Festungsbau', 'Erreiche Raum 20 mit der Bastion', 20, { frags: 4 }),
-  MF('cryo20', 'cryo', 'Kältewelle', 'Erreiche Raum 20 mit dem Kryo', 20, { frags: 4 }),
-  MF('prism20', 'prism', 'Lichtjahr', 'Erreiche Raum 20 mit dem Prisma', 20, { title: 'Lichtbrecher' }),
-  F('m10', 'mechs', 'Volle Halle', 'Besitze 10 Mechs', 'mechs', 10, { frags: 10, title: 'Hallenmeister' }),
+  // Schiffe
+  F('m3', 'mechs', 'Flottille', 'Besitze 3 Schiffe', 'mechs', 3, { cr: 2000, mech: 'breaker' }),
+  F('m5', 'mechs', 'Lichtblick', 'Besitze 5 Schiffe', 'mechs', 5, { cr: 3000, mech: 'prism' }),
+  F('m6', 'mechs', 'Ganze Halle', 'Besitze 6 Schiffe', 'mechs', 6, { title: 'Hallenchef' }),
+  F('mlvl10', 'mechs', 'Vollpanzer', 'Bring ein Schiff auf Stufe 10', 'mlvl', 10, { title: 'Panzermeister' }),
+  F('mast10', 'mechs', 'Meisterhand', 'Bring ein Schiff auf Meisterschaft 10', 'mast', 10, { frags: 6, world: 'grube' }),
+  F('mast20', 'mechs', 'Grossmeister', 'Bring ein Schiff auf Meisterschaft 20', 'mast', 20, { frags: 15, title: 'Grossmeister' }),
+  F('mast5x6', 'mechs', 'Vielseitig', 'Bring 6 Schiffe auf Meisterschaft 5', 'mast5', 6, { cr: 10000, title: 'Allrounder' }),
+  MF('android15', 'android', 'Jungfernflug', 'Erreiche Sektor 15 mit der Schwinge', 15, { cr: 1500 }),
+  MF('rover20', 'rover', 'Breitseite', 'Erreiche Sektor 20 mit dem Kanonenboot', 20, { cr: 2500 }),
+  MF('hover20', 'hover', 'Geleitflug', 'Erreiche Sektor 20 mit dem Träger', 20, { cr: 2500 }),
+  MF('falcon20', 'falcon', 'Sturzflug', 'Erreiche Sektor 20 mit dem Falken', 20, { frags: 4 }),
+  MF('weaver20', 'weaver', 'Netzwerk', 'Erreiche Sektor 20 mit dem Weber', 20, { frags: 4 }),
+  MF('breaker20', 'breaker', 'Abriss', 'Erreiche Sektor 20 mit dem Brecher', 20, { title: 'Abrissmeister' }),
+  MF('driller20', 'driller', 'Tiefgang', 'Erreiche Sektor 20 mit dem Bohrer', 20, { frags: 4 }),
+  MF('bastion20', 'bastion', 'Festungsbau', 'Erreiche Sektor 20 mit der Bastion', 20, { frags: 4 }),
+  MF('cryo20', 'cryo', 'Kältewelle', 'Erreiche Sektor 20 mit dem Kryo', 20, { frags: 4 }),
+  MF('prism20', 'prism', 'Lichtjahr', 'Erreiche Sektor 20 mit dem Prisma', 20, { title: 'Lichtbrecher' }),
+  F('m10', 'mechs', 'Volle Halle', 'Besitze 10 Schiffe', 'mechs', 10, { frags: 10, title: 'Hallenmeister' }),
   // Sammeln
-  F('c50', 'sammeln', 'Plünderer', 'Öffne 50 Kisten', 'crates', 50, { cr: 600 }),
-  F('c500', 'sammeln', 'Lagerhalter', 'Öffne 500 Kisten', 'crates', 500, { frags: 5 }),
-  F('v10', 'sammeln', 'Tresorknacker', 'Knacke 10 Tresore', 'vaults', 10, { paint: 'gold' }),
-  F('v50', 'sammeln', 'Tresormeister', 'Knacke 50 Tresore', 'vaults', 50, { title: 'Tresormeister' }),
+  F('c50', 'sammeln', 'Plünderer', 'Brich 50 Asteroiden auf', 'crates', 50, { cr: 600 }),
+  F('c500', 'sammeln', 'Erzbaron', 'Brich 500 Asteroiden auf', 'crates', 500, { frags: 5 }),
+  F('v10', 'sammeln', 'Geodenknacker', 'Knacke 10 Geoden', 'vaults', 10, { paint: 'gold' }),
+  F('v50', 'sammeln', 'Geodenmeister', 'Knacke 50 Geoden', 'vaults', 50, { title: 'Geodenmeister' }),
   F('relic10', 'sammeln', 'Reliktsammler', 'Sammle 10 Relikt-Stufen', 'relics', 10, { cr: 3000 }),
   F('relic40', 'sammeln', 'Reliktmeister', 'Sammle 40 Relikt-Stufen', 'relics', 40, { paint: 'relikt' }),
   F('worlds8', 'sammeln', 'Weltenbummler', 'Hol in 8 Welten ein Relikt', 'worlds', 8, { title: 'Weltenbummler' }),
@@ -167,7 +167,7 @@ export const FEATS: Feat[] = [
   F('col100', 'sammeln', 'Vollständig', 'Erreiche 100 % der Sammlung', 'collect', 100, { title: 'Legende' }),
 ];
 
-/** Erfolg, der etwas freischaltet: Mech, Welt, Modul */
+/** Erfolg, der etwas freischaltet: Schiff, Welt, Modul */
 export const featFor = (kind: 'mech' | 'world' | 'mod' | 'heat', id: string): Feat | undefined => FEATS.find((f) => f.reward[kind] === id);
 /** Titel in der Reihenfolge der Erfolge */
 export const TITLES = FEATS.filter((f) => f.reward.title).map((f) => ({ feat: f.id, name: f.reward.title! }));

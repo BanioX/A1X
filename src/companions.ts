@@ -9,7 +9,7 @@ export const COMP_MAX = 5;
 export const COMP_COST = [2, 1, 2, 2, 3];
 /** Zweiter Platz: ab Pilot-Stufe, kostet Skillpunkte */
 export const COMP_SLOT2 = { pilot: 12, sp: 4 };
-/** Skillpunkte je Boss und Wächter beim ersten Sieg je Raum-Nummer */
+/** Skillpunkte je Boss und Wächter beim ersten Sieg je Sektor-Nummer */
 export const BOSS_SP = 1;
 /** Abklingzeit sinkt je Stufe um diesen Anteil */
 export const COMP_CD_STEP = 0.05;
@@ -50,8 +50,8 @@ export const COMPS: Record<CompId, CompDef> = {
     name: 'Sammler',
     act: 'Sammelsturm',
     passive: (l) => `holt alle ${s(CV.collector.every(l))} eine Wertsache im Umkreis von ${fl(CV.collector.r(l))} zu dir`,
-    active: (l) => `alle Wertsachen im Raum fliegen zu dir, Kisten im Umkreis von ${fl(CV.collector.crate(l))} springen auf`,
-    auto: 'sobald 4 Wertsachen am Boden liegen oder eine Kiste nah ist',
+    active: (l) => `alle Wertsachen im Sektor fliegen zu dir, Asteroiden im Umkreis von ${fl(CV.collector.crate(l))} brechen auf`,
+    auto: 'sobald 4 Wertsachen herumtreiben oder ein Asteroid nah ist',
     c: [255, 194, 58],
   },
   decoy: {
@@ -59,7 +59,7 @@ export const COMPS: Record<CompId, CompDef> = {
     name: 'Köder',
     act: 'Trugbild',
     passive: (l) => `${pc(CV.decoy.lure(l))} der Schüsse von Schützen zielen auf ihn statt auf dich`,
-    active: (l) => `ein Trugbild deines Mechs zieht Gegner im Umkreis ${s(CV.decoy.t(l))} lang auf sich, hält ${CV.decoy.hp(l)} Schaden aus und explodiert am Ende`,
+    active: (l) => `ein Trugbild deines Schiffs zieht Gegner im Umkreis ${s(CV.decoy.t(l))} lang auf sich, hält ${CV.decoy.hp(l)} Schaden aus und explodiert am Ende`,
     auto: 'sobald 3 Gegner nah bei dir sind',
     c: [255, 150, 60],
   },

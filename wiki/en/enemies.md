@@ -2,13 +2,13 @@
 
 # Enemies
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · **Enemies** · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../gegner.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · **Enemies** · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../gegner.md)
 
-All enemies, elite traits, bosses and room conditions.
+All enemies, elite traits, bosses and sector conditions.
 
 ## Enemies
 
-Values in the first room. Health ×1.3 and damage ×1.2 are already included.
+Values in the first sector. Health ×1.3 and damage ×1.2 are already included.
 
 | Enemy | Behavior | Health | Damage | Speed | Credits | EXP | Special |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -31,9 +31,9 @@ Values in the first room. Health ×1.3 and damage ×1.2 are already included.
 
 ## Scaling with depth
 
-The deeper the room, the tougher the enemies. Credits rise along with them.
+The deeper the sector, the tougher the enemies. Credits rise along with them.
 
-| Room | Health | Damage | Credits | EXP | Elite chance |
+| Sector | Health | Damage | Credits | EXP | Elite chance |
 |---:|---:|---:|---:|---:|---:|
 | 1 | ×1.3 | ×1.2 | ×1 | ×1 | 4% |
 | 5 | ×2.01 | ×1.44 | ×1.4 | ×1.32 | 7% |
@@ -45,7 +45,7 @@ The deeper the room, the tougher the enemies. Credits rise along with them.
 
 ## Elite
 
-Any enemy can be an elite. The chance starts at 4% and rises by 0.8% per room up to 35%; [Overclock](workshop.md#overclock) adds to it. In an Elite Troop room it is ×3, at most 70%. Elites give credits ×3 and EXP ×2.5, drop loot more often and have a 35% chance of a fragment (50% in an Elite Troop room). After 5 elites without a fragment, one is guaranteed.
+Any enemy can be an elite. The chance starts at 4% and rises by 0.8% per sector up to 35%; [Overclock](workshop.md#overclock) adds to it. In an Elite Troop sector it is , at most 70%. Elites give credits ×3 and EXP ×2.5, drop loot more often and have a 35% chance of a fragment (50% in an Elite Troop sector). After 5 elites without a fragment, one is guaranteed.
 
 | Trait | Effect |
 |---|---|
@@ -63,36 +63,36 @@ Any enemy can be an elite. The chance starts at 4% and rises by 0.8% per room up
 
 Every disruption comes with a warning. If you dodge in time or have your shield up, you are spared. Stunning or destroying the enemy while it winds up cancels the attack.
 
-| Disruption | Source | From room | Warning | Effect |
+| Disruption | Source | From sector | Warning | Effect |
 |---|---|---|---|---|
 | **Stun** | Ram Probe: a stomp every 2 attacks | 7 | yellow ring, 1 s | 0.7 s unable to move or fire, 80% damage. After that 2.7 s without a new stun. |
 | **Stun** | Smelter: the first impact of the volley | 15 | red ring | 0.5 s |
 | **Jammed** | Jammer Probe | 10 | cyan ring around it, 1.1 s | for 2.5 s, weapons reload at 50% speed. Shield and Transform still work. |
-| **Web** | Pincer Probe: spits every 6 to 8 s | 9 | ring on the ground, 0.7 s | slows to 55%, lasts 7 s. A dodge tears through it, hovering mechs are not affected. |
+| **Web** | Pincer Probe: spits every 6 to 8 s | 9 | ring on the ground, 0.7 s | slows to 55%, lasts 7 s. A dodge tears through it. |
 | **Poison** | Seeker Mine and “Toxic” elites | 13 (elites always) | green cloud | acid while you stand in it, for 5 s. The shield protects you. |
 
 ## Smarter enemies
 
-From room 5, ranged enemies jump aside when you aim at them (chance 35%, up to 65% with pressure). Melee enemies come from the side instead of in a line. From room 9, gunners lead their shots by 30%, up to 100% with pressure: if you move in a straight line, you get hit.
+From sector 5, ranged enemies jump aside when you aim at them (chance 35%, up to 65% with pressure). Melee enemies come from the side instead of in a line. From sector 9, gunners lead their shots by 30%, up to 100% with pressure: if you move in a straight line, you get hit.
 
 ## Game Master
 
-The Game Master measures how much health you lose in a room. Below 20%, pressure rises by 0.2; above 55% (or with health below 30%) it drops by 0.35. Every room beyond your record adds 0.06 pressure, at most 0.5. Maximum pressure: 1.5. The pressure level (one per 0.5) is shown next to the room name.
+The Game Master measures how much health you lose in a sector. Below 20%, pressure rises by 0.2; above 55% (or with health below 30%) it drops by 0.35. Every sector beyond your record adds 0.06 pressure, at most 0.5. Maximum pressure: 1.5. The pressure level (one per 0.5) is shown next to the sector name.
 
 | Pressure | Elite chance | Attack rate | Lead | Packs |
 |---:|---:|---:|---:|---|
 | 0 | +0% | 100% | 30% | – |
-| 0.5 | +6% | 115% | 70% | after 9 s without a hit, 6 enemies, at most 2 per room |
-| 1 | +12% | 130% | 100% | after 9 s without a hit, 7 enemies, at most 2 per room |
-| 1.5 | +18% | 145% | 100% | after 9 s without a hit, 9 enemies, at most 2 per room |
+| 0.5 | +6% | 115% | 70% | after 9 s without a hit, 6 enemies, at most 2 per sector |
+| 1 | +12% | 130% | 100% | after 9 s without a hit, 7 enemies, at most 2 per sector |
+| 1.5 | +18% | 145% | 100% | after 9 s without a hit, 9 enemies, at most 2 per sector |
 
-Packs are made up of these enemies: Dive Drone, Pincer Probe, Seeker Mine. They are a bit faster than usual and come through the gate (or from the start if you are standing at the gate).
+Packs are made up of these enemies: Dive Drone, Pincer Probe, Seeker Mine. They are a bit faster than usual and come through the wormhole (or from the start if you are standing at the wormhole).
 
 ## Bosses
 
-Every 5th room is a boss room. The bosses come in a fixed order, then the cycle starts over with more health. Bosses have ×0.8 of the health their depth would give them. A boss drops fragments (2, one more per 10 rooms of depth), a repair and the relic of the world. After that you get a module with boss odds and, on the first win per room, 1 skill point.
+Every 5th sector is a boss sector. The bosses come in a fixed order, then the cycle starts over with more health. Bosses have ×0.8 of the health their depth would give them. A boss drops fragments (2, one more per 10 sectors of depth), a repair and the relic of the world. After that you get a module with boss odds and, on the first win per sector, 1 skill point.
 
-| Room | Boss | Health | Damage | Credits | EXP | Fragments |
+| Sector | Boss | Health | Damage | Credits | EXP | Fragments |
 |---:|---|---:|---:|---:|---:|---:|
 | 5 | [Smelter](enemies.md#smelter) | 1,766 | 32 | 420 | 330 | 2 |
 | 10 | [Mother Probe](enemies.md#mother-probe) | 2,500 | 35 | 608 | 447 | 2 |
@@ -127,9 +127,9 @@ The Crystal Heart is shielded by shield crystals. Destroy the crystals, then the
 
 ## Wardens
 
-In rooms 3, 13, 23, … a warden is waiting: a mini-boss with a health bar that wakes up when you come close or hit it. In between, in rooms 8, 18, 28, …, a [rival](#rival-duels) comes instead. To make up for it, the room has fewer other enemies and no room condition. A warden drops fragments (1, one more per 10 rooms of depth), a repair, a weapon find and a star. After that you get a module with boss odds and, on the first win per room, 1 skill point.
+In sectors 3, 13, 23, … a warden is waiting: a mini-boss with a health bar that wakes up when you come close or hit it. In between, in sectors 8, 18, 28, …, a [rival](#rival-duels) comes instead. To make up for it, the sector has fewer other enemies and no sector condition. A warden drops fragments (1, one more per 10 sectors of depth), a repair, a weapon find and a star. After that you get a module with boss odds and, on the first win per sector, 1 skill point.
 
-| Room | Warden | Health | Damage | Credits | EXP |
+| Sector | Warden | Health | Damage | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Battering Ram | 601 | 26 | 168 | 116 |
 | 13 | Artillery Platform | 1,631 | 27 | 330 | 196 |
@@ -149,9 +149,9 @@ Warden Relay Node: it shields its helpers and calls drones. Take it out first, t
 
 ## Rival duels
 
-In rooms 8, 18, 28, … a rival challenges you: another mech with a full arsenal, 1 on 1 in an open arena. Rivals are mechs you do not own yet; once you own them all, one of your other mechs. A rival carries its 3 systems and a ship gun that changes with depth, and like you it uses shield, dodge and Transform: shield when hit below 75% health (every 12 s), a dodge step against shots (every 3 s), Transform at 50% health for 9 s with ×1.25 damage. Its health depends on the mech: 70% is a fixed base value, the rest scales with its mech's health. A win gives 1 blueprint (2 on the first win per room), fragments, a repair, a star and a module with boss odds.
+In sectors 8, 18, 28, … a rival challenges you: another ship with a full arsenal, 1 on 1 in an open arena. Rivals are ships you do not own yet; once you own them all, one of your other ships. A rival carries its 3 systems and a ship gun that changes with depth, and like you it uses shield, dodge and Transform: shield when hit below 75% health (every 12 s), a dodge step against shots (every 3 s), Transform at 50% health for 9 s with ×1.25 damage. Its health depends on the ship: 70% is a fixed base value, the rest scales with its ship's health. A win gives 1 blueprint (2 on the first win per sector), fragments, a repair, a star and a module with boss odds.
 
-| Room | Health (base) | Damage | Credits | EXP |
+| Sector | Health (base) | Damage | Credits | EXP |
 |---:|---:|---:|---:|---:|
 | 8 | 847 | 15 | 272 | 187 |
 | 18 | 1,746 | 20 | 432 | 283 |
@@ -160,11 +160,11 @@ In rooms 8, 18, 28, … a rival challenges you: another mech with a full arsenal
 
 ### Control Core (final boss)
 
-Every 50 rooms, the Control Core takes the place of the normal boss. In room 50: health 25,715, damage 99, 3,540 credits. The Control Core steers all wardens. Four phases, a jamming pulse at every change: shield up or dodge. Phase 1 fights like the Colossus, phase 2 adds the Besieger, phase 3 fights like the Besieger, Spider Queen and Abyss Titan, and phase 4 uses all of them. At every phase change (75, 50 and 25% health) it sends out a jamming pulse with radius 110 and calls in 4 or more drones. After the claw strike its core lies open. Then the deployment goes on endlessly.
+Every 50 sectors, the Control Core takes the place of the normal boss. In sector 50: health 25,715, damage 99, 3,540 credits. The Control Core steers all wardens. Four phases, a jamming pulse at every change: shield up or dodge. Phase 1 fights like the Smelter, phase 2 adds the Besieger, phase 3 fights like the Besieger, Spider Mother Probe and Void Grappler, and phase 4 uses all of them. At every phase change (75, 50 and 25% health) it sends out a jamming pulse with radius 110 and calls in 4 or more drones. After the claw strike its core lies open. Then the deployment goes on endlessly.
 
-## Room conditions
+## Sector conditions
 
-From room 3, every room has a 50% chance of a special rule. In a Swarm room, enemies have ×0.6 health.
+From sector 3, every sector has a 50% chance of a special rule. In a Swarm sector, enemies have ×0.6 health.
 
 | Condition | Effect |
 |---|---|

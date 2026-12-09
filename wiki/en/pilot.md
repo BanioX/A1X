@@ -2,13 +2,13 @@
 
 # Pilot
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · **Pilot** · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../pilot.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · **Pilot** · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../pilot.md)
 
 The pilot levels up with every deployment. The pilot level unlocks weapons and gives skill points.
 
 ## Pilot levels
 
-Every kill gives EXP. The first level needs 100 EXP, each further one 18% more. Every level gives 1 skill point, and crates sometimes give an extra one.
+Every kill gives EXP. The first level needs 100 EXP, each further one 18% more. Every level gives 1 skill point, and asteroids sometimes give an extra one.
 
 | Level | EXP for this level | Total EXP |
 |---:|---:|---:|
@@ -45,7 +45,7 @@ Every kill gives EXP. The first level needs 100 EXP, each further one 18% more. 
 
 ## Skills
 
-You spend skill points in the hangar under “Pilot”. They apply to all mechs.
+You spend skill points in the hangar under “Pilot”. They apply to all ships.
 
 | Skill | Effect | Max level |
 |---|---|---:|
@@ -67,12 +67,12 @@ Once all pilot skills are maxed, Calibration takes every further skill point, wi
 
 ## Companions
 
-Small helper bots fly next to your mech. Each one has a passive action and an ability. Buying and leveling them costs skill points from the same pool as the skills: 2 to buy, then 1, 2, 2, 3 for levels 2 to 5. Each level cuts the cooldown by 5%. You trigger slot 1 with the companion button (key F or C, gamepad X). Slot 2 opens at pilot 12 for 4 skill points and triggers on its own. Every boss and every warden gives 1 skill point on the first win per room number.
+Small helper bots fly next to your ship. Each one has a passive action and an ability. Buying and leveling them costs skill points from the same pool as the skills: 2 to buy, then 1, 2, 2, 3 for levels 2 to 5. Each level cuts the cooldown by 5%. You trigger slot 1 with the companion button (key F or C, gamepad X). Slot 2 opens at pilot 12 for 4 skill points and triggers on its own. Every boss and every warden gives 1 skill point on the first win per sector number.
 
 | Companions | Passive (level 1 / 5) | Ability (level 1 / 5) | Cooldown | In slot 2 |
 |---|---|---|---|---|
-| **Collector** | every 2.3 s pulls a valuable within 14 tiles to you / every 1.1 s pulls a valuable within 22 tiles to you | **Gather Storm**: all valuables in the room fly to you, crates within 8 tiles burst open / all valuables in the room fly to you, crates within 16 tiles burst open | 20 / 16 s | as soon as 4 valuables lie on the ground or a crate is near |
-| **Decoy** | 12% of shots from gunners aim at it instead of you / 28% of shots from gunners aim at it instead of you | **Illusion**: an illusion of your mech draws nearby enemies for 4 s, takes 90 damage and explodes at the end / an illusion of your mech draws nearby enemies for 6 s, takes 210 damage and explodes at the end | 18 / 14 s | as soon as 3 enemies are close to you |
+| **Collector** | every 2.3 s pulls a valuable within 14 tiles to you / every 1.1 s pulls a valuable within 22 tiles to you | **Gather Storm**: all valuables in the sector fly to you, asteroids within 8 tiles break open / all valuables in the sector fly to you, asteroids within 16 tiles break open | 20 / 16 s | as soon as 4 valuables are drifting around or an asteroid is near |
+| **Decoy** | 12% of shots from gunners aim at it instead of you / 28% of shots from gunners aim at it instead of you | **Illusion**: an illusion of your ship draws nearby enemies for 4 s, takes 90 damage and explodes at the end / an illusion of your ship draws nearby enemies for 6 s, takes 210 damage and explodes at the end | 18 / 14 s | as soon as 3 enemies are close to you |
 | **Jammer Bot** | every 3 s an electric shock hits a nearby enemy (base damage 9, brief stun) / every 3 s an electric shock hits a nearby enemy (base damage 21, brief stun) | **Jamming Field**: erases enemy projectiles within 10 tiles, cancels attacks, enemies inside cannot reload for 3 s (bosses half as long) / erases enemy projectiles within 15 tiles, cancels attacks, enemies inside cannot reload for 5 s (bosses half as long) | 20 / 16 s | as soon as 3 enemies or 3 projectiles are near |
 | **Pacer** | +2% damage / +10% damage | **Pace Burst**: +20% fire rate and +15% damage for 5 s, dodge ready at once / +40% fire rate and +35% damage for 5 s, dodge ready at once | 24 / 19 s | as soon as you fire at a boss or a group |
 | **Grapple** | Dodge charges 4% faster / Dodge charges 20% faster | **Hook Pull**: pulls you up to 12 tiles in your direction of travel, over chasms, ledges and walls; a slam on arrival (base damage 15) / pulls you up to 19 tiles in your direction of travel, over chasms, ledges and walls; a slam on arrival (base damage 35) | 12 / 10 s | when your health drops below 35% and enemies are near: pulls you away |

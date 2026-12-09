@@ -1,4 +1,4 @@
-// Räume als Daten. Gelände, Schleuse und Deko entstehen aus diesen Angaben (siehe gen.ts).
+// Sektoren als Daten. Gelände, Wurmloch und Deko entstehen aus diesen Angaben (siehe gen.ts).
 import type { FoeKind } from './foes';
 import type { Anomaly } from './gen';
 import type { Models } from './models';
@@ -22,9 +22,9 @@ export interface RoomDef {
   /** Thema (themes.ts) */
   theme: string;
   boss?: boolean;
-  /** Wächter (Zwischenboss) in diesem Raum */
+  /** Wächter (Zwischenboss) in diesem Sektor */
   mini?: FoeKind;
-  /** Duell: ein Rivale (anderer Mech) in einer eigenen Arena */
+  /** Duell: ein Rivale (anderes Schiff) in einer eigenen Arena */
   duel?: boolean;
   w: number;
   h: number;
@@ -35,7 +35,7 @@ export interface RoomDef {
   hmap: string[];
   props: Prop[];
   guards: { kind: FoeKind; x: number; y: number }[];
-  /** Lage des Raums (gen.ts) */
+  /** Lage des Sektors (gen.ts) */
   anomaly: Anomaly;
   /** Grundriss (gen.ts), bei Boss-Arenen leer */
   plan?: string;

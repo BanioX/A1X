@@ -142,7 +142,7 @@ export function hsh(x: number, y: number, z: number): number {
 
 type Voxel = (x: number, y: number, z: number) => number;
 
-/** B-Kanal: 255 = Figur, HERO_TAG = eigener Mech (Leuchtkante), 200 = Gelände */
+/** B-Kanal: 255 = Figur, HERO_TAG = eigenes Schiff (Leuchtkante), 200 = Gelände */
 export const HERO_TAG = 230;
 
 export function mk(w: number, d: number, h: number, f: Voxel, tag = 255): Model {
@@ -822,7 +822,7 @@ const smelterVox =
   };
 
 const ARM6 = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 3 + 0.52), Math.sin((k * Math.PI) / 3 + 0.52)] as const);
-/** Leerengreifer: dunkles Konstrukt aus dem tiefen Raum. Kernkugel mit Leuchtadern, gezackter Kragen, sechs Greifarme wölben sich über
+/** Leerengreifer: dunkles Konstrukt aus dem tiefen Sektor. Kernkugel mit Leuchtadern, gezackter Kragen, sechs Greifarme wölben sich über
  *  den Kern, Dorn unten. Die Adern der Arme pulsieren. Ausholen: die Arme öffnen sich, die Spitzen glühen.
  *  Grundraster 36 x 36 x 24, 1,5-fach gebaut. */
 const grappleVox =

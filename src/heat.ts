@@ -21,7 +21,7 @@ export const HEAT: Record<HeatId, HeatDef> = {
   swift: H('swift', 'Schnelle Gegner', '+10 % Tempo und Angriffstempo', 2),
   elite: H('elite', 'Elite-Pflicht', '+10 % Chance auf Elite', 3),
   scarce: H('scarce', 'Knappe Reparatur', '−40 % Reparatur aus Fundstücken und nach Bossen', 2),
-  early: H('early', 'Frühe Störungen', 'Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1', 1, 2),
+  early: H('early', 'Frühe Störungen', 'Stampfer, Netze, Gift und Boss-Betäubung ab Sektor 1', 1, 2),
   pressure: H('pressure', 'Hoher Druck', 'Druck startet bei 1 und fällt nie unter 0,5', 1, 2),
   noshield: H('noshield', 'Ohne Deckung', 'kein Schild', 1, 3),
 };

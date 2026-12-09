@@ -1,4 +1,4 @@
-// Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
+// Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Schiffe, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
 import { AUG_COST, BASE_IDS, BP, CAL, EVO, EVOS, MAIN_IDS, MAX_LVL, MECHS, MECH_LVL, PILOT, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, calVal, lvlCap, rareOf, upgradePrice, type CalId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
@@ -14,14 +14,14 @@ import { DEMO, demoSave } from './demo';
 
 export interface Save {
   credits: number;
-  /** Fragmente: Beute von Elite-Gegnern, Bossen und Kisten; schalten Augmente frei */
+  /** Fragmente: Beute von Elite-Gegnern, Bossen und Asteroiden; schalten Augmente frei */
   frags: number;
   exp: number;
-  /** Skillpunkte aus Kisten (zusätzlich zu denen aus EXP) */
+  /** Skillpunkte aus Asteroiden (zusätzlich zu denen aus EXP) */
   spBonus: number;
   skills: Record<SkillId, number>;
   mech: MechId;
-  /** leer = erster Start, ein Mech wird kostenlos gewählt */
+  /** leer = erster Start, ein Schiff wird kostenlos gewählt */
   mechs: MechId[];
   /** Stufe je Waffe, 0 = gesperrt */
   wlvl: Partial<Record<WeaponId, number>>;
@@ -29,7 +29,7 @@ export interface Save {
   augOwn: Partial<Record<WeaponId, number>>;
   /** eingesetztes Augment: 0 keins, 1 A, 2 B */
   aug: Partial<Record<WeaponId, number>>;
-  /** höchster besiegter Boss-Raum (Raumnummer ab 1) */
+  /** höchster besiegter Boss-Sektor (Raumnummer ab 1) */
   bossBest: number;
   best: number;
   /** Version des Speicherstands, für spätere Umzüge (Cloud, Konto) */
@@ -43,7 +43,7 @@ export interface Save {
   stats: Record<StatId, number>;
   /** abgeholte Erfolge (früher Aufträge, daher der Name) */
   quests: string[];
-  /** bester Raum je Mech */
+  /** bester Sektor je Schiff */
   mbest: Partial<Record<MechId, number>>;
   /** gewählter Titel (ID des Erfolgs), leer = keiner */
   title: string;
@@ -51,13 +51,13 @@ export interface Save {
   paint: string;
   /** Admin: Testwerkzeuge */
   admin: boolean;
-  /** Tageslauf: Datum und bester Raum */
+  /** Tageslauf: Datum und bester Sektor */
   daily: { d: string; best: number };
   /** Elite ohne Fragment in Folge (Garantie) */
   pity: number;
-  /** gewähltes Bordgeschütz: die eine Waffe auf dem Feuerknopf */
-  main: WeaponId;
-  /** Stufe je Mech (1 = Grundform) */
+  /** gewähltes Bordgeschütz je Schiff: die eine Waffe auf dem Feuerknopf (ohne Wahl gilt das Geschütz ab Werft) */
+  mains: Partial<Record<MechId, WeaponId>>;
+  /** Stufe je Schiff (1 = Grundform) */
   mlvl: Partial<Record<MechId, number>>;
   /** Relikte je Themenwelt (Stufe) */
   relics: Record<string, number>;
@@ -65,21 +65,21 @@ export interface Save {
   evos: string[];
   /** gewählte Härtegrade (Stufe je Härtegrad) */
   heat: Partial<Record<HeatId, number>>;
-  /** Meisterschaft: gesammelte Erfahrung je Mech */
+  /** Meisterschaft: gesammelte Erfahrung je Schiff */
   mxp: Partial<Record<MechId, number>>;
   /** Begleiter: Stufe je Begleiter (0 = nicht gekauft), gewählt für Platz 1 und 2, zweiter Platz gekauft */
   comp: Partial<Record<CompId, number>>;
   compSel: [CompId | '', CompId | ''];
   comp2: boolean;
-  /** höchster Raum-Index, für dessen Boss oder Wächter es schon einen Skillpunkt gab */
+  /** höchster Sektor-Index, für dessen Boss oder Wächter es schon einen Skillpunkt gab */
   spRoom: number;
-  /** höchster Wächter-Raum mit Skillpunkt */
+  /** höchster Wächter-Sektor mit Skillpunkt */
   spWard: number;
   /** schon gezeigte Erklärungen (einmal je Spielstand) */
   tips: string[];
-  /** Baupläne: Währung für Mechs und Chips, nur aus Siegen */
+  /** Baupläne: Währung für Schiffe und Chips, nur aus Siegen */
   bp: number;
-  /** höchster Duell-Raum mit Extra-Bauplan, höchster Boss-Raum mit Bauplan */
+  /** höchster Duell-Sektor mit Extra-Bauplan, höchster Boss-Sektor mit Bauplan */
   bpDuel: number;
   bpBoss: number;
   /** Kalibrierung: Skillpunkte je Wert, ohne Obergrenze */
@@ -87,12 +87,12 @@ export interface Save {
   /** Chips: gebaut und gewählt (leer = keiner) */
   chips: ChipId[];
   chip: ChipId | '';
-  /** Entdeckungsreise: erreichte Orte (ids aus cosmos.ts) und die Raststätte, an der der Mech steht */
+  /** Entdeckungsreise: erreichte Orte (ids aus cosmos.ts) und die Raststätte, an der das Schiff steht */
   found: string[];
   at: string;
 }
 
-export const SAVE_V = 5;
+export const SAVE_V = 6;
 
 // Die Demo hat einen eigenen Schlüssel: ein Spielstand aus dem vollen Spiel auf derselben Seite bleibt unberührt
 // Vorschau-Builds bekommen über VITE_SAVE_KEY einen eigenen Spielstand, damit sie den echten nicht anfassen
@@ -124,7 +124,7 @@ function fresh(): Save {
     admin: false,
     daily: { d: '', best: 0 },
     pity: 0,
-    main: 'pistol',
+    mains: {},
     mlvl: {},
     relics: {},
     evos: [],
@@ -148,7 +148,7 @@ function fresh(): Save {
 }
 
 /** Alter Stand beim Laden: dazu Felder, die es nicht mehr gibt (Kombinator, Pfütze und Kugeln von Silver) */
-type Old = Partial<Save> & { ammo?: Record<string, number>; equip?: Record<string, WeaponId>; combo?: unknown; pool?: Record<string, unknown>; orbs?: unknown; orbSel?: unknown; orbV?: number };
+type Old = Partial<Save> & { ammo?: Record<string, number>; equip?: Record<string, WeaponId>; combo?: unknown; pool?: Record<string, unknown>; orbs?: unknown; orbSel?: unknown; orbV?: number; main?: WeaponId };
 /** Silvers alte Waffen (auch unter ihren früheren Namen) mit Kaufpreis, und die alte Pfütze: Basispreis und höchste Stufe */
 const SILVER_W: Record<string, number> = { staff: 4000, sbolt: 6500, chain: 9000, lblade: 4000, spears: 6500, flood: 9000 };
 const POOL_OLD = { dur: [500, 6], rad: [800, 3], spike: [600, 5] } as const;
@@ -176,12 +176,12 @@ function silverRefund(o: Old): void {
   o.credits = (o.credits ?? 0) + cr;
   o.frags = (o.frags ?? 0) + fr;
 }
-/** Silver (Mech `liquid`) ist ausgebaut: der Mech geht, bezahlte Mech-Stufen kommen als Credits zurück, Kugeln und Zähler fallen weg. Belohnungen aus seinen Erfolgen bleiben. */
+/** Silver (Schiff `liquid`) ist ausgebaut: das Schiff geht, bezahlte Schiffsstufen kommen als Credits zurück, Kugeln und Zähler fallen weg. Belohnungen aus seinen Erfolgen bleiben. */
 function silverOut(o: Old): void {
   if ((o.orbV ?? 0) < 3) silverRefund(o);
   const mechs = ((o.mechs ?? []) as string[]).filter((m) => m !== 'liquid') as MechId[];
   o.mechs = mechs;
-  // war Silver gewählt: der erste eigene Mech, sonst wie ein neuer Stand (ein Mech wird kostenlos gewählt)
+  // war Silver gewählt: das erste eigene Schiff, sonst wie ein neuer Stand (ein Schiff wird kostenlos gewählt)
   if ((o.mech as string) === 'liquid') o.mech = mechs[0] ?? 'android';
   const L = Math.min(MECH_LVL.max, Math.floor(Number((o.mlvl as Record<string, number> | undefined)?.liquid) || 1));
   for (let l = 1; l < L; l++) o.credits = (o.credits ?? 0) + MECH_LVL.price(l);
@@ -240,6 +240,20 @@ function oneGun(o: Old): void {
     if (w) o.wlvl = { ...o.wlvl, [w]: Math.max(1, lv(w)) };
   }
 }
+/**
+ * Stand 5 -> 6: jedes Schiff trägt sein eigenes Bordgeschütz.
+ * Die bisherige Wahl bleibt beim aktuellen Schiff. Jedes gebaute Schiff bekommt sein Geschütz ab Werft dazu.
+ */
+function gunPerShip(o: Old): void {
+  const wlvl = { ...o.wlvl };
+  for (const m of o.mechs ?? []) {
+    const g = MECHS[m]?.main;
+    if (g) wlvl[g] = Math.max(1, wlvl[g] ?? 0);
+  }
+  o.wlvl = wlvl;
+  o.mains = o.main && o.mech ? { [o.mech]: o.main } : {};
+  delete o.main;
+}
 /** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
 function migrate(o: Old): Save {
   const f = fresh();
@@ -257,6 +271,7 @@ function migrate(o: Old): Save {
   // Stand 3 -> 4: Silver ist ausgebaut
   if ((o.v ?? 0) < 4) silverOut(o);
   if ((o.v ?? 0) < 5) oneGun(o);
+  if ((o.v ?? 0) < 6) gunPerShip(o);
   // Skillpunkte je Boss (neu): schon besiegte Bosse zählen einmalig nach
   if (o.spRoom === undefined) {
     o.spBonus = (o.spBonus ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BOSS_SP;
@@ -275,7 +290,7 @@ function migrate(o: Old): Save {
     stats: { ...f.stats, ...o.stats },
     daily: { ...f.daily, ...o.daily },
     up: { ...o.up },
-    main: o.main && MAIN_IDS.includes(o.main as never) ? o.main : 'pistol',
+    mains: Object.fromEntries(Object.entries(o.mains ?? {}).filter(([m, w]) => m in MECHS && MAIN_IDS.includes(w as never))),
     mlvl: { ...o.mlvl },
     relics: { ...o.relics },
     mbest: { ...o.mbest },
@@ -305,7 +320,7 @@ export const save: Save = (() => {
   }
 })();
 
-/** Schon gespielt: ein Mech gewählt, ein Lauf, EXP, Credits oder Baupläne. Der Titel zeigt dann „Weiter“ statt „Neues Spiel“. */
+/** Schon gespielt: ein Schiff gewählt, ein Lauf, EXP, Credits oder Baupläne. Der Titel zeigt dann „Weiter“ statt „Neues Spiel“. */
 export const hasProgress = (): boolean => save.mechs.length > 0 || save.stats.runs > 0 || save.exp > 0 || save.credits > 0 || save.bp > 0;
 
 /** Demo: alles zurück auf den vollen Demo-Stand (Nochmal nach dem Demo-Ende) */
@@ -315,7 +330,7 @@ export function demoReset(): void {
   store();
 }
 
-/** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Mechs voll ausgebaut, alle Waffen. Ohne Admin passiert nichts. */
+/** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Schiffe voll ausgebaut, alle Waffen. Ohne Admin passiert nichts. */
 export function maxSave(): boolean {
   if (DEMO || !save.admin) return false;
   const s = demoSave(fresh()),
@@ -419,7 +434,7 @@ export function compTeam(): { id: CompId; lv: number; slot: 0 | 1 }[] {
   });
   return out;
 }
-/** Skillpunkt für Boss oder Wächter, nur beim ersten Sieg je Raum-Nummer */
+/** Skillpunkt für Boss oder Wächter, nur beim ersten Sieg je Sektor-Nummer */
 export function bossSp(idx: number, warden = false): boolean {
   if (idx <= (warden ? save.spWard : save.spRoom)) return false;
   if (warden) save.spWard = idx;
@@ -473,23 +488,28 @@ export function bpWin(idx: number, kind: 'duel' | 'boss' | 'core'): number {
   store();
   return n;
 }
-/** Preis eines Mechs: der erste ist frei, sonst Baupläne */
+/** Preis eines Schiffs: der erste ist frei, sonst Baupläne */
 export const mechPrice = (id: MechId): number => (save.mechs.length ? MECHS[id].bp : 0);
 
 export const wl = (id: WeaponId): number => save.wlvl[id] ?? 0;
 export const augOf = (id: WeaponId): number => (wl(id) >= MAX_LVL ? (save.aug[id] ?? 0) : 0);
 
-/** besiegte Bosse (jeder 5. Raum) */
+/** besiegte Bosse (jeder 5. Sektor) */
 export const bossesBeaten = (): number => Math.floor(save.bossBest / 5);
 
-/** Bordgeschütz: das gewählte, wenn freigeschaltet, sonst der Impulslaser */
-export const mainOf = (): WeaponId => (MAIN_IDS.includes(save.main as never) && wl(save.main) > 0 ? save.main : 'pistol');
+/** Bordgeschütz eines Schiffs: das gewählte, wenn freigeschaltet, sonst das Geschütz ab Werft */
+export const mainOf = (m: MechId = save.mech): WeaponId => {
+  const w = save.mains[m];
+  if (w && MAIN_IDS.includes(w as never) && wl(w) > 0) return w;
+  const own = MECHS[m].main;
+  return wl(own) > 0 ? own : 'pistol';
+};
 /** Plätze im Lauf: Bordgeschütz und die drei Systeme des Schiffs */
-export const slotsOf = (m: MechId): WeaponId[] => [mainOf(), ...MECHS[m].uniq];
-/** Bordgeschütz wählen */
+export const slotsOf = (m: MechId): WeaponId[] => [mainOf(m), ...MECHS[m].uniq];
+/** Bordgeschütz für das aktuelle Schiff wählen */
 export function equip(id: WeaponId): boolean {
   if (!MAIN_IDS.includes(id as never) || wl(id) < 1) return false;
-  save.main = id;
+  save.mains[save.mech] = id;
   store();
   return true;
 }
@@ -504,7 +524,7 @@ export function reqOf(id: WeaponId): { ok: boolean; parts: { t: string; ok: bool
   const ref = (r: WeaponId | number): WeaponId => (typeof r === 'number' ? own!.uniq[r]! : r);
   const parts = R.need.map(([r, l]) => ({ t: `${WEAPONS[ref(r)].name} Stufe ${l}`, ok: wl(ref(r)) >= l }));
   if (R.pilot) parts.push({ t: `Pilot ${R.pilot}`, ok: pilot().lvl >= R.pilot });
-  if (R.bosses) parts.push({ t: `Boss in Raum ${R.bosses * 5} besiegt`, ok: bossesBeaten() >= R.bosses });
+  if (R.bosses) parts.push({ t: `Boss in Sektor ${R.bosses * 5} besiegt`, ok: bossesBeaten() >= R.bosses });
   return { ok: parts.every((p) => p.ok), parts };
 }
 /** höchste Stufe, die gerade erlaubt ist */
@@ -546,8 +566,8 @@ export function buyWeapon(id: WeaponId): boolean {
   if (!canBuyWeapon(id)) return false;
   save.credits -= w.price;
   save.wlvl[id] = 1;
-  // ein neues Bordgeschütz gleich wählen
-  if (MAIN_IDS.includes(id as never)) save.main = id;
+  // ein neues Bordgeschütz gleich am aktuellen Schiff einbauen
+  if (MAIN_IDS.includes(id as never)) save.mains[save.mech] = id;
   store();
   return true;
 }
@@ -580,14 +600,16 @@ export function buyMech(id: MechId): boolean {
     return true;
   }
   if (!mechOpen(id)) return false;
-  // erster Mech ist geschenkt, sonst Baupläne
+  // erstes Schiff ist geschenkt, sonst Baupläne
   const price = mechPrice(id);
   if (save.bp < price) return false;
   save.bp -= price;
   save.mechs.push(id);
-  // das erste System gehört zum Schiff
-  const sys = MECHS[id].uniq[0]!;
+  // das erste System und das Bordgeschütz ab Werft gehören zum Schiff
+  const sys = MECHS[id].uniq[0]!,
+    gun = MECHS[id].main;
   save.wlvl[sys] = Math.max(1, wl(sys));
+  save.wlvl[gun] = Math.max(1, wl(gun));
   save.mech = id;
   store();
   return true;
@@ -601,7 +623,7 @@ export function skillUp(id: SkillId): boolean {
 // ---------- Werkstatt ----------
 export const upl = (id: UpId): number => save.up[id] ?? 0;
 
-// ---------- Mech-Stufen ----------
+// ---------- Schiffsstufen ----------
 export const ml = (m: MechId): number => save.mlvl[m] ?? 1;
 export function buyMechLvl(m: MechId): boolean {
   const l = ml(m),
@@ -711,7 +733,7 @@ export function claimAll(): number {
   for (let k = 0; k < 4; k++) for (const f of featOpen()) if (claim(f.id)) n++;
   return n;
 }
-/** Titel, die man hat (aus Erfolgen und Meisterschaft, ID m:<Mech>), und der gewählte */
+/** Titel, die man hat (aus Erfolgen und Meisterschaft, ID m:<Schiff>), und der gewählte */
 export const titlesOwned = (): { feat: string; name: string }[] => [
   ...TITLES.filter((t) => featGot(t.feat)),
   ...(Object.keys(MECHS) as MechId[]).filter((m) => mastLv(m) >= MAST_PERK.title).map((m) => ({ feat: `m:${m}`, name: `${MECHS[m].name}-Meister` })),
@@ -731,7 +753,7 @@ export function collection(): { parts: { name: string; have: number; all: number
     R = THEMES.filter((t) => t.relic);
   const parts = [
     { name: 'Erfolge', have: FEATS.filter((f) => featGot(f.id)).length, all: FEATS.length },
-    { name: 'Mechs', have: M.filter((m) => save.mechs.includes(m)).length, all: M.length },
+    { name: 'Schiffe', have: M.filter((m) => save.mechs.includes(m)).length, all: M.length },
     { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
     { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },
     { name: 'Lackierungen', have: P.filter((p) => paintOwned(p.id)).length, all: P.length },
@@ -759,7 +781,7 @@ export function setPaint(id: string): boolean {
 // ---------- Meisterschaft ----------
 export const mastInfo = (m: MechId): { lvl: number; cur: number; need: number } => mastOf(save.mxp[m] ?? 0);
 export const mastLv = (m: MechId): number => mastInfo(m).lvl;
-/** Erfahrung für einen Mech gutschreiben. Belohnungen der neuen Stufen kommen sofort, zurück kommen die Stufen. */
+/** Erfahrung für ein Schiff gutschreiben. Belohnungen der neuen Stufen kommen sofort, zurück kommen die Stufen. */
 export function addMxp(m: MechId, n: number): { lvl: number; r: MastReward }[] {
   if (n <= 0) return [];
   const before = mastLv(m);

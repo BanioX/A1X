@@ -2,9 +2,9 @@
 
 # Worlds
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · **Worlds** · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../welten.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · **Worlds** · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../welten.md)
 
-The worlds change every 5 rooms. Each has its own colors, its own light and its own relic.
+The worlds change every 5 sectors. Each has its own colors, its own light and its own relic.
 
 | World | Places | Relic | Effect | Unlock |
 |---|---|---|---|---|
@@ -16,16 +16,16 @@ The worlds change every 5 rooms. Each has its own colors, its own light and its 
 | **Neon District** | Courtyard, Railway Arch, Market Hall, Parking Deck | Glow Shard | +2% chance of double damage per level | – |
 | **Orbital Station** | Docking Ring, Hangar Bay, Airlock Deck, Solar Sail | Star Compass | Shield +0.2 s per level | – |
 | **Brood Nest** | Brood Chamber, Egg Hall, Slime Tunnel, Nest | Venom Gland | +8% damage from acid, fire and poison per level | – |
-| **Cooling Plant** | Cold Hall, Frost Chamber, Compressor, Ice Channel | Cooling Fin | Dodge charges 3% faster per level | Feat [Depth 40](feats.md): Reach room 40 |
+| **Cooling Plant** | Cold Hall, Frost Chamber, Compressor, Ice Channel | Cooling Fin | Dodge charges 3% faster per level | Feat [Depth 40](feats.md): Reach sector 40 |
 | **Foundry** | Casting Hall, Smelting Furnace, Molding Shop, Tapping Channel | Casting Mold | +2% damage per level | Feat [No Cover](feats.md): Defeat a boss without turning on the shield |
-| **Crystal Pit** | Crystal Gallery, Mining Chamber, Pit Hall, Ore Shaft | Focus Crystal | +3% range per level | Feat [Deft Hand](feats.md): Get a mech to mastery 10 |
+| **Crystal Pit** | Crystal Gallery, Mining Chamber, Pit Hall, Ore Shaft | Focus Crystal | +3% range per level | Feat [Deft Hand](feats.md): Get a ship to mastery 10 |
 | **Core Shaft** | Core Shaft | – | boss arenas | – |
 
-Each stretch of 5 rooms takes place in one world. Every deployment shuffles the order of the worlds; the daily run has the same order for everyone. The boss at the end drops the relic of that world. Relics are permanent and go up to level 10.
+Each stretch of 5 sectors takes place in one world. Every deployment shuffles the order of the worlds; the daily run has the same order for everyone. The boss at the end drops the relic of that world. Relics are permanent and go up to level 10.
 
 ## Layouts
 
-Every normal room gets a layout. Room 1 is always an open hall. The start is at the bottom, sometimes in the middle, sometimes on the left, sometimes on the right. The gate is in the top wall.
+Every normal sector gets a layout. Sector 1 is always an open hall. The start is at the bottom, sometimes in the middle, sometimes on the left, sometimes on the right. The wormhole is at the top center.
 
 | Layout | Size (cells) | Frequency | Shape |
 |---|---|---:|---|
@@ -34,6 +34,6 @@ Every normal room gets a layout. Room 1 is always an open hall. The start is at 
 | **Twin Hall** | 30–40 × 34–40 | 11% | two halls, split by a wall with 2 to 3 openings |
 | **Gorge** | 32–42 × 30–38 | 11% | a trench across the hall, 1 to 2 bridges |
 | **Shaft** | 34–42 × 30–36 | 11% | a big shaft in the middle, the fight goes on around it |
-| **Corridor** | 22–28 × 42–50 | 11% | narrow and deep, the gate far up |
+| **Corridor** | 22–28 × 42–50 | 11% | narrow and deep, the wormhole far up |
 | **Front** | 46–54 × 20–24 | 11% | wide and shallow, enemies across the full width |
 | **Corner** | 36–44 × 32–38 | 11% | one top corner is closed off, the path leads around it |

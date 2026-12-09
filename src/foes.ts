@@ -12,7 +12,7 @@ export const FOE_DMG = 1.2;
 export const SHOT_C: Record<Shot, RGB> = { red: [255, 70, 60], green: [110, 255, 90], blue: [90, 160, 255], violet: [200, 110, 255] };
 export const SHOT_INFO: Record<Shot, string> = { red: 'rot, schnell', green: 'grün, hinterlässt eine Säurewolke', blue: 'blau, verlangsamt', violet: 'violett, sucht dich' };
 
-/** Härte mit der Tiefe (Raum-Index ab 0): Leben, Schaden, Credits */
+/** Härte mit der Tiefe (Sektor-Index ab 0): Leben, Schaden, Credits */
 export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
 export const dmgMul = (i: number): number => 1 + 0.05 * i;
 export const crMul = (i: number): number => 1 + 0.1 * i;
@@ -126,10 +126,10 @@ export const AFFIXES: Record<AffixId, { name: string; c: RGB; info: string }> = 
 export const AFFIX_IDS = Object.keys(AFFIXES) as AffixId[];
 
 /** Störungen durch Gegner. Jede hat eine Vorwarnung; Ausweichen oder Schild verhindert sie.
- * stomp: Rammsonde löst ab Raum `from` bei jedem `every`-ten Angriff einen Schockring aus (Ring, dann Betäubung).
+ * stomp: Rammsonde löst ab Sektor `from` bei jedem `every`-ten Angriff einen Schockring aus (Ring, dann Betäubung).
  * jam: Störsonde lädt einen Ring um sich, wer drin steht, feuert `t` Sekunden mit `rate` des Tempos.
- * web: Zangensonde wirft ab Raum `from` ein Fangnetz an deine Stelle, das bremst. Schwebende Schiffe ignorieren es.
- * gas: Suchminen ab Raum `from` und giftige Elite hinterlassen eine Giftwolke (Schaden je Sekunde wie Säure).
+ * web: Zangensonde wirft ab Sektor `from` ein Fangnetz an deine Stelle, das bremst.
+ * gas: Suchminen ab Sektor `from` und giftige Elite hinterlassen eine Giftwolke (Schaden je Sekunde wie Säure).
  * stunImm: nach einer Betäubung so lange keine neue. */
 export const DEBUFF = {
   stomp: { from: 6, every: 2, warn: 1.0, r: 34, stun: 0.7, dmg: 0.8 },
@@ -141,9 +141,9 @@ export const DEBUFF = {
 };
 
 /** Spielleiter: Druck (0 bis max) steigt, wenn du kaum Schaden nimmst, und sinkt, wenn es eng wird.
- * up/down: je geräumtem Raum, wenn weniger als `easy` oder mehr als `hard` des Lebens verloren ging (oder Leben unter `low`).
- * record: zusätzlicher Druck je Raum über deinem Rekord, höchstens `recMax`.
- * calm: Sekunden ohne Treffer, dann kommt ab Druck `packFrom` ein Rudel (höchstens `packs` je Raum).
+ * up/down: je geräumtem Sektor, wenn weniger als `easy` oder mehr als `hard` des Lebens verloren ging (oder Leben unter `low`).
+ * record: zusätzlicher Druck je Sektor über deinem Rekord, höchstens `recMax`.
+ * calm: Sekunden ohne Treffer, dann kommt ab Druck `packFrom` ein Rudel (höchstens `packs` je Sektor).
  * elite: mehr Elite-Chance je Druck 1. cd: Gegner greifen öfter an. lead: Fernkämpfer halten vor. */
 export const DIRECTOR = {
   max: 1.5,
@@ -164,10 +164,10 @@ export const DIRECTOR = {
 };
 /** Rudel: schnelle, schwache Sonden als Nachschub */
 export const PACK: FoeKind[] = ['drone', 'spider', 'spider', 'sapper', 'drone'];
-/** Klügere Gegner: Fernkämpfer weichen ab Raum `dodgeFrom` aus, wenn du auf sie zielst (Chance `dodge`, mit Druck mehr);
- * Nahkämpfer kommen von der Seite (`flank`); Schützen halten ab Raum `leadFrom` vor (Anteil `lead`, mit Druck mehr). */
+/** Klügere Gegner: Fernkämpfer weichen ab Sektor `dodgeFrom` aus, wenn du auf sie zielst (Chance `dodge`, mit Druck mehr);
+ * Nahkämpfer kommen von der Seite (`flank`); Schützen halten ab Sektor `leadFrom` vor (Anteil `lead`, mit Druck mehr). */
 export const SMART = { dodgeFrom: 4, dodge: 0.35, dodgeCd: 2.2, dodgeV: 120, flank: 0.7, leadFrom: 8, lead: 0.3 };
 /** Tempo der Plasma-Schüsse */
 export const SHOT_SP: Record<Shot, number> = { red: 170, green: 125, blue: 110, violet: 60 };
-/** End-Boss: alle `every` Räume statt des normalen Bosses. Phasen bei 75, 50 und 25 % Leben mit Störimpuls (Radius `emp`) und Drohnen. */
+/** End-Boss: alle `every` Sektoren statt des normalen Bosses. Phasen bei 75, 50 und 25 % Leben mit Störimpuls (Radius `emp`) und Drohnen. */
 export const CORE = { every: 50, emp: 110, warn: 1.4, adds: 4 };

@@ -2,14 +2,14 @@
 
 # Waffen
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · **Waffen** · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/weapons.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · **Waffen** · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/weapons.md)
 
 41 Waffen: 11 Bordgeschütze für alle Schiffe und je 3 Systeme pro Schiff. Dazu 21 Durchbrüche im Lauf.
 
 ## So funktionieren Waffen
 
 - **Ein Bordgeschütz.** Auf dem Feuerknopf liegt eine Waffe, sie zielt selbst. Du wählst sie im Hangar aus 11 Waffen für alle Schiffe.
-- **Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist ×2 so lang, ihr Schaden ×0,75. Das erste System gehört zum Schiff, siehe [Mechs](mechs.md).
+- **Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist ×2 so lang, ihr Schaden ×0,75. Das erste System gehört zum Schiff, siehe [Schiffe](mechs.md).
 - **Stufen 1 bis 10.** Jede Stufe gibt +15 % Schaden. Die Reichweite wächst von 75 % auf 100 %.
 - **Drei Formen.** Basis bis Stufe 4, Erweitert ab Stufe 5, auf Stufe 10 eines von 2 Augmenten (6 Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).
 - **Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten](#seltenheit)).
@@ -69,9 +69,9 @@ Jedes Schiff hat drei eigene Systeme. Sie feuern von selbst auf die nächste Son
 
 | Schiff | System 1 | System 2 | System 3 |
 |---|---|---|---|
-| [Android](mechs.md#android) | <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Lichtbogen](waffen.md#lichtbogen) | <img src="img/w-blades.svg" width="16" height="16" alt=""> [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Satellitenschlag](waffen.md#satellitenschlag) |
-| [Radpanzer](mechs.md#radpanzer) | <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Sprengkapsel](waffen.md#sprengkapsel) | <img src="img/w-shock.svg" width="16" height="16" alt=""> [Druckwelle](waffen.md#druckwelle) | <img src="img/w-acid.svg" width="16" height="16" alt=""> [Ätzbombe](waffen.md#ätzbombe) |
-| [Schwebe-Mech](mechs.md#schwebe-mech) | <img src="img/w-mines.svg" width="16" height="16" alt=""> [Magnetminen](waffen.md#magnetminen) | <img src="img/w-emp.svg" width="16" height="16" alt=""> [EMP-Puls](waffen.md#emp-puls) | <img src="img/w-swarm.svg" width="16" height="16" alt=""> [Drohnenschwarm](waffen.md#drohnenschwarm) |
+| [Schwinge](mechs.md#schwinge) | <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Lichtbogen](waffen.md#lichtbogen) | <img src="img/w-blades.svg" width="16" height="16" alt=""> [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Satellitenschlag](waffen.md#satellitenschlag) |
+| [Kanonenboot](mechs.md#kanonenboot) | <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Sprengkapsel](waffen.md#sprengkapsel) | <img src="img/w-shock.svg" width="16" height="16" alt=""> [Druckwelle](waffen.md#druckwelle) | <img src="img/w-acid.svg" width="16" height="16" alt=""> [Ätzbombe](waffen.md#ätzbombe) |
+| [Träger](mechs.md#träger) | <img src="img/w-mines.svg" width="16" height="16" alt=""> [Magnetminen](waffen.md#magnetminen) | <img src="img/w-emp.svg" width="16" height="16" alt=""> [EMP-Puls](waffen.md#emp-puls) | <img src="img/w-swarm.svg" width="16" height="16" alt=""> [Drohnenschwarm](waffen.md#drohnenschwarm) |
 | [Falke](mechs.md#falke) | <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) | <img src="img/w-gust.svg" width="16" height="16" alt=""> [Schwerkraftsenke](waffen.md#schwerkraftsenke) | <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Sprengkette](waffen.md#sprengkette) |
 | [Weber](mechs.md#weber) | <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) | <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) | <img src="img/w-venom.svg" width="16" height="16" alt=""> [Ätzstachel](waffen.md#ätzstachel) |
 | [Brecher](mechs.md#brecher) | <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammsporn](waffen.md#rammsporn) | <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Fangharpune](waffen.md#fangharpune) | <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel) |
@@ -123,15 +123,15 @@ Jedes Schiff hat drei eigene Systeme. Sie feuern von selbst auf die nächste Son
 | <img src="img/w-plasma.svg" width="20" height="20" alt=""> | [Plasmawerfer](waffen.md#plasmawerfer) | Plasma | <img src="img/rar-3.svg" height="16" alt="Episch"> | Bordgeschütz | 6,5 → 15 | 2,8 | 42 | 86 → 115 | 6 000 Cr |
 | <img src="img/w-rocket.svg" width="20" height="20" alt=""> | [Torpedowerfer](waffen.md#torpedowerfer) | Masse | <img src="img/rar-3.svg" height="16" alt="Episch"> | Bordgeschütz | 12 → 28 | 0,8 | 23 | 120 → 160 | 9 000 Cr |
 | <img src="img/w-rail.svg" width="20" height="20" alt=""> | [Schienenkanone](waffen.md#schienenkanone) | Masse | <img src="img/rar-3.svg" height="16" alt="Episch"> | Bordgeschütz | 28 → 65 | 0,7 | 44 | 150 → 200 | 12 000 Cr |
-| <img src="img/w-tesla.svg" width="20" height="20" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Feld | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Android, System 1 | 5,6 → 13 | 0,8 | 11 | 64 → 85 | frei |
-| <img src="img/w-blades.svg" width="20" height="20" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Licht | <img src="img/rar-2.svg" height="16" alt="Selten"> | Android, System 2 | 3,4 → 7,9 | 0,1 | 1,2 | 24 → 32 | 6 500 Cr |
-| <img src="img/w-orbital.svg" width="20" height="20" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Licht | <img src="img/rar-3.svg" height="16" alt="Episch"> | Android, System 3 | 19 → 44 | 0,2 | 7,8 | 113 → 150 | 9 000 Cr |
-| <img src="img/w-grenade.svg" width="20" height="20" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Masse | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Radpanzer, System 1 | 11 → 25 | 0,5 | 14 | 86 → 115 | frei |
-| <img src="img/w-shock.svg" width="20" height="20" alt=""> | [Druckwelle](waffen.md#druckwelle) | Feld | <img src="img/rar-2.svg" height="16" alt="Selten"> | Radpanzer, System 2 | 9,8 → 23 | 0,3 | 6,3 | 36 → 48 | 6 500 Cr |
-| <img src="img/w-acid.svg" width="20" height="20" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Plasma | <img src="img/rar-3.svg" height="16" alt="Episch"> | Radpanzer, System 3 | 7,5 → 18 | 0,2 | 3,5 | 105 → 140 | 9 000 Cr |
-| <img src="img/w-mines.svg" width="20" height="20" alt=""> | [Magnetminen](waffen.md#magnetminen) | Masse | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Schwebe-Mech, System 1 | 12 → 28 | 0,5 | 14 | 45 → 60 | frei |
-| <img src="img/w-emp.svg" width="20" height="20" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Feld | <img src="img/rar-2.svg" height="16" alt="Selten"> | Schwebe-Mech, System 2 | 3,8 → 8,8 | 0,1 | 1 | 47 → 62 | 6 500 Cr |
-| <img src="img/w-swarm.svg" width="20" height="20" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Masse | <img src="img/rar-3.svg" height="16" alt="Episch"> | Schwebe-Mech, System 3 | 6 → 14 | 0,2 | 2,5 | 113 → 150 | 9 000 Cr |
+| <img src="img/w-tesla.svg" width="20" height="20" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Feld | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Schwinge, System 1 | 5,6 → 13 | 0,8 | 11 | 64 → 85 | frei |
+| <img src="img/w-blades.svg" width="20" height="20" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Licht | <img src="img/rar-2.svg" height="16" alt="Selten"> | Schwinge, System 2 | 3,4 → 7,9 | 0,1 | 1,2 | 24 → 32 | 6 500 Cr |
+| <img src="img/w-orbital.svg" width="20" height="20" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Licht | <img src="img/rar-3.svg" height="16" alt="Episch"> | Schwinge, System 3 | 19 → 44 | 0,2 | 7,8 | 113 → 150 | 9 000 Cr |
+| <img src="img/w-grenade.svg" width="20" height="20" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Masse | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Kanonenboot, System 1 | 11 → 25 | 0,5 | 14 | 86 → 115 | frei |
+| <img src="img/w-shock.svg" width="20" height="20" alt=""> | [Druckwelle](waffen.md#druckwelle) | Feld | <img src="img/rar-2.svg" height="16" alt="Selten"> | Kanonenboot, System 2 | 9,8 → 23 | 0,3 | 6,3 | 36 → 48 | 6 500 Cr |
+| <img src="img/w-acid.svg" width="20" height="20" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Plasma | <img src="img/rar-3.svg" height="16" alt="Episch"> | Kanonenboot, System 3 | 7,5 → 18 | 0,2 | 3,5 | 105 → 140 | 9 000 Cr |
+| <img src="img/w-mines.svg" width="20" height="20" alt=""> | [Magnetminen](waffen.md#magnetminen) | Masse | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Träger, System 1 | 12 → 28 | 0,5 | 14 | 45 → 60 | frei |
+| <img src="img/w-emp.svg" width="20" height="20" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Feld | <img src="img/rar-2.svg" height="16" alt="Selten"> | Träger, System 2 | 3,8 → 8,8 | 0,1 | 1 | 47 → 62 | 6 500 Cr |
+| <img src="img/w-swarm.svg" width="20" height="20" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Masse | <img src="img/rar-3.svg" height="16" alt="Episch"> | Träger, System 3 | 6 → 14 | 0,2 | 2,5 | 113 → 150 | 9 000 Cr |
 | <img src="img/w-needle.svg" width="20" height="20" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Masse | <img src="img/rar-1.svg" height="16" alt="Verbessert"> | Falke, System 1 | 3,4 → 7,9 | 0,6 | 5 | 83 → 110 | frei |
 | <img src="img/w-gust.svg" width="20" height="20" alt=""> | [Schwerkraftsenke](waffen.md#schwerkraftsenke) | Feld | <img src="img/rar-2.svg" height="16" alt="Selten"> | Falke, System 2 | 5,3 → 12 | 0,2 | 2,5 | 90 → 120 | 6 500 Cr |
 | <img src="img/w-carpet.svg" width="20" height="20" alt=""> | [Sprengkette](waffen.md#sprengkette) | Masse | <img src="img/rar-3.svg" height="16" alt="Episch"> | Falke, System 3 | 11 → 26 | 0,2 | 4,8 | 113 → 150 | 9 000 Cr |
@@ -164,37 +164,37 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 |---:|---|---|---|---:|
 | 1 | <img src="img/w-sniper.svg" width="16" height="16" alt=""> | [Partikelkanone](waffen.md#partikelkanone) | Bordgeschütz | 94 |
 | 2 | <img src="img/w-rail.svg" width="16" height="16" alt=""> | [Schienenkanone](waffen.md#schienenkanone) | Bordgeschütz | 65 |
-| 3 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Android, System 3 | 44 |
+| 3 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Schwinge, System 3 | 44 |
 | 4 | <img src="img/w-slug.svg" width="16" height="16" alt=""> | [Massetreiber](waffen.md#massetreiber) | Bordgeschütz | 40 |
 | 5 | <img src="img/w-meteor.svg" width="16" height="16" alt=""> | [Glutkugel](waffen.md#glutkugel) | Brecher, System 3 | 35 |
 | 6 | <img src="img/w-mortar.svg" width="16" height="16" alt=""> | [Belagerungsgeschütz](waffen.md#belagerungsgeschütz) | Bastion, System 2 | 32 |
 | 7 | <img src="img/w-venom.svg" width="16" height="16" alt=""> | [Ätzstachel](waffen.md#ätzstachel) | Weber, System 3 | 30 |
 | 8 | <img src="img/w-tmine.svg" width="16" height="16" alt=""> | [Subraum-Mine](waffen.md#subraum-mine) | Bohrer, System 3 | 30 |
 | 9 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedowerfer](waffen.md#torpedowerfer) | Bordgeschütz | 28 |
-| 10 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Schwebe-Mech, System 1 | 28 |
+| 10 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Träger, System 1 | 28 |
 | 11 | <img src="img/w-carpet.svg" width="16" height="16" alt=""> | [Sprengkette](waffen.md#sprengkette) | Falke, System 3 | 26 |
 | 12 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammsporn](waffen.md#rammsporn) | Brecher, System 1 | 26 |
-| 13 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Radpanzer, System 1 | 25 |
-| 14 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Radpanzer, System 2 | 23 |
+| 13 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Kanonenboot, System 1 | 25 |
+| 14 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Kanonenboot, System 2 | 23 |
 | 15 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Fangharpune](waffen.md#fangharpune) | Brecher, System 2 | 23 |
 | 16 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber, System 2 | 19 |
 | 17 | <img src="img/w-spike.svg" width="16" height="16" alt=""> | [Kristalldorn](waffen.md#kristalldorn) | Bohrer, System 2 | 19 |
 | 18 | <img src="img/w-pistol.svg" width="16" height="16" alt=""> | [Impulslaser](waffen.md#impulslaser) | Bordgeschütz | 19 |
-| 19 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Radpanzer, System 3 | 18 |
+| 19 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Kanonenboot, System 3 | 18 |
 | 20 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo, System 1 | 18 |
 | 21 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasmawerfer](waffen.md#plasmawerfer) | Bordgeschütz | 15 |
 | 22 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> | [Spulenkanone](waffen.md#spulenkanone) | Bordgeschütz | 14 |
-| 23 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Schwebe-Mech, System 3 | 14 |
-| 24 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Android, System 1 | 13 |
+| 23 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Träger, System 3 | 14 |
+| 24 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Schwinge, System 1 | 13 |
 | 25 | <img src="img/w-beam.svg" width="16" height="16" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | Prisma, System 1 | 13 |
 | 26 | <img src="img/w-gust.svg" width="16" height="16" alt=""> | [Schwerkraftsenke](waffen.md#schwerkraftsenke) | Falke, System 2 | 12 |
 | 27 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma, System 2 | 12 |
-| 28 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Schwebe-Mech, System 2 | 8,8 |
+| 28 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Träger, System 2 | 8,8 |
 | 29 | <img src="img/w-net.svg" width="16" height="16" alt=""> | [Fangnetz](waffen.md#fangnetz) | Weber, System 1 | 8,8 |
 | 30 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schildwand](waffen.md#schildwand) | Bastion, System 3 | 8,8 |
 | 31 | <img src="img/w-lmg.svg" width="16" height="16" alt=""> | [Ionenrepetierer](waffen.md#ionenrepetierer) | Bordgeschütz | 8,2 |
 | 32 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | Bordgeschütz | 8,2 |
-| 33 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Android, System 2 | 7,9 |
+| 33 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Schwinge, System 2 | 7,9 |
 | 34 | <img src="img/w-needle.svg" width="16" height="16" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Falke, System 1 | 7,9 |
 | 35 | <img src="img/w-turret.svg" width="16" height="16" alt=""> | [Wachsatellit](waffen.md#wachsatellit) | Bastion, System 1 | 7,9 |
 | 36 | <img src="img/w-saw.svg" width="16" height="16" alt=""> | [Plasmaschneider](waffen.md#plasmaschneider) | Bordgeschütz | 7 |
@@ -220,35 +220,35 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 10 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedowerfer](waffen.md#torpedowerfer) | Bordgeschütz | 23 |
 | 11 | <img src="img/w-drill.svg" width="16" height="16" alt=""> | [Bohrkopf](waffen.md#bohrkopf) | Bohrer, System 1 | 19 |
 | 12 | <img src="img/w-lens.svg" width="16" height="16" alt=""> | [Brennglas](waffen.md#brennglas) | Prisma, System 3 | 16 |
-| 13 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Schwebe-Mech, System 1 | 14 |
+| 13 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Träger, System 1 | 14 |
 | 14 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammsporn](waffen.md#rammsporn) | Brecher, System 1 | 14 |
-| 15 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Radpanzer, System 1 | 14 |
+| 15 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Kanonenboot, System 1 | 14 |
 | 16 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | Bordgeschütz | 12 |
-| 17 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Android, System 1 | 11 |
+| 17 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Schwinge, System 1 | 11 |
 | 18 | <img src="img/w-beam.svg" width="16" height="16" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | Prisma, System 1 | 11 |
 | 19 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo, System 1 | 8,6 |
 | 20 | <img src="img/w-venom.svg" width="16" height="16" alt=""> | [Ätzstachel](waffen.md#ätzstachel) | Weber, System 3 | 8,2 |
 | 21 | <img src="img/w-tmine.svg" width="16" height="16" alt=""> | [Subraum-Mine](waffen.md#subraum-mine) | Bohrer, System 3 | 8,2 |
 | 22 | <img src="img/w-mortar.svg" width="16" height="16" alt=""> | [Belagerungsgeschütz](waffen.md#belagerungsgeschütz) | Bastion, System 2 | 7,8 |
-| 23 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Android, System 3 | 7,8 |
+| 23 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Schwinge, System 3 | 7,8 |
 | 24 | <img src="img/w-spike.svg" width="16" height="16" alt=""> | [Kristalldorn](waffen.md#kristalldorn) | Bohrer, System 2 | 7,8 |
-| 25 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Radpanzer, System 2 | 6,3 |
+| 25 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Kanonenboot, System 2 | 6,3 |
 | 26 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Fangharpune](waffen.md#fangharpune) | Brecher, System 2 | 5,6 |
 | 27 | <img src="img/w-meteor.svg" width="16" height="16" alt=""> | [Glutkugel](waffen.md#glutkugel) | Brecher, System 3 | 5,5 |
 | 28 | <img src="img/w-needle.svg" width="16" height="16" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Falke, System 1 | 5 |
 | 29 | <img src="img/w-carpet.svg" width="16" height="16" alt=""> | [Sprengkette](waffen.md#sprengkette) | Falke, System 3 | 4,8 |
 | 30 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber, System 2 | 3,6 |
-| 31 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Radpanzer, System 3 | 3,5 |
+| 31 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Kanonenboot, System 3 | 3,5 |
 | 32 | <img src="img/w-net.svg" width="16" height="16" alt=""> | [Fangnetz](waffen.md#fangnetz) | Weber, System 1 | 3,5 |
 | 33 | <img src="img/w-shard.svg" width="16" height="16" alt=""> | [Eissplitter](waffen.md#eissplitter) | Kryo, System 2 | 3,4 |
-| 34 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Schwebe-Mech, System 3 | 2,5 |
+| 34 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Träger, System 3 | 2,5 |
 | 35 | <img src="img/w-gust.svg" width="16" height="16" alt=""> | [Schwerkraftsenke](waffen.md#schwerkraftsenke) | Falke, System 2 | 2,5 |
 | 36 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma, System 2 | 2,5 |
 | 37 | <img src="img/w-turret.svg" width="16" height="16" alt=""> | [Wachsatellit](waffen.md#wachsatellit) | Bastion, System 1 | 1,7 |
 | 38 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schildwand](waffen.md#schildwand) | Bastion, System 3 | 1,2 |
 | 39 | <img src="img/w-cold.svg" width="16" height="16" alt=""> | [Kältefeld](waffen.md#kältefeld) | Kryo, System 3 | 1,2 |
-| 40 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Android, System 2 | 1,2 |
-| 41 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Schwebe-Mech, System 2 | 1 |
+| 40 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Schwinge, System 2 | 1,2 |
+| 41 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Träger, System 2 | 1 |
 
 ### Nach Reichweite
 
@@ -261,12 +261,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 5 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedowerfer](waffen.md#torpedowerfer) | Bordgeschütz | 160 (20 Felder) |
 | 6 | <img src="img/w-beam.svg" width="16" height="16" alt=""> | [Lichtstrahl](waffen.md#lichtstrahl) | Prisma, System 1 | 160 (20 Felder) |
 | 7 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> | [Spulenkanone](waffen.md#spulenkanone) | Bordgeschütz | 150 (19 Felder) |
-| 8 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Android, System 3 | 150 (19 Felder) |
-| 9 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Schwebe-Mech, System 3 | 150 (19 Felder) |
+| 8 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Schwinge, System 3 | 150 (19 Felder) |
+| 9 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Träger, System 3 | 150 (19 Felder) |
 | 10 | <img src="img/w-carpet.svg" width="16" height="16" alt=""> | [Sprengkette](waffen.md#sprengkette) | Falke, System 3 | 150 (19 Felder) |
 | 11 | <img src="img/w-meteor.svg" width="16" height="16" alt=""> | [Glutkugel](waffen.md#glutkugel) | Brecher, System 3 | 150 (19 Felder) |
 | 12 | <img src="img/w-frost.svg" width="16" height="16" alt=""> | [Frostlanze](waffen.md#frostlanze) | Kryo, System 1 | 150 (19 Felder) |
-| 13 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Radpanzer, System 3 | 140 (18 Felder) |
+| 13 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Kanonenboot, System 3 | 140 (18 Felder) |
 | 14 | <img src="img/w-tmine.svg" width="16" height="16" alt=""> | [Subraum-Mine](waffen.md#subraum-mine) | Bohrer, System 3 | 140 (18 Felder) |
 | 15 | <img src="img/w-cold.svg" width="16" height="16" alt=""> | [Kältefeld](waffen.md#kältefeld) | Kryo, System 3 | 130 (16 Felder) |
 | 16 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> | [Rotationslaser](waffen.md#rotationslaser) | Bordgeschütz | 120 (15 Felder) |
@@ -274,7 +274,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 18 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber, System 2 | 120 (15 Felder) |
 | 19 | <img src="img/w-lens.svg" width="16" height="16" alt=""> | [Brennglas](waffen.md#brennglas) | Prisma, System 3 | 120 (15 Felder) |
 | 20 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasmawerfer](waffen.md#plasmawerfer) | Bordgeschütz | 115 (14 Felder) |
-| 21 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Radpanzer, System 1 | 115 (14 Felder) |
+| 21 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Kanonenboot, System 1 | 115 (14 Felder) |
 | 22 | <img src="img/w-pistol.svg" width="16" height="16" alt=""> | [Impulslaser](waffen.md#impulslaser) | Bordgeschütz | 110 (14 Felder) |
 | 23 | <img src="img/w-needle.svg" width="16" height="16" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Falke, System 1 | 110 (14 Felder) |
 | 24 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Fangharpune](waffen.md#fangharpune) | Brecher, System 2 | 110 (14 Felder) |
@@ -282,16 +282,16 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 26 | <img src="img/w-turret.svg" width="16" height="16" alt=""> | [Wachsatellit](waffen.md#wachsatellit) | Bastion, System 1 | 110 (14 Felder) |
 | 27 | <img src="img/w-net.svg" width="16" height="16" alt=""> | [Fangnetz](waffen.md#fangnetz) | Weber, System 1 | 100 (13 Felder) |
 | 28 | <img src="img/w-lmg.svg" width="16" height="16" alt=""> | [Ionenrepetierer](waffen.md#ionenrepetierer) | Bordgeschütz | 85 (11 Felder) |
-| 29 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Android, System 1 | 85 (11 Felder) |
+| 29 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Schwinge, System 1 | 85 (11 Felder) |
 | 30 | <img src="img/w-slug.svg" width="16" height="16" alt=""> | [Massetreiber](waffen.md#massetreiber) | Bordgeschütz | 70 (8,8 Felder) |
 | 31 | <img src="img/w-shard.svg" width="16" height="16" alt=""> | [Eissplitter](waffen.md#eissplitter) | Kryo, System 2 | 70 (8,8 Felder) |
-| 32 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Schwebe-Mech, System 2 | 62 (7,8 Felder) |
+| 32 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Träger, System 2 | 62 (7,8 Felder) |
 | 33 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | Bordgeschütz | 60 (7,5 Felder) |
-| 34 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Schwebe-Mech, System 1 | 60 (7,5 Felder) |
+| 34 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Träger, System 1 | 60 (7,5 Felder) |
 | 35 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma, System 2 | 60 (7,5 Felder) |
-| 36 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Radpanzer, System 2 | 48 (6 Felder) |
+| 36 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Kanonenboot, System 2 | 48 (6 Felder) |
 | 37 | <img src="img/w-wall.svg" width="16" height="16" alt=""> | [Schildwand](waffen.md#schildwand) | Bastion, System 3 | 40 (5 Felder) |
-| 38 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Android, System 2 | 32 (4 Felder) |
+| 38 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Schwinge, System 2 | 32 (4 Felder) |
 | 39 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammsporn](waffen.md#rammsporn) | Brecher, System 1 | 30 (3,8 Felder) |
 | 40 | <img src="img/w-drill.svg" width="16" height="16" alt=""> | [Bohrkopf](waffen.md#bohrkopf) | Bohrer, System 1 | 28 (3,5 Felder) |
 | 41 | <img src="img/w-saw.svg" width="16" height="16" alt=""> | [Plasmaschneider](waffen.md#plasmaschneider) | Bordgeschütz | 24 (3 Felder) |
@@ -301,9 +301,9 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | # |  | Waffe | Gruppe | Preis |
 |---:|---|---|---|---:|
 | 1 | <img src="img/w-pistol.svg" width="16" height="16" alt=""> | [Impulslaser](waffen.md#impulslaser) | Bordgeschütz | frei |
-| 2 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Android, System 1 | frei |
-| 3 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Radpanzer, System 1 | frei |
-| 4 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Schwebe-Mech, System 1 | frei |
+| 2 | <img src="img/w-tesla.svg" width="16" height="16" alt=""> | [Lichtbogen](waffen.md#lichtbogen) | Schwinge, System 1 | frei |
+| 3 | <img src="img/w-grenade.svg" width="16" height="16" alt=""> | [Sprengkapsel](waffen.md#sprengkapsel) | Kanonenboot, System 1 | frei |
+| 4 | <img src="img/w-mines.svg" width="16" height="16" alt=""> | [Magnetminen](waffen.md#magnetminen) | Träger, System 1 | frei |
 | 5 | <img src="img/w-needle.svg" width="16" height="16" alt=""> | [Nadelwerfer](waffen.md#nadelwerfer) | Falke, System 1 | frei |
 | 6 | <img src="img/w-net.svg" width="16" height="16" alt=""> | [Fangnetz](waffen.md#fangnetz) | Weber, System 1 | frei |
 | 7 | <img src="img/w-hammer.svg" width="16" height="16" alt=""> | [Rammsporn](waffen.md#rammsporn) | Brecher, System 1 | frei |
@@ -319,9 +319,9 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 17 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> | [Rotationslaser](waffen.md#rotationslaser) | Bordgeschütz | 5 000 Cr |
 | 18 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | Bordgeschütz | 5 000 Cr |
 | 19 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> | [Plasmawerfer](waffen.md#plasmawerfer) | Bordgeschütz | 6 000 Cr |
-| 20 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Android, System 2 | 6 500 Cr |
-| 21 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Radpanzer, System 2 | 6 500 Cr |
-| 22 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Schwebe-Mech, System 2 | 6 500 Cr |
+| 20 | <img src="img/w-blades.svg" width="16" height="16" alt=""> | [Hartlicht-Klingen](waffen.md#hartlicht-klingen) | Schwinge, System 2 | 6 500 Cr |
+| 21 | <img src="img/w-shock.svg" width="16" height="16" alt=""> | [Druckwelle](waffen.md#druckwelle) | Kanonenboot, System 2 | 6 500 Cr |
+| 22 | <img src="img/w-emp.svg" width="16" height="16" alt=""> | [EMP-Puls](waffen.md#emp-puls) | Träger, System 2 | 6 500 Cr |
 | 23 | <img src="img/w-gust.svg" width="16" height="16" alt=""> | [Schwerkraftsenke](waffen.md#schwerkraftsenke) | Falke, System 2 | 6 500 Cr |
 | 24 | <img src="img/w-brood.svg" width="16" height="16" alt=""> | [Brutkapseln](waffen.md#brutkapseln) | Weber, System 2 | 6 500 Cr |
 | 25 | <img src="img/w-anchor.svg" width="16" height="16" alt=""> | [Fangharpune](waffen.md#fangharpune) | Brecher, System 2 | 6 500 Cr |
@@ -330,9 +330,9 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 | 28 | <img src="img/w-shard.svg" width="16" height="16" alt=""> | [Eissplitter](waffen.md#eissplitter) | Kryo, System 2 | 6 500 Cr |
 | 29 | <img src="img/w-mirror.svg" width="16" height="16" alt=""> | [Spiegelscheibe](waffen.md#spiegelscheibe) | Prisma, System 2 | 6 500 Cr |
 | 30 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedowerfer](waffen.md#torpedowerfer) | Bordgeschütz | 9 000 Cr |
-| 31 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Android, System 3 | 9 000 Cr |
-| 32 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Radpanzer, System 3 | 9 000 Cr |
-| 33 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Schwebe-Mech, System 3 | 9 000 Cr |
+| 31 | <img src="img/w-orbital.svg" width="16" height="16" alt=""> | [Satellitenschlag](waffen.md#satellitenschlag) | Schwinge, System 3 | 9 000 Cr |
+| 32 | <img src="img/w-acid.svg" width="16" height="16" alt=""> | [Ätzbombe](waffen.md#ätzbombe) | Kanonenboot, System 3 | 9 000 Cr |
+| 33 | <img src="img/w-swarm.svg" width="16" height="16" alt=""> | [Drohnenschwarm](waffen.md#drohnenschwarm) | Träger, System 3 | 9 000 Cr |
 | 34 | <img src="img/w-carpet.svg" width="16" height="16" alt=""> | [Sprengkette](waffen.md#sprengkette) | Falke, System 3 | 9 000 Cr |
 | 35 | <img src="img/w-venom.svg" width="16" height="16" alt=""> | [Ätzstachel](waffen.md#ätzstachel) | Weber, System 3 | 9 000 Cr |
 | 36 | <img src="img/w-meteor.svg" width="16" height="16" alt=""> | [Glutkugel](waffen.md#glutkugel) | Brecher, System 3 | 9 000 Cr |
@@ -555,7 +555,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 
 ### Lichtbogen
 
-<img src="img/w-tesla.svg" width="40" height="40" alt=""> **Android, System 1** · Feld · <img src="img/rar-1.svg" height="16" alt="Verbessert">
+<img src="img/w-tesla.svg" width="40" height="40" alt=""> **Schwinge, System 1** · Feld · <img src="img/rar-1.svg" height="16" alt="Verbessert">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -569,12 +569,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kettenblitz** <img src="img/rar-3.svg" height="16" alt="Episch"> 8 Sprünge
 - **Augment 2, Bogenfeld** <img src="img/rar-3.svg" height="16" alt="Episch"> Feld am Ziel, blitzt 3 s
 - **Durchbruch:** Bogenfront, Bogen springt auf 8 Sonden und lässt an den ersten 3 ein Bogenfeld
-- **Freischalten:** kommt mit Android
+- **Freischalten:** kommt mit Schwinge
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Hartlicht-Klingen
 
-<img src="img/w-blades.svg" width="40" height="40" alt=""> **Android, System 2** · Licht · <img src="img/rar-2.svg" height="16" alt="Selten">
+<img src="img/w-blades.svg" width="40" height="40" alt=""> **Schwinge, System 2** · Licht · <img src="img/rar-2.svg" height="16" alt="Selten">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -587,12 +587,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-3.svg" height="16" alt="Episch"> grösserer Kreis, 5 s
 - **Augment 1, Schnitter** <img src="img/rar-4.svg" height="16" alt="Legendär"> Klingen zerschneiden Geschosse
 - **Augment 2, Wurfklingen** <img src="img/rar-4.svg" height="16" alt="Legendär"> am Ende fliegen die Klingen los
-- **Freischalten:** Android besitzen, Lichtbogen Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
+- **Freischalten:** Schwinge besitzen, Lichtbogen Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
 - **Stufen 2 bis 10:** 235 · 376 · 602 · 963 · 1 540 · 2 464 · 3 943 · 6 308 · 10 093 Credits, zusammen 26 524 Cr
 
 ### Satellitenschlag
 
-<img src="img/w-orbital.svg" width="40" height="40" alt=""> **Android, System 3** · Licht · <img src="img/rar-3.svg" height="16" alt="Episch">
+<img src="img/w-orbital.svg" width="40" height="40" alt=""> **Schwinge, System 3** · Licht · <img src="img/rar-3.svg" height="16" alt="Episch">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -605,12 +605,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-4.svg" height="16" alt="Legendär"> 2 Einschläge
 - **Augment 1, Leitstrahl** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Strahl folgt dem Ziel 2 s
 - **Augment 2, Sperrfeuer** <img src="img/rar-5.svg" height="16" alt="Mythisch"> 6 kleine Einschläge
-- **Freischalten:** Android besitzen, Hartlicht-Klingen Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Schwinge besitzen, Hartlicht-Klingen Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Sprengkapsel
 
-<img src="img/w-grenade.svg" width="40" height="40" alt=""> **Radpanzer, System 1** · Masse · <img src="img/rar-1.svg" height="16" alt="Verbessert">
+<img src="img/w-grenade.svg" width="40" height="40" alt=""> **Kanonenboot, System 1** · Masse · <img src="img/rar-1.svg" height="16" alt="Verbessert">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -624,12 +624,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Glutladung** <img src="img/rar-3.svg" height="16" alt="Episch"> hinterlässt eine Glutwolke
 - **Augment 2, Magnetkern** <img src="img/rar-3.svg" height="16" alt="Episch"> zieht Sonden vor der Explosion zusammen
 - **Durchbruch:** Splitterhagel, Kapsel mit Glutwolke, zerplatzt in 6 Nachexplosionen
-- **Freischalten:** kommt mit Radpanzer
+- **Freischalten:** kommt mit Kanonenboot
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Druckwelle
 
-<img src="img/w-shock.svg" width="40" height="40" alt=""> **Radpanzer, System 2** · Feld · <img src="img/rar-2.svg" height="16" alt="Selten">
+<img src="img/w-shock.svg" width="40" height="40" alt=""> **Kanonenboot, System 2** · Feld · <img src="img/rar-2.svg" height="16" alt="Selten">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -642,12 +642,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-3.svg" height="16" alt="Episch"> grösserer Ring, lähmt
 - **Augment 1, Echo** <img src="img/rar-4.svg" height="16" alt="Legendär"> zwei weitere Wellen
 - **Augment 2, Reflektor** <img src="img/rar-4.svg" height="16" alt="Legendär"> Ring wirft Geschosse auf die Sonden zurück
-- **Freischalten:** Radpanzer besitzen, Sprengkapsel Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
+- **Freischalten:** Kanonenboot besitzen, Sprengkapsel Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
 - **Stufen 2 bis 10:** 235 · 376 · 602 · 963 · 1 540 · 2 464 · 3 943 · 6 308 · 10 093 Credits, zusammen 26 524 Cr
 
 ### Ätzbombe
 
-<img src="img/w-acid.svg" width="40" height="40" alt=""> **Radpanzer, System 3** · Plasma · <img src="img/rar-3.svg" height="16" alt="Episch">
+<img src="img/w-acid.svg" width="40" height="40" alt=""> **Kanonenboot, System 3** · Plasma · <img src="img/rar-3.svg" height="16" alt="Episch">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -660,12 +660,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-4.svg" height="16" alt="Legendär"> grössere Wolke, hält länger
 - **Augment 1, Kettenreaktion** <img src="img/rar-5.svg" height="16" alt="Mythisch"> wer in der Wolke zerfällt, explodiert
 - **Augment 2, Streuladung** <img src="img/rar-5.svg" height="16" alt="Mythisch"> teilt sich in 4 Bomben
-- **Freischalten:** Radpanzer besitzen, Druckwelle Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Kanonenboot besitzen, Druckwelle Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Magnetminen
 
-<img src="img/w-mines.svg" width="40" height="40" alt=""> **Schwebe-Mech, System 1** · Masse · <img src="img/rar-1.svg" height="16" alt="Verbessert">
+<img src="img/w-mines.svg" width="40" height="40" alt=""> **Träger, System 1** · Masse · <img src="img/rar-1.svg" height="16" alt="Verbessert">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -679,12 +679,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Streumine** <img src="img/rar-3.svg" height="16" alt="Episch"> Explosion streut 3 kleine Minen
 - **Augment 2, Haftmine** <img src="img/rar-3.svg" height="16" alt="Episch"> wird ausgestossen und haftet an der Sonde
 - **Durchbruch:** Minengürtel, setzt 5 Minen im Ring um das Ziel, sie ziehen Sonden an
-- **Freischalten:** kommt mit Schwebe-Mech
+- **Freischalten:** kommt mit Träger
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### EMP-Puls
 
-<img src="img/w-emp.svg" width="40" height="40" alt=""> **Schwebe-Mech, System 2** · Feld · <img src="img/rar-2.svg" height="16" alt="Selten">
+<img src="img/w-emp.svg" width="40" height="40" alt=""> **Träger, System 2** · Feld · <img src="img/rar-2.svg" height="16" alt="Selten">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -697,12 +697,12 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-3.svg" height="16" alt="Episch"> grösserer Puls, lähmt länger
 - **Augment 1, Überspannung** <img src="img/rar-4.svg" height="16" alt="Legendär"> Gelähmte nehmen +50 % Schaden
 - **Augment 2, Kaskade** <img src="img/rar-4.svg" height="16" alt="Legendär"> zweiter Puls nach 1 s
-- **Freischalten:** Schwebe-Mech besitzen, Magnetminen Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
+- **Freischalten:** Träger besitzen, Magnetminen Stufe 4, Pilot 10, 2 Boss-Siege, 6 500 Cr
 - **Stufen 2 bis 10:** 235 · 376 · 602 · 963 · 1 540 · 2 464 · 3 943 · 6 308 · 10 093 Credits, zusammen 26 524 Cr
 
 ### Drohnenschwarm
 
-<img src="img/w-swarm.svg" width="40" height="40" alt=""> **Schwebe-Mech, System 3** · Masse · <img src="img/rar-3.svg" height="16" alt="Episch">
+<img src="img/w-swarm.svg" width="40" height="40" alt=""> **Träger, System 3** · Masse · <img src="img/rar-3.svg" height="16" alt="Episch">
 
 | Wert | Stufe 1 | Stufe 5 | Stufe 10 |
 |---|---:|---:|---:|
@@ -715,7 +715,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Erweitert** (ab Stufe 5) <img src="img/rar-4.svg" height="16" alt="Legendär"> 6 Drohnen
 - **Augment 1, Jäger** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Drohnen jagen 6 s lang weiter
 - **Augment 2, Kamikaze** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Drohnen explodieren beim Treffer
-- **Freischalten:** Schwebe-Mech besitzen, EMP-Puls Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Träger besitzen, EMP-Puls Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Nadelwerfer

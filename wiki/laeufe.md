@@ -2,9 +2,9 @@
 
 # Läufe
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Läufe** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/runs.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Läufe** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/runs.md)
 
-Was jeden Einsatz anders macht: Sterne und Durchbrüche im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.
+Was jeden Einsatz anders macht: Sterne und Durchbrüche im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Schiff.
 
 ## Sterne
 
@@ -12,7 +12,7 @@ Bordgeschütz und Systeme sammeln im Lauf Sterne, bis 5. Abschüsse bringen sie 
 
 ## Waffenfunde
 
-Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. Bordgeschütz für diesen Lauf: drüberfliegen ersetzt dein Geschütz, das alte bleibt kurz liegen, das gleiche gibt +1 Stern.
+Gegner und Asteroiden lassen manchmal eine Waffe für diesen Lauf fallen. Bordgeschütz für diesen Lauf: drüberfliegen ersetzt dein Geschütz, das alte bleibt kurz liegen, das gleiche gibt +1 Stern.
 
 ## Durchbrüche
 
@@ -29,7 +29,7 @@ Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Pun
 | **Schnelle Gegner** | +10 % Tempo und Angriffstempo | 2 | 1 | Erfolg [Bosskenner](erfolge.md) |
 | **Elite-Pflicht** | +10 % Chance auf Elite | 3 | 1 | Erfolg [Elitejäger](erfolge.md) |
 | **Knappe Reparatur** | −40 % Reparatur aus Fundstücken und nach Bossen | 2 | 1 | Erfolg [Tiefe 25](erfolge.md) |
-| **Frühe Störungen** | Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1 | 1 | 2 | Erfolg [Härtetest](erfolge.md) |
+| **Frühe Störungen** | Stampfer, Netze, Gift und Boss-Betäubung ab Sektor 1 | 1 | 2 | Erfolg [Härtetest](erfolge.md) |
 | **Hoher Druck** | Druck startet bei 1 und fällt nie unter 0,5 | 1 | 2 | Erfolg [Gestählt](erfolge.md) |
 | **Ohne Deckung** | kein Schild | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
 
@@ -44,11 +44,11 @@ Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du ba
 | **Gier** | 60 % mehr Credits | Gegner haben 20 % mehr Leben | 3 |
 | **Schwarm** | Begleiter laden 40 % schneller | 10 % weniger Schaden | 3 |
 | **Jagdfieber** | 60 % mehr Elite-Gegner, also mehr Fragmente und Funde | Gegner treffen 15 % härter | 3 |
-| **Sternenschmiede** | doppelt so viele Waffenfunde | Kisten geben 40 % weniger Credits | 4 |
+| **Sternenschmiede** | doppelt so viele Waffenfunde | Asteroiden geben 40 % weniger Credits | 4 |
 
 ## Ereignisse
 
-Ab Raum 3 hat jeder normale Raum mit 35 % Chance ein Ereignis. Kurz in den Ring stellen (0,8 s) löst es aus, es gibt keine Pause.
+Ab Sektor 3 hat jeder normale Sektor mit 35 % Chance ein Ereignis. Kurz in den Ring stellen (0,8 s) löst es aus, es gibt keine Pause.
 
 | Ereignis | Wirkung | Anteil |
 |---|---|---:|
@@ -68,7 +68,7 @@ Ab Raum 3 hat jeder normale Raum mit 35 % Chance ein Ereignis. Kurz in den Ring
 
 ### Waren der Händler-Drohne
 
-Preise steigen je Raum um 6 %.
+Preise steigen je Sektor um 6 %.
 
 | Ware | Grundpreis |
 |---|---:|
@@ -78,9 +78,9 @@ Preise steigen je Raum um 6 %.
 | **Waffenfund** | 500 Cr |
 | **Fragment** | 900 Cr |
 
-## Mech-Meisterschaft
+## Schiffs-Meisterschaft
 
-Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis 20: 1 je Abschuss, 4 je Elite, 8 je geräumtem Raum, 60 je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.
+Jedes Schiff sammelt eigene Meister-Erfahrung, Stufe 1 bis 20: 1 je Abschuss, 4 je Elite, 8 je geräumtem Sektor, 60 je Boss. Gutgeschrieben wird nach jedem geräumten Sektor und am Ende des Laufs.
 
 | Stufe | Erfahrung gesamt | Belohnung |
 |---:|---:|---|
@@ -92,7 +92,7 @@ Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis 20: 1 je Abschuss, 4 je
 | 7 | 2 110 | 1 050 Cr |
 | 8 | 2 700 | 1 Fragment |
 | 9 | 3 343 | 1 350 Cr |
-| 10 | 4 036 | Titel „(Mech)-Meister“, 3 Fragmente |
+| 10 | 4 036 | Titel „(Schiff)-Meister“, 3 Fragmente |
 | 11 | 4 777 | 1 650 Cr |
 | 12 | 5 564 | 1 Fragment |
 | 13 | 6 395 | 1 950 Cr |

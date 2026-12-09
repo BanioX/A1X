@@ -11,7 +11,7 @@ export interface Paint {
   a: string;
   b: string;
   glow: string;
-  /** frei, Erfolg (feats.ts), Mech-Meisterschaft (mastery.ts) oder Produkt (store.ts) */
+  /** frei, Erfolg (feats.ts), Schiffs-Meisterschaft (mastery.ts) oder Produkt (store.ts) */
   from: { free: true } | { feat: string } | { mastery: MechId } | { product: string };
 }
 
@@ -19,7 +19,7 @@ export const PAINTS: Paint[] = [
   { id: 'werk', name: 'Werkslack', a: '#3f73e6', b: '#24407e', glow: '#5fe8ff', from: { free: true } },
   { id: 'schrott', name: 'Schrottplatz', a: '#9a5a32', b: '#4e3020', glow: '#ff9a30', from: { feat: 'k1000' } },
   { id: 'nacht', name: 'Nachtjagd', a: '#2a2838', b: '#141320', glow: '#c070ff', from: { feat: 'e200' } },
-  { id: 'gold', name: 'Tresorgold', a: '#d8a830', b: '#7a5a18', glow: '#fff2a0', from: { feat: 'v10' } },
+  { id: 'gold', name: 'Geodengold', a: '#d8a830', b: '#7a5a18', glow: '#fff2a0', from: { feat: 'v10' } },
   { id: 'glut', name: 'Glutkern', a: '#7a1a14', b: '#3a0c0a', glow: '#ff6a30', from: { feat: 'b10' } },
   { id: 'tiefsee', name: 'Tiefsee', a: '#1a6a6a', b: '#0c3436', glow: '#6affe0', from: { feat: 'r25' } },
   { id: 'neon', name: 'Neon', a: '#2a2a2a', b: '#121212', glow: '#ff3ad8', from: { feat: 'oc3' } },
@@ -34,7 +34,7 @@ export const PAINTS: Paint[] = [
   { id: 'hoelle', name: 'Glühende Hölle', a: '#2a0a0a', b: '#120404', glow: '#ff3a10', from: { feat: 'heat20' } },
   { id: 'fluch', name: 'Fluchglut', a: '#3a1018', b: '#16060a', glow: '#ff2a50', from: { feat: 'curse30' } },
   { id: 'schmelz', name: 'Schmelzfluss', a: '#5a2a6a', b: '#24102a', glow: '#ff5fb4', from: { feat: 'evo18' } },
-  // Meisterlack: je Mech ab Meisterschaft 5
+  // Meisterlack: je Schiff ab Meisterschaft 5
   ...(Object.keys(MAST_PAINT) as MechId[]).map((m): Paint => {
     const [a, b, glow] = MAST_PAINT[m];
     return { id: `meister-${m}`, name: `${MECHS[m].name}: Meisterlack`, a, b, glow, from: { mastery: m } };

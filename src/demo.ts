@@ -35,7 +35,7 @@ export function demoSave(base: Save): Save {
     s.augOwn[w] = 3;
     s.aug[w] = 1;
   }
-  s.main = strongest(MAIN_IDS);
+  s.mains = { [DEMO_MECH]: strongest(MAIN_IDS) };
   // Stufen-Grenze: so viele Boss-Siege, dass die höchste Waffenstufe erlaubt ist
   let b = 0;
   while (lvlCap(b) < MAX_LVL) b++;

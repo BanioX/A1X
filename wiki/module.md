@@ -2,15 +2,15 @@
 
 # Module
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/modules.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/modules.md)
 
-Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.
+Nach jedem gesäuberten Sektor bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.
 
 ## Seltenheit
 
-Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](werkstatt.md) hebt die Chance auf Seltene und Epische um 15 % je Stufe. Die Werte gelten, solange noch kein Modul voll ist.
+Nach Bossen und aus Geoden kommen öfter seltene Module. Das [Glücksmodul](werkstatt.md) hebt die Chance auf Seltene und Epische um 15 % je Stufe. Die Werte gelten, solange noch kein Modul voll ist.
 
-| Seltenheit | nach einem Raum | mit Glücksmodul 5 | nach einem Boss |
+| Seltenheit | nach einem Sektor | mit Glücksmodul 5 | nach einem Boss |
 |---|---:|---:|---:|
 | Standard | 62 % | 49 % | 15 % |
 | Selten | 31 % | 43 % | 46 % |
@@ -54,6 +54,6 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 |---|---|---:|---|
 | **Funkenkette** | 8 % Chance je Treffer: Blitz auf 2 Gegner | 4 |  |
 | **Selbstreparatur** | +0,6 % Leben pro Sekunde | 3 |  |
-| **Plünderer** | Kisten: +40 % Credits, ein Wurf mehr | 3 |  |
-| **Notstrom** | Einmal: statt Zerstörung 50 % Leben | 1 | nur nach Bossen und aus Tresoren |
+| **Plünderer** | Asteroiden: +40 % Credits, ein Wurf mehr | 3 |  |
+| **Notstrom** | Einmal: statt Zerstörung 50 % Leben | 1 | nur nach Bossen und aus Geoden |
 | **Reflexpanzer** | nach dem Ausweichen 1,5 s lang +20 % Schaden | 3 | erst nach dem Erfolg [Unter Druck](erfolge.md) |

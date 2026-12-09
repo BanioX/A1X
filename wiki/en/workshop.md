@@ -2,9 +2,9 @@
 
 # Workshop
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · **Workshop** · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../werkstatt.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · **Workshop** · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../werkstatt.md)
 
-Permanent upgrades for all mechs, paid with credits. Each level costs more than the one before. None of it will ever be sold for real money.
+Permanent upgrades for all ships, paid with credits. Each level costs more than the one before. None of it will ever be sold for real money.
 
 ## Upgrades
 
@@ -19,8 +19,8 @@ Permanent upgrades for all mechs, paid with credits. Each level costs more than 
 | **Shield Nova** | the shield sets off a blast wave, stronger per level | 4 | 750 · 1,275 · 2,167 · 3,685 | 7,877 Cr | – |
 | **Magnet Coil** | +20% pickup radius per level | 5 | 300 · 480 · 768 · 1,229 · 1,966 | 4,743 Cr | – |
 | **Credit Scanner** | +6% credits per level | 10 | 400 · 580 · 841 · 1,219 · 1,768 · 2,564 · 3,718 · 5,391 · 7,816 · 11,334 | 35,631 Cr | – |
-| **Luck Module** | better crates, rare modules more often | 5 | 600 · 1,020 · 1,734 · 2,948 · 5,011 | 11,313 Cr | – |
-| **Salvage** | +1 crate in every room | 3 | 1,200 · 2,400 · 4,800 | 8,400 Cr | – |
+| **Luck Module** | richer asteroids, rare modules more often | 5 | 600 · 1,020 · 1,734 · 2,948 · 5,011 | 11,313 Cr | – |
+| **Salvage** | +1 asteroid in every sector | 3 | 1,200 · 2,400 · 4,800 | 8,400 Cr | – |
 | **Starter Module** | every run starts with a random module | 1 | 2,500 | 2,500 Cr | – |
 | **Reserve Core** | once per run, carry on with 50% health | 2 | 6,000 · 18,000 | 24,000 Cr | – |
 

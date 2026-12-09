@@ -2,25 +2,25 @@
 
 # Beute
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · **Beute** · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/loot.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · **Beute** · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/loot.md)
 
-Kisten, was in ihnen steckt und was Gegner fallen lassen.
+Asteroiden, was in ihnen steckt und was Gegner fallen lassen.
 
-## Kisten
+## Asteroiden
 
-Kisten stehen in jedem Raum und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, violett Fragmente.
+Asteroiden treiben in jedem Sektor und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, violett Fragmente.
 
-| Kiste | Leben | Credits | Würfe | immer dabei | Tabelle je Wurf |
+| Asteroid | Leben | Credits | Würfe | immer dabei | Tabelle je Wurf |
 |---|---:|---|---:|---|---|
 | **Erzasteroid** | 20 | 15 bis 40 | 1 | – | nichts 46 %, Reparatur 32 %, Fragment 12 %, Skillpunkt 6 %, Boost 4 % |
 | **Reicher Asteroid** | 52 | 45 bis 95 | 2 | – | nichts 22 %, Reparatur 38 %, Fragment 24 %, Skillpunkt 9 %, Boost 7 % |
 | **Geode** | 120 | 140 bis 260 | 3 | Fragment, Fragment, Modul-Kern | Fragment 30 %, Skillpunkt 22 %, Boost 18 %, Reparatur 30 % |
 
-Leben im ersten Raum, je Raum 5 % mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das [Glücksmodul](werkstatt.md) senkt die Chance auf „nichts“. Ein **Gasbrocken** explodiert beim Zerstören (Radius 30) und trifft alle, auch dich.
+Leben im ersten Sektor, je Sektor 5 % mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das [Glücksmodul](werkstatt.md) senkt die Chance auf „nichts“. Ein **Gasbrocken** explodiert beim Zerstören (Radius 30) und trifft alle, auch dich.
 
-### Welche Kiste?
+### Welcher Asteroid?
 
-| Raum | Tresor | Verstärkte Kiste | Kiste | Tresor im Lager |
+| Sektor | Geode | Reicher Asteroid | Asteroid | Geode im Lager |
 |---:|---:|---:|---:|---:|
 | 1 | 2,5 % | 18 % | 80 % | 5 % |
 | 5 | 3,3 % | 20 % | 77 % | 6,6 % |

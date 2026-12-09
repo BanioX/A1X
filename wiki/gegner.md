@@ -2,13 +2,13 @@
 
 # Gegner
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/enemies.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/enemies.md)
 
-Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.
+Alle Gegner, Elite-Eigenschaften, Bosse und Sektor-Lagen.
 
 ## Gegner
 
-Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
+Werte im ersten Sektor. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 
 | Gegner | Verhalten | Leben | Schaden | Tempo | Credits | EXP | Besonderes |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -31,9 +31,9 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 
 ## Härte mit der Tiefe
 
-Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.
+Je tiefer der Sektor, desto zäher die Gegner. Credits steigen mit.
 
-| Raum | Leben | Schaden | Credits | EXP | Elite-Chance |
+| Sektor | Leben | Schaden | Credits | EXP | Elite-Chance |
 |---:|---:|---:|---:|---:|---:|
 | 1 | ×1,3 | ×1,2 | ×1 | ×1 | 4 % |
 | 5 | ×2,01 | ×1,44 | ×1,4 | ×1,32 | 7 % |
@@ -45,7 +45,7 @@ Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.
 
 ## Elite
 
-Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Raum um 0,8 % bis 35 %, die [Übertaktung](werkstatt.md#übertaktung) kommt dazu. Im Elite-Trupp ist sie ×3, höchstens 70 %. Elite geben Credits ×3 und EXP ×2,5, öfter Beute und mit 35 % ein Fragment (im Elite-Trupp 50 %). Spätestens nach 5 Elite ohne Fragment kommt sicher eins.
+Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Sektor um 0,8 % bis 35 %, die [Übertaktung](werkstatt.md#übertaktung) kommt dazu. Im Elite-Trupp ist sie ×3, höchstens 70 %. Elite geben Credits ×3 und EXP ×2,5, öfter Beute und mit 35 % ein Fragment (im Elite-Trupp 50 %). Spätestens nach 5 Elite ohne Fragment kommt sicher eins.
 
 | Eigenschaft | Wirkung |
 |---|---|
@@ -63,36 +63,36 @@ Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Raum um 0,8
 
 Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.
 
-| Störung | Wer | Ab Raum | Vorwarnung | Wirkung |
+| Störung | Wer | Ab Sektor | Vorwarnung | Wirkung |
 |---|---|---|---|---|
 | **Betäubung** | Rammsonde: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0,7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2,7 s keine neue Betäubung. |
 | **Betäubung** | Schmelzwerk: der erste Einschlag der Salve | 15 | roter Ring | 0.5 s |
 | **Gestört** | Störsonde | 10 | cyan Ring um ihn, 1,1 s | 2,5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
-| **Netz** | Zangensonde: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0,7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
+| **Netz** | Zangensonde: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0,7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch. |
 | **Gift** | Suchmine und Elite „Giftig“ | 13 (Elite immer) | grüne Wolke | Säure, solange du drin stehst, 5 s lang. Schild schützt. |
 
 ## Klügere Gegner
 
-Ab Raum 5 springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance 35 %, mit Druck bis 65 %). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum 9 halten Schützen 30 % vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.
+Ab Sektor 5 springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance 35 %, mit Druck bis 65 %). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Sektor 9 halten Schützen 30 % vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.
 
 ## Spielleiter
 
-Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter 20 % steigt der Druck um 0,2, über 55 % (oder Leben unter 30 %) sinkt er um 0,35. Jeder Raum über deinem Rekord bringt 0,06 Druck dazu, höchstens 0,5. Höchster Druck: 1,5. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.
+Der Spielleiter misst, wie viel Leben du in einem Sektor verlierst. Unter 20 % steigt der Druck um 0,2, über 55 % (oder Leben unter 30 %) sinkt er um 0,35. Jeder Sektor über deinem Rekord bringt 0,06 Druck dazu, höchstens 0,5. Höchster Druck: 1,5. Die Stufe (je 0,5 eine) steht neben dem Sektornamen.
 
 | Druck | Elite-Chance | Angriffe | Vorhalten | Rudel |
 |---:|---:|---:|---:|---|
 | 0 | +0 % | 100 % so oft | 30 % | – |
-| 0,5 | +6 % | 115 % so oft | 70 % | nach 9 s ohne Treffer, 6 Gegner, höchstens 2 je Raum |
-| 1 | +12 % | 130 % so oft | 100 % | nach 9 s ohne Treffer, 7 Gegner, höchstens 2 je Raum |
-| 1,5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Raum |
+| 0,5 | +6 % | 115 % so oft | 70 % | nach 9 s ohne Treffer, 6 Gegner, höchstens 2 je Sektor |
+| 1 | +12 % | 130 % so oft | 100 % | nach 9 s ohne Treffer, 7 Gegner, höchstens 2 je Sektor |
+| 1,5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Sektor |
 
-Ein Rudel besteht aus Sturzdrohne, Zangensonde, Suchmine, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).
+Ein Rudel besteht aus Sturzdrohne, Zangensonde, Suchmine, etwas schneller als sonst, und kommt durch das Wurmloch (oder vom Start, wenn du am Wurmloch stehst).
 
 ## Bosse
 
-Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
+Jeder 5. Sektor ist ein Boss-Sektor. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Sektoren Tiefe eins mehr), eine Reparatur und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Sektor 1 Skillpunkt.
 
-| Raum | Boss | Leben | Schaden | Credits | EXP | Fragmente |
+| Sektor | Boss | Leben | Schaden | Credits | EXP | Fragmente |
 |---:|---|---:|---:|---:|---:|---:|
 | 5 | [Schmelzwerk](gegner.md#schmelzwerk) | 1 766 | 32 | 420 | 330 | 2 |
 | 10 | [Muttersonde](gegner.md#muttersonde) | 2 500 | 35 | 608 | 447 | 2 |
@@ -127,9 +127,9 @@ Das Kristallherz wird von Schildkristallen geschirmt. Zerstör die Kristalle, da
 
 ## Wächter
 
-In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale](#rivalen-duelle). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
+In Sektor 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Sektor 8, 18, 28, …, kommt stattdessen ein [Rivale](#rivalen-duelle). Im Sektor sind dafür weniger andere Gegner, und es gibt keine Sektor-Lage. Ein Wächter lässt Fragmente (1, je 10 Sektoren Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Sektor 1 Skillpunkt.
 
-| Raum | Wächter | Leben | Schaden | Credits | EXP |
+| Sektor | Wächter | Leben | Schaden | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Rammbock | 601 | 26 | 168 | 116 |
 | 13 | Artillerieplattform | 1 631 | 27 | 330 | 196 |
@@ -149,9 +149,9 @@ Wächter Relaisknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, da
 
 ## Rivalen-Duelle
 
-In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 Systeme und ein Bordgeschütz, das mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter 75 % Leben getroffen wird (alle 12 s), Ausweichschritt gegen Schüsse (alle 3 s), Verwandlung bei 50 % Leben für 9 s mit ×1,25 Schaden. Sein Leben hängt vom Mech ab: 70 % Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt 1 Bauplan (beim ersten Mal je Raum 2), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.
+In Sektor 8, 18, 28, … fordert dich ein Rivale heraus: ein anderes Schiff mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Schiffe, die du noch nicht hast, sonst eines deiner anderen. Er trägt seine 3 Systeme und ein Bordgeschütz, das mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter 75 % Leben getroffen wird (alle 12 s), Ausweichschritt gegen Schüsse (alle 3 s), Verwandlung bei 50 % Leben für 9 s mit ×1,25 Schaden. Sein Leben hängt vom Schiff ab: 70 % Grundwert plus der Rest nach dem Leben seines Schiffs. Ein Sieg gibt 1 Bauplan (beim ersten Mal je Sektor 2), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.
 
-| Raum | Leben (Grundwert) | Schaden | Credits | EXP |
+| Sektor | Leben (Grundwert) | Schaden | Credits | EXP |
 |---:|---:|---:|---:|---:|
 | 8 | 847 | 15 | 272 | 187 |
 | 18 | 1 746 | 20 | 432 | 283 |
@@ -160,11 +160,11 @@ In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit voll
 
 ### Leitkern (End-Boss)
 
-Jeder 50. Raum ist statt des normalen Bosses der Leitkern. In Raum 50: Leben 25 715, Schaden 99, 3 540 Credits. Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen. Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius 110 und 4 oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.
+Jeder 50. Sektor ist statt des normalen Bosses der Leitkern. In Sektor 50: Leben 25 715, Schaden 99, 3 540 Credits. Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen. Phase 1 kämpft wie das Schmelzwerk, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Muttersonde und Leerengreifer, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius 110 und 4 oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.
 
-## Raum-Lagen
+## Sektor-Lagen
 
-Ab Raum 3 hat jeder Raum mit 50 % Chance eine Sonderregel. Im Schwarm haben die Gegner ×0,6 Leben.
+Ab Sektor 3 hat jeder Sektor mit 50 % Chance eine Sonderregel. Im Schwarm haben die Gegner ×0,6 Leben.
 
 | Lage | Wirkung |
 |---|---|

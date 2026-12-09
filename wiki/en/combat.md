@@ -2,7 +2,7 @@
 
 # Combat rules
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · **Combat rules** · [Deutsch](../kampf.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · **Combat rules** · [Deutsch](../kampf.md)
 
 How damage, fire rate, range, health and the power surges work together.
 
@@ -29,15 +29,15 @@ Range = base range × (0.75 + 0.25 × (level − 1) / 9). So 75% at level 1 and 
 
 ## Health
 
-Health = mech base health × 0.5 (player factor) + 10 per level of the Press Piston relic, then × mech tier (+8% per tier), × Armor skill (+10% health per point), × Armor Plates module (+15% health, refilled at once).
+Health = ship base health × 0.5 (player factor) + 10 per level of the Press Piston relic, then × ship tier (+8% per tier), × Armor skill (+10% health per point), × Armor Plates module (+15% health, refilled at once).
 
 ## Shield
 
-The shield lasts a few seconds depending on the mech and blocks every hit. Counting from when you turn it on, it is ready again after the shield duration plus 12 s, 0.6 s sooner per point in the Shield skill, but never sooner than the shield duration plus 4 s. The Shield Battery module shortens the wait further (−15% cooldown for shield and special per level).
+The shield lasts a few seconds depending on the ship and blocks every hit. Counting from when you turn it on, it is ready again after the shield duration plus 12 s, 0.6 s sooner per point in the Shield skill, but never sooner than the shield duration plus 4 s. The Shield Battery module shortens the wait further (−15% cooldown for shield and special per level).
 
 ## Transform
 
-A short power surge with its own model. Fire rate of ship gun and systems ×2, damage ×1.5, damage taken ×0.6, speed ×1.2. On top of that, every Transform has its own continuous attack (see [Mechs](mechs.md)).
+A short power surge with its own model. Fire rate of ship gun and systems ×2, damage ×1.5, damage taken ×0.6, speed ×1.2. On top of that, every Transform has its own continuous attack (see [Ships](mechs.md)).
 
 ## Overdrive
 

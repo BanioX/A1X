@@ -2,7 +2,7 @@
 
 # Kampfregeln
 
-[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · **Kampfregeln** · [English](en/combat.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · **Kampfregeln** · [English](en/combat.md)
 
 Wie Schaden, Feuertempo, Reichweite, Leben und die Überladungen zusammenspielen.
 
@@ -29,15 +29,15 @@ Reichweite = Grundreichweite × (0,75 + 0,25 × (Stufe − 1) / 9). Auf Stufe 1 
 
 ## Leben
 
-Leben = Grundleben des Mechs × 0,5 (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Mech-Stufe (+8 % je Stufe), × Skill Panzerung (+10 % Leben je Punkt), × Modul Panzerplatten (+15 % Leben, sofort aufgefüllt).
+Leben = Grundleben des Schiffs × 0,5 (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Schiffsstufe (+8 % je Stufe), × Skill Panzerung (+10 % Leben je Punkt), × Modul Panzerplatten (+15 % Leben, sofort aufgefüllt).
 
 ## Schild
 
-Das Schild hält je nach Mech einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus 12 s wieder bereit, je Punkt im Skill Schild 0,6 s früher, mindestens nach Schilddauer plus 4 s. Das Modul Schildbatterie kürzt die Wartezeit weiter (−15 % Abklingzeit für Schild und Spezial je Stufe).
+Das Schild hält je nach Schiff einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus 12 s wieder bereit, je Punkt im Skill Schild 0,6 s früher, mindestens nach Schilddauer plus 4 s. Das Modul Schildbatterie kürzt die Wartezeit weiter (−15 % Abklingzeit für Schild und Spezial je Stufe).
 
 ## Verwandlung
 
-Eine kurze Überladung mit eigenem Modell. Feuertempo von Bordgeschütz und Systemen ×2, Schaden ×1,5, erlittener Schaden ×0,6, Tempo ×1,2. Jede Verwandlung hat dazu eine eigene Dauerattacke (siehe [Mechs](mechs.md)).
+Eine kurze Überladung mit eigenem Modell. Feuertempo von Bordgeschütz und Systemen ×2, Schaden ×1,5, erlittener Schaden ×0,6, Tempo ×1,2. Jede Verwandlung hat dazu eine eigene Dauerattacke (siehe [Schiffe](mechs.md)).
 
 ## Overdrive
 

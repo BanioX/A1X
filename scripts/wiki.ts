@@ -101,15 +101,15 @@ const slug = (s: string): string =>
 /** Seiten: ID (= deutscher Dateiname), Titel, Inhalt */
 const PAGES: [string, string, string][] = [
   ['karte', 'Sternenkarte', 'das Ziel des Spiels: alle Reiseziele mit echten Daten, Etappen, Abstecher'],
-  ['mechs', 'Mechs', 'alle Mechs, Werte, Mech-Stufen, Verwandlung'],
+  ['mechs', 'Schiffe', 'alle Schiffe, Werte, Schiffsstufen, Verwandlung'],
   ['waffen', 'Waffen', 'Bordgeschütze, Systeme, Durchbrüche, Formen, Freischaltung, Ranglisten'],
   ['werkstatt', 'Werkstatt', 'dauerhafte Upgrades und Übertaktung'],
   ['module', 'Module', 'Lauf-Module nach Seltenheit'],
   ['pilot', 'Pilot', 'Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge'],
-  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Raum-Lagen, Härte mit der Tiefe'],
-  ['beute', 'Beute', 'Kisten, Beutetabellen, Fundstücke'],
+  ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Sektor-Lagen, Härte mit der Tiefe'],
+  ['beute', 'Beute', 'Asteroiden, Beutetabellen, Fundstücke'],
   ['welten', 'Welten', 'Themenwelten und Relikte'],
-  ['laeufe', 'Läufe', 'Sterne, Durchbrüche, Härtegrade, Chips, Ereignisse, Mech-Meisterschaft'],
+  ['laeufe', 'Läufe', 'Sterne, Durchbrüche, Härtegrade, Chips, Ereignisse, Schiffs-Meisterschaft'],
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
@@ -187,7 +187,7 @@ const featLink = (name: string): string => `[${tx(name)}](${to('erfolge')})`;
 function start(): string {
   const body = [
     `![${tx('Spielszene')}](${img('spiel.png')})`,
-    tx('A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.'),
+    tx('A1X ist ein Weltraum-Shooter ohne Ende. Du räumst Sektor um Sektor, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.'),
     ...(LANG === 'de' ? [tx('Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English]({url})', { url: `en/${file('', 'en')}` })] : []),
     `## ${tx('Nach Bereich')}`,
     table(
@@ -196,12 +196,12 @@ function start(): string {
     ),
     `## ${tx('So läuft ein Einsatz')}`,
     [
-      tx('Im Hangar wählst du Mech und Bordgeschütz. Den ersten Mech bekommst du geschenkt, mit seinem ersten System. Das Bordgeschütz {gun} hast du von Anfang an.', { gun: tx(WEAPONS.pistol.name) }),
-      tx('Im Raum zerstörst du alle Gegner. Dann öffnet sich die Schleuse zum nächsten Raum.'),
-      tx('Nach jedem gesäuberten Raum bekommst du sofort ein [Modul]({url}), nur für diesen Einsatz.', { url: to('module') }),
-      tx('Jeder 5. Raum ist ein [Boss]({boss}). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt]({relic}) fallen.', { boss: to('gegner', tx('Bosse')), relic: to('welten') }),
-      tx('Wird dein Mech zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.'),
-      tx('Im Hangar rüstest du Waffen, Mechs und die [Werkstatt]({url}) auf und startest den nächsten Einsatz.', { url: to('werkstatt') }),
+      tx('Im Hangar wählst du dein Schiff. Das erste bekommst du geschenkt. Jedes Schiff bringt sein Bordgeschütz und sein erstes System mit.'),
+      tx('Im Sektor zerstörst du alle Gegner. Dann öffnet sich das Wurmloch zum nächsten Sektor.'),
+      tx('Nach jedem gesäuberten Sektor bekommst du sofort ein [Modul]({url}), nur für diesen Einsatz.', { url: to('module') }),
+      tx('Jeder 5. Sektor ist ein [Boss]({boss}). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt]({relic}) fallen.', { boss: to('gegner', tx('Bosse')), relic: to('welten') }),
+      tx('Wird dein Schiff zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.'),
+      tx('Im Hangar rüstest du Waffen, Schiffe und die [Werkstatt]({url}) auf und startest den nächsten Einsatz.', { url: to('werkstatt') }),
     ]
       .map((s, i) => `${i + 1}. ${s}`)
       .join('\n'),
@@ -209,40 +209,39 @@ function start(): string {
     table(
       H('Währung', 'Woher', 'Wofür'),
       [
-        [tx('Credits'), tx('Gegner, Kisten, Bosse, Erfolge'), tx('Waffen, Waffenstufen, Mechs, Mech-Stufen, Werkstatt')],
-        [tx('Fragmente'), tx('Elite-Gegner, Kisten, Tresore, Erfolge'), tx('Augmente: {n} Fragmente je Augment auf Stufe {lvl}', { n: AUG_COST, lvl: MAX_LVL })],
+        [tx('Credits'), tx('Gegner, Asteroiden, Bosse, Erfolge'), tx('Waffen, Waffenstufen, Schiffe, Schiffsstufen, Werkstatt')],
+        [tx('Fragmente'), tx('Elite-Gegner, Asteroiden, Geoden, Erfolge'), tx('Augmente: {n} Fragmente je Augment auf Stufe {lvl}', { n: AUG_COST, lvl: MAX_LVL })],
         [
           tx('EXP und Skillpunkte'),
-          tx('jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg'),
+          tx('jeder Abschuss gibt EXP, Asteroiden manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg'),
           tx('Pilot-Stufen, [Pilot-Skills]({skills}), [Begleiter]({comps}), danach ohne Ende die [Kalibrierung]({cal})', { skills: to('pilot', tx('Skills')), comps: to('pilot', tx('Begleiter')), cal: to('pilot', tx('Kalibrierung')) }),
         ],
         [
           tx('Baupläne'),
           tx('nur Siege: {boss} je Boss beim ersten Mal, {duel} je [Duell]({url}) (beim ersten Mal {first}), {core} für den Leitkern', { boss: BP.boss, duel: BP.duel, url: to('gegner', tx('Rivalen-Duelle')), first: BP.duel + BP.first, core: BP.core }),
-          tx('[Mechs]({mechs}) und [Chips]({chips})', { mechs: to('mechs'), chips: to('laeufe', tx('Chips')) }),
+          tx('[Schiffe]({mechs}) und [Chips]({chips})', { mechs: to('mechs'), chips: to('laeufe', tx('Chips')) }),
         ],
       ],
     ),
     tx('Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).'),
     `## ${tx('Wie dieses Wiki entsteht')}`,
-    tx('Die Seiten erzeugt `scripts/wiki.ts` direkt aus den Daten in `src/`. Nach einer Änderung an Waffen, Mechs, Upgrades oder Gegnern: `npm run wiki`. Die CI prüft, dass das Wiki zum Code passt. Die Bilder der Mechs und die Spielszene macht `npm run wiki:img` (braucht `npm run build` und `npx vite preview --port 4173`).'),
+    tx('Die Seiten erzeugt `scripts/wiki.ts` direkt aus den Daten in `src/`. Nach einer Änderung an Waffen, Schiffen, Upgrades oder Gegnern: `npm run wiki`. Die CI prüft, dass das Wiki zum Code passt. Die Bilder der Schiffe und die Spielszene macht `npm run wiki:img` (braucht `npm run build` und `npx vite preview --port 4173`).'),
   ];
   return [head(), '# A1X Wiki', nav(''), ...body].join('\n\n') + '\n';
 }
 
-// ---------- Mechs ----------
+// ---------- Schiffe ----------
 function mechs(): string {
   const list = M_IDS.map((m) => MECHS[m]);
   const hpAt = (m: MechDef, L: number): number => m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (L - 1));
   const spAt = (m: MechDef, L: number): number => m.speed * (1 + MECH_LVL.speed * (L - 1));
   const traits = (m: MechDef): string[] => {
     const t: string[] = [];
-    if (m.hover) t.push(tx('schwebt über Abgründe'));
     if (m.acidProof) t.push(tx('Säure und Brand am Boden schaden nicht'));
     if (m.armor) t.push(tx('nimmt {p} weniger Schaden', { p: pct(1 - m.armor) }));
     return t;
   };
-  /** Preis in Bauplänen, dazu der Erfolg, der den Mech baubar macht */
+  /** Preis in Bauplänen, dazu der Erfolg, der das Schiff baubar macht */
   const price = (m: MechDef): string => {
     const f = featFor('mech', m.id);
     return f ? tx('{n} Baupläne, nach dem Erfolg {feat}', { n: m.bp, feat: featLink(f.name) }) : tx('{n} Baupläne', { n: m.bp });
@@ -250,7 +249,7 @@ function mechs(): string {
   const body: string[] = [
     `## ${tx('Vergleich')}`,
     table(
-      H('', 'Mech', 'Bewegung', 'Leben (Stufe 1 → 10)', 'Tempo (1 → 10)', 'Schild', 'Ausweichen', 'Preis', 'Eigene Waffen'),
+      H('', 'Schiff', 'Bewegung', 'Leben (Stufe 1 → 10)', 'Tempo (1 → 10)', 'Schild', 'Ausweichen', 'Preis', 'Bordgeschütz', 'Systeme'),
       list.map((m) => [
         `<img src="${img(`mech-${m.id}-1.png`)}" width="56" alt="">`,
         link('mechs', tx(m.name)),
@@ -260,13 +259,14 @@ function mechs(): string {
         sek(m.shield),
         tx('alle {s}', { s: sek(m.dashCD) }),
         price(m),
+        wLink(m.main),
         m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
     ),
-    tx('Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor {k} gerechnet (siehe [Kampfregeln]({url})).', { k: x(PLAYER.hp), url: to('kampf') }),
-    `## ${tx('Mech-Stufen')}`,
-    tx('Jeder Mech hat eigene Stufen 1 bis {max}. Jede Stufe gibt {hp} Leben und {speed} Tempo. Ab Stufe 4 trägt der Mech erste Panzerteile, ab Stufe 8 die volle Panzerung.', { max: MECH_LVL.max, hp: pct(MECH_LVL.hp), speed: pct(MECH_LVL.speed, 1) }),
+    tx('Das erste Schiff bekommst du geschenkt, jedes weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor {k} gerechnet (siehe [Kampfregeln]({url})).', { k: x(PLAYER.hp), url: to('kampf') }),
+    `## ${tx('Schiffsstufen')}`,
+    tx('Jedes Schiff hat eigene Stufen 1 bis {max}. Jede Stufe gibt {hp} Leben und {speed} Tempo. Ab Stufe 4 trägt das Schiff erste Panzerteile, ab Stufe 8 die volle Panzerung.', { max: MECH_LVL.max, hp: pct(MECH_LVL.hp), speed: pct(MECH_LVL.speed, 1) }),
     table(
       H('Mech|Stufe', 'Leben', 'Tempo', 'Preis dieser Stufe', 'Summe', 'Aussehen'),
       Array.from({ length: MECH_LVL.max }, (_, i) => {
@@ -300,11 +300,12 @@ function mechs(): string {
         ],
       ),
     );
+    body.push(`**${tx('Bordgeschütz ab Werft')}:** ${wIcon(m.main, 16)} ${wLink(m.main)}`);
     body.push(`**${tx('Systeme')}:** ${m.uniq.map((w) => `${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
     const ult = { name: tx(m.ult.name), info: tx(m.ult.info), dur: sek(m.ult.dur), cd: sek(m.ult.cd) };
     body.push(tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, Dauerattacke alle {tick}. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln]({url}).', { ...ult, tick: sek(m.ult.tick), url: to('kampf', tx('Verwandlung')) }));
   }
-  return page('mechs', tx('Mechs'), tx('Jeder Mech bewegt sich anders, hat 3 eigene Systeme, die von selbst feuern, und eine eigene Verwandlung. Das Bordgeschütz wählst du für alle Mechs gemeinsam.'), body);
+  return page('mechs', tx('Schiffe'), tx('Jedes Schiff fliegt anders, bringt sein eigenes Bordgeschütz mit, hat 3 eigene Systeme, die von selbst feuern, und eine eigene Verwandlung. Das Bordgeschütz tauschst du im Hangar je Schiff gegen ein anderes, das du freigeschaltet hast.'), body);
 }
 
 // ---------- Waffen ----------
@@ -318,7 +319,7 @@ function weapons(): string {
     `## ${tx('So funktionieren Waffen')}`,
     [
       tx('**Ein Bordgeschütz.** Auf dem Feuerknopf liegt eine Waffe, sie zielt selbst. Du wählst sie im Hangar aus {n} Waffen für alle Schiffe.', { n: MAIN_IDS.length }),
-      tx('**Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist {cd} so lang, ihr Schaden {dmg}. Das erste System gehört zum Schiff, siehe [Mechs]({url}).', { cd: x(SYS.cd), dmg: x(SYS.dmg), url: to('mechs') }),
+      tx('**Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist {cd} so lang, ihr Schaden {dmg}. Das erste System gehört zum Schiff, siehe [Schiffe]({url}).', { cd: x(SYS.cd), dmg: x(SYS.dmg), url: to('mechs') }),
       tx('**Stufen 1 bis {max}.** Jede Stufe gibt +{dmg} Schaden. Die Reichweite wächst von {from} auf {to}.', { max: MAX_LVL, dmg: pct(lvlMul(2) - 1), from: pct(rangeK(1)), to: pct(rangeK(MAX_LVL)) }),
       tx('**Drei Formen.** Basis bis Stufe {base}, Erweitert ab Stufe {ext}, auf Stufe {max} eines von 2 Augmenten ({cost} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).', { base: EXT_LVL - 1, ext: EXT_LVL, max: MAX_LVL, cost: AUG_COST }),
       tx('**Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten]({url})).', { url: here(tx('Seltenheit')) }),
@@ -448,7 +449,7 @@ function workshop(): string {
       [0, 1, 2, 3, 4],
     ),
   ];
-  return page('werkstatt', tx('Werkstatt'), tx('Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe kostet mehr als die vorige. Nichts davon wird je für echtes Geld verkauft.'), body);
+  return page('werkstatt', tx('Werkstatt'), tx('Dauerhafte Verbesserungen für alle Schiffe, bezahlt mit Credits. Jede Stufe kostet mehr als die vorige. Nichts davon wird je für echtes Geld verkauft.'), body);
 }
 
 // ---------- Module ----------
@@ -464,9 +465,9 @@ function modules(): string {
   const luck = tx(UPGRADES.luck.name);
   const body = [
     `## ${tx('Seltenheit')}`,
-    tx('Nach Bossen und aus Tresoren kommen öfter seltene Module. Das {luck} hebt die Chance auf Seltene und Epische um {p} je Stufe. Die Werte gelten, solange noch kein Modul voll ist.', { luck: `[${luck}](${to('werkstatt')})`, p: pct(MOD_W.luck) }),
+    tx('Nach Bossen und aus Geoden kommen öfter seltene Module. Das {luck} hebt die Chance auf Seltene und Epische um {p} je Stufe. Die Werte gelten, solange noch kein Modul voll ist.', { luck: `[${luck}](${to('werkstatt')})`, p: pct(MOD_W.luck) }),
     table(
-      [tx('Seltenheit'), tx('nach einem Raum'), tx('mit {name} {n}', { name: luck, n: LUCK }), tx('nach einem Boss')],
+      [tx('Seltenheit'), tx('nach einem Sektor'), tx('mit {name} {n}', { name: luck, n: LUCK }), tx('nach einem Boss')],
       RARITY.map((name, r) => [tx(name), pct(share(false, 0)[r]!), pct(share(false, LUCK)[r]!), pct(share(true, 0)[r]!)]),
       [1, 2, 3],
     ),
@@ -481,13 +482,13 @@ function modules(): string {
           .filter((m) => m.rare === r)
           .map((m) => {
             const f = featFor('mod', m.id);
-            return [`**${tx(m.name)}**`, tx(m.info), m.max, [m.boss ? tx('nur nach Bossen und aus Tresoren') : '', f ? tx('erst nach dem Erfolg {feat}', { feat: featLink(f.name) }) : ''].filter(Boolean).join(', ')];
+            return [`**${tx(m.name)}**`, tx(m.info), m.max, [m.boss ? tx('nur nach Bossen und aus Geoden') : '', f ? tx('erst nach dem Erfolg {feat}', { feat: featLink(f.name) }) : ''].filter(Boolean).join(', ')];
           }),
         [2],
       ),
     );
   });
-  return page('module', tx('Module'), tx('Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.'), body);
+  return page('module', tx('Module'), tx('Nach jedem gesäuberten Sektor bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.'), body);
 }
 
 // ---------- Pilot ----------
@@ -515,10 +516,10 @@ function pilot(): string {
   rows.sort((a, b) => a.pilot - b.pilot || a.bosses - b.bosses);
   const body = [
     `## ${tx('Pilot-Stufen')}`,
-    tx('Jeder Abschuss gibt EXP. Die erste Stufe braucht {first} EXP, jede weitere {p} mehr. Jede Stufe gibt 1 Skillpunkt, Kisten geben manchmal einen dazu.', { first: PILOT.first, p: pct(PILOT.mul - 1) }),
+    tx('Jeder Abschuss gibt EXP. Die erste Stufe braucht {first} EXP, jede weitere {p} mehr. Jede Stufe gibt 1 Skillpunkt, Asteroiden geben manchmal einen dazu.', { first: PILOT.first, p: pct(PILOT.mul - 1) }),
     table(H('Stufe', 'EXP für diese Stufe', 'EXP gesamt'), levels.map(([l, a, b]) => [l, n(a), n(b)]), [0, 1, 2]),
     `## ${tx('Skills')}`,
-    tx('Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.'),
+    tx('Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Schiffe.'),
     table(H('Skill', 'Wirkung', 'Höchststufe'), (Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((id) => [`**${tx(SKILLS[id].name)}**`, tx(SKILLS[id].info), SKILLS[id].max]), [2]),
     `## ${tx('Kalibrierung')}`,
     tx('Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillpunkt, ohne Obergrenze. Jeder Punkt bringt etwas weniger als der vorige: Wert nach n Punkten = Grenze × (1 − (1 − k)^n). Die Grenze wird nie ganz erreicht.'),
@@ -532,7 +533,7 @@ function pilot(): string {
       [2, 3, 4, 5, 6],
     ),
     `## ${tx('Begleiter')}`,
-    tx('Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf {buy}, dann {more} für Stufe 2 bis {max}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot {pilot} für {sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer {boss} Skillpunkt.', {
+    tx('Kleine Helfer-Bots fliegen neben deinem Schiff. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf {buy}, dann {more} für Stufe 2 bis {max}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot {pilot} für {sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Sektor-Nummer {boss} Skillpunkt.', {
       buy: COMP_COST[0]!,
       more: COMP_COST.slice(1).join(', '),
       max: COMP_MAX,
@@ -577,7 +578,7 @@ function foes(): string {
   };
   const body = [
     `## ${tx('Gegner')}`,
-    tx('Werte im ersten Raum. Leben {hp} und Schaden {dmg} sind schon eingerechnet.', { hp: x(FOE_HP), dmg: x(FOE_DMG) }),
+    tx('Werte im ersten Sektor. Leben {hp} und Schaden {dmg} sind schon eingerechnet.', { hp: x(FOE_HP), dmg: x(FOE_DMG) }),
     table(
       H('Spalte|Gegner', 'Verhalten', 'Leben', 'Schaden', 'Tempo', 'Credits', 'EXP', 'Besonderes'),
       normal.map((k) => {
@@ -587,14 +588,14 @@ function foes(): string {
       [2, 3, 4, 5, 6],
     ),
     `## ${tx('Härte mit der Tiefe')}`,
-    tx('Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.'),
+    tx('Je tiefer der Sektor, desto zäher die Gegner. Credits steigen mit.'),
     table(
-      H('Raum', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance'),
+      H('Sektor', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance'),
       ROOMS.map((r) => [r, x(hpMul(r - 1) * FOE_HP), x(dmgMul(r - 1) * FOE_DMG), x(crMul(r - 1)), x(xpMul(r - 1)), pct(eliteChance(r - 1, 0, false))]),
       [0, 1, 2, 3, 4, 5],
     ),
     `## ${tx('Elite')}`,
-    tx('Jeder Gegner kann Elite sein. Die Chance beginnt bei {base}, steigt je Raum um {step} bis {cap}, die [Übertaktung]({url}) kommt dazu. Im Elite-Trupp ist sie {room}, höchstens {max}. Elite geben Credits {cr} und EXP {xp}, öfter Beute und mit {frag} ein Fragment (im Elite-Trupp {fragAnom}). Spätestens nach {pity} Elite ohne Fragment kommt sicher eins.', {
+    tx('Jeder Gegner kann Elite sein. Die Chance beginnt bei {base}, steigt je Sektor um {step} bis {cap}, die [Übertaktung]({url}) kommt dazu. Im Elite-Trupp ist sie {room}, höchstens {max}. Elite geben Credits {cr} und EXP {xp}, öfter Beute und mit {frag} ein Fragment (im Elite-Trupp {fragAnom}). Spätestens nach {pity} Elite ohne Fragment kommt sicher eins.', {
       base: pct(ELITE.base),
       step: pct(ELITE.step, 1),
       cap: pct(ELITE.cap),
@@ -614,7 +615,7 @@ function foes(): string {
     `## ${tx('Störungen')}`,
     tx('Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.'),
     table(
-      H('Störung', 'Wer', 'Ab Raum', 'Vorwarnung', 'Wirkung'),
+      H('Störung', 'Wer', 'Ab Sektor', 'Vorwarnung', 'Wirkung'),
       [
         [
           `**${tx('Betäubung')}**`,
@@ -630,13 +631,13 @@ function foes(): string {
           tx('{name}: spuckt alle {a} bis {b} s', { name: name('spider'), a: DEBUFF.web.cd, b: DEBUFF.web.cd + 2 }),
           DEBUFF.web.from + 1,
           tx('Ring am Boden, {t} s', { t: DEBUFF.web.warn }),
-          tx('bremst auf {p}, hält {t} s. Ausweichen reisst durch, schwebende Mechs merken nichts.', { p: pct(DEBUFF.web.slow), t: DEBUFF.web.life }),
+          tx('bremst auf {p}, hält {t} s. Ausweichen reisst durch.', { p: pct(DEBUFF.web.slow), t: DEBUFF.web.life }),
         ],
         [`**${tx('Gift')}**`, tx('{name} und Elite „{affix}“', { name: name('sapper'), affix: tx(AFFIXES.toxic.name) }), tx('{n} (Elite immer)', { n: DEBUFF.gas.from + 1 }), tx('grüne Wolke'), tx('Säure, solange du drin stehst, {t} s lang. Schild schützt.', { t: DEBUFF.gas.life })],
       ],
     ),
     `## ${tx('Klügere Gegner')}`,
-    tx('Ab Raum {dodgeFrom} springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance {dodge}, mit Druck bis {dodgeMax}). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum {leadFrom} halten Schützen {lead} vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.', {
+    tx('Ab Sektor {dodgeFrom} springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance {dodge}, mit Druck bis {dodgeMax}). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Sektor {leadFrom} halten Schützen {lead} vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.', {
       dodgeFrom: SMART.dodgeFrom + 1,
       dodge: pct(SMART.dodge),
       dodgeMax: pct(SMART.dodge + 0.3),
@@ -644,7 +645,7 @@ function foes(): string {
       lead: pct(SMART.lead),
     }),
     `## ${tx('Spielleiter')}`,
-    tx('Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter {easy} steigt der Druck um {up}, über {hard} (oder Leben unter {low}) sinkt er um {down}. Jeder Raum über deinem Rekord bringt {record} Druck dazu, höchstens {recMax}. Höchster Druck: {max}. Die Stufe (je {step} eine) steht neben dem Raumnamen.', {
+    tx('Der Spielleiter misst, wie viel Leben du in einem Sektor verlierst. Unter {easy} steigt der Druck um {up}, über {hard} (oder Leben unter {low}) sinkt er um {down}. Jeder Sektor über deinem Rekord bringt {record} Druck dazu, höchstens {recMax}. Höchster Druck: {max}. Die Stufe (je {step} eine) steht neben dem Sektornamen.', {
       easy: pct(DIRECTOR.easy),
       up: DIRECTOR.up,
       hard: pct(DIRECTOR.hard),
@@ -662,15 +663,15 @@ function foes(): string {
         `+${pct(DIRECTOR.elite * p)}`,
         tx('{p} so oft', { p: pct(1 + DIRECTOR.cd * p) }),
         pct(Math.min(1, SMART.lead + DIRECTOR.lead * Math.min(1, p))),
-        p >= DIRECTOR.packFrom ? tx('nach {calm} s ohne Treffer, {n} Gegner, höchstens {packs} je Raum', { calm: DIRECTOR.calm, n: Math.round(DIRECTOR.pack[0] + (DIRECTOR.pack[1] - DIRECTOR.pack[0]) * Math.min(1, p / DIRECTOR.max)), packs: DIRECTOR.packs }) : '–',
+        p >= DIRECTOR.packFrom ? tx('nach {calm} s ohne Treffer, {n} Gegner, höchstens {packs} je Sektor', { calm: DIRECTOR.calm, n: Math.round(DIRECTOR.pack[0] + (DIRECTOR.pack[1] - DIRECTOR.pack[0]) * Math.min(1, p / DIRECTOR.max)), packs: DIRECTOR.packs }) : '–',
       ]),
       [0, 1, 2, 3],
     ),
-    tx('Ein Rudel besteht aus {list}, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).', { list: [...new Set(PACK)].map(name).join(', ') }),
+    tx('Ein Rudel besteht aus {list}, etwas schneller als sonst, und kommt durch das Wurmloch (oder vom Start, wenn du am Wurmloch stehst).', { list: [...new Set(PACK)].map(name).join(', ') }),
     `## ${tx('Bosse')}`,
-    tx('Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben {k} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente ({frags}, je 10 Räume Tiefe eins mehr), eine Reparatur und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum {sp} Skillpunkt.', { k: x(SCALE.boss), frags: bossFrags(4), sp: BOSS_SP }),
+    tx('Jeder 5. Sektor ist ein Boss-Sektor. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben {k} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente ({frags}, je 10 Sektoren Tiefe eins mehr), eine Reparatur und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Sektor {sp} Skillpunkt.', { k: x(SCALE.boss), frags: bossFrags(4), sp: BOSS_SP }),
     table(
-      H('Raum', 'Boss', 'Leben', 'Schaden', 'Credits', 'EXP', 'Fragmente'),
+      H('Sektor', 'Boss', 'Leben', 'Schaden', 'Credits', 'EXP', 'Fragmente'),
       BOSSES.map((k, j) => {
         const i = 5 * (j + 1) - 1;
         const f = FOES[k];
@@ -685,11 +686,11 @@ function foes(): string {
   }
   body.push(`## ${tx('Wächter')}`);
   body.push(
-    tx('In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale]({url}). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum {sp} Skillpunkt.', { url: here(tx('Rivalen-Duelle')), sp: BOSS_SP }),
+    tx('In Sektor 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Sektor 8, 18, 28, …, kommt stattdessen ein [Rivale]({url}). Im Sektor sind dafür weniger andere Gegner, und es gibt keine Sektor-Lage. Ein Wächter lässt Fragmente (1, je 10 Sektoren Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Sektor {sp} Skillpunkt.', { url: here(tx('Rivalen-Duelle')), sp: BOSS_SP }),
   );
   body.push(
     table(
-      H('Raum', 'Spalte|Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'),
+      H('Sektor', 'Spalte|Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'),
       MINIS.map((k, j) => {
         const i = 10 * j + 2;
         const f = FOES[k];
@@ -705,7 +706,7 @@ function foes(): string {
   body.push(`## ${tx('Rivalen-Duelle')}`);
   body.push(
     tx(
-      'In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 Systeme und ein Bordgeschütz, das mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter {shieldAt} Leben getroffen wird (alle {shieldCd}), Ausweichschritt gegen Schüsse (alle {dashCd}), Verwandlung bei {ultAt} Leben für {ultT} mit {ultDmg} Schaden. Sein Leben hängt vom Mech ab: {hpBase} Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt {bp} (beim ersten Mal je Raum {first}), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.',
+      'In Sektor 8, 18, 28, … fordert dich ein Rivale heraus: ein anderes Schiff mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Schiffe, die du noch nicht hast, sonst eines deiner anderen. Er trägt seine 3 Systeme und ein Bordgeschütz, das mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter {shieldAt} Leben getroffen wird (alle {shieldCd}), Ausweichschritt gegen Schüsse (alle {dashCd}), Verwandlung bei {ultAt} Leben für {ultT} mit {ultDmg} Schaden. Sein Leben hängt vom Schiff ab: {hpBase} Grundwert plus der Rest nach dem Leben seines Schiffs. Ein Sieg gibt {bp} (beim ersten Mal je Sektor {first}), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.',
       {
         shieldAt: pct(RIVAL.shieldAt),
         shieldCd: sek(RIVAL.shieldCd),
@@ -723,7 +724,7 @@ function foes(): string {
     const f = FOES.rival;
     body.push(
       table(
-        H('Raum', 'Leben (Grundwert)', 'Schaden', 'Credits', 'EXP'),
+        H('Sektor', 'Leben (Grundwert)', 'Schaden', 'Credits', 'EXP'),
         [7, 17, 27, 37].map((i) => [i + 1, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))]),
         [0, 1, 2, 3, 4],
       ),
@@ -735,13 +736,13 @@ function foes(): string {
     body.push(`### ${tx('{name} (End-Boss)', { name: name('core') })}`);
     body.push(
       tx(
-        'Jeder {every}. Raum ist statt des normalen Bosses der {name}. In Raum {every}: Leben {hp}, Schaden {dmg}, {cr} Credits. {tip} Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius {emp} und {adds} oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.',
+        'Jeder {every}. Sektor ist statt des normalen Bosses der {name}. In Sektor {every}: Leben {hp}, Schaden {dmg}, {cr} Credits. {tip} Phase 1 kämpft wie das Schmelzwerk, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Muttersonde und Leerengreifer, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius {emp} und {adds} oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.',
         { every: CORE.every, name: name('core'), hp: n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), dmg: r1(f.dmg * dmgMul(i) * FOE_DMG), cr: n(f.cr * crMul(i)), tip: tx(BOSS_TIP.core ?? ''), emp: CORE.emp, adds: CORE.adds },
       ),
     );
   }
-  body.push(`## ${tx('Raum-Lagen')}`);
-  body.push(tx('Ab Raum {from} hat jeder Raum mit {p} Chance eine Sonderregel. Im Schwarm haben die Gegner {hp} Leben.', { from: ANOM.from + 1, p: pct(ANOM.p), hp: x(SCALE.swarm) }));
+  body.push(`## ${tx('Sektor-Lagen')}`);
+  body.push(tx('Ab Sektor {from} hat jeder Sektor mit {p} Chance eine Sonderregel. Im Schwarm haben die Gegner {hp} Leben.', { from: ANOM.from + 1, p: pct(ANOM.p), hp: x(SCALE.swarm) }));
   body.push(
     table(
       H('Lage', 'Wirkung'),
@@ -750,7 +751,7 @@ function foes(): string {
         .map((a) => [`**${tx(a.name)}**`, tx(a.info)]),
     ),
   );
-  return page('gegner', tx('Gegner'), tx('Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.'), body);
+  return page('gegner', tx('Gegner'), tx('Alle Gegner, Elite-Eigenschaften, Bosse und Sektor-Lagen.'), body);
 }
 
 // ---------- Beute ----------
@@ -763,18 +764,18 @@ function loot(): string {
   });
   const ROOMS = [1, 5, 10, 20, 40];
   const body = [
-    `## ${tx('Kisten')}`,
-    tx('Kisten stehen in jedem Raum und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, violett Fragmente.'),
-    table(H('Kiste', 'Leben', 'Credits', 'Würfe', 'immer dabei', 'Tabelle je Wurf'), crateRows, [1, 3]),
-    tx('Leben im ersten Raum, je Raum {p} mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das {luck} senkt die Chance auf „nichts“. Ein **{tnt}** explodiert beim Zerstören (Radius {r}) und trifft alle, auch dich.', {
+    `## ${tx('Asteroiden')}`,
+    tx('Asteroiden treiben in jedem Sektor und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, violett Fragmente.'),
+    table(H('Asteroid', 'Leben', 'Credits', 'Würfe', 'immer dabei', 'Tabelle je Wurf'), crateRows, [1, 3]),
+    tx('Leben im ersten Sektor, je Sektor {p} mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das {luck} senkt die Chance auf „nichts“. Ein **{tnt}** explodiert beim Zerstören (Radius {r}) und trifft alle, auch dich.', {
       p: pct(SCALE.crate),
       luck: `[${tx(UPGRADES.luck.name)}](${to('werkstatt')})`,
       tnt: tx(FOES.tnt.name),
       r: String(FOES.tnt.blast),
     }),
-    `### ${tx('Welche Kiste?')}`,
+    `### ${tx('Welcher Asteroid?')}`,
     table(
-      H('Raum', 'Tresor', 'Verstärkte Kiste', 'Kiste', 'Tresor im Lager'),
+      H('Sektor', 'Geode', 'Reicher Asteroid', 'Asteroid', 'Geode im Lager'),
       ROOMS.map((r) => {
         const o = crateOdds(r - 1, 0, false);
         return [r, pct(o.vault, 1), pct(o.crate2), pct(1 - o.vault - o.crate2), pct(crateOdds(r - 1, 0, true).vault, 1)];
@@ -798,7 +799,7 @@ function loot(): string {
       (Object.keys(PICK_NAME) as PickKind[]).map((k) => [`**${tx(PICK_NAME[k])}**`, tx(PICK_INFO[k])]),
     ),
   ];
-  return page('beute', tx('Beute'), tx('Kisten, was in ihnen steckt und was Gegner fallen lassen.'), body);
+  return page('beute', tx('Beute'), tx('Asteroiden, was in ihnen steckt und was Gegner fallen lassen.'), body);
 }
 
 // ---------- Welten ----------
@@ -808,7 +809,7 @@ const PLAN_INFO: Record<keyof typeof PLANS, string> = {
   zwei: 'zwei Hallen, getrennt durch eine Mauer mit 2 bis 3 Durchgängen',
   schlucht: 'ein Graben quer durch die Halle, 1 bis 2 Brücken',
   schacht: 'ein grosser Schacht in der Mitte, gekämpft wird rundherum',
-  lang: 'schmal und tief, die Schleuse weit oben',
+  lang: 'schmal und tief, das Wurmloch weit oben',
   breit: 'breit und flach, Gegner auf ganzer Breite',
   winkel: 'eine obere Ecke ist zu, der Weg führt ums Eck',
 };
@@ -826,18 +827,18 @@ function starmap(): string {
     const foot = [`**${tx(b0.kind === 'sonde' ? 'Gebaut von' : 'Entdeckung')}:** ${b.found}`];
     if (b.visit) foot.push(`**${tx('Besuche')}:** ${b.visit}`);
     if (b0.elems?.length) foot.push(`**${tx('Elemente')}:** ${b0.elems.map((e) => `${e} (${elemOf(e)})`).join(', ')}`);
-    if (b.sites?.length) foot.push(`**${tx('Räume')}:** ${b.sites.join(', ')}`);
+    if (b.sites?.length) foot.push(`**${tx('Sektoren')}:** ${b.sites.join(', ')}`);
     if (b0 !== HOME) foot.push(`**${tx('Farbwelt')}:** ${tx(theme(b0.theme).world)} · **${tx('Erste Ankunft')}:** ${n(discoverCr(b0))} Credits, ${discoverFrags(b0)} ${tx(discoverFrags(b0) === 1 ? 'Fragment' : 'Fragmente')}`);
     out.push(foot.join('  \n'));
     return out;
   };
   const body = [
-    tx('Das Entdecken ist das Ziel des Spiels. Jede Etappe führt zu einem echten Ort: vier Räume voller Sonden, im fünften der Wächter, dahinter das Sprungtor. Nach der Ankunft steht der Ort mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik im Logbuch.'),
-    tx('Nach der Ankunft wählst du: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden). Wird der Mech zerstört, steht er wieder an der letzten Raststätte. Ein Ort ist erreichbar, sobald sein Ausgangsort entdeckt ist.'),
+    tx('Das Entdecken ist das Ziel des Spiels. Jede Etappe führt zu einem echten Ort: vier Sektoren voller Sonden, im fünften der Wächter, dahinter das Wurmloch. Nach der Ankunft steht der Ort mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik im Logbuch.'),
+    tx('Nach der Ankunft wählst du: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden). Wird das Schiff zerstört, steht es wieder an der letzten Raststätte. Ein Ort ist erreichbar, sobald sein Ausgangsort entdeckt ist.'),
     tx('Die erste Ankunft gibt {cr} Credits und {t} mehr je Etappe, dazu {f} Fragment, auf der Hauptroute {m} mehr.', { cr: DISCOVER.cr, t: DISCOVER.crTier, f: DISCOVER.frag, m: DISCOVER.fragMain }),
     `## ${tx('Die Route')}`,
     table(
-      H('Etappe', 'Räume', 'Ziel', 'Art', 'Entfernung', 'Abstecher'),
+      H('Etappe', 'Sektoren', 'Ziel', 'Art', 'Entfernung', 'Abstecher'),
       mains.map((m) => [
         m.tier + 1,
         `${m.tier * 5 + 1}–${m.tier * 5 + 5}`,
@@ -871,9 +872,9 @@ function worlds(): string {
       },
       ),
     ),
-    tx('Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe {max}.', { max: RELIC_MAX }),
+    tx('Jeder Abschnitt aus 5 Sektoren spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe {max}.', { max: RELIC_MAX }),
     `## ${tx('Grundrisse')}`,
-    tx('Jeder normale Raum bekommt einen Grundriss. Raum 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Die Schleuse liegt in der oberen Wand.'),
+    tx('Jeder normale Sektor bekommt einen Grundriss. Sektor 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Das Wurmloch liegt oben in der Mitte.'),
     table(
       H('Grundriss', 'Grösse (Zellen)', 'Häufigkeit', 'Form'),
       (Object.keys(PLANS) as (keyof typeof PLANS)[]).map((k) => {
@@ -884,7 +885,7 @@ function worlds(): string {
       [2],
     ),
   ];
-  return page('welten', tx('Welten'), tx('Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.'), body);
+  return page('welten', tx('Welten'), tx('Die Welten wechseln alle 5 Sektoren. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.'), body);
 }
 
 // ---------- Läufe: was jeden Einsatz anders macht ----------
@@ -892,14 +893,14 @@ function runs(): string {
   const mastRows: (string | number)[][] = [];
   for (let l = 2; l <= MASTERY.max; l++) {
     const r = mastReward(l);
-    const what = [r.paint ? tx('Meisterlack') : '', r.title ? tx('Titel „(Mech)-Meister“') : '', r.perk ? tx(MAST_PERK[r.perk].info) : '', r.cr ? cr(r.cr) : '', r.frags ? plural(r.frags, '{n} Fragment', '{n} Fragmente') : ''].filter(Boolean).join(', ');
+    const what = [r.paint ? tx('Meisterlack') : '', r.title ? tx('Titel „(Schiff)-Meister“') : '', r.perk ? tx(MAST_PERK[r.perk].info) : '', r.cr ? cr(r.cr) : '', r.frags ? plural(r.frags, '{n} Fragment', '{n} Fragmente') : ''].filter(Boolean).join(', ');
     mastRows.push([l, n(MASTERY.need(l)), cap(what)]);
   }
   const body = [
     `## ${tx('Sterne')}`,
     tx('Bordgeschütz und Systeme sammeln im Lauf Sterne, bis {max}. Abschüsse bringen sie hoch ({kills} Abschüsse, einer mit einem System zählt {sys}), ein Waffenkern gibt der Waffe mit den wenigsten Sternen sofort einen. Je Stern +{dmg} Schaden und +{rate} Feuertempo. Sterne gelten nur in diesem Lauf.', { max: STAR.max, kills: STAR.kills.join(', '), sys: trim(n(STAR.sys, 2)), dmg: pct(STAR.dmg), rate: pct(STAR.rate) }),
     `## ${tx('Waffenfunde')}`,
-    tx('Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. {info}.', { info: tx(PICK_INFO.gun) }),
+    tx('Gegner und Asteroiden lassen manchmal eine Waffe für diesen Lauf fallen. {info}.', { info: tx(PICK_INFO.gun) }),
     `## ${tx('Durchbrüche')}`,
     tx('Hat das Bordgeschütz oder das erste System {max} Sterne, wird es beim nächsten geräumten Sektor zu seiner Durchbruch-Waffe. Sie gilt nur in diesem Lauf und wächst mit der Stufe der Ausgangswaffe. Jeder entdeckte Durchbruch zählt zur Sammlung.', { max: STAR.max }) + ' ' + tx('Die Liste steht bei den [Waffen]({url}).', { url: to('waffen', tx('Durchbrüche')) }),
     `## ${tx('Härtegrade')}`,
@@ -916,18 +917,18 @@ function runs(): string {
     tx('Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Chips mit [Bauplänen]({url}) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.', { url: to('', tx('Währungen')) }),
     table(H('Chip', 'Vorteil', 'Haken', 'Baupläne'), CHIP_IDS.map((id) => [`**${tx(CHIPS[id].name)}**`, tx(CHIPS[id].up), tx(CHIPS[id].down), CHIPS[id].bp]), [3]),
     `## ${tx('Ereignisse')}`,
-    tx('Ab Raum {from} hat jeder normale Raum mit {p} Chance ein Ereignis. Kurz in den Ring stellen ({t}) löst es aus, es gibt keine Pause.', { from: EVENT.from + 1, p: pct(EVENT.chance), t: sek(EVENT.hold) }),
+    tx('Ab Sektor {from} hat jeder normale Sektor mit {p} Chance ein Ereignis. Kurz in den Ring stellen ({t}) löst es aus, es gibt keine Pause.', { from: EVENT.from + 1, p: pct(EVENT.chance), t: sek(EVENT.hold) }),
     table(H('Ereignis', 'Wirkung', 'Anteil'), EVENT_IDS.map((k) => [`**${tx(EVENTS[k].name)}**`, tx(EVENTS[k].info), pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
     `### ${tx('Segen des Kraftschreins')}`,
     table(H('Segen', 'Wirkung'), BLESS_IDS.map((b) => [`**${tx(BLESS[b].name)}**`, tx(BLESS[b].info)])),
     `### ${tx('Waren der Händler-Drohne')}`,
-    tx('Preise steigen je Raum um {p}.', { p: pct(EVENT.trader.rise) }),
+    tx('Preise steigen je Sektor um {p}.', { p: pct(EVENT.trader.rise) }),
     table(H('Ware', 'Grundpreis'), WARE_IDS.map((w) => [`**${tx(WARES[w].name)}**`, cr(WARES[w].price)]), [1]),
-    `## ${tx('Mech-Meisterschaft')}`,
-    tx('Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis {max}: {kill} je Abschuss, {elite} je Elite, {room} je geräumtem Raum, {boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.', { max: MASTERY.max, kill: MASTERY.kill, elite: MASTERY.elite, room: MASTERY.room, boss: MASTERY.boss }),
+    `## ${tx('Schiffs-Meisterschaft')}`,
+    tx('Jedes Schiff sammelt eigene Meister-Erfahrung, Stufe 1 bis {max}: {kill} je Abschuss, {elite} je Elite, {room} je geräumtem Sektor, {boss} je Boss. Gutgeschrieben wird nach jedem geräumten Sektor und am Ende des Laufs.', { max: MASTERY.max, kill: MASTERY.kill, elite: MASTERY.elite, room: MASTERY.room, boss: MASTERY.boss }),
     table(H('Stufe', 'Erfahrung gesamt', 'Belohnung'), mastRows, [0, 1]),
   ];
-  return page('laeufe', tx('Läufe'), tx('Was jeden Einsatz anders macht: Sterne und Durchbrüche im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.'), body);
+  return page('laeufe', tx('Läufe'), tx('Was jeden Einsatz anders macht: Sterne und Durchbrüche im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Schiff.'), body);
 }
 
 // ---------- Erfolge und Lackierungen ----------
@@ -937,7 +938,7 @@ function feats(): string {
     const mod = r.mod ? MODS[r.mod as keyof typeof MODS] : undefined;
     const paint = r.paint ? PAINTS.find((p) => p.id === r.paint) : undefined;
     return [
-      r.mech ? `**${tx('Mech {name} baubar', { name: tx(MECHS[r.mech].name) })}**` : '',
+      r.mech ? `**${tx('Schiff {name} baubar', { name: tx(MECHS[r.mech].name) })}**` : '',
       r.world ? `**${tx('Welt {name}', { name: world ? tx(world.world) : r.world })}**` : '',
       r.mod ? `**${tx('Modul {name}', { name: mod ? tx(mod.name) : r.mod })}**` : '',
       r.paint ? tx('Lackierung {name}', { name: paint ? tx(paint.name) : r.paint }) : '',
@@ -959,15 +960,15 @@ function feats(): string {
     return tx('{name} (später, reine Optik)', { name: p ? tx(p.name) : f.product });
   };
   const body = [
-    tx('{n} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.', { n: FEATS.length }),
+    tx('{n} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Schiff, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.', { n: FEATS.length }),
     `## ${tx('Sammlung')}`,
-    tx('Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Durchbrüche und Relikt-Stufen.'),
+    tx('Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Schiffe, Waffen, Augmente, Lackierungen, Durchbrüche und Relikt-Stufen.'),
   ];
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
     body.push(`## ${tx(GROUPS[g])}`);
     body.push(table(H('Erfolg', 'Ziel', 'Belohnung'), FEATS.filter((q) => q.group === g).map((q) => [`**${tx(q.name)}**`, tx(q.info), cap(reward(q.reward))])));
   }
-  body.push(`## ${tx('Lackierungen')}`, tx('Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.'), table(H('', 'Lackierung', 'Woher'), PAINTS.map((p) => [`<img src="${img(`lack-${p.id}.svg`)}" width="60" height="20" alt="">`, `**${tx(p.name)}**`, from(p.from)])));
+  body.push(`## ${tx('Lackierungen')}`, tx('Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Schiffe.'), table(H('', 'Lackierung', 'Woher'), PAINTS.map((p) => [`<img src="${img(`lack-${p.id}.svg`)}" width="60" height="20" alt="">`, `**${tx(p.name)}**`, from(p.from)])));
   return page('erfolge', tx('Erfolge'), tx('Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.'), body);
 }
 
@@ -1000,7 +1001,7 @@ function combat(): string {
     `## ${tx('Reichweite')}`,
     tx('Reichweite = Grundreichweite × ({base} + {step} × (Stufe − 1) / 9). Auf Stufe 1 also {lvl1}, auf Stufe {max} {lvlMax}. Ein Bodenfeld ist {c} Einheiten breit.', { base: n(rangeK(1), 2), step: n(0.25, 2), lvl1: pct(rangeK(1)), max: MAX_LVL, lvlMax: pct(rangeK(MAX_LVL)), c: C }),
     `## ${tx('Leben')}`,
-    tx('Leben = Grundleben des Mechs × {k} (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Mech-Stufe (+{lvl} je Stufe), × Skill {skill} ({skillInfo}), × Modul {mod} ({modInfo}).', {
+    tx('Leben = Grundleben des Schiffs × {k} (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Schiffsstufe (+{lvl} je Stufe), × Skill {skill} ({skillInfo}), × Modul {mod} ({modInfo}).', {
       k: n(PLAYER.hp, 1),
       lvl: pct(MECH_LVL.hp),
       skill: tx(SKILLS.armor.name),
@@ -1009,7 +1010,7 @@ function combat(): string {
       modInfo: tx(MODS.hp.info),
     }),
     `## ${tx('Schild')}`,
-    tx('Das Schild hält je nach Mech einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus {cd} wieder bereit, je Punkt im Skill {skill} {per} früher, mindestens nach Schilddauer plus {min}. Das Modul {mod} kürzt die Wartezeit weiter ({info} je Stufe).', {
+    tx('Das Schild hält je nach Schiff einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus {cd} wieder bereit, je Punkt im Skill {skill} {per} früher, mindestens nach Schilddauer plus {min}. Das Modul {mod} kürzt die Wartezeit weiter ({info} je Stufe).', {
       cd: sek(SHIELD.cd),
       skill: tx(SKILLS.shield.name),
       per: sek(SHIELD.skill),
@@ -1018,7 +1019,7 @@ function combat(): string {
       info: tx(MODS.shield.info),
     }),
     `## ${tx('Verwandlung')}`,
-    tx('Eine kurze Überladung mit eigenem Modell. Feuertempo von Bordgeschütz und Systemen {rate}, Schaden {dmg}, erlittener Schaden {taken}, Tempo {speed}. Jede Verwandlung hat dazu eine eigene Dauerattacke (siehe [Mechs]({url})).', { rate: x(ULT.rate), dmg: x(ULT.dmg), taken: x(ULT.taken), speed: x(ULT.speed), url: to('mechs') }),
+    tx('Eine kurze Überladung mit eigenem Modell. Feuertempo von Bordgeschütz und Systemen {rate}, Schaden {dmg}, erlittener Schaden {taken}, Tempo {speed}. Jede Verwandlung hat dazu eine eigene Dauerattacke (siehe [Schiffe]({url})).', { rate: x(ULT.rate), dmg: x(ULT.dmg), taken: x(ULT.taken), speed: x(ULT.speed), url: to('mechs') }),
     `## ${tx('Overdrive')}`,
     tx('Fundstück aus der Beute: {t} lang Schaden {dmg} und Feuertempo {rate}.', { t: sek(OVER.t), dmg: x(OVER.dmg), rate: x(OVER.rate) }),
     `## ${tx('Kill-Kombo')}`,

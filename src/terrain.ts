@@ -1,5 +1,5 @@
-// Feld eines Sektors: ein flaches Raster im offenen Raum. Alles fliegt, es gibt keine Stufen und keine Abgründe.
-//  '0'  freier Raum (eine Ebene)
+// Feld eines Sektors: ein flaches Raster im offenen Sektor. Alles fliegt, es gibt keine Stufen und keine Abgründe.
+//  '0'  freier Sektor (eine Ebene)
 //  '#'  Feldrand
 // Wege braucht das offene Feld nicht: Gegner steuern direkt und weichen Brocken aus (game.ts).
 import { M, Q, Z, hsh } from './models';

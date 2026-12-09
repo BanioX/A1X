@@ -13,7 +13,7 @@ import { BODY, HOME, stageStart } from './cosmos';
 import { HANGAR_STEP, HOLE, drawHole, drawStars, holeState, space, type HoleState } from './backdrop';
 import { t } from './i18n';
 
-/** Schein starker Lichter im freien Raum: ab dieser Stärke über dem Grundlicht, mal diesen Faktor (Farbwerte) */
+/** Schein starker Lichter im freien Sektor: ab dieser Stärke über dem Grundlicht, mal diesen Faktor (Farbwerte) */
 const HAZE = { from: 0.3, k: 46 };
 /** Randlicht vom Reiseziel auf allen Figuren: Anteil seiner Farbe auf den Kanten oben und links */
 const RIM_K = 0.55;
@@ -195,7 +195,7 @@ export class PixelRenderer {
     }
     this.camWas[0] = g.cam.x;
     this.camWas[1] = g.cam.y;
-    // Offener Raum: kein Boden, keine Wände, keine Schatten. Figuren von hinten nach vorn stapeln.
+    // Offener Sektor: kein Boden, keine Wände, keine Schatten. Figuren von hinten nach vorn stapeln.
     const spr = g.sprites();
     spr.sort((p, q) => p.y - q.y);
     // Brandflecken brauchen einen Boden: verwerfen
@@ -273,7 +273,7 @@ export class PixelRenderer {
       }
     };
     for (const L of g.lights()) shine(L);
-    // Schein: starkes Licht hellt auch den leeren Raum auf (Staub), so bleiben Blitze und Bojen ohne Boden sichtbar
+    // Schein: starkes Licht hellt auch den leeren Sektor auf (Staub), so bleiben Blitze und Bojen ohne Boden sichtbar
     const h0 = amb[0] + HAZE.from,
       h1 = amb[1] + HAZE.from,
       h2 = amb[2] + HAZE.from;
@@ -283,7 +283,7 @@ export class PixelRenderer {
         b = (LB[q]! - h2) * HAZE.k;
       HZ[q] = r < 1 && gg < 1 && b < 1 ? 0 : (r > 255 ? 255 : r < 0 ? 0 : r) | ((gg > 255 ? 255 : gg < 0 ? 0 : gg) << 8) | ((b > 255 ? 255 : b < 0 ? 0 : b) << 16);
     }
-    // Das Wurmloch leuchtet auf alle Figuren im Sektor: als Riss schwach, offen weit. Seinen Schein im Raum zeichnet es selbst.
+    // Das Wurmloch leuchtet auf alle Figuren im Sektor: als Riss schwach, offen weit. Seinen Schein im Sektor zeichnet es selbst.
     if (g.phase !== 'hangar') shine({ x: room.gateX, y: HOLE.y, r: wh.lr, i: wh.li, c: HOLE.c });
     // Hintergrund: im Hangar der Ort der Raststätte, im Lauf das Reiseziel, das mit jedem Sektor wächst
     const hang = g.phase === 'hangar',
@@ -314,7 +314,7 @@ export class PixelRenderer {
           v = px[n]!,
           m = v ? MATS[v & 255] : undefined;
         if (!m) {
-          // freier Raum
+          // freier Sektor
           const c = B[bo + i]!,
             a = HZ[lrow + (i >> 1)]!;
           if (a === 0) o32[n] = c;
@@ -330,7 +330,7 @@ export class PixelRenderer {
           li = lrow + (i >> 1),
           sh = ((v >>> 8) & 255) / 255,
           hero = ((v >>> 16) & 255) === HERO_TAG;
-        // Kanten: das eigene Schiff auch gegen andere Figuren (im Schwarm), alle anderen gegen den freien Raum
+        // Kanten: das eigene Schiff auch gegen andere Figuren (im Schwarm), alle anderen gegen den freien Sektor
         const up = px[n - cols]!,
           lf = px[n - 1]!,
           lit = hero ? ((up >>> 16) & 255) !== HERO_TAG || ((lf >>> 16) & 255) !== HERO_TAG : !up || !lf,
@@ -858,7 +858,7 @@ export class PixelRenderer {
       }
     }
     // Fund im Asteroiden: drei Bögen in der Farbe des Inhalts kreisen um den Brocken (Peilung, kein Ring am Boden).
-    // Sonden und Asteroiden tragen sonst keine Marke: im freien Raum gibt es keinen Boden, sie heben sich durch Umriss und Randlicht ab.
+    // Sonden und Asteroiden tragen sonst keine Marke: im freien Sektor gibt es keinen Boden, sie heben sich durch Umriss und Randlicht ab.
     for (const f of g.foes) {
       if (f.dead || !f.sig) continue;
       const c = SIG_C[f.sig];
@@ -1323,7 +1323,7 @@ export class PixelRenderer {
           ctx.fillStyle = col(p.c);
           ctx.fillRect(x + Math.cos(a) * 0.6 * K * s2 - lw * 0.4, y + Math.sin(a) * 0.5 * K * s2 - lw * 0.4, lw * 0.8, lw * 0.8);
         } else if (p.kind === 'anchor') {
-          // Kettenanker: Kette zum Mech, Kopf mit zwei Flunken
+          // Kettenanker: Kette zum Schiff, Kopf mit zwei Flunken
           const [hx, hy] = PA(h.x, h.y, g.hz + 11);
           ctx.strokeStyle = 'rgba(200,210,225,0.85)';
           ctx.lineWidth = lw * 0.7;

@@ -2,19 +2,19 @@
 
 # Star map
 
-[Home](README.md) · **Star map** · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../karte.md)
+[Home](README.md) · **Star map** · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../karte.md)
 
 49 destinations from Earth to the centre of the Milky Way.
 
-Discovery is the goal of the game. Every leg leads to a real place: four rooms full of probes, the guardian in the fifth, the jump gate behind it. After arrival the place is in the logbook with its data sheet, facts and a principle from physics or mathematics.
+Discovery is the goal of the game. Every leg leads to a real place: four sectors full of probes, the guardian in the fifth, the wormhole behind it. After arrival the place is in the logbook with its data sheet, facts and a principle from physics or mathematics.
 
-After arrival you choose: travel on (modules, stars and health stay) or rest (hangar, full repair, the modules end). If the mech is destroyed, it is back at the last rest stop. A place can be reached as soon as its starting point is discovered.
+After arrival you choose: travel on (modules, stars and health stay) or rest (hangar, full repair, the modules end). If the ship is destroyed, it is back at the last rest stop. A place can be reached as soon as its starting point is discovered.
 
 The first arrival gives 300 credits and 250 more per leg, plus 1 fragment, on the main route 1 more.
 
 ## The route
 
-| Leg | Rooms | Goal | Kind | Distance | Side trips |
+| Leg | Sectors | Goal | Kind | Distance | Side trips |
 |---:|---|---|---|---|---|
 | 1 | 1–5 | [Moon](#moon) | Moon | 384,400 km from Earth, light takes 1.3 s | – |
 | 2 | 6–10 | [Mars](#mars) | Planet | 1.52 AU from the Sun (228 million km) | [Venus](#venus), [Phobos](#phobos), [Deimos](#deimos) |
@@ -83,7 +83,7 @@ All numbers are real. Sources: NASA Planetary Fact Sheets, NASA Science, JPL Sma
 **Discovery:** known since ancient times  
 **Visits:** Luna 2 (1959, first impact), Apollo 11 (20 July 1969, first humans). By 1972, 12 humans had walked on it.  
 **Elements:** O (Oxygen), Si (Silicon), Fe (Iron), Ca (Calcium), Al (Aluminium), Mg (Magnesium), Ti (Titanium)  
-**Rooms:** Mare Tranquillitatis, Tycho crater, Copernicus crater, Oceanus Procellarum, Shackleton crater  
+**Sectors:** Mare Tranquillitatis, Tycho crater, Copernicus crater, Oceanus Procellarum, Shackleton crater  
 **Colour world:** Regolith · **First arrival:** 300 Credits, 2 Fragments
 
 ## Leg 2
@@ -111,7 +111,7 @@ All numbers are real. Sources: NASA Planetary Fact Sheets, NASA Science, JPL Sma
 **Discovery:** known since ancient times  
 **Visits:** Mariner 4 (1965, first close-up images), Viking 1 (1976, first successful landing), Curiosity (since 2012), Perseverance (since 2021).  
 **Elements:** Fe (Iron), O (Oxygen), Si (Silicon), C (Carbon), Mg (Magnesium), S (Sulfur)  
-**Rooms:** Jezero crater, Gale crater, Valles Marineris, Olympus Mons, Utopia Planitia  
+**Sectors:** Jezero crater, Gale crater, Valles Marineris, Olympus Mons, Utopia Planitia  
 **Colour world:** Rust dust · **First arrival:** 550 Credits, 2 Fragments
 
 ### Venus
@@ -137,7 +137,7 @@ All numbers are real. Sources: NASA Planetary Fact Sheets, NASA Science, JPL Sma
 **Discovery:** known since ancient times  
 **Visits:** Mariner 2 (1962, first flyby of a planet), Venera 7 (1970, first landing on another planet), Magellan (1990 to 1994, radar map).  
 **Elements:** C (Carbon), O (Oxygen), S (Sulfur), N (Nitrogen)  
-**Rooms:** Maxwell Montes, Aphrodite Terra, Ishtar Terra, Maat Mons  
+**Sectors:** Maxwell Montes, Aphrodite Terra, Ishtar Terra, Maat Mons  
 **Colour world:** Sulfur clouds · **First arrival:** 550 Credits, 1 Fragment
 
 Side trip from Moon.
@@ -161,7 +161,7 @@ Side trip from Moon.
 **Discovery:** Asaph Hall, 18 August 1877  
 **Visits:** Mariner 9 (1971), Viking orbiters (1977), Mars Express (since 2004).  
 **Elements:** C (Carbon), Si (Silicon), O (Oxygen), Fe (Iron)  
-**Rooms:** Stickney crater, Kepler Dorsum  
+**Sectors:** Stickney crater, Kepler Dorsum  
 **Colour world:** Carbon rock · **First arrival:** 550 Credits, 1 Fragment
 
 Side trip from Mars.
@@ -185,7 +185,7 @@ Side trip from Mars.
 **Discovery:** Asaph Hall, 12 August 1877  
 **Visits:** Viking orbiters (1977), Mars Reconnaissance Orbiter.  
 **Elements:** C (Carbon), Si (Silicon), O (Oxygen)  
-**Rooms:** Swift crater, Voltaire crater  
+**Sectors:** Swift crater, Voltaire crater  
 **Colour world:** Carbon rock · **First arrival:** 550 Credits, 1 Fragment
 
 Side trip from Mars.
@@ -212,7 +212,7 @@ Side trip from Mars.
 **Discovery:** Giuseppe Piazzi, 1 January 1801, Palermo  
 **Visits:** Dawn (2015 to 2018 in orbit, first probe at a dwarf planet).  
 **Elements:** H (Hydrogen), O (Oxygen), C (Carbon), Na (Sodium), N (Nitrogen)  
-**Rooms:** Occator crater, Ahuna Mons, Kerwan crater  
+**Sectors:** Occator crater, Ahuna Mons, Kerwan crater  
 **Colour world:** Carbon rock · **First arrival:** 800 Credits, 2 Fragments
 
 ### Vesta
@@ -235,7 +235,7 @@ Side trip from Mars.
 **Discovery:** Heinrich Olbers, 29 March 1807, Bremen  
 **Visits:** Dawn (2011 to 2012 in orbit).  
 **Elements:** Fe (Iron), Mg (Magnesium), Si (Silicon), O (Oxygen), Ca (Calcium)  
-**Rooms:** Rheasilvia, Veneneia, Marcia crater  
+**Sectors:** Rheasilvia, Veneneia, Marcia crater  
 **Colour world:** Carbon rock · **First arrival:** 800 Credits, 1 Fragment
 
 Side trip from Ceres.
@@ -262,7 +262,7 @@ Side trip from Ceres.
 **Discovery:** known since ancient times  
 **Visits:** Mariner 10 (1974 and 1975), MESSENGER (2011 to 2015 in orbit), BepiColombo (ESA and JAXA, launched 2018).  
 **Elements:** Fe (Iron), Si (Silicon), O (Oxygen), S (Sulfur), Na (Sodium)  
-**Rooms:** Caloris Basin, Rachmaninoff Basin, Discovery Rupes  
+**Sectors:** Caloris Basin, Rachmaninoff Basin, Discovery Rupes  
 **Colour world:** Regolith · **First arrival:** 800 Credits, 1 Fragment
 
 Side trip from Venus.
@@ -291,7 +291,7 @@ Side trip from Venus.
 **Discovery:** known since ancient times  
 **Visits:** Pioneer 10 (1973), Voyager 1 and 2 (1979), Galileo (1995 to 2003 in orbit), Juno (since 2016).  
 **Elements:** H (Hydrogen), He (Helium), C (Carbon), N (Nitrogen), S (Sulfur)  
-**Rooms:** Great Red Spot, Northern Equatorial Belt, Polar vortex, Ring system  
+**Sectors:** Great Red Spot, Northern Equatorial Belt, Polar vortex, Ring system  
 **Colour world:** Cloud deck · **First arrival:** 1,050 Credits, 2 Fragments
 
 ### Io
@@ -314,7 +314,7 @@ Side trip from Venus.
 **Discovery:** Galileo Galilei, January 1610  
 **Visits:** Voyager 1 (1979), Galileo, Juno (close flybys in 2023 and 2024).  
 **Elements:** S (Sulfur), O (Oxygen), Si (Silicon), Na (Sodium), Fe (Iron)  
-**Rooms:** Loki Patera, Pele, Prometheus, Tvashtar Paterae  
+**Sectors:** Loki Patera, Pele, Prometheus, Tvashtar Paterae  
 **Colour world:** Sulfur field · **First arrival:** 1,050 Credits, 1 Fragment
 
 Side trip from Jupiter.
@@ -339,7 +339,7 @@ Side trip from Jupiter.
 **Discovery:** Galileo Galilei, January 1610  
 **Visits:** Voyager 2 (1979), Galileo (1995 to 2003). Europa Clipper has been under way since October 2024 and arrives in 2030.  
 **Elements:** H (Hydrogen), O (Oxygen), Na (Sodium), Cl (Chlorine), S (Sulfur), Mg (Magnesium)  
-**Rooms:** Conamara Chaos, Pwyll crater, Thera Macula  
+**Sectors:** Conamara Chaos, Pwyll crater, Thera Macula  
 **Colour world:** Ice crust · **First arrival:** 1,050 Credits, 1 Fragment
 
 Side trip from Jupiter.
@@ -363,7 +363,7 @@ Side trip from Jupiter.
 **Discovery:** Galileo Galilei, January 1610  
 **Visits:** Pioneer 10 (1973), Voyager, Galileo, Juno (2021). The ESA probe JUICE has been under way since 2023 and is to enter orbit around Ganymede in 2034.  
 **Elements:** H (Hydrogen), O (Oxygen), Si (Silicon), Fe (Iron), Mg (Magnesium)  
-**Rooms:** Galileo Regio, Uruk Sulcus, Tros crater  
+**Sectors:** Galileo Regio, Uruk Sulcus, Tros crater  
 **Colour world:** Ice crust · **First arrival:** 1,050 Credits, 1 Fragment
 
 Side trip from Jupiter.
@@ -387,7 +387,7 @@ Side trip from Jupiter.
 **Discovery:** Galileo Galilei, January 1610  
 **Visits:** Voyager 1 and 2 (1979), Galileo.  
 **Elements:** H (Hydrogen), O (Oxygen), C (Carbon), Si (Silicon)  
-**Rooms:** Valhalla, Asgard, Lofn crater  
+**Sectors:** Valhalla, Asgard, Lofn crater  
 **Colour world:** Carbon rock · **First arrival:** 1,050 Credits, 1 Fragment
 
 Side trip from Jupiter.
@@ -416,7 +416,7 @@ Side trip from Jupiter.
 **Discovery:** known since ancient times. Rings: Christiaan Huygens, 1655  
 **Visits:** Pioneer 11 (1979), Voyager 1 (1980), Voyager 2 (1981), Cassini (2004 to 2017 in orbit).  
 **Elements:** H (Hydrogen), He (Helium), C (Carbon), N (Nitrogen), O (Oxygen)  
-**Rooms:** Cassini Division, B Ring, North Pole hexagon, F Ring  
+**Sectors:** Cassini Division, B Ring, North Pole hexagon, F Ring  
 **Colour world:** Cloud deck · **First arrival:** 1,300 Credits, 2 Fragments
 
 ### Titan
@@ -440,7 +440,7 @@ Side trip from Jupiter.
 **Discovery:** Christiaan Huygens, 25 March 1655  
 **Visits:** Cassini (127 flybys), landing of the ESA probe Huygens on 14 January 2005. The NASA rotorcraft Dragonfly is to launch in 2028.  
 **Elements:** N (Nitrogen), C (Carbon), H (Hydrogen), O (Oxygen)  
-**Rooms:** Kraken Mare, Ligeia Mare, Xanadu, Shangri-La  
+**Sectors:** Kraken Mare, Ligeia Mare, Xanadu, Shangri-La  
 **Colour world:** Methane haze · **First arrival:** 1,300 Credits, 1 Fragment
 
 Side trip from Saturn.
@@ -465,7 +465,7 @@ Side trip from Saturn.
 **Discovery:** William Herschel, 28 August 1789  
 **Visits:** Voyager 2 (1981), Cassini (flew through the plumes several times).  
 **Elements:** H (Hydrogen), O (Oxygen), Na (Sodium), Cl (Chlorine), C (Carbon), N (Nitrogen), P (Phosphorus), Si (Silicon)  
-**Rooms:** Tiger Stripes, Damascus Sulcus, Baghdad Sulcus  
+**Sectors:** Tiger Stripes, Damascus Sulcus, Baghdad Sulcus  
 **Colour world:** Ice crust · **First arrival:** 1,300 Credits, 1 Fragment
 
 Side trip from Saturn.
@@ -488,7 +488,7 @@ Side trip from Saturn.
 **Discovery:** William Herschel, 17 September 1789  
 **Visits:** Voyager 1 (1980), Cassini.  
 **Elements:** H (Hydrogen), O (Oxygen)  
-**Rooms:** Herschel crater  
+**Sectors:** Herschel crater  
 **Colour world:** Ice crust · **First arrival:** 1,300 Credits, 1 Fragment
 
 Side trip from Saturn.
@@ -509,7 +509,7 @@ Side trip from Saturn.
 **Discovery:** Giovanni Domenico Cassini, 25 October 1671  
 **Visits:** Voyager 2 (1981), Cassini (close flyby in 2007).  
 **Elements:** H (Hydrogen), O (Oxygen), C (Carbon)  
-**Rooms:** Cassini Regio, Roncevaux Terra  
+**Sectors:** Cassini Regio, Roncevaux Terra  
 **Colour world:** Ice crust · **First arrival:** 1,300 Credits, 1 Fragment
 
 Side trip from Saturn.
@@ -538,7 +538,7 @@ Side trip from Saturn.
 **Discovery:** William Herschel, 13 March 1781, Bath  
 **Visits:** Voyager 2 (January 1986), so far the only visit.  
 **Elements:** H (Hydrogen), He (Helium), C (Carbon), O (Oxygen), N (Nitrogen)  
-**Rooms:** Epsilon Ring, South Pole, Cloud band  
+**Sectors:** Epsilon Ring, South Pole, Cloud band  
 **Colour world:** Ice giant · **First arrival:** 1,550 Credits, 2 Fragments
 
 ### Miranda
@@ -560,7 +560,7 @@ Side trip from Saturn.
 **Discovery:** Gerard Kuiper, 16 February 1948  
 **Visits:** Voyager 2 (1986).  
 **Elements:** H (Hydrogen), O (Oxygen)  
-**Rooms:** Verona Rupes, Inverness Corona, Arden Corona  
+**Sectors:** Verona Rupes, Inverness Corona, Arden Corona  
 **Colour world:** Ice crust · **First arrival:** 1,550 Credits, 1 Fragment
 
 Side trip from Uranus.
@@ -581,7 +581,7 @@ Side trip from Uranus.
 **Discovery:** William Herschel, 11 January 1787  
 **Visits:** Voyager 2 (1986).  
 **Elements:** H (Hydrogen), O (Oxygen), C (Carbon)  
-**Rooms:** Messina Chasmata, Gertrude crater  
+**Sectors:** Messina Chasmata, Gertrude crater  
 **Colour world:** Ice crust · **First arrival:** 1,550 Credits, 1 Fragment
 
 Side trip from Uranus.
@@ -610,7 +610,7 @@ Side trip from Uranus.
 **Discovery:** Johann Gottfried Galle, 23 September 1846, Berlin, after the calculation of Urbain Le Verrier  
 **Visits:** Voyager 2 (August 1989), so far the only visit.  
 **Elements:** H (Hydrogen), He (Helium), C (Carbon)  
-**Rooms:** Great Dark Spot, Adams Ring, South polar vortex  
+**Sectors:** Great Dark Spot, Adams Ring, South polar vortex  
 **Colour world:** Storm blue · **First arrival:** 1,800 Credits, 2 Fragments
 
 ### Triton
@@ -631,7 +631,7 @@ Side trip from Uranus.
 **Discovery:** William Lassell, 10 October 1846, 17 days after Neptune  
 **Visits:** Voyager 2 (1989).  
 **Elements:** N (Nitrogen), C (Carbon), O (Oxygen), H (Hydrogen)  
-**Rooms:** Leviathan Patera, Ruach Planitia  
+**Sectors:** Leviathan Patera, Ruach Planitia  
 **Colour world:** Nitrogen frost · **First arrival:** 1,800 Credits, 1 Fragment
 
 Side trip from Neptune.
@@ -661,7 +661,7 @@ Side trip from Neptune.
 **Discovery:** Clyde Tombaugh, 18 February 1930, Lowell Observatory  
 **Visits:** New Horizons (flyby on 14 July 2015 after nine years of flight).  
 **Elements:** N (Nitrogen), C (Carbon), O (Oxygen), H (Hydrogen)  
-**Rooms:** Sputnik Planitia, Tombaugh Regio, Wright Mons, Tenzing Montes  
+**Sectors:** Sputnik Planitia, Tombaugh Regio, Wright Mons, Tenzing Montes  
 **Colour world:** Nitrogen frost · **First arrival:** 2,050 Credits, 2 Fragments
 
 ### Charon
@@ -682,7 +682,7 @@ Side trip from Neptune.
 **Discovery:** James Christy, 22 June 1978  
 **Visits:** New Horizons (2015).  
 **Elements:** H (Hydrogen), O (Oxygen), N (Nitrogen)  
-**Rooms:** Caleuche Chasma, Argo Chasma  
+**Sectors:** Caleuche Chasma, Argo Chasma  
 **Colour world:** Nitrogen frost · **First arrival:** 2,050 Credits, 1 Fragment
 
 Side trip from Pluto.
@@ -707,7 +707,7 @@ Side trip from Pluto.
 **Discovery:** Marc Buie and the New Horizons team with the Hubble telescope, 26 June 2014  
 **Visits:** New Horizons (1 January 2019).  
 **Elements:** C (Carbon), H (Hydrogen), O (Oxygen), N (Nitrogen)  
-**Rooms:** Wenu, Weeyo, Akasa Linea  
+**Sectors:** Wenu, Weeyo, Akasa Linea  
 **Colour world:** Carbon rock · **First arrival:** 2,300 Credits, 2 Fragments
 
 ### Eris
@@ -798,7 +798,7 @@ Side trip from Arrokoth.
 
 **Built by:** NASA, Jet Propulsion Laboratory  
 **Elements:** Au (Gold), Cu (Copper), Al (Aluminium), U (Uranium), Pu (Plutonium)  
-**Rooms:** Termination shock, Heliosheath, Heliopause, Interstellar space  
+**Sectors:** Termination shock, Heliosheath, Heliopause, Interstellar space  
 **Colour world:** Deep space · **First arrival:** 2,550 Credits, 2 Fragments
 
 ### Voyager 2

@@ -1,4 +1,4 @@
-// Waffen, Mechs, Verwandlungen, Skills als Daten.
+// Waffen, Schiffe, Verwandlungen, Skills als Daten.
 // Ein Bordgeschütz auf dem Feuerknopf (eine der 11 Waffen für alle Schiffe), dazu je Schiff drei Systeme, die von selbst feuern.
 // Keine Munition, kein Waffenwechsel.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
@@ -20,7 +20,7 @@ export type BaseWeaponId =
   | 'gatling'
   | 'rocket'
   | 'rail'
-  // Radpanzer
+  // Kanonenboot
   | 'grenade'
   | 'shock'
   | 'acid'
@@ -28,7 +28,7 @@ export type BaseWeaponId =
   | 'tesla'
   | 'blades'
   | 'orbital'
-  // Schwebe-Mech
+  // Träger
   | 'mines'
   | 'emp'
   | 'swarm'
@@ -203,7 +203,7 @@ export interface EvoDef {
 }
 const E = (id: EvoId, name: string, info: string, a: BaseWeaponId, b: BaseWeaponId, range: number, cd: number, dmg: number): EvoDef => ({ id, name, info, a, b, range, cd, dmg });
 export const EVOS: EvoDef[] = [
-  // Klassen: für alle Mechs
+  // Klassen: für alle Schiffe
   E('hail', 'Impulssturm', '4 Impulse in schneller Folge, suchen ihr Ziel und durchschlagen 1 Sonde', 'pistol', 'rifle', 130, 0.42, 12),
   E('thunder', 'Donnerkern', 'schweres Projektil, explodiert am Ziel und streut Splitter, wirft weit zurück', 'slug', 'lmg', 90, 0.75, 48),
   E('storm', 'Ionensturm', 'Dauerfeuer ohne Streuung, durchschlägt 2 Sonden, jeder 8. Schuss ist ein Torpedo', 'lmg', 'pistol', 125, 0.11, 9),
@@ -215,7 +215,7 @@ export const EVOS: EvoDef[] = [
   E('inferno', 'Glutstrom', 'Doppellauf ohne Überhitzen, Strahlen durchschlagen 2 Sonden und überhitzen sie', 'gatling', 'lmg', 130, 0.07, 7),
   E('hive', 'Torpedoschwarm', 'Salve aus 6 Torpedos, die ihr Ziel suchen', 'rocket', 'slug', 170, 1, 16),
   E('rift', 'Spaltstrahl', 'Schienenstrahl fächert in 3 Strahlen auf, alle durchschlagen alles', 'rail', 'lmg', 210, 1.1, 70),
-  // Mechs: die erste eigene Waffe mit einer Klassen-Basiswaffe
+  // Schiffe: die erste eigene Waffe mit einer Klassen-Basiswaffe
   E('front', 'Bogenfront', 'Bogen springt auf 8 Sonden und lässt an den ersten 3 ein Bogenfeld', 'tesla', 'lmg', 100, 0.5, 15),
   E('cluster', 'Splitterhagel', 'Kapsel mit Glutwolke, zerplatzt in 6 Nachexplosionen', 'grenade', 'slug', 125, 0.75, 34),
   E('minefield', 'Minengürtel', 'setzt 5 Minen im Ring um das Ziel, sie ziehen Sonden an', 'mines', 'pistol', 90, 1.1, 34),
@@ -253,9 +253,9 @@ export interface MechDef {
   /** Dauer des Ausweichens */
   dash: number;
   shield: number;
-  /** schwebt über Abgründe */
-  hover: boolean;
-  /** Preis in Bauplänen (der erste Mech ist frei) */
+  /** Bordgeschütz ab Werft: kommt mit dem Schiff, im Hangar je Schiff tauschbar */
+  main: BaseWeaponId;
+  /** Preis in Bauplänen (das erste Schiff ist frei) */
   bp: number;
   /** die drei Systeme: sie feuern von selbst */
   uniq: WeaponId[];
@@ -294,54 +294,54 @@ export const FIRE_PACE = 0.88;
 
 export const MECHS: Record<MechId, MechDef> = {
   android: {
-    id: 'android', name: 'Android', info: 'läuft, wendig, schnelle Ausweichschritte', move: 'läuft', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, hover: false, bp: 3, uniq: ['tesla', 'blades', 'orbital'],
-    ult: { name: 'Klingenform', info: 'Lichtklingen am Rücken, Blitze springen von selbst auf Gegner', dur: 5, cd: 34, tick: 0.45 },
+    id: 'android', name: 'Schwinge', info: 'leichter Jäger, dreht sofort, kurze Schubstösse zum Ausweichen', move: 'wendig', hp: 100, speed: 58, turn: Infinity, grip: 1, dashCD: 0.5, dash: 0.22, shield: 3, main: 'pistol', bp: 3, uniq: ['tesla', 'blades', 'orbital'],
+    ult: { name: 'Klingenform', info: 'Lichtklingen fahren aus, Lichtbögen springen von selbst auf Sonden', dur: 5, cd: 34, tick: 0.45 },
   },
   rover: {
-    id: 'rover', name: 'Radpanzer', info: 'rollt, viel Panzerung, rammt beim Ausweichen', move: 'rollt', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, hover: false, bp: 3, uniq: ['grenade', 'shock', 'acid'],
+    id: 'rover', name: 'Kanonenboot', info: 'schwer gepanzert, dreht träge, rammt beim Schubstoss', move: 'träge', hp: 160, speed: 66, turn: 4.5, grip: 1, dashCD: 1.1, dash: 0.4, shield: 3, main: 'slug', bp: 3, uniq: ['grenade', 'shock', 'acid'],
     ult: { name: 'Belagerung', info: 'fährt Werfer aus, Sprengkapseln hageln auf alles in Reichweite', dur: 5, cd: 36, tick: 0.5 },
   },
   hover: {
-    id: 'hover', name: 'Schwebe-Mech', info: 'gleitet, schwebt über Abgründe', move: 'schwebt', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, hover: true, bp: 4, uniq: ['mines', 'emp', 'swarm'],
+    id: 'hover', name: 'Träger', info: 'Drohnenträger, gleitet lange nach', move: 'gleitet', hp: 120, speed: 60, turn: 9, grip: 0.22, dashCD: 0.75, dash: 0.26, shield: 2.4, main: 'lmg', bp: 4, uniq: ['mines', 'emp', 'swarm'],
     ult: { name: 'Schwarmträger', info: 'Ring aus Drohnenbuchten, laufend neue Jagddrohnen', dur: 5, cd: 35, tick: 0.55 },
   },
   falcon: {
-    id: 'falcon', name: 'Falke', info: 'fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen', move: 'fliegt', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, hover: true, bp: 4, uniq: ['needle', 'gust', 'carpet'],
-    ult: { name: 'Überschall', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 5, cd: 34, tick: 0.4 },
+    id: 'falcon', name: 'Falke', info: 'Abfangjäger, sehr schnell, wenig Panzerung, Nachbrenner als Ausweichen', move: 'rast', hp: 92, speed: 68, turn: 11, grip: 0.45, dashCD: 0.6, dash: 0.24, shield: 2.6, main: 'rifle', bp: 4, uniq: ['needle', 'gust', 'carpet'],
+    ult: { name: 'Jagdflug', info: 'Schwingen klappen aus, Nadelsalven auf alles in der Nähe', dur: 5, cd: 34, tick: 0.4 },
   },
   weaver: {
-    id: 'weaver', name: 'Weber', info: 'krabbelt, säurefest, springt beim Ausweichen über Abgründe', move: 'krabbelt', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, bp: 4, uniq: ['net', 'brood', 'venom'], acidProof: true,
-    ult: { name: 'Brutmutter', info: 'Brutsack auf dem Rücken, laufend neue Schwärmer', dur: 5, cd: 36, tick: 0.5 },
+    id: 'weaver', name: 'Weber', info: 'Netzleger, säurefest, schneller Satz als Ausweichen', move: 'huscht', hp: 135, speed: 60, turn: Infinity, grip: 1, dashCD: 0.7, dash: 0.3, shield: 3, main: 'plasma', bp: 4, uniq: ['net', 'brood', 'venom'], acidProof: true,
+    ult: { name: 'Brutmutter', info: 'Brutsack am Rumpf, laufend neue Schwärmer', dur: 5, cd: 36, tick: 0.5 },
   },
   breaker: {
-    id: 'breaker', name: 'Brecher', info: 'stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer', move: 'stampft', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, hover: false, bp: 5, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
-    ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, jeder Schritt bebt', dur: 5.5, cd: 37, tick: 0.7 },
+    id: 'breaker', name: 'Brecher', info: 'Rammschiff, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Rammstoss', move: 'wuchtig', hp: 210, speed: 50, turn: 6, grip: 1, dashCD: 1, dash: 0.3, shield: 3.4, main: 'shotgun', bp: 5, uniq: ['hammer', 'anchor', 'meteor'], armor: 0.85,
+    ult: { name: 'Bollwerk', info: 'Panzerplatten und Glutofen, laufend Druckwellen um das Schiff', dur: 5.5, cd: 37, tick: 0.7 },
   },
   driller: {
-    id: 'driller', name: 'Bohrer', info: 'gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem Beben wieder aus', move: 'gräbt', hp: 150, speed: 56, turn: Infinity, grip: 1, dashCD: 1.3, dash: 0.5, shield: 3, hover: false, bp: 5, uniq: ['drill', 'spike', 'tmine'],
-    ult: { name: 'Beben', info: 'Kristalldornen brechen laufend bei Sonden in der Nähe aus', dur: 5, cd: 35, tick: 0.5 },
+    id: 'driller', name: 'Bohrer', info: 'Bergbauschiff, taucht beim Ausweichen in den Subraum, dort unverwundbar, bricht mit einer Schockwelle wieder aus', move: 'taucht', hp: 150, speed: 56, turn: Infinity, grip: 1, dashCD: 1.3, dash: 0.5, shield: 3, main: 'saw', bp: 5, uniq: ['drill', 'spike', 'tmine'],
+    ult: { name: 'Kristallsturm', info: 'Kristalldornen brechen laufend bei Sonden in der Nähe aus', dur: 5, cd: 35, tick: 0.5 },
   },
   bastion: {
-    id: 'bastion', name: 'Bastion', info: 'langsam und schwer, setzt Wachsatelliten aus. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen', move: 'stapft', hp: 190, speed: 48, turn: Infinity, grip: 1, dashCD: 1.2, dash: 0.25, shield: 3.6, hover: false, bp: 5, uniq: ['turret', 'mortar', 'wall'],
+    id: 'bastion', name: 'Bastion', info: 'fliegende Festung, langsam, setzt Wachsatelliten aus. Treibt sie kurz still, verankert sie sich: +30 % Schaden, 30 % weniger Schaden genommen', move: 'treibt', hp: 190, speed: 48, turn: Infinity, grip: 1, dashCD: 1.2, dash: 0.25, shield: 3.6, main: 'rocket', bp: 5, uniq: ['turret', 'mortar', 'wall'],
     ult: { name: 'Festung', info: 'Geschütze feuern von selbst auf die nächsten Sonden, Wachsatelliten schiessen doppelt so schnell', dur: 5.5, cd: 37, tick: 0.6 },
   },
   cryo: {
-    id: 'cryo', name: 'Kryo', info: 'schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur', move: 'schlittert', hp: 115, speed: 60, turn: Infinity, grip: 0.5, dashCD: 0.7, dash: 0.3, shield: 3, hover: false, bp: 5, uniq: ['frost', 'shard', 'cold'],
+    id: 'cryo', name: 'Kryo', info: 'Kometenschiff, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zerspringen. Ausweichen hinterlässt eine Eisspur', move: 'driftet', hp: 115, speed: 60, turn: Infinity, grip: 0.5, dashCD: 0.7, dash: 0.3, shield: 3, main: 'sniper', bp: 5, uniq: ['frost', 'shard', 'cold'],
     ult: { name: 'Eiszeit', info: 'Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum', dur: 5, cd: 35, tick: 0.5 },
   },
   prism: {
-    id: 'prism', name: 'Prisma', info: 'schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'gleitet', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, hover: false, bp: 5, uniq: ['beam', 'mirror', 'lens'],
-    ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
+    id: 'prism', name: 'Prisma', info: 'Lichtsegler, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'springt', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, main: 'gatling', bp: 5, uniq: ['beam', 'mirror', 'lens'],
+    ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Sonden, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
   },
 };
 
 /**
- * Baupläne: eigene Währung für Mechs und Kerne. Es gibt sie nur aus Siegen, nicht für Credits, damit volle Konten
- * nicht alles freikaufen. Duell: 1, beim ersten Sieg je Raum-Nummer 1 mehr. Boss beim ersten Sieg je Raum-Nummer 1, Leitkern 3.
+ * Baupläne: eigene Währung für Schiffe und Kerne. Es gibt sie nur aus Siegen, nicht für Credits, damit volle Konten
+ * nicht alles freikaufen. Duell: 1, beim ersten Sieg je Sektor-Nummer 1 mehr. Boss beim ersten Sieg je Sektor-Nummer 1, Leitkern 3.
  */
 export const BP = { duel: 1, first: 1, boss: 1, core: 3 };
 
-/** Dein Mech: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
+/** Dein Schiff: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
 export const PLAYER = { dmg: 0.5, hp: 0.5 };
 /** Systeme: die drei eigenen Waffen des Schiffs feuern von selbst. Abklingzeit = cd der Waffe mal cd, Schaden mal dmg. */
 export const SYS = { cd: 2, dmg: 0.75 };
@@ -424,7 +424,7 @@ export const UNIQ_UNLOCK: Unlock[] = [
   { need: [[1, 4]], pilot: 14, bosses: 3 },
 ];
 
-/** Mech-Stufen: Leben und Tempo, Panzerteile sichtbar ab Stufe 4 und 8 */
+/** Schiffsstufen: Leben und Tempo, Panzerteile sichtbar ab Stufe 4 und 8 */
 export const MECH_LVL = {
   max: 10,
   hp: 0.08,

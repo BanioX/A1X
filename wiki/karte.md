@@ -2,19 +2,19 @@
 
 # Sternenkarte
 
-[Start](README.md) · **Sternenkarte** · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/starmap.md)
+[Start](README.md) · **Sternenkarte** · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/starmap.md)
 
 49 Reiseziele von der Erde bis ins Zentrum der Milchstrasse.
 
-Das Entdecken ist das Ziel des Spiels. Jede Etappe führt zu einem echten Ort: vier Räume voller Sonden, im fünften der Wächter, dahinter das Sprungtor. Nach der Ankunft steht der Ort mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik im Logbuch.
+Das Entdecken ist das Ziel des Spiels. Jede Etappe führt zu einem echten Ort: vier Sektoren voller Sonden, im fünften der Wächter, dahinter das Wurmloch. Nach der Ankunft steht der Ort mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik im Logbuch.
 
-Nach der Ankunft wählst du: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden). Wird der Mech zerstört, steht er wieder an der letzten Raststätte. Ein Ort ist erreichbar, sobald sein Ausgangsort entdeckt ist.
+Nach der Ankunft wählst du: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden). Wird das Schiff zerstört, steht es wieder an der letzten Raststätte. Ein Ort ist erreichbar, sobald sein Ausgangsort entdeckt ist.
 
 Die erste Ankunft gibt 300 Credits und 250 mehr je Etappe, dazu 1 Fragment, auf der Hauptroute 1 mehr.
 
 ## Die Route
 
-| Etappe | Räume | Ziel | Art | Entfernung | Abstecher |
+| Etappe | Sektoren | Ziel | Art | Entfernung | Abstecher |
 |---:|---|---|---|---|---|
 | 1 | 1–5 | [Mond](#mond) | Mond | 384 400 km von der Erde, Licht braucht 1,3 s | – |
 | 2 | 6–10 | [Mars](#mars) | Planet | 1,52 AE von der Sonne (228 Mio. km) | [Venus](#venus), [Phobos](#phobos), [Deimos](#deimos) |
@@ -83,7 +83,7 @@ Alle Zahlen sind echt. Quellen: NASA Planetary Fact Sheets, NASA Science, JPL Sm
 **Entdeckung:** seit jeher bekannt  
 **Besuche:** Luna 2 (1959, erster Einschlag), Apollo 11 (20. Juli 1969, erste Menschen). Bis 1972 betraten ihn 12 Menschen.  
 **Elemente:** O (Sauerstoff), Si (Silizium), Fe (Eisen), Ca (Kalzium), Al (Aluminium), Mg (Magnesium), Ti (Titan)  
-**Räume:** Mare Tranquillitatis, Krater Tycho, Krater Kopernikus, Oceanus Procellarum, Shackleton-Krater  
+**Sektoren:** Mare Tranquillitatis, Krater Tycho, Krater Kopernikus, Oceanus Procellarum, Shackleton-Krater  
 **Farbwelt:** Regolith · **Erste Ankunft:** 300 Credits, 2 Fragmente
 
 ## Etappe 2
@@ -111,7 +111,7 @@ Alle Zahlen sind echt. Quellen: NASA Planetary Fact Sheets, NASA Science, JPL Sm
 **Entdeckung:** seit dem Altertum bekannt  
 **Besuche:** Mariner 4 (1965, erste Nahaufnahmen), Viking 1 (1976, erste erfolgreiche Landung), Curiosity (seit 2012), Perseverance (seit 2021).  
 **Elemente:** Fe (Eisen), O (Sauerstoff), Si (Silizium), C (Kohlenstoff), Mg (Magnesium), S (Schwefel)  
-**Räume:** Jezero-Krater, Gale-Krater, Valles Marineris, Olympus Mons, Utopia Planitia  
+**Sektoren:** Jezero-Krater, Gale-Krater, Valles Marineris, Olympus Mons, Utopia Planitia  
 **Farbwelt:** Roststaub · **Erste Ankunft:** 550 Credits, 2 Fragmente
 
 ### Venus
@@ -137,7 +137,7 @@ Alle Zahlen sind echt. Quellen: NASA Planetary Fact Sheets, NASA Science, JPL Sm
 **Entdeckung:** seit dem Altertum bekannt  
 **Besuche:** Mariner 2 (1962, erster Vorbeiflug an einem Planeten), Venera 7 (1970, erste Landung auf einem anderen Planeten), Magellan (1990 bis 1994, Radarkarte).  
 **Elemente:** C (Kohlenstoff), O (Sauerstoff), S (Schwefel), N (Stickstoff)  
-**Räume:** Maxwell Montes, Aphrodite Terra, Ishtar Terra, Maat Mons  
+**Sektoren:** Maxwell Montes, Aphrodite Terra, Ishtar Terra, Maat Mons  
 **Farbwelt:** Schwefelwolken · **Erste Ankunft:** 550 Credits, 1 Fragment
 
 Abstecher von Mond.
@@ -161,7 +161,7 @@ Abstecher von Mond.
 **Entdeckung:** Asaph Hall, 18. August 1877  
 **Besuche:** Mariner 9 (1971), Viking-Orbiter (1977), Mars Express (seit 2004).  
 **Elemente:** C (Kohlenstoff), Si (Silizium), O (Sauerstoff), Fe (Eisen)  
-**Räume:** Krater Stickney, Kepler Dorsum  
+**Sektoren:** Krater Stickney, Kepler Dorsum  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 550 Credits, 1 Fragment
 
 Abstecher von Mars.
@@ -185,7 +185,7 @@ Abstecher von Mars.
 **Entdeckung:** Asaph Hall, 12. August 1877  
 **Besuche:** Viking-Orbiter (1977), Mars Reconnaissance Orbiter.  
 **Elemente:** C (Kohlenstoff), Si (Silizium), O (Sauerstoff)  
-**Räume:** Krater Swift, Krater Voltaire  
+**Sektoren:** Krater Swift, Krater Voltaire  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 550 Credits, 1 Fragment
 
 Abstecher von Mars.
@@ -212,7 +212,7 @@ Abstecher von Mars.
 **Entdeckung:** Giuseppe Piazzi, 1. Januar 1801, Palermo  
 **Besuche:** Dawn (2015 bis 2018 im Orbit, erste Sonde an einem Zwergplaneten).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), C (Kohlenstoff), Na (Natrium), N (Stickstoff)  
-**Räume:** Krater Occator, Ahuna Mons, Krater Kerwan  
+**Sektoren:** Krater Occator, Ahuna Mons, Krater Kerwan  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 800 Credits, 2 Fragmente
 
 ### Vesta
@@ -235,7 +235,7 @@ Abstecher von Mars.
 **Entdeckung:** Heinrich Olbers, 29. März 1807, Bremen  
 **Besuche:** Dawn (2011 bis 2012 im Orbit).  
 **Elemente:** Fe (Eisen), Mg (Magnesium), Si (Silizium), O (Sauerstoff), Ca (Kalzium)  
-**Räume:** Rheasilvia, Veneneia, Krater Marcia  
+**Sektoren:** Rheasilvia, Veneneia, Krater Marcia  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 800 Credits, 1 Fragment
 
 Abstecher von Ceres.
@@ -262,7 +262,7 @@ Abstecher von Ceres.
 **Entdeckung:** seit dem Altertum bekannt  
 **Besuche:** Mariner 10 (1974 und 1975), MESSENGER (2011 bis 2015 im Orbit), BepiColombo (ESA und JAXA, gestartet 2018).  
 **Elemente:** Fe (Eisen), Si (Silizium), O (Sauerstoff), S (Schwefel), Na (Natrium)  
-**Räume:** Caloris-Becken, Rachmaninoff-Becken, Discovery Rupes  
+**Sektoren:** Caloris-Becken, Rachmaninoff-Becken, Discovery Rupes  
 **Farbwelt:** Regolith · **Erste Ankunft:** 800 Credits, 1 Fragment
 
 Abstecher von Venus.
@@ -291,7 +291,7 @@ Abstecher von Venus.
 **Entdeckung:** seit dem Altertum bekannt  
 **Besuche:** Pioneer 10 (1973), Voyager 1 und 2 (1979), Galileo (1995 bis 2003 im Orbit), Juno (seit 2016).  
 **Elemente:** H (Wasserstoff), He (Helium), C (Kohlenstoff), N (Stickstoff), S (Schwefel)  
-**Räume:** Grosser Roter Fleck, Nördliches Äquatorband, Polarwirbel, Ringsystem  
+**Sektoren:** Grosser Roter Fleck, Nördliches Äquatorband, Polarwirbel, Ringsystem  
 **Farbwelt:** Wolkendeck · **Erste Ankunft:** 1 050 Credits, 2 Fragmente
 
 ### Io
@@ -314,7 +314,7 @@ Abstecher von Venus.
 **Entdeckung:** Galileo Galilei, Januar 1610  
 **Besuche:** Voyager 1 (1979), Galileo, Juno (nahe Vorbeiflüge 2023 und 2024).  
 **Elemente:** S (Schwefel), O (Sauerstoff), Si (Silizium), Na (Natrium), Fe (Eisen)  
-**Räume:** Loki Patera, Pele, Prometheus, Tvashtar Paterae  
+**Sektoren:** Loki Patera, Pele, Prometheus, Tvashtar Paterae  
 **Farbwelt:** Schwefelfeld · **Erste Ankunft:** 1 050 Credits, 1 Fragment
 
 Abstecher von Jupiter.
@@ -339,7 +339,7 @@ Abstecher von Jupiter.
 **Entdeckung:** Galileo Galilei, Januar 1610  
 **Besuche:** Voyager 2 (1979), Galileo (1995 bis 2003). Europa Clipper ist seit Oktober 2024 unterwegs und kommt 2030 an.  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), Na (Natrium), Cl (Chlor), S (Schwefel), Mg (Magnesium)  
-**Räume:** Conamara Chaos, Krater Pwyll, Thera Macula  
+**Sektoren:** Conamara Chaos, Krater Pwyll, Thera Macula  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 050 Credits, 1 Fragment
 
 Abstecher von Jupiter.
@@ -363,7 +363,7 @@ Abstecher von Jupiter.
 **Entdeckung:** Galileo Galilei, Januar 1610  
 **Besuche:** Pioneer 10 (1973), Voyager, Galileo, Juno (2021). Die ESA-Sonde JUICE ist seit 2023 unterwegs und soll 2034 in eine Umlaufbahn um Ganymed gehen.  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), Si (Silizium), Fe (Eisen), Mg (Magnesium)  
-**Räume:** Galileo Regio, Uruk Sulcus, Krater Tros  
+**Sektoren:** Galileo Regio, Uruk Sulcus, Krater Tros  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 050 Credits, 1 Fragment
 
 Abstecher von Jupiter.
@@ -387,7 +387,7 @@ Abstecher von Jupiter.
 **Entdeckung:** Galileo Galilei, Januar 1610  
 **Besuche:** Voyager 1 und 2 (1979), Galileo.  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), C (Kohlenstoff), Si (Silizium)  
-**Räume:** Valhalla, Asgard, Krater Lofn  
+**Sektoren:** Valhalla, Asgard, Krater Lofn  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 1 050 Credits, 1 Fragment
 
 Abstecher von Jupiter.
@@ -416,7 +416,7 @@ Abstecher von Jupiter.
 **Entdeckung:** seit dem Altertum bekannt. Ringe: Christiaan Huygens, 1655  
 **Besuche:** Pioneer 11 (1979), Voyager 1 (1980), Voyager 2 (1981), Cassini (2004 bis 2017 im Orbit).  
 **Elemente:** H (Wasserstoff), He (Helium), C (Kohlenstoff), N (Stickstoff), O (Sauerstoff)  
-**Räume:** Cassini-Teilung, B-Ring, Nordpol-Sechseck, F-Ring  
+**Sektoren:** Cassini-Teilung, B-Ring, Nordpol-Sechseck, F-Ring  
 **Farbwelt:** Wolkendeck · **Erste Ankunft:** 1 300 Credits, 2 Fragmente
 
 ### Titan
@@ -440,7 +440,7 @@ Abstecher von Jupiter.
 **Entdeckung:** Christiaan Huygens, 25. März 1655  
 **Besuche:** Cassini (127 Vorbeiflüge), Landung der ESA-Sonde Huygens am 14. Januar 2005. Der NASA-Drehflügler Dragonfly soll 2028 starten.  
 **Elemente:** N (Stickstoff), C (Kohlenstoff), H (Wasserstoff), O (Sauerstoff)  
-**Räume:** Kraken Mare, Ligeia Mare, Xanadu, Shangri-La  
+**Sektoren:** Kraken Mare, Ligeia Mare, Xanadu, Shangri-La  
 **Farbwelt:** Methandunst · **Erste Ankunft:** 1 300 Credits, 1 Fragment
 
 Abstecher von Saturn.
@@ -465,7 +465,7 @@ Abstecher von Saturn.
 **Entdeckung:** Wilhelm Herschel, 28. August 1789  
 **Besuche:** Voyager 2 (1981), Cassini (flog mehrmals durch die Fontänen).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), Na (Natrium), Cl (Chlor), C (Kohlenstoff), N (Stickstoff), P (Phosphor), Si (Silizium)  
-**Räume:** Tigerstreifen, Damascus Sulcus, Baghdad Sulcus  
+**Sektoren:** Tigerstreifen, Damascus Sulcus, Baghdad Sulcus  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 300 Credits, 1 Fragment
 
 Abstecher von Saturn.
@@ -488,7 +488,7 @@ Abstecher von Saturn.
 **Entdeckung:** Wilhelm Herschel, 17. September 1789  
 **Besuche:** Voyager 1 (1980), Cassini.  
 **Elemente:** H (Wasserstoff), O (Sauerstoff)  
-**Räume:** Krater Herschel  
+**Sektoren:** Krater Herschel  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 300 Credits, 1 Fragment
 
 Abstecher von Saturn.
@@ -509,7 +509,7 @@ Abstecher von Saturn.
 **Entdeckung:** Giovanni Domenico Cassini, 25. Oktober 1671  
 **Besuche:** Voyager 2 (1981), Cassini (naher Vorbeiflug 2007).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), C (Kohlenstoff)  
-**Räume:** Cassini Regio, Roncevaux Terra  
+**Sektoren:** Cassini Regio, Roncevaux Terra  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 300 Credits, 1 Fragment
 
 Abstecher von Saturn.
@@ -538,7 +538,7 @@ Abstecher von Saturn.
 **Entdeckung:** Wilhelm Herschel, 13. März 1781, Bath  
 **Besuche:** Voyager 2 (Januar 1986), bisher der einzige Besuch.  
 **Elemente:** H (Wasserstoff), He (Helium), C (Kohlenstoff), O (Sauerstoff), N (Stickstoff)  
-**Räume:** Epsilon-Ring, Südpol, Wolkenband  
+**Sektoren:** Epsilon-Ring, Südpol, Wolkenband  
 **Farbwelt:** Eisriese · **Erste Ankunft:** 1 550 Credits, 2 Fragmente
 
 ### Miranda
@@ -560,7 +560,7 @@ Abstecher von Saturn.
 **Entdeckung:** Gerard Kuiper, 16. Februar 1948  
 **Besuche:** Voyager 2 (1986).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff)  
-**Räume:** Verona Rupes, Inverness Corona, Arden Corona  
+**Sektoren:** Verona Rupes, Inverness Corona, Arden Corona  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 550 Credits, 1 Fragment
 
 Abstecher von Uranus.
@@ -581,7 +581,7 @@ Abstecher von Uranus.
 **Entdeckung:** Wilhelm Herschel, 11. Januar 1787  
 **Besuche:** Voyager 2 (1986).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), C (Kohlenstoff)  
-**Räume:** Messina Chasmata, Krater Gertrude  
+**Sektoren:** Messina Chasmata, Krater Gertrude  
 **Farbwelt:** Eiskruste · **Erste Ankunft:** 1 550 Credits, 1 Fragment
 
 Abstecher von Uranus.
@@ -610,7 +610,7 @@ Abstecher von Uranus.
 **Entdeckung:** Johann Gottfried Galle, 23. September 1846, Berlin, nach der Rechnung von Urbain Le Verrier  
 **Besuche:** Voyager 2 (August 1989), bisher der einzige Besuch.  
 **Elemente:** H (Wasserstoff), He (Helium), C (Kohlenstoff)  
-**Räume:** Grosser Dunkler Fleck, Adams-Ring, Südpolwirbel  
+**Sektoren:** Grosser Dunkler Fleck, Adams-Ring, Südpolwirbel  
 **Farbwelt:** Sturmblau · **Erste Ankunft:** 1 800 Credits, 2 Fragmente
 
 ### Triton
@@ -631,7 +631,7 @@ Abstecher von Uranus.
 **Entdeckung:** William Lassell, 10. Oktober 1846, 17 Tage nach Neptun  
 **Besuche:** Voyager 2 (1989).  
 **Elemente:** N (Stickstoff), C (Kohlenstoff), O (Sauerstoff), H (Wasserstoff)  
-**Räume:** Leviathan Patera, Ruach Planitia  
+**Sektoren:** Leviathan Patera, Ruach Planitia  
 **Farbwelt:** Stickstoff-Frost · **Erste Ankunft:** 1 800 Credits, 1 Fragment
 
 Abstecher von Neptun.
@@ -661,7 +661,7 @@ Abstecher von Neptun.
 **Entdeckung:** Clyde Tombaugh, 18. Februar 1930, Lowell-Observatorium  
 **Besuche:** New Horizons (Vorbeiflug am 14. Juli 2015 nach neun Jahren Flug).  
 **Elemente:** N (Stickstoff), C (Kohlenstoff), O (Sauerstoff), H (Wasserstoff)  
-**Räume:** Sputnik Planitia, Tombaugh Regio, Wright Mons, Tenzing Montes  
+**Sektoren:** Sputnik Planitia, Tombaugh Regio, Wright Mons, Tenzing Montes  
 **Farbwelt:** Stickstoff-Frost · **Erste Ankunft:** 2 050 Credits, 2 Fragmente
 
 ### Charon
@@ -682,7 +682,7 @@ Abstecher von Neptun.
 **Entdeckung:** James Christy, 22. Juni 1978  
 **Besuche:** New Horizons (2015).  
 **Elemente:** H (Wasserstoff), O (Sauerstoff), N (Stickstoff)  
-**Räume:** Caleuche Chasma, Argo Chasma  
+**Sektoren:** Caleuche Chasma, Argo Chasma  
 **Farbwelt:** Stickstoff-Frost · **Erste Ankunft:** 2 050 Credits, 1 Fragment
 
 Abstecher von Pluto.
@@ -707,7 +707,7 @@ Abstecher von Pluto.
 **Entdeckung:** Marc Buie und das Team von New Horizons mit dem Hubble-Teleskop, 26. Juni 2014  
 **Besuche:** New Horizons (1. Januar 2019).  
 **Elemente:** C (Kohlenstoff), H (Wasserstoff), O (Sauerstoff), N (Stickstoff)  
-**Räume:** Wenu, Weeyo, Akasa Linea  
+**Sektoren:** Wenu, Weeyo, Akasa Linea  
 **Farbwelt:** Kohlegestein · **Erste Ankunft:** 2 300 Credits, 2 Fragmente
 
 ### Eris
@@ -798,7 +798,7 @@ Abstecher von Arrokoth.
 
 **Gebaut von:** NASA, Jet Propulsion Laboratory  
 **Elemente:** Au (Gold), Cu (Kupfer), Al (Aluminium), U (Uran), Pu (Plutonium)  
-**Räume:** Terminationsschock, Heliohülle, Heliopause, Raum zwischen den Sternen  
+**Sektoren:** Terminationsschock, Heliohülle, Heliopause, Raum zwischen den Sternen  
 **Farbwelt:** Tiefraum · **Erste Ankunft:** 2 550 Credits, 2 Fragmente
 
 ### Voyager 2

@@ -2,25 +2,25 @@
 
 # Loot
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · **Loot** · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../beute.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · **Loot** · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../beute.md)
 
-Crates, what is inside them and what enemies drop.
+Asteroids, what is inside them and what enemies drop.
 
-## Crates
+## Asteroids
 
-Crates stand in every room and do not count toward clearing it. Their glow shows their most important contents: green repair, red boost, violet fragments.
+Asteroids stand in every sector and do not count toward clearing it. Their glow shows their most important contents: green repair, red boost, violet fragments.
 
-| Crate | Health | Credits | Rolls | Always included | Table per roll |
+| Asteroid | Health | Credits | Rolls | Always included | Table per roll |
 |---|---:|---|---:|---|---|
 | **Ore Asteroid** | 20 | 15 to 40 | 1 | – | Nothing 46%, Repair 32%, Fragment 12%, Skill point 6%, Boost 4% |
 | **Rich Asteroid** | 52 | 45 to 95 | 2 | – | Nothing 22%, Repair 38%, Fragment 24%, Skill point 9%, Boost 7% |
 | **Geode** | 120 | 140 to 260 | 3 | Fragment, Fragment, Module Core | Fragment 30%, Skill point 22%, Boost 18%, Repair 30% |
 
-Health values apply to the first room and rise by 5% per room. Credits grow with depth, as with enemies. The [Luck Module](workshop.md) lowers the chance of “nothing”. A **Gas Rock** explodes when destroyed (radius 30) and hits everyone, including you.
+Health values apply to the first sector and rise by 5% per sector. Credits grow with depth, as with enemies. The [Luck Module](workshop.md) lowers the chance of “nothing”. A **Gas Rock** explodes when destroyed (radius 30) and hits everyone, including you.
 
-### Which crate?
+### Which asteroid?
 
-| Room | Vault | Reinforced Crate | Crate | Vault in a Depot room |
+| Sector | Geode | Rich Asteroid | Asteroid | Geode in a Depot sector |
 |---:|---:|---:|---:|---:|
 | 1 | 2.5% | 18% | 80% | 5% |
 | 5 | 3.3% | 20% | 77% | 6.6% |

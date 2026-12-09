@@ -2,9 +2,9 @@
 
 # Runs
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · **Runs** · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../laeufe.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · **Runs** · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../laeufe.md)
 
-What makes every deployment different: stars and breakthroughs during the run, Heat and chips before it, events along the way and mastery for each mech.
+What makes every deployment different: stars and breakthroughs during the run, Heat and chips before it, events along the way and mastery for each ship.
 
 ## Stars
 
@@ -12,7 +12,7 @@ Ship gun and systems collect stars during a run, up to 5. Kills earn them (6, 14
 
 ## Weapon finds
 
-Enemies and crates sometimes drop a weapon for the current run. Ship gun for this run: flying over it replaces your gun, the old one stays behind for a moment, the same gun gives +1 star.
+Enemies and asteroids sometimes drop a weapon for the current run. Ship gun for this run: flying over it replaces your gun, the old one stays behind for a moment, the same gun gives +1 star.
 
 ## Breakthroughs
 
@@ -29,7 +29,7 @@ Selectable before a run once the matching feat is reached. Every heat point give
 | **Fast Enemies** | +10% speed and attack speed | 2 | 1 | Feat [Boss Expert](feats.md) |
 | **Elite Duty** | +10% elite chance | 3 | 1 | Feat [Elite Hunter](feats.md) |
 | **Scarce Repairs** | −40% repair from pickups and after bosses | 2 | 1 | Feat [Depth 25](feats.md) |
-| **Early Disruptions** | Stomps, webs, poison and boss stuns from room 1 | 1 | 2 | Feat [Stress Test](feats.md) |
+| **Early Disruptions** | Stomps, webs, poison and boss stuns from sector 1 | 1 | 2 | Feat [Stress Test](feats.md) |
 | **High Pressure** | Pressure starts at 1 and never drops below 0.5 | 1 | 2 | Feat [Hardened](feats.md) |
 | **No Cover** | no shield | 1 | 3 | Feat [No Cover](feats.md) |
 
@@ -44,16 +44,16 @@ A chip is a rule for the whole run: an upside with a catch. You build chips with
 | **Greed** | 60% more credits | Enemies have 20% more health | 3 |
 | **Swarm** | Companions charge 40% faster | 10% less damage | 3 |
 | **Hunting Fever** | 60% more elite enemies, so more fragments and finds | Enemies hit 15% harder | 3 |
-| **Star Forge** | twice as many weapon finds | Crates give 40% fewer credits | 4 |
+| **Star Forge** | twice as many weapon finds | Asteroids give 40% fewer credits | 4 |
 
 ## Events
 
-From room 3, every normal room has a 35% chance of an event. Standing in its ring briefly (0.8 s) triggers it; the game does not pause.
+From sector 3, every normal sector has a 35% chance of an event. Standing in its ring briefly (0.8 s) triggers it; the game does not pause.
 
 | Event | Effect | Share |
 |---|---|---:|
 | **Power Shrine** | stay in the ring briefly: a blessing for this run | 35% |
-| **Curse Altar** | calls an elite squad, in return an epic find after the sector | 25% |
+| **Curse Altar** | summons an elite troop, in return an epic find after the sector | 25% |
 | **Trader Drone** | fly over a pad and buy, with credits | 25% |
 | **Time Lock** | rich asteroids and geodes that crumble after a short time | 15% |
 
@@ -68,7 +68,7 @@ From room 3, every normal room has a 35% chance of an event. Standing in its rin
 
 ### Trader Drone wares
 
-Prices rise by 6% per room.
+Prices rise by 6% per sector.
 
 | Item | Base price |
 |---|---:|
@@ -78,9 +78,9 @@ Prices rise by 6% per room.
 | **Weapon Find** | 500 Cr |
 | **Fragment** | 900 Cr |
 
-## Mech mastery
+## Ship mastery
 
-Every mech collects its own mastery XP, levels 1 to 20: 1 per kill, 4 per elite, 8 per cleared room, 60 per boss. It is credited after every cleared room and at the end of the run.
+Every ship collects its own mastery XP, levels 1 to 20: 1 per kill, 4 per elite,  per cleared sector, 60 per boss. It is credited after every cleared sector and at the end of the run.
 
 | Level | Total mastery XP | Reward |
 |---:|---:|---|
@@ -92,7 +92,7 @@ Every mech collects its own mastery XP, levels 1 to 20: 1 per kill, 4 per elite,
 | 7 | 2,110 | 1,050 Cr |
 | 8 | 2,700 | 1 fragment |
 | 9 | 3,343 | 1,350 Cr |
-| 10 | 4,036 | Title “(Mech) Master”, 3 fragments |
+| 10 | 4,036 | Title “(Ship) Master”, 3 fragments |
 | 11 | 4,777 | 1,650 Cr |
 | 12 | 5,564 | 1 fragment |
 | 13 | 6,395 | 1,950 Cr |

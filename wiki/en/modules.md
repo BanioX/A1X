@@ -2,15 +2,15 @@
 
 # Modules
 
-[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · **Modules** · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../module.md)
+[Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · **Modules** · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../module.md)
 
-After every cleared room you instantly get a random module, with no pause and no choice. Modules only last for the current deployment. The same module can come more than once and then goes up a level.
+After every cleared sector you instantly get a random module, with no pause and no choice. Modules only last for the current deployment. The same module can come more than once and then goes up a level.
 
 ## Rarity
 
-After bosses and from vaults, rare modules come more often. The [Luck Module](workshop.md) raises the chance of Rare and Epic modules by 15% per level. The values apply as long as no module is maxed yet.
+After bosses and from geodes, rare modules come more often. The [Luck Module](workshop.md) raises the chance of Rare and Epic modules by 15% per level. The values apply as long as no module is maxed yet.
 
-| Rarity | After a room | With Luck Module 5 | After a boss |
+| Rarity | After a sector | With Luck Module 5 | After a boss |
 |---|---:|---:|---:|
 | Common | 62% | 49% | 15% |
 | Rare | 31% | 43% | 46% |
@@ -54,6 +54,6 @@ After bosses and from vaults, rare modules come more often. The [Luck Module](wo
 |---|---|---:|---|
 | **Spark Chain** | 8% chance per hit: lightning on 2 enemies | 4 |  |
 | **Self-Repair** | +0.6% health per second | 3 |  |
-| **Plunderer** | Crates: +40% credits, one extra roll | 3 |  |
-| **Emergency Power** | Once: 50% health instead of destruction | 1 | only after bosses and from vaults |
+| **Plunderer** | Asteroids: +40% credits, one extra roll | 3 |  |
+| **Emergency Power** | Once: 50% health instead of destruction | 1 | only after bosses and from geodes |
 | **Reflex Armor** | +20% damage for 1.5 s after a dodge | 3 | only after the feat [Mounting Pressure](feats.md) |

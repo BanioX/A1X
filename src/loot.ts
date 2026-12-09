@@ -1,4 +1,4 @@
-// Beute als Daten: Kisten-Stufen, Beutetabellen je Quelle, Glück und Fragment-Garantie.
+// Beute als Daten: Asteroiden-Stufen, Beutetabellen je Quelle, Glück und Fragment-Garantie.
 // game.ts würfelt nur noch mit diesen Tabellen.
 import { OVER } from './arsenal';
 import type { FoeKind } from './foes';
@@ -10,9 +10,9 @@ export const isCrate = (k: FoeKind): k is CrateKind => k === 'crate' || k === 'c
 
 /** Farbe je Stufe: Minimap, Licht, Beute-Strahl */
 export const CRATE_C: Record<CrateKind, RGB> = { crate: [214, 178, 110], crate2: [90, 170, 255], vault: [255, 206, 70] };
-export const CRATE_NAME: Record<CrateKind, string> = { crate: 'Kiste', crate2: 'Verstärkte Kiste', vault: 'Tresor' };
+export const CRATE_NAME: Record<CrateKind, string> = { crate: 'Erzasteroid', crate2: 'Reicher Asteroid', vault: 'Geode' };
 
-/** Kisten leuchten nach ihrem wichtigsten Inhalt (beim Betreten des Raums ausgewürfelt) */
+/** Asteroiden leuchten nach ihrem wichtigsten Inhalt (beim Betreten des Sektors ausgewürfelt) */
 export type Sig = 'repair' | 'boost' | 'frag';
 export const SIG_C: Record<Sig, RGB> = { repair: [80, 255, 120], boost: [255, 70, 55], frag: [190, 110, 255] };
 export const SIG_NAME: Record<Sig, string> = { repair: 'Reparatur', boost: 'Boost', frag: 'Fragmente' };
@@ -24,7 +24,7 @@ export function sigOf(d: Drop[]): Sig | null {
   return null;
 }
 
-/** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
+/** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Schiff. */
 export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'cr' | 'frag' | 'sp' | 'core' | 'relic' | 'gun' | 'star';
 export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic', 'star'];
 /** Wirkung der Fundstücke: Reparatur-Anteil, Turbo (Dauer, Nachladezeit-Faktor), Nanoschild-Leben */
@@ -46,7 +46,7 @@ export const PICK_INFO: Record<PickKind, string> = {
 
 /**
  * Waffenfunde im Lauf: Chance je Quelle. fresh = Anteil anderer Bordgeschütze (Rest: das eigene, gibt +1 Stern).
- * wait = Sekunden, bis eine abgelegte Waffe wieder aufgenommen werden kann. Waffenkern (+1 Stern) aus Tresor und vom Boss.
+ * wait = Sekunden, bis eine abgelegte Waffe wieder aufgenommen werden kann. Waffenkern (+1 Stern) aus Geode und vom Boss.
  */
 export const GUN = { crate: 0.03, crate2: 0.08, vault: 0.45, elite: 0.05, fresh: 0.7, wait: 1.5, life: 45 };
 
@@ -113,7 +113,7 @@ export const FOE_LOOT = {
   fragPity: 5,
 };
 
-/** Kisten-Stufe beim Betreten eines Raums: tiefer und mit Glück öfter besser */
+/** Asteroiden-Stufe beim Betreten eines Sektors: tiefer und mit Glück öfter besser */
 export function crateOdds(idx: number, luck: number, lootRoom: boolean): { vault: number; crate2: number } {
   const L = 1 + 0.2 * luck;
   return { vault: Math.min(0.14, 0.025 + idx * 0.002) * L * (lootRoom ? 2 : 1), crate2: Math.min(0.42, 0.18 + idx * 0.004) * L };
@@ -124,7 +124,7 @@ export function crateTier(idx: number, luck: number, lootRoom: boolean, r: () =>
   return q < o.vault ? 'vault' : q < o.vault + o.crate2 ? 'crate2' : 'crate';
 }
 
-/** Fragmente vom Boss: 2, je 10 Räume Tiefe eins mehr. Dazu Reparatur, Relikt und ein Modul. */
+/** Fragmente vom Boss: 2, je 10 Sektoren Tiefe eins mehr. Dazu Reparatur, Relikt und ein Modul. */
 export const bossFrags = (i: number): number => 2 + Math.floor(i / 10);
 
 /** Ein Wurf auf eine Tabelle; Glück senkt das Gewicht von "nichts" */

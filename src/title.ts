@@ -1,5 +1,5 @@
 // Titel vor dem Hangar: A1X, Weiter oder Neues Spiel (Demo: Demo starten), Einstellungen, Über.
-// Dazu die Über-Seite und in der Demo der Schluss nach Raum 10. Hintergrund: langsam treibende Pixel,
+// Dazu die Über-Seite und in der Demo der Schluss nach Sektor 10. Hintergrund: langsam treibende Pixel,
 // höchstens 30 Bilder je Sekunde und nur, solange der Titel sichtbar ist.
 // Bedienung: Tippen, Tastatur (Pfeile, Enter, Leertaste, Escape) und Gamepad (Stick oder Steuerkreuz, A, B),
 // auch in den Einstellungen, die der Titel öffnet (titleSub). Knöpfe lösen erst kurz nach dem Start-Zeichen aus.
@@ -32,7 +32,7 @@ const ABOUT: { h: string; p: string[] }[] = [
     h: 'Wie A1X entstand',
     p: [
       'Am Anfang stand die Technik: Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.',
-      'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.',
+      'Daraus wuchs Sektor für Sektor ein Weltraum-Shooter ohne Ende: Schiffe mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.',
       'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.',
     ],
   },
@@ -288,10 +288,10 @@ export function titleSub(el: HTMLElement, back: () => void): void {
 /** Demo geschafft: kurze Bilanz, Dank, Nochmal oder zur Startseite */
 export function demoEndShow(r: { rooms: number; kills: number; cr: string }): void {
   end.innerHTML = `<div class="tbox">
-    <p class="tkick">${t('Raum {n} geschafft', { n: DEMO_ROOMS })}</p>
+    <p class="tkick">${t('Sektor {n} geschafft', { n: DEMO_ROOMS })}</p>
     <h2>${t('Demo geschafft')}</h2>
-    <div class="tstats"><span>${t('Räume')}<b>${r.rooms}</b></span><span>${t('Zerstört')}<b>${r.kills}</b></span><span>Credits<b>+${r.cr}</b></span></div>
-    <p>${t('Im vollen Spiel warten mehr Mechs, Welten und Bosse.')}</p>
+    <div class="tstats"><span>${t('Sektoren')}<b>${r.rooms}</b></span><span>${t('Zerstört')}<b>${r.kills}</b></span><span>Credits<b>+${r.cr}</b></span></div>
+    <p>${t('Im vollen Spiel warten mehr Schiffe, Welten und Bosse.')}</p>
     <p class="thanks">${t('Danke fürs Spielen.')}</p>
     <nav class="tnav"><button class="main" data-again="1">${icon('play')}<em>${t('Nochmal')}</em></button><button data-home="1">${icon('home')}<em>${t('Zur Startseite')}</em></button></nav>
   </div>`;

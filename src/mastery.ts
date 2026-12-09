@@ -1,8 +1,8 @@
-// Mech-Meisterschaft: Jeder Mech sammelt eigene Erfahrung, Stufe 1 bis 20. Jede Stufe gibt etwas,
-// Stufe 5 eine eigene Lackierung, Stufe 10 einen Titel, Stufe 15 und 20 eine Fähigkeit für diesen Mech.
+// Schiffs-Meisterschaft: Jedes Schiff sammelt eigene Erfahrung, Stufe 1 bis 20. Jede Stufe gibt etwas,
+// Stufe 5 eine eigene Lackierung, Stufe 10 einen Titel, Stufe 15 und 20 eine Fähigkeit für dieses Schiff.
 import type { MechId } from './arsenal';
 
-/** Erfahrung je Zerstörung, je geräumtem Raum, je Boss; nötige Erfahrung bis Stufe l (gesamt) */
+/** Erfahrung je Zerstörung, je geräumtem Sektor, je Boss; nötige Erfahrung bis Stufe l (gesamt) */
 export const MASTERY = {
   max: 20,
   kill: 1,
@@ -45,7 +45,7 @@ export function mastOf(xp: number): { lvl: number; cur: number; need: number } {
   return { lvl: l, cur: xp - a, need: MASTERY.need(l + 1) - a };
 }
 
-/** Meisterlack je Mech: Hauptfarbe, dunkel, Leuchten */
+/** Meisterlack je Schiff: Hauptfarbe, dunkel, Leuchten */
 export const MAST_PAINT: Record<MechId, [string, string, string]> = {
   android: ['#2a6a9a', '#123048', '#7ae0ff'],
   rover: ['#8a6a2a', '#3e2e12', '#ffb040'],

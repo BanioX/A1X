@@ -34,7 +34,7 @@ const glyphs = (id: string): string =>
 type St = 'here' | 'found' | 'open' | 'lock';
 const isFound = (b: Body): boolean => b === HOME || save.found.includes(b.id);
 const stOf = (b: Body): St => (b.id === save.at ? 'here' : isFound(b) ? 'found' : isFound(BODY[b.from] ?? HOME) ? 'open' : 'lock');
-/** Demo: nur Ziele innerhalb der Demo-Räume */
+/** Demo: nur Ziele innerhalb der Demo-Sektoren */
 const allowed = (b: Body): boolean => !DEMO || stageEnd(b) < DEMO_ROOMS;
 const canGo = (b: Body | undefined): b is Body => !!b && b !== HOME && stOf(b) !== 'lock' && allowed(b);
 const kind = (b: Body): string => KIND_NAME[b.kind];
@@ -76,7 +76,7 @@ function detail(b: Body, dest: Body): string {
     h += `<p class="dim">${t(b.kind === 'sonde' ? 'Gebaut von' : 'Entdeckung')}: ${b.found}</p>`;
     if (b.visit) h += `<p class="dim">${t('Besuche')}: ${b.visit}</p>`;
   } else if (st === 'open') {
-    h += `<p>${t('{stage}: vier Räume voller Sonden, am Ende ein Wächter. Dahinter öffnet sich das Sprungtor.', { stage: stage(b) })}</p>`;
+    h += `<p>${t('{stage}: vier Sektoren voller Sonden, am Ende ein Wächter. Dahinter öffnet sich das Wurmloch.', { stage: stage(b) })}</p>`;
     h += `<p class="dim">${t('Erste Ankunft: +{cr} Credits, +{fr} Fragmente. Das Datenblatt kommt mit der Ankunft ins Logbuch.', { cr: discoverCr(b), fr: discoverFrags(b) })}</p>`;
     if (!allowed(b)) h += `<p class="dim">${icon('lock')} ${t('Im vollen Spiel')}</p>`;
   } else h += `<p class="dim">${icon('lock')} ${t('Erst {name} erreichen.', { name: BODY[b.from]?.name ?? '' })}</p>`;

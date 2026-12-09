@@ -1,4 +1,4 @@
-// Lauf-Module: Jeder gesäuberte Raum gibt sofort ein zufälliges Modul, ohne Pause. Sie gelten nur für diesen Lauf.
+// Lauf-Module: Jeder gesäuberte Sektor gibt sofort ein zufälliges Modul, ohne Pause. Sie gelten nur für diesen Lauf.
 // Der Tod nimmt sie weg, die Beute bleibt. Das macht jeden Lauf anders.
 export type ModId =
   | 'dmg'
@@ -33,7 +33,7 @@ export interface ModDef {
   info: string;
   max: number;
   rare: Rarity;
-  /** nur nach Bossen und aus Tresoren */
+  /** nur nach Bossen und aus Geoden */
   boss?: boolean;
 }
 
@@ -54,7 +54,7 @@ export const MODS: Record<ModId, ModDef> = {
   thorns: D('thorns', 'Dornenpanzer', 'Nahkämpfer nehmen 40 % ihres Schadens zurück', 3, 1),
   arc: D('arc', 'Funkenkette', '8 % Chance je Treffer: Blitz auf 2 Gegner', 4, 2),
   regen: D('regen', 'Selbstreparatur', '+0,6 % Leben pro Sekunde', 3, 2),
-  loot: D('loot', 'Plünderer', 'Kisten: +40 % Credits, ein Wurf mehr', 3, 2),
+  loot: D('loot', 'Plünderer', 'Asteroiden: +40 % Credits, ein Wurf mehr', 3, 2),
   second: D('second', 'Notstrom', 'Einmal: statt Zerstörung 50 % Leben', 1, 2, true),
   // aus Erfolgen (feats.ts), erst danach im Vorrat
   cool: D('cool', 'Kühlmantel', 'Betäubung und Störung 25 % kürzer', 2, 1),
@@ -65,7 +65,7 @@ export const MODS: Record<ModId, ModDef> = {
 };
 export const MOD_IDS = Object.keys(MODS) as ModId[];
 
-/** Gewicht je Seltenheit (Standard, Selten, Episch) nach normalen Räumen und nach Bossen; Glück hebt Seltene und Epische je Stufe */
+/** Gewicht je Seltenheit (Standard, Selten, Episch) nach normalen Sektoren und nach Bossen; Glück hebt Seltene und Epische je Stufe */
 export const MOD_W = { room: [6, 3, 1.2], boss: [1, 3, 4], luck: 0.15 };
 
 /** Zufällige Module: keine doppelten, keine vollen, nur freigeschaltete; nach Bossen öfter seltene */

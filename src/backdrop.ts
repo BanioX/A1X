@@ -1412,7 +1412,7 @@ export function drawHole(out: Uint32Array, busy: Uint32Array, cols: number, rows
     for (let i = 0; i <= 250; i++) {
       const x = (i / 250) * EXT,
         g3 = i * 3;
-      // Schein um das Ganze: weit und schwach, trägt das Licht in den Raum
+      // Schein um das Ganze: weit und schwach, trägt das Licht in den Sektor
       const far = Math.exp(-Math.pow((x - c0) / 0.62, 2)) * sstep(EXT - x, 0, 0.3),
         aura = far * (0.2 * rimK + 0.09 * edgeK);
       if (x >= 1) {

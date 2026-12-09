@@ -1,5 +1,5 @@
-// Rivalen-Duelle: Ein anderer Mech tritt dir 1 gegen 1 entgegen, mit seinen drei Systemen, einem Bordgeschütz,
-// Schild, Ausweichen und Verwandlung. Duelle wechseln sich mit den Wächtern ab (Raum 3 Wächter, Raum 8 Duell, ...).
+// Rivalen-Duelle: Ein anderes Schiff tritt dir 1 gegen 1 entgegen, mit seinen drei Systemen, einem Bordgeschütz,
+// Schild, Ausweichen und Verwandlung. Duelle wechseln sich mit den Wächtern ab (Sektor 3 Wächter, Sektor 8 Duell, ...).
 import { MECHS, type MechId, type WeaponId } from './arsenal';
 
 /** Angriffsart einer Waffe in der Hand des Rivalen */
@@ -73,12 +73,12 @@ export const ATK_TIP: Record<RivalAtk, string> = {
 };
 
 export const RIVAL = {
-  /** Ausweichen: Tempo, Dauer, Abklingzeit als Vielfaches der Mech-Abklingzeit, Abstand eines Geschosses, das es auslöst */
+  /** Ausweichen: Tempo, Dauer, Abklingzeit als Vielfaches der Schiffs-Abklingzeit, Abstand eines Geschosses, das es auslöst */
   dashV: 210,
   dashT: 0.24,
   dashCd: 3,
   dodgeR: 34,
-  /** Schild: Dauer wie beim Mech, Abklingzeit, ab welchem Leben er ihn zieht */
+  /** Schild: Dauer wie beim Schiff, Abklingzeit, ab welchem Leben er ihn zieht */
   shieldCd: 12,
   shieldAt: 0.75,
   /** Verwandlung ab halbem Leben: Dauer, schnellere Angriffe, mehr Tempo und Schaden */
@@ -89,11 +89,11 @@ export const RIVAL = {
   ultDmg: 1.25,
   /** Abstand zwischen zwei Angriffen */
   cd: [1.3, 1.9] as [number, number],
-  /** Tempo im Verhältnis zum Mech */
+  /** Tempo im Verhältnis zum Schiff */
   spd: 0.85,
-  /** Leben: dieser Teil fest, der Rest nach dem Leben seines Mechs (Brecher zäher, Falke weicher) */
+  /** Leben: dieser Teil fest, der Rest nach dem Leben seines Schiffs (Brecher zäher, Falke weicher) */
   hpBase: 0.7,
-  /** Baupläne beim Sieg (beim ersten Sieg je Raum-Nummer doppelt) */
+  /** Baupläne beim Sieg (beim ersten Sieg je Sektor-Nummer doppelt) */
   bp: 1,
 };
 
@@ -104,7 +104,7 @@ export function rivalLoadout(m: MechId, idx: number): WeaponId[] {
   return [...MECHS[m].uniq, c];
 }
 
-/** Welcher Mech antritt: zuerst die, die du noch nicht hast, der Reihe nach; nie dein eigener */
+/** Welches Schiff antritt: zuerst die, die du noch nicht hast, der Reihe nach; nie dein eigener */
 export function rivalPick(idx: number, own: MechId, owned: MechId[]): MechId {
   const all = (Object.keys(MECHS) as MechId[]).filter((m) => m !== own);
   const fresh = all.filter((m) => !owned.includes(m));

@@ -1,4 +1,4 @@
-// Sektor-Generator: baut aus einem Startwert offene Felder im Raum. Kein Boden, keine Mauern, alles fliegt.
+// Sektor-Generator: baut aus einem Startwert offene Felder im Sektor. Kein Boden, keine Mauern, alles fliegt.
 // Ein Feld besteht aus Treibgut (Brocken, Wracks, Kristalle), Bojen, Sonden und Asteroiden mit Beute. Der Start liegt unten, das Wurmloch oben in der Mitte.
 // Sektoren entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Sektor gehört dem Wächter der Etappe.
 import { CORE, FOES, type FoeKind } from './foes';
@@ -65,7 +65,7 @@ interface Bit {
 }
 /** Felder: Aufbau eines Sektors aus Treibgut und wie oft er vorkommt. Das lose Treibgut der Farbwelt kommt immer dazu. */
 export const FIELDS = {
-  frei: { name: 'Freier Raum', p: 2, bits: [] },
+  frei: { name: 'Freier Sektor', p: 2, bits: [] },
   guertel: { name: 'Asteroidengürtel', p: 2, bits: [{ m: 'rock', n: [14, 18], at: [0.05, 0.5], to: [0.95, 0.4], s: 5 }] },
   truemmer: {
     name: 'Trümmerfeld',
@@ -211,11 +211,11 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
   const anomaly: Anomaly = idx >= ANOM.from && !isMini(idx) && R() < ANOM.p ? ANOMS[Math.floor(R() * ANOMS.length)]! : 'none';
   const ri = (a: number, b: number) => a + Math.floor(R() * (b - a + 1));
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]!;
-  // der erste Sektor jeder Etappe ist freier Raum
+  // der erste Sektor jeder Etappe ist freier Sektor
   const field: Field = idx % 5 === 0 ? 'frei' : pick(FIELD_BAG);
   const cols = ri(FIELD.w[0], FIELD.w[1]),
     rows = ri(FIELD.h[0], FIELD.h[1]);
-  // Start unten mit Raum im Rücken: mal in der Mitte, mal links, mal rechts
+  // Start unten mit Sektor im Rücken: mal in der Mitte, mal links, mal rechts
   const sx = (Math.floor(cols / 2) + pick([0, 0, -1, 1]) * Math.floor(cols * 0.26)) * C + C / 2;
   const start = { x: sx, y: (rows - 9) * C };
   const L = layout(R, cols, rows, start),

@@ -5,18 +5,18 @@ export type ChipId = 'glass' | 'surge' | 'greed' | 'swarm' | 'hunt' | 'forge';
 
 /** Faktoren, die ein Chip im Lauf ändert (1 = unverändert) */
 export interface ChipK {
-  /** Schaden des Mechs */
+  /** Schaden des Schiffs */
   dmg: number;
-  /** Leben des Mechs */
+  /** Leben des Schiffs */
   hp: number;
   /** Credits aus allem */
   cr: number;
-  /** Credits aus Kisten (zusätzlich) */
+  /** Credits aus Asteroiden (zusätzlich) */
   crateCr: number;
   /** Leben und Schaden der Gegner */
   foeHp: number;
   foeDmg: number;
-  /** Chance auf Waffenfunde aus Kisten und Elite */
+  /** Chance auf Waffenfunde aus Asteroiden und Elite */
   gun: number;
   /** Chance auf Elite-Gegner */
   elite: number;
@@ -42,7 +42,7 @@ export const CHIPS: Record<ChipId, ChipDef> = {
   greed: { name: 'Gier', up: '60 % mehr Credits', down: 'Gegner haben 20 % mehr Leben', bp: 3, k: { cr: 1.6, foeHp: 1.2 } },
   swarm: { name: 'Schwarm', up: 'Begleiter laden 40 % schneller', down: '10 % weniger Schaden', bp: 3, k: { comp: 0.6, dmg: 0.9 } },
   hunt: { name: 'Jagdfieber', up: '60 % mehr Elite-Gegner, also mehr Fragmente und Funde', down: 'Gegner treffen 15 % härter', bp: 3, k: { elite: 1.6, foeDmg: 1.15 } },
-  forge: { name: 'Sternenschmiede', up: 'doppelt so viele Waffenfunde', down: 'Kisten geben 40 % weniger Credits', bp: 4, k: { gun: 2, crateCr: 0.6 } },
+  forge: { name: 'Sternenschmiede', up: 'doppelt so viele Waffenfunde', down: 'Asteroiden geben 40 % weniger Credits', bp: 4, k: { gun: 2, crateCr: 0.6 } },
 };
 
 export const CHIP_IDS = Object.keys(CHIPS) as ChipId[];

@@ -447,7 +447,7 @@ $('hBack').addEventListener('click', () => {
   sfx.click();
   toTitle();
 });
-/** Demo geschafft: Schluss-Seite statt Hangar, dahinter ein ruhiger Raum */
+/** Demo geschafft: Schluss-Seite statt Hangar, dahinter ein ruhiger Sektor */
 function demoEnd(): void {
   const r = game.run;
   lastRun = { ...r, mods: { ...r.mods } };
@@ -567,7 +567,7 @@ function runTab(): string {
     h += card(
       r.daily ? 'Tageslauf beendet' : 'Letzter Einsatz',
       `<div class="stats">
-      <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
+      <span>Sektoren<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Asteroiden<b>${r.crates}</b></span>
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
       ${r.bp || r.duels || r.chip ? `<p class="dim">${r.chip ? `Chip: ${CHIPS[r.chip].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
       ${r.found.length ? `<p class="found">${t('Neu im Logbuch')}: ${r.found.map((id) => BODY[id]?.name ?? id).join(', ')}</p>` : ''}
@@ -595,7 +595,7 @@ function runTab(): string {
   const best = save.daily.d === today() ? save.daily.best : 0;
   h += card(
     `${icon('cal')} ${t('Tageslauf')}`,
-    `<p class="dim">Heute für alle dieselben Räume. Start in Raum 1.</p><div class="row"><span>Heute bester Raum <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
+    `<p class="dim">Heute für alle dieselben Sektoren. Start in Sektor 1.</p><div class="row"><span>Heute bester Sektor <b>${best || '–'}</b></span><button data-daily="1" class="${daily ? 'on' : ''}">${daily ? 'gewählt' : 'Wählen'}</button></div>`,
   );
   if (updateReady)
     h =
@@ -607,8 +607,8 @@ function runTab(): string {
 function demoCard(): string {
   return card(
     `${icon('play')} ${t('Demo')}`,
-    `<p>${t('Android mit voller Ausrüstung: alle Waffen auf der höchsten Stufe, Werkstatt und Pilot voll, zwei Begleiter. Die Demo geht bis Raum 10, dort wartet der zweite Boss.')}</p>
-    <p class="dim">${t('Im vollen Spiel: weitere Mechs und Startpunkte, Übertaktung, Härtegrade, Chips und der Tageslauf.')}</p>
+    `<p>${t('Die Schwinge mit voller Ausrüstung: alle Waffen auf der höchsten Stufe, Werkstatt und Pilot voll, zwei Begleiter. Die Demo geht bis Sektor 10, dort wartet der zweite Boss.')}</p>
+    <p class="dim">${t('Im vollen Spiel: weitere Schiffe und Startpunkte, Übertaktung, Härtegrade, Chips und der Tageslauf.')}</p>
     <p class="dim">${t('Die Demo beginnt bei jedem Aufruf neu. Ein Spielstand aus dem vollen Spiel bleibt unberührt.')}</p>`,
   );
 }
@@ -685,13 +685,13 @@ function setTab(): string {
   );
   if (!DEMO) h += card(
     'Test',
-    `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : isDuel(i) ? ' · Duell' : ''}</option>`).join('')}</select></label>
+    `<label class="test">Direkt in Sektor <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : isDuel(i) ? ' · Duell' : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
   );
   if (save.admin)
     h += card(
       `${icon('lock')} ${t('Admin-Werkzeuge')}`,
-      `<p class="dim">${t('Nur zum Testen. Gilt für den gewählten Mech, wo es um einen Mech geht.')}</p>
+      `<p class="dim">${t('Nur zum Testen. Gilt für das gewählte Schiff, wo es um ein Schiff geht.')}</p>
       <div class="chips">${(
         [
           ['pilot', 'Pilot +1'],
@@ -699,10 +699,10 @@ function setTab(): string {
           ['sp', '+10 Skillpunkte'],
           ['skills', 'Pilot-Skills voll'],
           ['bp', '+5 Baupläne'],
-          ['mlvl', 'Mech-Stufe max'],
+          ['mlvl', 'Schiffsstufe max'],
           ['mast', 'Meisterschaft +5'],
           ['wpn', 'Waffen Stufe 10'],
-          ['boss', 'Boss-Fortschritt +5 Räume'],
+          ['boss', 'Boss-Fortschritt +5 Sektoren'],
         ] as const
       )
         .map(([k, l]) => `<button data-give="${k}">${t(l)}</button>`)
@@ -713,14 +713,14 @@ function setTab(): string {
     `<p>Handy: Joystick unten links = fahren (in den Einstellungen unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = das Bordgeschütz feuert (zielt selbst), halten und ziehen = zielen. Die drei Systeme feuern von selbst. Schild-Knopf: 3 s Schild.</p>
     <p>Rechner: WASD, Maus zielt und feuert, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, A ausweichen, B Schild.</p>
-    <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
-    <p class="dim">Karte oben rechts antippen: gross. Lange Karten zeigen einen Ausschnitt, der mit dir mitläuft. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zur Schleuse. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
+    <p>Asteroiden leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
+    <p class="dim">Karte oben rechts antippen: gross. Lange Karten zeigen einen Ausschnitt, der mit dir mitläuft. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zum Wurmloch. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
     'help',
   );
   return h;
 }
 
-/** Meisterschaft eines Mechs: Stufe, Fortschritt, nächste Belohnung, Meilensteine */
+/** Meisterschaft eines Schiffs: Stufe, Fortschritt, nächste Belohnung, Meilensteine */
 function mastBlock(id: MechId): string {
   const mi = mastInfo(id),
     max = mi.lvl >= MASTERY.max;
@@ -730,18 +730,18 @@ function mastBlock(id: MechId): string {
   };
   const miles = [MAST_PERK.paint, MAST_PERK.title, MAST_PERK.stars.lvl, MAST_PERK.ult.lvl].map((l) => `<span class="${mi.lvl >= l ? 'on' : ''}">${l}: ${say(l)}</span>`).join('');
   return `<div class="mast"><div class="up"><span>Meisterschaft <b>${mi.lvl}</b></span><div class="bar xp"><i style="width:${max ? 100 : Math.round((100 * mi.cur) / mi.need)}%"></i></div>${max ? '<span class="max">MAX</span>' : `<span class="cap">${fmt(mi.cur)} / ${fmt(mi.need)}</span>`}</div>
-    <p class="dim small">${max ? 'Volle Meisterschaft.' : `Nächste Stufe: ${say(mi.lvl + 1)}.`} Erfahrung aus Zerstörungen, geräumten Räumen und Bossen mit diesem Mech.</p><div class="miles">${miles}</div></div>`;
+    <p class="dim small">${max ? 'Volle Meisterschaft.' : `Nächste Stufe: ${say(mi.lvl + 1)}.`} Erfahrung aus Zerstörungen, geräumten Sektoren und Bossen mit diesem Schiff.</p><div class="miles">${miles}</div></div>`;
 }
 
 function mechTab(): string {
   const first = !save.mechs.length;
   let h = DEMO
-    ? card(`${icon('mech')} ${t('Demo')}`, `<p class="dim">${t('In der Demo fährst du Android, voll ausgebaut. Die anderen Mechs gibt es im vollen Spiel.')}</p>`)
+    ? card(`${icon('mech')} ${t('Demo')}`, `<p class="dim">${t('In der Demo fliegst du die Schwinge, voll ausgebaut. Die anderen Schiffe gibt es im vollen Spiel.')}</p>`)
     : first
-    ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen baust du mit Bauplänen.</p>')
+    ? card('Wähle dein erstes Schiff', '<p class="dim">Kostenlos. Die anderen baust du mit Bauplänen.</p>')
     : card(
         `${icon('bp')} ${t('Baupläne')}: ${save.bp}`,
-        `<p class="dim">Mechs und Chips baust du mit Bauplänen, nicht mit Credits. Baupläne gibt es nur für Siege: ${BP.boss} für jeden Boss beim ersten Mal, ${BP.duel} für jedes Duell gegen einen Rivalen (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern. Rivalen sind Mechs, die du noch nicht hast.</p>`,
+        `<p class="dim">Schiffe und Chips baust du mit Bauplänen, nicht mit Credits. Baupläne gibt es nur für Siege: ${BP.boss} für jeden Boss beim ersten Mal, ${BP.duel} für jedes Duell gegen einen Rivalen (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern. Rivalen sind Schiffe, die du noch nicht hast.</p>`,
         'bpinfo',
       );
   for (const id of Object.keys(MECHS) as MechId[]) {
@@ -749,6 +749,8 @@ function mechTab(): string {
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
     const sp = m.uniq.map((w) => `<span class="w" style="color:${FAMS[famOf(w)].c}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
+    const gun = own ? mainOf(id) : m.main;
+    const gunTag = `<span class="w" style="color:${FAMS[famOf(gun)].c}">${icon(gun)} ${WEAPONS[gun].name}</span>`;
     const gate = featFor('mech', id);
     const btn = cur
       ? '<button disabled>Im Einsatz</button>'
@@ -761,7 +763,7 @@ function mechTab(): string {
           : first
             ? `<button data-mech="${id}">Diesen nehmen</button>`
             : `<button data-mech="${id}" ${save.bp < m.bp ? 'disabled' : ''}>${t('Bauen')} ${m.bp} ${BPI}</button>`;
-    // Mech-Stufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
+    // Schiffsstufe: Leben und Tempo, Panzerteile auf Stufe 4 und 8
     const lv = ml(id),
       lp = MECH_LVL.price(lv);
     const lvl = own
@@ -771,6 +773,7 @@ function mechTab(): string {
     const mast = own ? mastBlock(id) : '';
     h += `<div class="card mech ${cur ? 'cur' : ''}"><h2>${m.name}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>Schild<b>${m.shield} s</b></span></div>
+      <div class="dim own">${own && gun !== m.main ? 'Bordgeschütz' : 'Bordgeschütz ab Werft'}: ${gunTag}</div>
       <div class="dim own">Systeme, feuern von selbst: ${sp}</div>
       <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${t(m.ult.info)}. ${m.ult.dur} s, alle ${m.ult.cd} s. Bordgeschütz und Systeme feuern ${ULT.rate}-mal so schnell.</span></div>${lvl}${mast}${btn}</div>`;
   }
@@ -805,7 +808,7 @@ function weaponBody(id: WeaponId, cap: number): string {
   ].join('');
   const pr = upgradePrice(w, L);
   return `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
-    ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Raum ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
+    ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Sektor ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
     <p class="dim small">Reichweite ${Math.round(rangeK(L) * 100)} %</p>
     <ul class="forms">${forms}</ul>`;
 }
@@ -822,7 +825,7 @@ function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
   const main = mainOf();
-  let h = `<p class="dim pad">Ein Bordgeschütz auf dem Feuerknopf, drei Systeme, die von selbst feuern, sobald eine Sonde in Reichweite ist. Das Bordgeschütz wählst du hier, die Systeme gehören zu ${m.name}. Nichts braucht Munition.</p>
+  let h = `<p class="dim pad">Ein Bordgeschütz auf dem Feuerknopf, drei Systeme, die von selbst feuern, sobald eine Sonde in Reichweite ist. Jedes Schiff bringt sein Bordgeschütz mit, hier tauschst du es für ${m.name}. Die Systeme gehören fest zum Schiff. Nichts braucht Munition.</p>
   <p class="dim pad">Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}). Die Reichweite wächst mit der Stufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Sieg über einen Wächter der Etappe hebt sie um 2` : ''}.</p>
   <h3 class="sec">${icon('gun')} Bordgeschütz</h3>`;
   const vars = MAIN_IDS.filter((w) => w !== main)
@@ -862,7 +865,7 @@ function evoCard(): string {
 }
 
 function shopTab(): string {
-  let h = `<p class="dim pad">Dauerhaft für alle Mechs. Jede Stufe kostet mehr.</p>`;
+  let h = `<p class="dim pad">Dauerhaft für alle Schiffe. Jede Stufe kostet mehr.</p>`;
   for (const id of UP_IDS) {
     const u = UPGRADES[id],
       l = upl(id),
@@ -876,7 +879,7 @@ function shopTab(): string {
 
 function skillTab(): string {
   const p = pilot();
-  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Kisten geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
+  let h = card(`Pilot ${p.lvl}`, `<div class="bar xp"><i style="width:${(p.cur / p.need) * 100}%"></i></div><p class="dim">${p.cur} / ${p.need} EXP · jede Stufe gibt 1 Skillpunkt. Asteroiden geben manchmal einen dazu.</p><p>Freie Skillpunkte: <b>${spFree()}</b></p>`);
   h += compCards();
   h += `<h3 class="grp">${t('Pilot-Skills')}</h3>`;
   for (const id of Object.keys(SKILLS) as SkillId[]) {
@@ -929,7 +932,7 @@ function compCards(): string {
   };
   let h = card(
     `${icon('pulse')} ${t('Begleiter')}`,
-    `<p class="dim">Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte. Jeder Boss und jeder Wächter gibt beim ersten Sieg einen Skillpunkt dazu.</p>${slot(0)}${slot(1)}`,
+    `<p class="dim">Kleine Helfer-Bots fliegen neben deinem Schiff. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte. Jeder Boss und jeder Wächter gibt beim ersten Sieg einen Skillpunkt dazu.</p>${slot(0)}${slot(1)}`,
   );
   for (const id of COMP_IDS) {
     const c = COMPS[id],
@@ -956,7 +959,7 @@ function compCards(): string {
 function rewardText(f: Feat): string {
   const r = f.reward;
   return [
-    r.mech ? `Mech ${MECHS[r.mech].name} baubar` : '',
+    r.mech ? `Schiff ${MECHS[r.mech].name} baubar` : '',
     r.world ? `Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}` : '',
     r.mod ? `Modul ${MODS[r.mod as ModId]?.name ?? r.mod}` : '',
     r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? ''}` : '',
@@ -971,7 +974,7 @@ function rewardText(f: Feat): string {
 function questTab(): string {
   const C = collection();
   const bars = C.parts.map((p) => `<div class="cpart"><span>${p.name}</span><div class="bar xp"><i style="width:${Math.min(100, (p.have / p.all) * 100)}%"></i></div><b>${p.have} / ${p.all}</b></div>`).join('');
-  let h = card(`${icon('star')} Sammlung <small>${Math.floor(C.pct * 100)} %</small>`, `<p class="dim">Das grosse Ziel: alles freischalten. Erfolge schalten Mechs, Welten, Lauf-Module, Lackierungen und Titel frei.</p>${bars}`, 'collect');
+  let h = card(`${icon('star')} Sammlung <small>${Math.floor(C.pct * 100)} %</small>`, `<p class="dim">Das grosse Ziel: alles freischalten. Erfolge schalten Schiffe, Welten, Lauf-Module, Lackierungen und Titel frei.</p>${bars}`, 'collect');
   const open = featOpen().length;
   if (open) h += `<div class="card claim"><p><b>${open}</b> ${open === 1 ? 'Erfolg ist' : 'Erfolge sind'} erreicht.</p><button class="buy" data-claimall="1">Alle abholen</button></div>`;
   const T = titlesOwned();
@@ -1092,7 +1095,7 @@ hBody.addEventListener('click', (e) => {
       game.preview();
     } else if (code) alert('Der Code ist ungültig.');
   } else if (b.id === 'wipe') {
-    if (!confirm('Wirklich alles löschen? Credits, Mechs, Waffen und Skills sind dann weg.')) return;
+    if (!confirm('Wirklich alles löschen? Credits, Schiffe, Waffen und Skills sind dann weg.')) return;
     wipe();
     applyPaint(save.paint);
     lastRun = null;

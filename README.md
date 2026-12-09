@@ -15,6 +15,8 @@ Mech-Shooter ohne Ende, fürs Handy und später für PC. Du wählst einen Mech, 
 
 Alle Mechs, Waffen, Upgrades und Werte mit Bildern: [wiki/](wiki/README.md). Die Seiten werden aus den Spieldaten erzeugt (`npm run wiki`).
 
+In English: [wiki/en/](wiki/en/README.md), generated from the same game data.
+
 ## Starten
 
 ```

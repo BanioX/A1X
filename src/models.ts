@@ -210,31 +210,7 @@ function grow(k: number, f: Voxel): Voxel {
 
 const box = (x: number, y: number, z: number, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
 
-// ---------- Spieler-Mechs ----------
-/** Android: zwei Beine, Armkanone rechts, Visier. Farben je Rolle (Spieler, Soldat, Wächter). */
-const androidVox =
-  (step: number, paint: number, accent: number, eye: number, gun = true, shield = false): Voxel =>
-  (x, y, z) => {
-    const lx = 5 + step * 2,
-      rx = 5 - step * 2;
-    if (z <= 1 && ((y >= 2 && y <= 3 && x >= lx - 1 && x <= lx + 2) || (y >= 6 && y <= 7 && x >= rx - 1 && x <= rx + 2))) return M.DARK;
-    if (z >= 2 && z <= 8 && ((y >= 2 && y <= 3 && Math.abs(x - lx) <= 0.5 + (z === 5 ? 0.6 : 0)) || (y >= 6 && y <= 7 && Math.abs(x - rx) <= 0.5 + (z === 5 ? 0.6 : 0)))) return z === 5 ? M.CHROME : M.GUN;
-    if (box(x, y, z, 4, 7, 2, 7, 8, 9)) return M.GUN;
-    if (box(x, y, z, 3, 8, 2, 7, 10, 17)) {
-      if (x === 8 && y >= 4 && y <= 5 && z >= 13 && z <= 14) return eye;
-      if (z === 12 && (x === 3 || x === 8)) return accent;
-      return paint;
-    }
-    if (box(x, y, z, 4, 7, 0, 9, 16, 17)) return M.STEEL;
-    if (box(x, y, z, 5, 6, 0, 1, 9, 15)) return M.GUN;
-    if (gun && box(x, y, z, 4, 11, 8, 9, 11, 14)) return x === 11 ? eye : M.DARK;
-    if (!gun && box(x, y, z, 5, 7, 8, 9, 9, 15)) return M.GUN;
-    if (shield && box(x, y, z, 10, 10, 0, 9, 4, 18)) return M.GLASS;
-    if (box(x, y, z, 4, 7, 3, 6, 18, 22)) return x === 7 && z === 20 ? eye : M.STEEL;
-    if (x === 4 && y === 3 && z === 23) return accent;
-    return 0;
-  };
-
+// ---------- Anbauten der Schiffe und Begleiter ----------
 /** Felsstachel des Bohrers: kantig, unten dunkler */
 const rockVox: Voxel = (x, y, z) => {
   const r = Math.max(Math.abs(x - 1.5), Math.abs(y - 1.5) * 0.9),
@@ -269,19 +245,353 @@ const mirrorVox: Voxel = (x, y, z) => {
   return o < 0.35 ? M.P3 : M.GLASS;
 };
 
-// ---------- Gegner ----------
-const droneVox =
-  (eye: number, R: number): Voxel =>
+/** Kristallstachel aus dem Boden */
+const cspikeVox: Voxel = (x, y, z) => {
+  const m = Math.abs(x - 1.5) + Math.abs(y - 1.5),
+    w = 2.2 * (1 - z / 14);
+  return m <= w ? (z > 9 || x > 1 ? M.GLASS : M.VIOLET) : 0;
+};
+
+/** Begleiter: kleine Schwebe-Drohne, Hülle und Leuchtfarbe je Art, dazu ein eigenes Merkmal */
+const compVox =
+  (id: CompId): Voxel =>
   (x, y, z) => {
-    const c = R - 0.5,
-      r = Math.hypot(x - c, y - c);
-    if (z >= 1 && z <= 3 && r <= R * 0.55) return z === 2 && x > c + R * 0.3 && Math.abs(y - c) < 1 ? eye : M.GUN;
-    if (z === 0 && r <= R * 0.3) return eye;
-    if (z === 3 && Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 0.8 && r <= R) return M.STEEL;
-    if (z === 4 && r > R * 0.75 && r <= R && (Math.abs(x - c) < 1.5 || Math.abs(y - c) < 1.5 || Math.abs(Math.abs(x - c) - Math.abs(y - c)) < 1)) return M.CHROME;
+    const dx = x - 4,
+      dy = y - 4,
+      r = Math.hypot(dx, dy);
+    const [shell, glow] =
+      id === 'collector' ? [M.HAZARD, M.FLAME] : id === 'decoy' ? [M.GUN, M.ORANGE] : id === 'disrupt' ? [M.STEEL, M.CYAN] : id === 'pulse' ? [M.DARK, M.GREEN] : id === 'hook' ? [M.STEEL, M.CYAN] : [M.WHITE, M.CYAN];
+    // Merkmale
+    if (id === 'collector' && z <= 1 && (y === 2 || y === 6) && x >= 3 && x <= 5) return M.CHROME;
+    if (id === 'decoy' && r < 0.8 && z >= 5) return z === 6 ? M.ORANGE : M.STEEL;
+    if (id === 'disrupt' && x === 4 && (y === 2 || y === 6) && z >= 5) return z === 6 ? M.CYAN : M.STEEL;
+    if (id === 'pulse' && z === 3 && Math.abs(r - 3.6) < 0.6) return M.GREEN;
+    if (id === 'hook' && y === 4 && ((z === 2 && x >= 6 && x <= 8) || (x === 8 && z >= 1 && z <= 3))) return M.CHROME;
+    if (id === 'frostbot' && z >= 5 && ((r < 0.8 && z <= 7) || (z === 5 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.6 && r < 2.2))) return M.GLASS;
+    // Körper
+    const e = (dx / 2.7) ** 2 + (dy / 2.7) ** 2 + ((z - 3) / 2.2) ** 2;
+    if (e > 1) return 0;
+    if (dx >= 1.6 && Math.abs(dy) < 1 && z === 3) return glow;
+    if (z === 1 && r < 1) return glow;
+    return z === 4 && id !== 'pulse' ? (id === 'frostbot' ? M.GLASS : M.GUN) : shell;
+  };
+
+
+// ---------- Flugebene ----------
+/** Flugebene: so hoch liegt die Mitte von allem, was im Feld treibt oder fliegt (das Schiff fliegt auf 6 bis 16) */
+const PLANE = 10;
+/** Modell anheben: leere Schichten darunter, die Schattierung bleibt */
+const lift = (m: Model, n: number): Model => (n <= 0 ? m : { w: m.w, d: m.d, h: m.h + n, L: [...new Array<null>(n).fill(null), ...m.L] });
+/** Modell so anheben, dass seine Mitte auf der Flugebene liegt */
+const afloat = (m: Model): Model => lift(m, Math.round(PLANE - m.h / 2));
+/** leeres Modell für Plätze, die der Raumflug nicht mehr zeichnet */
+const NONE: Voxel = () => 0;
+
+// ---------- Sonden ----------
+// Alles fliegt: die Rezepte liegen flach entlang der Flugrichtung (+x), Bug vorn, Triebwerk hinten, oder sind rundum gleich
+// (Satelliten, Minen). Die drei Bilder (s = -1, 0, 1) lassen Triebwerke flackern und Teile pulsieren oder kreisen,
+// das Ausholbild (up) zeigt das Aufladen.
+
+/** Triebwerksstrahl: Zellen bis x1, je Bild 1 bis 3 lang */
+const jet = (x: number, x1: number, s: number): boolean => x <= x1 && x > x1 - 2 - s;
+
+/** Jägersonde: Pfeilrumpf mit Deltaflügeln und Bugkanone. Ausholen: die Mündung glüht. */
+const hunterVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 5);
+    if (z === 2 && ay === 0 && x <= 2) return jet(x, 2, s) ? M.FLAME : 0;
+    // Bugkanone
+    if (z === 2 && ay === 0 && x >= 12) return x === 13 ? (up ? M.FLAME : M.RED) : M.DARK;
+    // Rumpf
+    if (x >= 3 && x <= 11 && z >= 1 && z <= 3 && ay <= (x >= 10 ? 0 : 1)) {
+      if (x === 3) return M.DARK;
+      if (z === 3 && x >= 7 && x <= 9) return ay === 0 ? (up ? M.FLAME : M.RED) : M.GUN;
+      return M.REDPAINT;
+    }
+    // Deltaflügel, nach hinten gepfeilt, Lichter an den Spitzen
+    const span = 1.5 + (9 - x) * 0.6;
+    if (z === 2 && x >= 3 && x <= 9 && ay <= 5 && ay <= span) return x === 3 && ay === 5 ? M.RED : ay + 1 > span ? M.STEEL : M.REDPAINT;
+    // Seitenleitwerk
+    if (z === 4 && ay === 0 && x >= 3 && x <= 5) return M.GUN;
     return 0;
   };
 
+/** Schildsonde: weisse Kapsel hinter einer gebogenen Schildplatte aus Glas. Ausholen: der Schild flammt auf. */
+const shieldVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 7);
+    if (z === 2 && ay === 0 && x <= 2) return jet(x, 2, s) ? M.CYAN : 0;
+    // Schildplatte: Bogen vor dem Bug
+    const sx = 14 - Math.round((ay * ay) / 12);
+    if (ay <= 7 && (x === sx || x === sx - 1) && z <= 5) return z === 5 || ay === 7 ? M.CHROME : up || (ay === 0 && z >= 2 && z <= 3) ? M.CYAN : M.GLASS;
+    // Kapsel
+    const e = ((x - 7) / 4.6) ** 2 + (ay / 3.3) ** 2 + ((z - 2.5) / 2.4) ** 2;
+    if (e <= 1) {
+      if (x === 3) return M.DARK;
+      if (x >= 9 && ay <= 1 && z >= 3) return M.CYAN;
+      return z <= 1 ? M.STEEL : M.WHITE;
+    }
+    // Streben zum Schild
+    if (z === 2 && ay === 2 && x >= 10 && x <= 13) return M.GUN;
+    return 0;
+  };
+
+/** Lanzensonde: schmaler Rumpf, lange Schiene nach vorn, Zielrohr obenauf. Ausholen: die Schiene lädt grün. */
+const lanceVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 4);
+    if (z === 2 && ay === 0 && x <= 2) return jet(x, 2, s) ? M.FLAME : 0;
+    // Schiene
+    if (ay === 0 && x >= 11 && x <= 19 && (z === 2 || (z === 3 && x <= 12))) return x === 19 ? (up ? M.GREEN : M.DARK) : up && x % 2 === 1 ? M.GREEN : x % 4 === 0 ? M.HAZARD : M.STEEL;
+    // Rumpf
+    if (x >= 3 && x <= 10 && ay <= 1 && z >= 1 && z <= 3) return x === 3 ? M.DARK : M.OLIVE;
+    // Zielrohr
+    if (z === 4 && ay === 0 && x >= 5 && x <= 9) return x === 9 ? M.GREEN : M.GUN;
+    // Heckflossen, gepfeilt, und kleine Vorflügel
+    if (z === 2 && x >= 3 && x <= 5 && ay >= 2 && ay <= 7 - x) return ay === 7 - x ? M.HAZARD : M.OLIVE;
+    if (z === 2 && x === 10 && ay === 2) return M.GUN;
+    return 0;
+  };
+
+/** Rammsonde: Pfeilrumpf mit breitem Keilsporn und zwei Gondeln an der Seite. Ausholen: der Sporn fährt aus, das Visier glüht. */
+const bruiserVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 8),
+      f = up ? 1 : 0,
+      px = x - f;
+    if (ay >= 6 && ay <= 7 && z === 2 && x <= 1) return jet(x, 1, s) ? M.FLAME : 0;
+    // Keilsporn mit Warnwinkeln, läuft spitz zu
+    if (px >= 13 && px <= 20 && z >= 1 && z <= 4 && ay <= (20 - px) * 0.85 + (z === 1 || z === 4 ? 0 : 0.7)) return (px + ay) % 4 < 2 ? M.HAZARD : M.DARK;
+    // Rumpf: hinten schmaler, Visier obenauf
+    const half = Math.min(5, 2 + (x - 3) * 0.5);
+    if (x >= 3 && x <= 12 + f && ay <= half && z >= 1 && z <= 5) {
+      if (z === 5 && x >= 9 && x <= 11 && ay <= 2) return up ? M.FLAME : M.RED;
+      if (x === 3) return M.DARK;
+      if (z === 5) return x % 3 === 0 ? M.DARK : M.STEEL;
+      return z === 3 && ay > half - 1 ? M.HAZARD : M.GUN;
+    }
+    // Gondeln
+    if (x >= 2 && x <= 9 && ay >= 6 && ay <= 7 && z >= 1 && z <= 3) return x === 2 ? M.DARK : z === 3 ? M.STEEL : M.GUN;
+    if ((x === 5 || x === 8) && ay >= 4 && ay <= 5 && z === 2) return M.DARK;
+    return 0;
+  };
+
+/** Sturzdrohne: Sichel mit dem Scheitel voran, rotes Auge. Sturzflug: Flügel angelegt, Auge glüht. */
+const sickleVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 5),
+      eye = up ? M.FLAME : M.RED;
+    // Kern mit Auge
+    if (x >= 6 && x <= 9 && ay <= 1 && z >= 1 && z <= 3) return x === 9 && ay === 0 && z >= 2 ? eye : z === 3 ? M.STEEL : M.GUN;
+    if (x === 10 && ay === 0 && z === 2) return eye;
+    // Strahl hinter dem Kern
+    if (z === 2 && ay === 0 && x >= 3 && x <= 5) return jet(x, 5, s) ? M.FLAME : 0;
+    // Flügel: breite Sichelblätter, Spitzen leuchten
+    const w0 = (8 - x) * (up ? 0.4 : 0.75) + (up ? 1.2 : 0.8);
+    if (x >= 0 && x <= 8 && z >= 1 && z <= 2 && ay <= 5 && Math.abs(ay - w0) <= 1.4) return x <= 1 ? M.RED : z === 2 ? M.CHROME : M.GUN;
+    return 0;
+  };
+
+/** Plasmadrohne: offener Ring um eine violette Plasmakugel. Die Kugel pulsiert, beim Ausholen schwillt sie an. */
+const plasmaVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const dx = x - 6,
+      dy = y - 6,
+      r = Math.hypot(dx, dy);
+    if (Math.hypot(dx, dy, (z - 2.5) * 1.1) <= (up ? 2.9 : 1.75 + s * 0.4)) return M.VIOLET;
+    // Ring mit vier Knoten, vorn eine Linse
+    if (z >= 2 && z <= 3 && Math.abs(r - 5) <= 0.9) {
+      if (dx >= 4 && Math.abs(dy) <= 1) return M.VIOLET;
+      return Math.abs(Math.abs(dx) - Math.abs(dy)) < 1.2 ? (z === 3 ? M.VIOLET : M.DARK) : z === 3 ? M.STEEL : M.GUN;
+    }
+    // Haltestreben
+    if (z === 2 && dx === 0 && Math.abs(dy) > 2 && Math.abs(dy) < 5) return M.DARK;
+    return 0;
+  };
+
+/** Zangensonde: flacher Tropfen mit zwei Greifzangen am Bug, die im Flug schnappen. Ausholen: Zangen weit offen, das Maul glüht. */
+const biterVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 6),
+      open = up ? 4.4 : 1.8 + s * 1.2;
+    if (z === 2 && ay === 0 && x <= 1) return jet(x, 1, s) ? M.FLAME : 0;
+    // Zangen: flach am Rumpf angesetzt, nach aussen gewölbt, Spitzen nach innen
+    if (x >= 8 && x <= 14 && z === 2) {
+      const t = (x - 8) / 6,
+        w0 = 2.6 + 2.6 * Math.sin(Math.PI * t) + (open - 2.6) * t * t;
+      if (Math.abs(ay - w0) <= 0.9) return x >= 13 ? M.CHROME : M.STEEL;
+    }
+    // Rumpf
+    const e = ((x - 5.5) / 4.2) ** 2 + (ay / 3.7) ** 2 + ((z - 2) / 2.1) ** 2;
+    if (e <= 1) {
+      if (x >= 8 && ay === 2 && z >= 2) return M.RED;
+      if (up && x >= 9 && ay <= 1) return M.RED;
+      return z >= 3 ? (x % 3 === 0 ? M.DARK : M.GUN) : z === 2 && ay >= 3 ? M.HAZARD : M.DARK;
+    }
+    return 0;
+  };
+
+/** Splitterling: winziger Keil mit grünem Auge und zwei Beisszangen */
+const miteVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 3);
+    if (x === 0) return ay === 0 && z === 1 && s >= 0 ? M.FLAME : 0;
+    if (x <= 4 && z <= 1 && ay <= (x === 4 ? 0 : x === 1 ? 2 : 1)) return z === 1 && x >= 3 && ay === 0 ? M.ACID : z === 1 ? M.OLIVE : M.DARK;
+    if (z === 1 && ((x === 4 && ay === 1) || (x === 5 && ay === 2) || (x === 6 && ay === (up || s > 0 ? 2 : 1)))) return M.DARK;
+    return 0;
+  };
+
+const PODS = [
+  [6, 7.5],
+  [10.5, 4.5],
+  [10.5, 10.5],
+] as const;
+/** Trägersonde: dicker Rumpf, obenauf drei Kapseln mit Splitterlingen, die reihum aufleuchten. Ausholen: Maul offen, alle Kapseln hell. */
+const broodVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 7.5);
+    if (z >= 2 && z <= 3 && Math.abs(ay - 3) < 1 && x <= 2) return jet(x, 2, s) ? M.FLAME : 0;
+    // Brutkapseln
+    for (let k = 0; k < 3; k++) if (Math.hypot(x - PODS[k]![0], y - PODS[k]![1], (z - 6) * 1.2) <= (up || k === s + 1 ? 2.3 : 1.7)) return M.ACID;
+    const e = ((x - 9.5) / 7) ** 2 + (ay / 6.6) ** 2 + ((z - 3.5) / 3.3) ** 2;
+    if (e > 1) return 0;
+    // Maul und Augen
+    if (x >= 14 && ay < 2 && z >= 2 && z <= 4) return up ? (x === 14 ? M.RED : 0) : M.DARK;
+    if (x >= 12 && Math.abs(ay - 3.5) < 1 && z >= 4) return M.RED;
+    if (z <= 1 || x === 3) return M.DARK;
+    return x % 4 === 1 && e > 0.5 ? M.GUN : M.OLIVE;
+  };
+
+/** Raketenfregatte: langer flacher Rumpf mit spitzem Bug, Brücke, links und rechts ein Raketenbehälter. Ausholen: die Rohre glühen. */
+const frigateVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 7);
+    if (z === 2 && ay === 2 && x <= 2) return jet(x, 2, s) ? M.FLAME : 0;
+    // Raketenbehälter an kurzen Trägern
+    if (x >= 4 && x <= 11 && ay >= 5 && ay <= 6 && z >= 1 && z <= 4) {
+      if (x === 11) return z >= 2 && z <= 3 ? (up ? M.FLAME : M.RED) : M.DARK;
+      return z === 4 ? (x >= 9 ? (up ? M.FLAME : M.HAZARD) : x % 3 === 0 ? M.DARK : M.GUN) : M.GUN;
+    }
+    if ((x === 6 || x === 9) && ay === 4 && z === 2) return M.DARK;
+    // Brücke mit Sensor und Antenne
+    if (x >= 5 && x <= 9 && ay <= 1 && z >= 4 && z <= 5) return x === 9 && z === 5 && ay === 0 ? M.RED : z === 5 ? M.GUN : M.OLIVE;
+    if (x === 5 && ay === 0 && z === 6) return M.STEEL;
+    // Rumpf, der Bug läuft spitz zu
+    if (x >= 3 && x <= 17 && z >= 1 && z <= 3 && ay <= Math.min(3, (17.5 - x) * 0.6)) return x === 3 ? M.DARK : z === 3 && (x === 11 || x === 13) ? M.HAZARD : z === 1 ? M.DARK : M.OLIVE;
+    return 0;
+  };
+
+/** Suchmine: Stachelkugel mit Warnband, die Kappe blinkt. Ausholen: die ganze Kugel glüht. */
+const mineVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const dx = x - 4,
+      dy = y - 4,
+      dz = z - 4,
+      r = Math.hypot(dx, dy, dz);
+    if (r <= 3.2) {
+      if (up) return (x + y + z) % 2 ? M.FLAME : M.ORANGE;
+      if (dz >= 2) return s === 0 ? M.RED : M.ORANGE;
+      return dz === 0 ? M.HAZARD : M.GUN;
+    }
+    // Stacheln auf den Achsen und Diagonalen, der hintere ist die Düse
+    const n = (dx === 0 ? 1 : 0) + (dy === 0 ? 1 : 0) + (dz === 0 ? 1 : 0);
+    if (n === 2 && r <= 4) return dx === -4 ? (s >= 0 ? M.FLAME : M.DARK) : dz === 4 ? M.RED : M.STEEL;
+    if (dz === 0 && Math.abs(dx) === 3 && Math.abs(dy) === 3) return M.DARK;
+    return 0;
+  };
+
+/** Wachsatellit: Trommel mit zwei Sonnensegeln, Lauf nach vorn, grünes Auge. Ausholen: der Lauf lädt. */
+const satVox =
+  (up: boolean): Voxel =>
+  (x, y, z) => {
+    const dx = x - 6,
+      ay = Math.abs(y - 9),
+      r = Math.hypot(dx, y - 9);
+    // Sonnensegel an Streben
+    if (z === 3 && ay >= 4) return ay === 4 ? (dx === 0 ? M.STEEL : 0) : Math.abs(dx) > 2 ? 0 : ay === 9 ? M.CHROME : (ay + x) % 2 ? M.BLUE : M.BLUEDARK;
+    // Trommel
+    if (r <= 3.2 && z >= 1 && z <= 5) return dx >= 2 && ay === 0 && z === 4 ? M.GREEN : z === 5 ? M.STEEL : z === 3 ? M.HAZARD : M.GUN;
+    // Lauf
+    if (ay === 0 && x >= 9 && x <= 12 && z === 3) return x === 12 || up ? M.GREEN : M.DARK;
+    // Lagelicht unten
+    if (z === 0 && r <= 1.5) return M.GREEN;
+    return 0;
+  };
+
+/** Störsonde: flache Scheibe mit Warnrand, vier schräge Antennen und Mast. Die Antennen blinken paarweise, beim Ausholen lädt ein Ring. */
+const jamVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const dx = x - 7,
+      dy = y - 7,
+      ax = Math.abs(dx),
+      ay = Math.abs(dy),
+      r = Math.hypot(dx, dy);
+    if (z >= 2 && z <= 4 && r <= 4.3) return z === 3 && r > 3.2 ? M.HAZARD : z === 4 ? M.STEEL : M.GUN;
+    if (z === 1 && r <= 1.5) return M.CYAN;
+    if (ax === 0 && ay === 0 && z >= 5) return z === 8 ? M.CYAN : M.STEEL;
+    // Antennen auf den Diagonalen, sie steigen nach aussen
+    if (ax === ay && ax >= 3 && ax <= 6 && (z === ax + 1 || z === ax + 2)) return ax === 6 && (up || (dx * dy > 0 ? s >= 0 : s <= 0)) ? M.CYAN : M.STEEL;
+    if (z === 6 && (ax === 0 || ay === 0) && r <= 2) return M.HAZARD;
+    if (up && z === 3 && Math.abs(r - 6.2) <= 0.6) return M.CYAN;
+    return 0;
+  };
+
+/** Wartungsdrohne: weisse Kapsel mit grünem Kreuz und zwei Greifarmen nach vorn */
+const tenderVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 5),
+      dx = x - 5;
+    if (x === 0) return ay === 0 && z === 2 && s >= 0 ? M.GREEN : 0;
+    const e = (dx / 4.2) ** 2 + (ay / 3.4) ** 2 + ((z - 2) / 2.3) ** 2;
+    if (e <= 1) {
+      if (z >= 3 && ((ay === 0 && Math.abs(dx) <= 2) || (dx === 0 && ay <= 2))) return M.GREEN;
+      return z <= 1 ? M.STEEL : M.WHITE;
+    }
+    // Greifarme
+    if (z === 2 && ((x >= 9 && x <= 11 && ay === 2) || (x === 11 && ay === 1))) return x === 11 ? (up ? M.GREEN : M.CHROME) : M.GUN;
+    return 0;
+  };
+
+/** Schirmdrohne: weisse Kapsel mit Cyan-Kuppel unter einem schwebenden Reif, dessen Lichter wandern */
+const wardVox =
+  (s: number): Voxel =>
+  (x, y, z) => {
+    const dx = x - 6,
+      dy = y - 6,
+      r = Math.hypot(dx, dy);
+    if (z === 5 && Math.abs(r - 5.2) <= 0.7) {
+      const a = Math.atan2(dy, dx) / (Math.PI / 4) + s * 0.33;
+      return Math.abs(a - Math.round(a)) < 0.22 ? M.CYAN : M.CHROME;
+    }
+    if ((r / 3.6) ** 2 + ((z - 2) / 2.3) ** 2 > 1) return 0;
+    return z >= 4 || z === 0 ? M.CYAN : z === 3 && r < 2 ? M.GLASS : z === 1 ? M.STEEL : M.WHITE;
+  };
+
+/** Schildkristall: schwebende Doppelspitze mit Fassung, schirmt das Kristallherz, leuchtendes Band in der Mitte */
+const pylonVox: Voxel = (x, y, z) => {
+  const dx = x - 4,
+    m = Math.abs(dx) + Math.abs(y - 4),
+    w = 0.4 + 0.33 * (z < 10 ? z : 19 - z);
+  if (m > w) return 0;
+  if (z === 9 || z === 10) return M.CYAN;
+  if (z === 7 || z === 12) return M.CHROME;
+  return m > w - 1 && dx > 0 ? M.GLASS : M.VIOLET;
+};
+
+// ---------- Wächter ----------
 /** Wächter Rammbock: schwerer Läufer mit Rammschild vorn, Schulterplatten, rotes Visier. Ausholen: Schild vor, Visier glüht. */
 const ramVox =
   (step: number, up: boolean): Voxel =>
@@ -357,6 +667,7 @@ const nexusVox =
     return 0;
   };
 
+// ---------- Bosse ----------
 /** Kreuzer: schwebendes Kanonenschiff, Rumpf mit Kanzel, Flügel mit Positionslichtern, zwei Triebwerke. Ausholen: Kanzel rot. Grundmass 20 x 16 x 9, doppelt gross gebaut. */
 const cruiserVox =
   (up: boolean): Voxel =>
@@ -404,49 +715,6 @@ const quartzVox =
     return 0;
   };
 
-/** Kristallsäule: schirmt das Kristallherz, leuchtendes Band in der Mitte */
-const pylonVox: Voxel = (x, y, z) => {
-  const dx = x - 4,
-    dy = y - 4,
-    m = Math.abs(dx) + Math.abs(dy);
-  if (z <= 1) return m <= 4 ? (z === 0 ? M.DARK : M.GUN) : 0;
-  const w = z < 14 ? 2.4 : 2.4 * (1 - (z - 14) / 4);
-  if (m > w) return 0;
-  if (z === 8 || z === 9) return M.CYAN;
-  return m > w - 1 && dx > 0 ? M.GLASS : M.VIOLET;
-};
-
-/** Kristallstachel aus dem Boden */
-const cspikeVox: Voxel = (x, y, z) => {
-  const m = Math.abs(x - 1.5) + Math.abs(y - 1.5),
-    w = 2.2 * (1 - z / 14);
-  return m <= w ? (z > 9 || x > 1 ? M.GLASS : M.VIOLET) : 0;
-};
-
-/** Begleiter: kleine Schwebe-Drohne, Hülle und Leuchtfarbe je Art, dazu ein eigenes Merkmal */
-const compVox =
-  (id: CompId): Voxel =>
-  (x, y, z) => {
-    const dx = x - 4,
-      dy = y - 4,
-      r = Math.hypot(dx, dy);
-    const [shell, glow] =
-      id === 'collector' ? [M.HAZARD, M.FLAME] : id === 'decoy' ? [M.GUN, M.ORANGE] : id === 'disrupt' ? [M.STEEL, M.CYAN] : id === 'pulse' ? [M.DARK, M.GREEN] : id === 'hook' ? [M.STEEL, M.CYAN] : [M.WHITE, M.CYAN];
-    // Merkmale
-    if (id === 'collector' && z <= 1 && (y === 2 || y === 6) && x >= 3 && x <= 5) return M.CHROME;
-    if (id === 'decoy' && r < 0.8 && z >= 5) return z === 6 ? M.ORANGE : M.STEEL;
-    if (id === 'disrupt' && x === 4 && (y === 2 || y === 6) && z >= 5) return z === 6 ? M.CYAN : M.STEEL;
-    if (id === 'pulse' && z === 3 && Math.abs(r - 3.6) < 0.6) return M.GREEN;
-    if (id === 'hook' && y === 4 && ((z === 2 && x >= 6 && x <= 8) || (x === 8 && z >= 1 && z <= 3))) return M.CHROME;
-    if (id === 'frostbot' && z >= 5 && ((r < 0.8 && z <= 7) || (z === 5 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.6 && r < 2.2))) return M.GLASS;
-    // Körper
-    const e = (dx / 2.7) ** 2 + (dy / 2.7) ** 2 + ((z - 3) / 2.2) ** 2;
-    if (e > 1) return 0;
-    if (dx >= 1.6 && Math.abs(dy) < 1 && z === 3) return glow;
-    if (z === 1 && r < 1) return glow;
-    return z === 4 && id !== 'pulse' ? (id === 'frostbot' ? M.GLASS : M.GUN) : shell;
-  };
-
 /** Leitkern: Sockel im Abgrund, Kapsel mit leuchtenden Schlitzen, zwei schräge Ringe, Arme, Antenne. offen = Schlitze glühen */
 const coreVox =
   (open: boolean): Voxel =>
@@ -469,148 +737,6 @@ const coreVox =
     if (z > 56 && z <= 59 && r <= 1.5) return open ? M.FLAME : M.RED;
     return 0;
   };
-
-/** Störsender: flache Scheibe mit gelbem Warnband, Mast mit Querantennen und Leuchte */
-const jammerVox =
-  (R: number): Voxel =>
-  (x, y, z) => {
-    const c = R - 0.5,
-      r = Math.hypot(x - c, y - c);
-    if (z >= 1 && z <= 3 && r <= R * 0.62) return z === 2 && r > R * 0.45 ? M.HAZARD : M.GUN;
-    if (z === 0 && r <= R * 0.3) return M.CYAN;
-    if (z >= 4 && z <= 7 && Math.abs(x - c) < 0.8 && Math.abs(y - c) < 0.8) return M.STEEL;
-    if (z === 8 && Math.abs(x - c) < 0.8 && Math.abs(y - c) < 0.8) return M.CYAN;
-    if (z === 6 && r <= R * 0.75 && (Math.abs(x - c) < 0.6 || Math.abs(y - c) < 0.6)) return r > R * 0.6 ? M.CYAN : M.HAZARD;
-    return 0;
-  };
-
-const spiderVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    if (box(x, y, z, 4, 9, 4, 9, 3, 6)) return z === 5 && x === 9 && (y === 5 || y === 8) ? M.RED : M.GUN;
-    for (const [sx, sy] of [
-      [1, 1],
-      [1, -1],
-      [-1, 1],
-      [-1, -1],
-    ] as const) {
-      const ph = (sx * sy > 0 ? step : -step) * 1.2;
-      for (let t = 0; t <= 1; t += 0.12) {
-        const lx = 6.5 + sx * (2 + t * 5) + ph,
-          ly = 6.5 + sy * (2 + t * 5),
-          lz = t < 0.5 ? 4 + t * 3 : 5.5 - (t - 0.5) * 11;
-        if (Math.abs(x - lx) < 0.7 && Math.abs(y - ly) < 0.7 && Math.abs(z - lz) < 0.9) return M.DARK;
-      }
-    }
-    return 0;
-  };
-
-/** Splitterträger: praller Brutsack auf sechs kurzen Beinen, leuchtende Kapseln oben */
-const carrierVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    const dx = x - 7,
-      dy = y - 7,
-      e = (dx / 5.2) ** 2 + (dy / 4.6) ** 2 + ((z - 5.5) / 3.6) ** 2;
-    if (e <= 1) {
-      if (z >= 7 && (Math.abs(dx + 2) < 1.2 || Math.abs(dx - 2) < 1.2) && Math.abs(dy) < 2.5) return M.ACID;
-      if (z >= 3 && z <= 4 && dx > 4) return y === 6 || y === 8 ? M.RED : M.GUN;
-      return e > 0.7 ? M.OLIVE : M.DARK;
-    }
-    for (const [sx, sy] of [
-      [1, 1],
-      [0, 1],
-      [-1, 1],
-      [1, -1],
-      [0, -1],
-      [-1, -1],
-    ] as const) {
-      const ph = (sx + sy) % 2 ? step : -step;
-      for (let t = 0; t <= 1; t += 0.15) {
-        const lx = 7 + sx * (2 + t * 3) + ph * 0.8,
-          ly = 7 + sy * (3.5 + t * 3),
-          lz = 3 - t * 3;
-        if (Math.abs(x - lx) < 0.7 && Math.abs(y - ly) < 0.7 && Math.abs(z - lz) < 0.8) return M.GUN;
-      }
-    }
-    return 0;
-  };
-
-/** Splitterling: kleiner Krabbler mit grünem Auge */
-const miteVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    if (box(x, y, z, 2, 4, 2, 4, 1, 2)) return x === 4 && z === 2 ? M.ACID : M.OLIVE;
-    if (z === 0 && (x === 1 || x === 5) && (y === 1 + (step > 0 ? 1 : 0) || y === 5 - (step < 0 ? 1 : 0))) return M.DARK;
-    return 0;
-  };
-
-const tankVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    if ((y <= 2 || y >= 9) && x >= 0 && x <= 13 && z <= 3) return (x + step * 2) % 3 === 0 ? M.DARK : M.RUBBER;
-    if (box(x, y, z, 1, 12, 2, 9, 3, 5)) return M.OLIVE;
-    if (box(x, y, z, 3, 9, 3, 8, 6, 8)) return z === 8 && x === 9 ? M.RED : M.OLIVE;
-    // Raketenbehälter links und rechts am Turm
-    if (box(x, y, z, 4, 8, 0, 2, 7, 10) || box(x, y, z, 4, 8, 9, 11, 7, 10)) return x === 8 && (z === 8 || z === 9) ? M.HAZARD : M.GUN;
-    return 0;
-  };
-
-const sapperVox =
-  (step: number): Voxel =>
-  (x, y, z) => {
-    const r = Math.hypot(x - 3.5, y - 3.5, z - 3.5);
-    if (r <= 3.4) return z >= 6 ? M.ORANGE : Math.abs(x - 3.5 + step) < 0.6 ? M.HAZARD : M.GUN;
-    if (z === 7 && x === 3 && y === 3) return M.RED;
-    return 0;
-  };
-
-const turretVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 5, y - 5);
-  if (z <= 3 && r <= 4.6) return z === 3 ? M.HAZARD : M.CONCRETE;
-  if (z >= 4 && z <= 9 && r <= 3) return z === 7 && x > 6 ? M.GREEN : M.GUN;
-  if (box(x, y, z, 5, 11, 4, 6, 7, 8)) return x === 11 ? M.GREEN : M.DARK;
-  return 0;
-};
-
-/** Kraftschrein: Sockel, Säule mit Rillen, schwebender Kristall oben */
-const shrineVox: Voxel = (x, y, z) => {
-  const c = 4.5,
-    r = Math.max(Math.abs(x - c), Math.abs(y - c));
-  if (z <= 1 && r <= 4.5) return z === 1 && r > 3.5 ? M.CYAN : M.CONCRETE;
-  if (z >= 2 && z <= 15 && r <= 1.5) return z % 4 === 0 ? M.CYAN : M.STEEL;
-  if (z >= 2 && z <= 4 && r <= 2.5) return M.GUN;
-  // Kristall: Doppelpyramide
-  const k = 22 - Math.abs(z - 22);
-  if (z >= 18 && z <= 26 && Math.abs(x - c) + Math.abs(y - c) <= k * 0.55) return z === 22 ? M.WHITE : M.CYAN;
-  return 0;
-};
-
-/** Fluch-Altar: schwerer Steinblock mit roten Rinnen, zwei Hörner, glühende Mitte */
-const altarVox: Voxel = (x, y, z) => {
-  if (box(x, y, z, 0, 13, 0, 9, 0, 6)) {
-    if (z === 6 && x >= 4 && x <= 9 && y >= 3 && y <= 6) return M.RED;
-    if ((x === 0 || x === 13 || y === 0 || y === 9) && z % 3 === 1) return M.RED;
-    return (x + y + z) % 6 === 0 ? M.GUN : M.DARK;
-  }
-  // Hörner an den Ecken, nach innen gebogen
-  for (const hx of [1, 12]) {
-    const lean = hx === 1 ? 1 : -1;
-    if (z >= 7 && z <= 15 && Math.abs(x - (hx + lean * Math.floor((z - 7) / 3))) <= (z < 11 ? 1 : 0) && Math.abs(y - 4.5) <= (z < 11 ? 1 : 0.5)) return z > 13 ? M.RED : M.HORN;
-  }
-  return 0;
-};
-
-/** Händler-Drohne: goldener Rumpf, Lampe unten, Greifarme, Antenne */
-const traderVox: Voxel = (x, y, z) => {
-  const c = 6.5,
-    r = Math.hypot(x - c, y - c);
-  if (z >= 3 && z <= 7 && r <= 4.5) return z === 5 && r > 3.6 ? M.ORANGE : z === 7 ? M.GUN : M.GOLD;
-  if (z === 2 && r <= 2) return M.ORANGE;
-  if (z >= 1 && z <= 4 && (Math.abs(x - c) > 4.5 && Math.abs(x - c) < 6.5) && Math.abs(y - c) < 1) return M.STEEL;
-  if (z >= 8 && z <= 11 && Math.abs(x - c) < 0.6 && Math.abs(y - c) < 0.6) return z === 11 ? M.RED : M.CHROME;
-  return 0;
-};
 
 /** Koloss: Riesen-Android aus dem Kern, rote Risse, Antennen statt Hörner. Blickt nach Süden (y gross = vorne). */
 const colossusVox =
@@ -716,15 +842,48 @@ const abyssVox =
     return 0;
   };
 
+// ---------- Ereignisse ----------
+/** Kraftschrein: Sockel, Säule mit Rillen, schwebender Kristall oben */
+const shrineVox: Voxel = (x, y, z) => {
+  const c = 4.5,
+    r = Math.max(Math.abs(x - c), Math.abs(y - c));
+  if (z <= 1 && r <= 4.5) return z === 1 && r > 3.5 ? M.CYAN : M.CONCRETE;
+  if (z >= 2 && z <= 15 && r <= 1.5) return z % 4 === 0 ? M.CYAN : M.STEEL;
+  if (z >= 2 && z <= 4 && r <= 2.5) return M.GUN;
+  // Kristall: Doppelpyramide
+  const k = 22 - Math.abs(z - 22);
+  if (z >= 18 && z <= 26 && Math.abs(x - c) + Math.abs(y - c) <= k * 0.55) return z === 22 ? M.WHITE : M.CYAN;
+  return 0;
+};
+
+/** Fluch-Altar: schwerer Steinblock mit roten Rinnen, zwei Hörner, glühende Mitte */
+const altarVox: Voxel = (x, y, z) => {
+  if (box(x, y, z, 0, 13, 0, 9, 0, 6)) {
+    if (z === 6 && x >= 4 && x <= 9 && y >= 3 && y <= 6) return M.RED;
+    if ((x === 0 || x === 13 || y === 0 || y === 9) && z % 3 === 1) return M.RED;
+    return (x + y + z) % 6 === 0 ? M.GUN : M.DARK;
+  }
+  // Hörner an den Ecken, nach innen gebogen
+  for (const hx of [1, 12]) {
+    const lean = hx === 1 ? 1 : -1;
+    if (z >= 7 && z <= 15 && Math.abs(x - (hx + lean * Math.floor((z - 7) / 3))) <= (z < 11 ? 1 : 0) && Math.abs(y - 4.5) <= (z < 11 ? 1 : 0.5)) return z > 13 ? M.RED : M.HORN;
+  }
+  return 0;
+};
+
+/** Händler-Drohne: goldener Rumpf, Lampe unten, Greifarme, Antenne */
+const traderVox: Voxel = (x, y, z) => {
+  const c = 6.5,
+    r = Math.hypot(x - c, y - c);
+  if (z >= 3 && z <= 7 && r <= 4.5) return z === 5 && r > 3.6 ? M.ORANGE : z === 7 ? M.GUN : M.GOLD;
+  if (z === 2 && r <= 2) return M.ORANGE;
+  if (z >= 1 && z <= 4 && (Math.abs(x - c) > 4.5 && Math.abs(x - c) < 6.5) && Math.abs(y - c) < 1) return M.STEEL;
+  if (z >= 8 && z <= 11 && Math.abs(x - c) < 0.6 && Math.abs(y - c) < 0.6) return z === 11 ? M.RED : M.CHROME;
+  return 0;
+};
+
+
 // ---------- Asteroiden und Treibgut ----------
-/** Flugebene: so hoch liegt die Mitte von allem, was im Feld treibt oder fliegt (das Schiff fliegt auf 6 bis 16) */
-const PLANE = 10;
-/** Modell anheben: leere Schichten darunter, die Schattierung bleibt */
-const lift = (m: Model, n: number): Model => (n <= 0 ? m : { w: m.w, d: m.d, h: m.h + n, L: [...new Array<null>(n).fill(null), ...m.L] });
-/** Modell so anheben, dass seine Mitte auf der Flugebene liegt */
-const afloat = (m: Model): Model => lift(m, Math.round(PLANE - m.h / 2));
-/** leeres Modell für Plätze, die der Raumflug nicht mehr zeichnet */
-const NONE: Voxel = () => 0;
 
 type Facet = [number, number, number, number];
 /** Brocken als Vielflach: n Schnittebenen um eine Kugel, die Richtungen gleichmässig verteilt und je Startwert verwackelt */
@@ -931,10 +1090,12 @@ export interface Models {
   trader: Model;
 }
 
-/** Laufbilder (3 Schritte) und Ausholbild, je in allen Richtungen */
+/** Die drei Bilder im Flug und das Ausholbild, je in allen Richtungen */
 function set(w: number, d: number, h: number, f: (step: number, up: boolean) => Voxel): FoeModels {
   return { walk: [-1, 0, 1].map((s) => rot(w, d, h, f(s, false))), up: rot(w, d, h, f(0, true)) };
 }
+/** Sonde ohne `float` auf die Flugebene heben */
+const fly = (f: FoeModels): FoeModels => ({ walk: f.walk.map((ms) => ms.map(afloat)), up: f.up.map(afloat) });
 const still = (m: Model): FoeModels => {
   const all = new Array<Model>(DIRS).fill(m);
   return { walk: [all, all, all], up: all };
@@ -1024,7 +1185,6 @@ function rocks(): Model[] {
 }
 
 export function buildModels(): Models {
-  const B = 1.4;
   const none = mk(1, 1, 1, NONE);
   const cache = new Map<string, Model[][]>();
   const hero = (id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] => {
@@ -1043,35 +1203,35 @@ export function buildModels(): Models {
     hero,
     rival,
     foe: {
-      soldier: set(12, 10, 24, (s) => androidVox(s, M.REDPAINT, M.RED, M.RED)),
-      guard: set(12, 10, 24, (s) => androidVox(s, M.WHITE, M.CYAN, M.CYAN, true, true)),
-      heavy: set(Math.ceil(12 * B), Math.ceil(10 * B), Math.ceil(24 * B), (s) => grow(B, androidVox(s, M.GUN, M.HAZARD, M.RED, false))),
-      drone: set(10, 10, 5, () => droneVox(M.RED, 5)),
-      sdrone: set(12, 12, 5, () => droneVox(M.VIOLET, 6)),
-      spider: set(13, 13, 8, (s) => spiderVox(s)),
-      tank: set(14, 12, 11, (s) => tankVox(s)),
-      sapper: set(8, 8, 8, (s) => sapperVox(s)),
-      turret: set(12, 10, 10, () => turretVox),
-      sniper: set(12, 10, 24, (s) => androidVox(s, M.OLIVE, M.HAZARD, M.GREEN)),
-      medic: set(10, 10, 5, () => droneVox(M.GREEN, 5)),
-      jammer: set(12, 12, 9, () => jammerVox(6)),
-      carrier: set(14, 14, 10, (s) => carrierVox(s)),
-      mite: set(7, 7, 4, (s) => miteVox(s)),
-      warden: set(12, 12, 5, () => droneVox(M.CYAN, 6)),
+      soldier: fly(set(14, 11, 5, hunterVox)),
+      guard: fly(set(15, 15, 6, shieldVox)),
+      heavy: fly(set(22, 17, 6, bruiserVox)),
+      drone: set(11, 11, 4, sickleVox),
+      sdrone: set(13, 13, 6, plasmaVox),
+      spider: fly(set(15, 13, 5, biterVox)),
+      tank: fly(set(18, 15, 7, frigateVox)),
+      sapper: fly(set(9, 9, 9, mineVox)),
+      turret: fly(set(13, 19, 6, (_, up) => satVox(up))),
+      sniper: fly(set(20, 9, 5, lanceVox)),
+      medic: set(12, 11, 5, tenderVox),
+      jammer: set(15, 15, 9, jamVox),
+      carrier: fly(set(17, 16, 9, broodVox)),
+      mite: fly(set(7, 7, 2, miteVox)),
+      warden: set(13, 13, 6, (s) => wardVox(s)),
       ram: set(21, 19, 29, (s, up) => ramVox(s, up)),
       howitzer: set(22, 18, 21, (s, up) => howitzerVox(s, up)),
       nexus: set(20, 20, 15, (_, up) => nexusVox(up)),
-      // Platzhalter: der Rivale wird mit dem Modell seines Mechs gezeichnet (rival oben)
-      rival: set(12, 10, 24, (st) => androidVox(st, M.R1, M.R3, M.R3)),
-      pylon: still(mk(9, 9, 18, pylonVox)),
+      // Platzhalter: der Rivale wird mit dem Modell seines Schiffs gezeichnet (rival oben)
+      rival: still(none),
+      pylon: still(afloat(mk(9, 9, 20, pylonVox))),
       cruiser: set(40, 32, 18, (_, up) => grow(2, cruiserVox(up))),
       quartz: set(32, 32, 44, (_, up) => grow(2, quartzVox(up))),
       crate: still(afloat(mk(12, 11, 9, oreVox(8, 6, 5.5, 4.5)))),
       crate2: still(afloat(mk(13, 12, 10, veinVox(6, 6.5, 6, 5)))),
       vault: still(afloat(mk(17, 15, 13, geodeVox(1, 8.5, 7.5, 6.5)))),
       tnt: still(afloat(mk(11, 10, 9, gasVox(8, 5.5, 5, 4.5)))),
-      queen: set(39, 39, 24, (s) => grow(3, spiderVox(s))),
-      siege: set(42, 36, 33, (s) => grow(3, tankVox(s))),
+      queen: fly(set(45, 39, 15, (s, up) => grow(3, biterVox(s, up)))),
+      siege: fly(set(54, 45, 21, (s, up) => grow(3, frigateVox(s, up)))),
       titan: (() => {
         const T = 1.5;
         const w = mk(54, 24, 105, grow(T, colossusVox(false))),

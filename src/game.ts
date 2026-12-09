@@ -4264,7 +4264,7 @@ export class Game {
       }
     } else {
       if (pick < 0.2 && adds < 3) {
-        this.say('Der Belagerer setzt Selbstzerstörer aus!', 1.5);
+        this.say('Der Belagerer setzt Suchminen aus!', 1.5);
         for (const s of [-1, 1]) {
           const k = this.spawn('sapper', f.x + s * 22, f.y + 14);
           k.st = 'approach';

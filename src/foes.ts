@@ -1,4 +1,5 @@
-// Gegnerarten als Daten. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
+// Gegnerarten als Daten: Sonden des Schwarms, Asteroiden mit Beute, Wächter. Das Verhalten (ai) bestimmt, wie game.ts sie steuert (siehe AI_INFO).
+// Alles fliegt: Sonden mit `float` schweben frei über dem Treibgut, alle anderen hebt ihr Modell auf die Flugebene (models.ts).
 import type { RGB } from './models';
 
 export type FoeKind = 'soldier' | 'guard' | 'heavy' | 'drone' | 'sdrone' | 'spider' | 'tank' | 'sapper' | 'turret' | 'sniper' | 'medic' | 'jammer' | 'carrier' | 'mite' | 'warden' | 'ram' | 'howitzer' | 'nexus' | 'rival' | 'pylon' | 'crate' | 'crate2' | 'vault' | 'tnt' | 'titan' | 'queen' | 'siege' | 'abyss' | 'cruiser' | 'quartz' | 'core';
@@ -9,7 +10,7 @@ export type Shot = 'red' | 'green' | 'blue' | 'violet';
 export const FOE_HP = 1.3;
 export const FOE_DMG = 1.2;
 export const SHOT_C: Record<Shot, RGB> = { red: [255, 70, 60], green: [110, 255, 90], blue: [90, 160, 255], violet: [200, 110, 255] };
-export const SHOT_INFO: Record<Shot, string> = { red: 'rot, schnell', green: 'grün, Säure am Boden', blue: 'blau, verlangsamt', violet: 'violett, sucht dich' };
+export const SHOT_INFO: Record<Shot, string> = { red: 'rot, schnell', green: 'grün, hinterlässt eine Säurewolke', blue: 'blau, verlangsamt', violet: 'violett, sucht dich' };
 
 /** Härte mit der Tiefe (Raum-Index ab 0): Leben, Schaden, Credits */
 export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
@@ -39,7 +40,7 @@ export interface FoeDef {
   recover: number;
   dmg: number;
   shot?: Shot;
-  /** Energieschild vorne: Geschosse prallen ab */
+  /** Schildplatte vorne: Geschosse prallen ab */
   shield?: boolean;
   float?: number;
   sh: number;
@@ -47,7 +48,7 @@ export interface FoeDef {
   loot?: boolean;
   /** Gasbrocken: explodiert beim Zerstören mit diesem Radius, trifft alle, auch dich */
   blast?: number;
-  /** Splitterträger: zerfällt beim Tod in so viele Splitterlinge */
+  /** Trägersonde: setzt beim Zerbrechen so viele Splitterlinge frei */
   brood?: number;
   /** Schirmdrohne: gibt einem Verbündeten eine Barriere mit diesem Anteil seines Lebens (statt zu reparieren) */
   ward?: number;
@@ -64,9 +65,9 @@ export interface FoeDef {
 export const AI_INFO: Record<FoeDef['ai'], string> = {
   melee: 'umkreist dich, greift einzeln an',
   ranged: 'hält Abstand, schiesst Plasma',
-  caster: 'hält Abstand, wirft suchende Kugeln, springt weg',
+  caster: 'hält Abstand, feuert suchende Kugeln, springt weg',
   flyer: 'schwebt, stürzt sich auf dich',
-  bomber: 'rennt auf dich zu und explodiert',
+  bomber: 'fliegt auf dich zu und explodiert',
   rocket: 'hält Abstand, feuert Raketensalven mit Warnkreisen',
   sniper: 'weit weg, Laservisier, dann ein harter Strahl',
   medic: 'repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir',
@@ -76,21 +77,21 @@ export const AI_INFO: Record<FoeDef['ai'], string> = {
 };
 
 export const FOES: Record<FoeKind, FoeDef> = {
-  soldier: { name: 'Android-Soldat', ai: 'ranged', hp: 45, r: 7, ht: 14, top: 30, sense: 110, want: 80, speed: 34, trig: 0, reach: 0, windup: 0.7, recover: 1.4, dmg: 9, shot: 'red', sh: 6, cr: 4, xp: 6 },
-  guard: { name: 'Schild-Android', ai: 'ranged', hp: 70, r: 8, ht: 14, top: 30, sense: 100, want: 60, speed: 28, trig: 0, reach: 0, windup: 0.9, recover: 1.6, dmg: 8, shot: 'blue', shield: true, sh: 7, cr: 6, xp: 9 },
-  heavy: { name: 'Schwerer Android', ai: 'melee', hp: 160, r: 10, ht: 20, top: 40, sense: 80, want: 50, speed: 30, trig: 22, reach: 28, windup: 0.9, recover: 0.9, dmg: 20, sh: 9, cr: 10, xp: 15 },
-  drone: { name: 'Jagddrohne', ai: 'flyer', hp: 26, r: 6, ht: 10, top: 20, sense: 100, want: 44, speed: 64, trig: 0, reach: 10, windup: 0.45, recover: 0.9, dmg: 8, float: 10, sh: 4, cr: 3, xp: 4 },
-  sdrone: { name: 'Plasmadrohne', ai: 'caster', hp: 40, r: 7, ht: 12, top: 22, sense: 120, want: 85, speed: 32, trig: 0, reach: 0, windup: 0.9, recover: 2, dmg: 12, shot: 'violet', float: 12, sh: 5, cr: 5, xp: 7 },
-  spider: { name: 'Spinnen-Bot', ai: 'melee', hp: 40, r: 7, ht: 5, top: 14, sense: 90, want: 30, speed: 52, trig: 16, reach: 19, windup: 0.45, recover: 0.6, dmg: 9, sh: 7, cr: 3, xp: 5 },
-  tank: { name: 'Raketenpanzer', ai: 'rocket', hp: 120, r: 9, ht: 8, top: 18, sense: 140, want: 100, speed: 22, trig: 0, reach: 0, windup: 1.2, recover: 3.2, dmg: 14, sh: 9, cr: 9, xp: 13 },
-  sapper: { name: 'Selbstzerstörer', ai: 'bomber', hp: 22, r: 6, ht: 5, top: 12, sense: 90, want: 0, speed: 62, trig: 14, reach: 26, windup: 0.7, recover: 0, dmg: 24, sh: 5, cr: 3, xp: 4 },
-  turret: { name: 'Geschützturm', ai: 'static', hp: 90, r: 7, ht: 8, top: 16, sense: 130, want: 0, speed: 0, trig: 0, reach: 0, windup: 0.8, recover: 1.1, dmg: 8, shot: 'green', sh: 6, cr: 6, xp: 8 },
-  sniper: { name: 'Scharfschütze', ai: 'sniper', hp: 40, r: 7, ht: 14, top: 30, sense: 170, want: 130, speed: 30, trig: 0, reach: 0, windup: 1.3, recover: 2.4, dmg: 22, sh: 6, cr: 7, xp: 9 },
-  jammer: { name: 'Störsender', ai: 'jammer', hp: 48, r: 7, ht: 10, top: 22, sense: 130, want: 95, speed: 30, trig: 0, reach: 0, windup: 1.1, recover: 5, dmg: 4, float: 12, sh: 5, cr: 7, xp: 8 },
-  medic: { name: 'Werkstattdrohne', ai: 'medic', hp: 34, r: 6, ht: 10, top: 20, sense: 120, want: 90, speed: 40, trig: 0, reach: 0, windup: 0, recover: 1.5, dmg: 0, float: 12, sh: 4, cr: 6, xp: 7 },
-  carrier: { name: 'Splitterträger', ai: 'melee', hp: 110, r: 9, ht: 9, top: 18, sense: 90, want: 40, speed: 24, trig: 20, reach: 24, windup: 0.8, recover: 1.1, dmg: 14, brood: 3, sh: 8, cr: 8, xp: 11 },
-  mite: { name: 'Splitterling', ai: 'melee', hp: 9, r: 4, ht: 3, top: 8, sense: 130, want: 20, speed: 72, trig: 10, reach: 13, windup: 0.3, recover: 0.6, dmg: 4, sh: 3, cr: 1, xp: 1 },
-  warden: { name: 'Schirmdrohne', ai: 'medic', hp: 40, r: 6, ht: 10, top: 20, sense: 120, want: 95, speed: 38, trig: 0, reach: 0, windup: 0, recover: 2.4, dmg: 0, float: 13, ward: 0.3, sh: 5, cr: 7, xp: 8 },
+  soldier: { name: 'Jägersonde', ai: 'ranged', hp: 45, r: 7, ht: 16, top: 16, sense: 110, want: 80, speed: 34, trig: 0, reach: 0, windup: 0.7, recover: 1.4, dmg: 9, shot: 'red', sh: 6, cr: 4, xp: 6 },
+  guard: { name: 'Schildsonde', ai: 'ranged', hp: 70, r: 8, ht: 16, top: 16, sense: 100, want: 60, speed: 28, trig: 0, reach: 0, windup: 0.9, recover: 1.6, dmg: 8, shot: 'blue', shield: true, sh: 7, cr: 6, xp: 9 },
+  heavy: { name: 'Rammsonde', ai: 'melee', hp: 160, r: 10, ht: 18, top: 17, sense: 80, want: 50, speed: 30, trig: 22, reach: 28, windup: 0.9, recover: 0.9, dmg: 20, sh: 9, cr: 10, xp: 15 },
+  drone: { name: 'Sturzdrohne', ai: 'flyer', hp: 26, r: 6, ht: 8, top: 8, sense: 100, want: 44, speed: 64, trig: 0, reach: 10, windup: 0.45, recover: 0.9, dmg: 8, float: 7, sh: 4, cr: 3, xp: 4 },
+  sdrone: { name: 'Plasmadrohne', ai: 'caster', hp: 40, r: 7, ht: 10, top: 10, sense: 120, want: 85, speed: 32, trig: 0, reach: 0, windup: 0.9, recover: 2, dmg: 12, shot: 'violet', float: 6, sh: 5, cr: 5, xp: 7 },
+  spider: { name: 'Zangensonde', ai: 'melee', hp: 40, r: 7, ht: 16, top: 16, sense: 90, want: 30, speed: 52, trig: 16, reach: 19, windup: 0.45, recover: 0.6, dmg: 9, sh: 7, cr: 3, xp: 5 },
+  tank: { name: 'Raketenfregatte', ai: 'rocket', hp: 120, r: 9, ht: 16, top: 17, sense: 140, want: 100, speed: 22, trig: 0, reach: 0, windup: 1.2, recover: 3.2, dmg: 14, sh: 9, cr: 9, xp: 13 },
+  sapper: { name: 'Suchmine', ai: 'bomber', hp: 22, r: 6, ht: 16, top: 18, sense: 90, want: 0, speed: 62, trig: 14, reach: 26, windup: 0.7, recover: 0, dmg: 24, sh: 5, cr: 3, xp: 4 },
+  turret: { name: 'Wachsatellit', ai: 'static', hp: 90, r: 7, ht: 16, top: 16, sense: 130, want: 0, speed: 0, trig: 0, reach: 0, windup: 0.8, recover: 1.1, dmg: 8, shot: 'green', sh: 6, cr: 6, xp: 8 },
+  sniper: { name: 'Lanzensonde', ai: 'sniper', hp: 40, r: 7, ht: 16, top: 16, sense: 170, want: 130, speed: 30, trig: 0, reach: 0, windup: 1.3, recover: 2.4, dmg: 22, sh: 6, cr: 7, xp: 9 },
+  jammer: { name: 'Störsonde', ai: 'jammer', hp: 48, r: 7, ht: 12, top: 13, sense: 130, want: 95, speed: 30, trig: 0, reach: 0, windup: 1.1, recover: 5, dmg: 4, float: 5, sh: 5, cr: 7, xp: 8 },
+  medic: { name: 'Wartungsdrohne', ai: 'medic', hp: 34, r: 6, ht: 8, top: 9, sense: 120, want: 90, speed: 40, trig: 0, reach: 0, windup: 0, recover: 1.5, dmg: 0, float: 7, sh: 4, cr: 6, xp: 7 },
+  carrier: { name: 'Trägersonde', ai: 'melee', hp: 110, r: 9, ht: 18, top: 18, sense: 90, want: 40, speed: 24, trig: 20, reach: 24, windup: 0.8, recover: 1.1, dmg: 14, brood: 3, sh: 8, cr: 8, xp: 11 },
+  mite: { name: 'Splitterling', ai: 'melee', hp: 9, r: 4, ht: 14, top: 14, sense: 130, want: 20, speed: 72, trig: 10, reach: 13, windup: 0.3, recover: 0.6, dmg: 4, sh: 3, cr: 1, xp: 1 },
+  warden: { name: 'Schirmdrohne', ai: 'medic', hp: 40, r: 6, ht: 10, top: 10, sense: 120, want: 95, speed: 38, trig: 0, reach: 0, windup: 0, recover: 2.4, dmg: 0, float: 6, ward: 0.3, sh: 5, cr: 7, xp: 8 },
   crate: { name: 'Erzasteroid', ai: 'static', hp: 20, r: 6, ht: 16, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
   crate2: { name: 'Reicher Asteroid', ai: 'static', hp: 52, r: 6, ht: 16, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
   vault: { name: 'Geode', ai: 'static', hp: 120, r: 8, ht: 18, top: 20, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
@@ -116,7 +117,7 @@ export const AFFIXES: Record<AffixId, { name: string; c: RGB; info: string }> = 
   fast: { name: 'Überladen', c: [255, 220, 60], info: 'schneller, feuert öfter' },
   barrier: { name: 'Barriere', c: [90, 180, 255], info: 'Schild lädt sich auf' },
   volatile: { name: 'Explosiv', c: [255, 120, 40], info: 'explodiert beim Tod' },
-  splitter: { name: 'Teilend', c: [180, 255, 120], info: 'zerfällt in Spinnen' },
+  splitter: { name: 'Teilend', c: [180, 255, 120], info: 'zerfällt in Zangensonden' },
   repair: { name: 'Selbstheilend', c: [80, 255, 160], info: 'heilt sich und andere' },
   cloak: { name: 'Getarnt', c: [150, 150, 190], info: 'nur nah sichtbar' },
   vampire: { name: 'Saugend', c: [255, 60, 120], info: 'Treffer heilen ihn' },
@@ -125,10 +126,10 @@ export const AFFIXES: Record<AffixId, { name: string; c: RGB; info: string }> = 
 export const AFFIX_IDS = Object.keys(AFFIXES) as AffixId[];
 
 /** Störungen durch Gegner. Jede hat eine Vorwarnung; Ausweichen oder Schild verhindert sie.
- * stomp: Schwerer Android stampft ab Raum `from` bei jedem `every`-ten Angriff (Ring, dann Betäubung).
- * jam: Störsender lädt einen Ring um sich, wer drin steht, feuert `t` Sekunden mit `rate` des Tempos.
- * web: Spinnen-Bot spuckt ab Raum `from` ein Netz an deine Stelle, das bremst. Schwebende Mechs ignorieren es.
- * gas: Selbstzerstörer ab Raum `from` und giftige Elite hinterlassen eine Giftwolke (Schaden je Sekunde wie Säure).
+ * stomp: Rammsonde löst ab Raum `from` bei jedem `every`-ten Angriff einen Schockring aus (Ring, dann Betäubung).
+ * jam: Störsonde lädt einen Ring um sich, wer drin steht, feuert `t` Sekunden mit `rate` des Tempos.
+ * web: Zangensonde wirft ab Raum `from` ein Fangnetz an deine Stelle, das bremst. Schwebende Schiffe ignorieren es.
+ * gas: Suchminen ab Raum `from` und giftige Elite hinterlassen eine Giftwolke (Schaden je Sekunde wie Säure).
  * stunImm: nach einer Betäubung so lange keine neue. */
 export const DEBUFF = {
   stomp: { from: 6, every: 2, warn: 1.0, r: 34, stun: 0.7, dmg: 0.8 },
@@ -161,7 +162,7 @@ export const DIRECTOR = {
   cd: 0.3,
   lead: 0.8,
 };
-/** Rudel: schnelle, schwache Gegner, die durch die Schleuse kommen */
+/** Rudel: schnelle, schwache Sonden als Nachschub */
 export const PACK: FoeKind[] = ['drone', 'spider', 'spider', 'sapper', 'drone'];
 /** Klügere Gegner: Fernkämpfer weichen ab Raum `dodgeFrom` aus, wenn du auf sie zielst (Chance `dodge`, mit Druck mehr);
  * Nahkämpfer kommen von der Seite (`flank`); Schützen halten ab Raum `leadFrom` vor (Anteil `lead`, mit Druck mehr). */

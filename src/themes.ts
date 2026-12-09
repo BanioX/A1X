@@ -1,15 +1,18 @@
-// Raum-Themen: Farben des Geländes, Licht, Abgründe, Partikel in der Luft, Namen, Deko.
-import { MATS, type Models, type RGB } from './models';
+// Farbwelten der Sektoren: Farben, Licht, Partikel, Namen und das Treibgut, das dort im Feld liegt.
+import { MATS, type RGB } from './models';
 
-/** Deko: Modell, Kollisionsradius (0 = begehbar), leuchtet */
-export type Deco = [keyof Models, number, boolean];
+/** Treibgut im Feld: Modell, Kollisionsradius, leuchtet */
+export type Deco = ['rock' | 'wreck' | 'crystal', number, boolean];
+const ROCK: Deco = ['rock', 6, false],
+  WRECK: Deco = ['wreck', 7, false],
+  CRYS: Deco = ['crystal', 5, true];
 
 export interface Theme {
   id: string;
   /** Boden, Kante, Mauerkrone, Stufe */
   cols: [string, string, string, string];
   amb: RGB;
-  /** Farbe der Lampen */
+  /** Farbe der Bojen */
   light: RGB;
   /** Glut im Abgrund, gedämpft und wabernd (Säure, Schmelze, Kühlmittel, Daten) */
   glow: RGB;
@@ -17,7 +20,8 @@ export interface Theme {
   part?: { c: RGB; vz: number; ch: string };
   places: string[];
   of: string[];
-  deco: Deco[];
+  /** loses Treibgut dieser Farbwelt (nur Welten der Reiseziele, die alten Welten geben nur noch Relikte) */
+  deco?: Deco[];
   mats: [number, number, number, number];
   /** Bodenfarbe als RGB (Minimap) */
   floorRGB: RGB;
@@ -47,7 +51,6 @@ export const THEMES: Theme[] = [
     part: { c: [255, 170, 80], vz: 10, ch: '.' },
     places: ['Montagehalle', 'Presswerk', 'Fliessband', 'Lagerhalle'],
     of: ['Sektor 7', 'der Nachtschicht', 'Linie B', 'der Stanzen'],
-    deco: [['crate', 5, false], ['barrel', 4, false], ['pipe', 0, false], ['column', 5, false], ['lamp', 0, true], ['generator', 6, true]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -63,7 +66,6 @@ export const THEMES: Theme[] = [
     part: { c: [150, 255, 120], vz: 6, ch: '.' },
     places: ['Reaktorkammer', 'Kühlkreislauf', 'Brennstab-Lager', 'Abklingbecken'],
     of: ['Block 3', 'des Kerns', 'der Strahlung', 'Delta'],
-    deco: [['generator', 6, true], ['vat', 5, true], ['pipe', 0, false], ['barrel', 4, false], ['console', 4, true]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -79,7 +81,6 @@ export const THEMES: Theme[] = [
     part: { c: [190, 170, 140], vz: -2, ch: '.' },
     places: ['Schrottplatz', 'Presse', 'Halde', 'Ausschlachterei'],
     of: ['der alten Mechs', 'Nord', 'der Wracks', 'des Rosts'],
-    deco: [['scrap', 6, false], ['scrap', 6, false], ['tire', 0, false], ['wreck', 7, false], ['barrel', 4, false], ['lamp', 0, true]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -95,7 +96,6 @@ export const THEMES: Theme[] = [
     part: { c: [160, 230, 255], vz: 4, ch: '+' },
     places: ['Labor', 'Prüfstand', 'Klonhalle', 'Testkammer'],
     of: ['Projekt A1', 'der Prototypen', 'Ebene 4', 'der KI'],
-    deco: [['vat', 5, true], ['console', 4, true], ['column', 5, false], ['crate', 5, false], ['server', 4, true]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -111,7 +111,6 @@ export const THEMES: Theme[] = [
     part: { c: [120, 200, 255], vz: 5, ch: '+' },
     places: ['Serverhalle', 'Rechenzentrum', 'Datenkern', 'Kühlgang'],
     of: ['des Gitters', 'Cluster 9', 'des Netzes', 'Omega'],
-    deco: [['server', 4, true], ['server', 4, true], ['console', 4, true], ['column', 5, false], ['pipe', 0, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -127,7 +126,6 @@ export const THEMES: Theme[] = [
     part: { c: [150, 180, 255], vz: -60, ch: '.' },
     places: ['Hinterhof', 'Hochbahnbogen', 'Markthalle', 'Parkdeck'],
     of: ['im Regen', 'der Leuchtreklame', 'der Unterstadt', 'Block 12'],
-    deco: [['lamp', 0, true], ['console', 4, true], ['crate', 5, false], ['barrel', 4, false], ['pipe', 0, false], ['scrap', 6, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -143,7 +141,6 @@ export const THEMES: Theme[] = [
     part: { c: [220, 232, 255], vz: 2, ch: '.' },
     places: ['Andockring', 'Hangarbucht', 'Schleusendeck', 'Sonnensegel'],
     of: ['im Orbit', 'Deck 5', 'der Station', 'über den Wolken'],
-    deco: [['column', 5, false], ['console', 4, true], ['server', 4, true], ['generator', 6, true], ['crate', 5, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -159,7 +156,6 @@ export const THEMES: Theme[] = [
     part: { c: [200, 140, 255], vz: 5, ch: '.' },
     places: ['Brutkammer', 'Eierhalle', 'Schleimgang', 'Nest'],
     of: ['der Weber', 'unter dem Labor', 'Tiefe 9', 'der Königin'],
-    deco: [['vat', 5, true], ['scrap', 6, false], ['wreck', 7, false], ['generator', 6, true], ['tire', 0, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -176,7 +172,6 @@ export const THEMES: Theme[] = [
     part: { c: [220, 240, 255], vz: -14, ch: '*' },
     places: ['Kühlhalle', 'Frostkammer', 'Verdichter', 'Eiskanal'],
     of: ['Block K', 'der Kältemaschinen', 'Kreislauf 3', 'des Nordflügels'],
-    deco: [['pipe', 0, false], ['vat', 5, true], ['column', 5, false], ['generator', 6, true], ['crate', 5, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -192,7 +187,6 @@ export const THEMES: Theme[] = [
     part: { c: [255, 190, 90], vz: 24, ch: '.' },
     places: ['Giesshalle', 'Schmelzofen', 'Formerei', 'Abstichrinne'],
     of: ['der Hochöfen', 'Schicht 2', 'des Glutstroms', 'Ofen 9'],
-    deco: [['vat', 5, true], ['barrel', 4, false], ['scrap', 6, false], ['generator', 6, true], ['column', 5, false], ['tire', 0, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -208,7 +202,6 @@ export const THEMES: Theme[] = [
     part: { c: [220, 160, 255], vz: 10, ch: '.' },
     places: ['Kristallstollen', 'Abbaukammer', 'Grubenhalle', 'Erzschacht'],
     of: ['der Tiefsohle', 'Flöz 7', 'des Kristallbruchs', 'Sohle 4'],
-    deco: [['crystal', 5, true], ['crystal', 5, true], ['column', 5, false], ['scrap', 6, false], ['generator', 6, true], ['crate', 5, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -223,7 +216,6 @@ export const THEMES: Theme[] = [
     part: { c: [255, 120, 80], vz: 8, ch: '.' },
     places: ['Kernschacht'],
     of: ['des Kolosses'],
-    deco: [['column', 5, false], ['generator', 6, true], ['scrap', 6, false]],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -240,7 +232,7 @@ export const THEMES: Theme[] = [
     part: { c: [205, 205, 215], vz: 2, ch: '.' },
     places: ['Kraterrand', 'Staubebene', 'Rille', 'Hochland'],
     of: ['Nord', 'Süd', 'im Schatten', 'am Terminator'],
-    deco: [['crate', 5, false], ['generator', 6, true], ['lamp', 0, true], ['column', 5, false], ['wreck', 7, false]],
+    deco: [ROCK, ROCK, ROCK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -256,7 +248,7 @@ export const THEMES: Theme[] = [
     part: { c: [230, 150, 100], vz: -3, ch: '.' },
     places: ['Düne', 'Kraterboden', 'Canyon', 'Ebene'],
     of: ['Nord', 'Süd', 'im Staubsturm', 'am Abbruch'],
-    deco: [['wreck', 7, false], ['crate', 5, false], ['generator', 6, true], ['lamp', 0, true], ['column', 5, false], ['scrap', 6, false]],
+    deco: [ROCK, ROCK, WRECK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -272,7 +264,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 220, 120], vz: 16, ch: '.' },
     places: ['Lavafeld', 'Hochebene', 'Vulkanflanke', 'Senke'],
     of: ['Nord', 'Süd', 'im Dunst', 'unter Druck'],
-    deco: [['vat', 5, true], ['column', 5, false], ['scrap', 6, false], ['generator', 6, true], ['barrel', 4, false]],
+    deco: [ROCK, ROCK, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -288,7 +280,7 @@ export const THEMES: Theme[] = [
     part: { c: [185, 185, 185], vz: 1, ch: '.' },
     places: ['Krater', 'Geröllfeld', 'Grat', 'Senke'],
     of: ['Nord', 'Süd', 'im Schatten', 'am Rand'],
-    deco: [['crystal', 5, true], ['column', 5, false], ['crate', 5, false], ['generator', 6, true], ['scrap', 6, false]],
+    deco: [ROCK, ROCK, ROCK, CRYS],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -304,7 +296,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 220, 170], vz: -8, ch: '.' },
     places: ['Plattform', 'Wolkenband', 'Sturmrand', 'Ringebene'],
     of: ['Nord', 'Süd', 'im Sturm', 'über dem Abgrund'],
-    deco: [['generator', 6, true], ['pipe', 0, false], ['column', 5, false], ['console', 4, true], ['vat', 5, true], ['lamp', 0, true]],
+    deco: [ROCK, ROCK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -320,7 +312,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 230, 90], vz: 20, ch: '.' },
     places: ['Lavasee', 'Schwefelebene', 'Caldera', 'Schlot'],
     of: ['Nord', 'Süd', 'im Ascheregen', 'am Glutrand'],
-    deco: [['vat', 5, true], ['column', 5, false], ['scrap', 6, false], ['generator', 6, true], ['crystal', 5, true]],
+    deco: [ROCK, ROCK, CRYS],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -336,7 +328,7 @@ export const THEMES: Theme[] = [
     part: { c: [230, 245, 255], vz: 18, ch: '*' },
     places: ['Eisspalte', 'Bruchfeld', 'Rücken', 'Ebene'],
     of: ['Nord', 'Süd', 'über dem Ozean', 'im Zwielicht'],
-    deco: [['crystal', 5, true], ['column', 5, false], ['generator', 6, true], ['crate', 5, false], ['lamp', 0, true]],
+    deco: [CRYS, CRYS, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -352,7 +344,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 190, 90], vz: -10, ch: '.' },
     places: ['Seeufer', 'Dünenfeld', 'Flusstal', 'Hochland'],
     of: ['Nord', 'Süd', 'im Methanregen', 'im Dunst'],
-    deco: [['vat', 5, true], ['pipe', 0, false], ['crate', 5, false], ['generator', 6, true], ['column', 5, false], ['lamp', 0, true]],
+    deco: [ROCK, ROCK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -368,7 +360,7 @@ export const THEMES: Theme[] = [
     part: { c: [200, 255, 250], vz: -6, ch: '.' },
     places: ['Plattform', 'Wolkenband', 'Ringebene', 'Polzone'],
     of: ['Nord', 'Süd', 'im Dunst', 'auf der Seite'],
-    deco: [['generator', 6, true], ['console', 4, true], ['column', 5, false], ['pipe', 0, false], ['lamp', 0, true]],
+    deco: [CRYS, ROCK, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -384,7 +376,7 @@ export const THEMES: Theme[] = [
     part: { c: [170, 200, 255], vz: -20, ch: '.' },
     places: ['Plattform', 'Sturmrand', 'Wolkenband', 'Ringbogen'],
     of: ['Nord', 'Süd', 'im Orkan', 'in der Tiefe'],
-    deco: [['generator', 6, true], ['console', 4, true], ['column', 5, false], ['pipe', 0, false], ['server', 5, true]],
+    deco: [CRYS, ROCK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -400,7 +392,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 235, 240], vz: -4, ch: '*' },
     places: ['Gletscher', 'Eisebene', 'Bergkette', 'Senke'],
     of: ['Nord', 'Süd', 'im Dämmerlicht', 'am Rand'],
-    deco: [['crystal', 5, true], ['column', 5, false], ['crate', 5, false], ['generator', 6, true], ['lamp', 0, true]],
+    deco: [CRYS, CRYS, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -416,7 +408,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 240, 200], vz: 1, ch: '.' },
     places: ['Trümmerfeld', 'Leere', 'Funkschatten', 'Driftzone'],
     of: ['Nord', 'Süd', 'im Sonnenwind', 'jenseits der Sonne'],
-    deco: [['wreck', 7, false], ['console', 4, true], ['generator', 6, true], ['scrap', 6, false], ['lamp', 0, true]],
+    deco: [WRECK, WRECK, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -432,7 +424,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 140, 110], vz: 8, ch: '.' },
     places: ['Tagseite', 'Zwielichtzone', 'Nachtseite', 'Ebene'],
     of: ['Nord', 'Süd', 'im Flare', 'im Dauerdämmer'],
-    deco: [['crystal', 5, true], ['column', 5, false], ['generator', 6, true], ['scrap', 6, false], ['lamp', 0, true]],
+    deco: [ROCK, ROCK, CRYS],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -448,7 +440,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 240, 180], vz: 12, ch: '.' },
     places: ['Hochebene', 'Küste', 'Senke', 'Grat'],
     of: ['Nord', 'Süd', 'im Mittagslicht', 'am Morgen'],
-    deco: [['column', 5, false], ['crate', 5, false], ['generator', 6, true], ['console', 4, true], ['lamp', 0, true]],
+    deco: [ROCK, ROCK, WRECK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -464,7 +456,7 @@ export const THEMES: Theme[] = [
     part: { c: [210, 225, 255], vz: 10, ch: '*' },
     places: ['Staubscheibe', 'Trümmerring', 'Ebene', 'Grat'],
     of: ['Nord', 'Süd', 'im Gleissen', 'im Halbschatten'],
-    deco: [['crystal', 5, true], ['column', 5, false], ['generator', 6, true], ['console', 4, true], ['lamp', 0, true]],
+    deco: [CRYS, CRYS, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -480,7 +472,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 170, 230], vz: 4, ch: '*' },
     places: ['Gasfront', 'Staubsäule', 'Hohlraum', 'Schleier'],
     of: ['Nord', 'Süd', 'im Leuchten', 'am Rand'],
-    deco: [['crystal', 5, true], ['vat', 5, true], ['column', 5, false], ['generator', 6, true], ['scrap', 6, false]],
+    deco: [CRYS, CRYS, ROCK],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },
@@ -496,7 +488,7 @@ export const THEMES: Theme[] = [
     part: { c: [255, 180, 80], vz: -26, ch: '.' },
     places: ['Akkretionsscheibe', 'Photonenring', 'Innerster Orbit', 'Jet'],
     of: ['Nord', 'Süd', 'am Rand', 'vor dem Fall'],
-    deco: [['column', 5, false], ['generator', 6, true], ['crystal', 5, true], ['wreck', 7, false]],
+    deco: [WRECK, WRECK, ROCK, CRYS],
     mats: [0, 0, 0, 0],
     floorRGB: [0, 0, 0],
   },

@@ -1,5 +1,5 @@
 // Sektor-Generator: baut aus einem Startwert offene Felder im Raum. Kein Boden, keine Mauern, alles fliegt.
-// Ein Feld besteht aus Treibgut (Brocken, Wracks, Kristalle), Bojen, Sonden und Kisten. Der Start liegt unten, das Sprungtor oben in der Mitte.
+// Ein Feld besteht aus Treibgut (Brocken, Wracks, Kristalle), Bojen, Sonden und Asteroiden mit Beute. Der Start liegt unten, das Wurmloch oben in der Mitte.
 // Sektoren entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Sektor gehört dem Wächter der Etappe.
 import { CORE, FOES, type FoeKind } from './foes';
 import type { Prop, RoomDef } from './rooms';
@@ -37,9 +37,9 @@ export const ANOMALY: Record<Anomaly, { name: string; info: string }> = {
   dark: { name: 'Kernschatten', info: 'kaum Licht, +30 % Credits' },
   elite: { name: 'Elite-Trupp', info: 'viele Elite-Gegner, mehr Fragmente' },
   swarm: { name: 'Schwarm', info: 'viele schwache Gegner' },
-  loot: { name: 'Frachtfeld', info: 'viele Kisten' },
+  loot: { name: 'Erzfeld', info: 'viele Erzasteroiden' },
   overload: { name: 'Überladung', info: 'Gegner schneller, +40 % Credits' },
-  reinforce: { name: 'Nachschub', info: 'eine zweite Welle kommt durch das Sprungtor' },
+  reinforce: { name: 'Nachschub', info: 'eine zweite Welle kommt durch das Wurmloch' },
 };
 const ANOMS: Anomaly[] = ['dark', 'elite', 'swarm', 'loot', 'overload', 'reinforce'];
 /** Lagen ab diesem Sektor-Index, mit dieser Chance */
@@ -51,6 +51,9 @@ export const ANOM = { from: 2, p: 0.5 };
  * da passt jedes Schiff und jede Sonde durch. foes: Faktor auf die Zahl der Gegner.
  */
 export const FIELD = { w: [64, 72] as [number, number], h: [76, 84] as [number, number], arena: [64, 72] as [number, number], edge: 3, gap: 16, foes: 1.6 };
+
+/** Asteroiden mit Beute je Sektor: Erzasteroiden (das Spiel stuft sie beim Einflug zu reichen Asteroiden und Geoden auf), Zuschlag im Erzfeld, Gasbrocken; host = Anteil, der im Treibgut steckt */
+export const LOOT = { ore: [3, 5] as [number, number], field: 6, gas: [3, 6] as [number, number], host: 0.6 };
 
 /** Baustein eines Felds: n Stücke Treibgut als Haufen um einen Punkt oder als Band von at nach to (Anteile des Felds, 0 bis 1), s = Streuung in Zellen */
 interface Bit {
@@ -124,7 +127,7 @@ function worldOrder(seed: number): Theme[] {
   return o;
 }
 
-/** Leeres Feld: Rand rundum, das Sprungtor als Lücke oben in der Mitte */
+/** Leeres Feld: Rand rundum, das Wurmloch als Lücke oben in der Mitte */
 function grid(cols: number, rows: number): string[] {
   const gc = Math.floor(cols / 2),
     map: string[] = [];
@@ -136,7 +139,7 @@ function grid(cols: number, rows: number): string[] {
   return map;
 }
 
-/** Belegung eines Felds: Treibgut mit Abstand zueinander, dazu freie Plätze für Sonden und Kisten */
+/** Belegung eines Felds: Treibgut mit Abstand zueinander, dazu freie Plätze für Sonden und Asteroiden mit Beute */
 function layout(R: () => number, cols: number, rows: number, start: { x: number; y: number }) {
   const W = cols * C,
     H = rows * C,
@@ -146,7 +149,7 @@ function layout(R: () => number, cols: number, rows: number, start: { x: number;
     solid: { x: number; y: number; r: number }[] = [],
     taken: { x: number; y: number }[] = [];
   const rr = (a: number, b: number) => a + R() * (b - a);
-  /** frei für ein Stück mit Radius r: im Feld, weg von Start und Tor, mit Lücke zu allem anderen */
+  /** frei für ein Stück mit Radius r: im Feld, weg von Start und Wurmloch, mit Lücke zu allem anderen */
   const fits = (x: number, y: number, r: number, gap = FIELD.gap): boolean =>
     x > m && y > m + 8 && x < W - m && y < H - m && Math.hypot(x - start.x, y - start.y) > 44 + r && !(Math.abs(x - gx) < 30 + r && y < 56 + r) && solid.every((s) => Math.hypot(s.x - x, s.y - y) >= s.r + r + gap);
   /** Boje: leuchtet, ohne Kollision; hält das Treibgut auf Abstand */
@@ -187,7 +190,7 @@ function layout(R: () => number, cols: number, rows: number, start: { x: number;
       if (piece(b.m, x, y)) k++;
     }
   };
-  /** freier Platz für eine Sonde oder Kiste nahe (x, y), sonst irgendwo im Feld */
+  /** freier Platz für eine Sonde oder einen Asteroiden nahe (x, y), sonst irgendwo im Feld */
   const spot = (x: number, y: number, spread: number, far = 0): [number, number] => {
     for (let t = 0; t < 40; t++) {
       const s = t < 24 ? spread : spread * 3,
@@ -217,7 +220,7 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
   const start = { x: sx, y: (rows - 9) * C };
   const L = layout(R, cols, rows, start),
     { W, H, gx, spot, rr } = L;
-  // Bojen: eine Gasse vom Start zum Sprungtor, zwei am Tor
+  // Bojen: eine Gasse vom Start zum Wurmloch, zwei davor
   L.buoy(gx - 20, 12);
   L.buoy(gx + 20, 12);
   const lane = Math.hypot(gx - start.x, start.y - 40),
@@ -267,22 +270,21 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
     }
     left -= size;
   }
-  // Wächter: zwischen dir und dem Sprungtor
+  // Wächter: zwischen dir und dem Wurmloch
   if (mini) {
     const [x, y] = spot(gx + rr(-60, 60), H * 0.34, 20, 200);
     guards.push({ kind: mini, x, y });
   }
-  // Kisten zum Aufschiessen, übers Feld verstreut
-  for (let k = ri(3, 5) + (anomaly === 'loot' ? 6 : 0); k > 0; k--) {
-    const [x, y] = spot(rr(40, W - 40), rr(48, H - 40), 30, 70);
-    guards.push({ kind: 'crate', x, y });
-  }
-  // Sprengfässer: explodieren beim Beschuss und treffen alles in der Nähe, auch dich
-  if (idx >= 1)
-    for (let k = Math.round(ri(2, 4) * FIELD.foes); k > 0; k--) {
-      const [x, y] = spot(rr(40, W - 40), rr(48, H - 40), 30, 60);
-      guards.push({ kind: 'tnt', x, y });
-    }
+  // Asteroiden mit Beute zum Aufschiessen: die meisten stecken im Treibgut (Erz im Gürtel), der Rest treibt frei im Feld
+  const rocks = L.props.filter((p) => p.m === 'rock');
+  const drift = (kind: FoeKind, far: number): void => {
+    const host = rocks.length && R() < LOOT.host ? pick(rocks) : null;
+    const [x, y] = host ? spot(host.x, host.y, 22, far) : spot(rr(40, W - 40), rr(48, H - 40), 30, far);
+    guards.push({ kind, x, y });
+  };
+  for (let k = ri(LOOT.ore[0], LOOT.ore[1]) + (anomaly === 'loot' ? LOOT.field : 0); k > 0; k--) drift('crate', 70);
+  // Gasbrocken: die Gastasche zündet beim Beschuss und trifft alles in der Nähe, auch dich
+  if (idx >= 1) for (let k = ri(LOOT.gas[0], LOOT.gas[1]); k > 0; k--) drift('tnt', 60);
   const dk = 0.85 + R() * 0.3;
   return {
     id: `r${idx}`,
@@ -294,8 +296,9 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
         : guards.some((g) => g.kind === 'sniper')
           ? `${FOES.sniper.name}: die rote Linie zeigt, wohin er zielt.`
           : pick([
-              'Zerstöre alle Sonden. Dann öffnet sich das Sprungtor.',
-              'Schiess die Kisten auf: Credits, Fragmente, Skillpunkte.',
+              'Zerstöre alle Sonden. Dann reisst das Wurmloch auf.',
+              'Asteroiden mit leuchtenden Adern lohnen sich: schiess sie auf. Graue Brocken sind nur Deckung.',
+              'Gasbrocken glühen orange: ein Treffer zündet sie. Halte Abstand, oder locke Sonden heran.',
               'Parade: Schild kurz vor dem Treffer einschalten. Die Kugel fliegt zurück.',
               'Brocken geben Deckung: Schüsse prallen daran ab.',
               'Der Schub beim Ausweichen stösst Sonden weg.',
@@ -357,7 +360,7 @@ function arena(seed: number, TH: Theme, foe: FoeKind, head: Pick<RoomDef, 'id' |
   L.buoy(cx + 20, 12);
   // vier Bojen stecken das Feld des Kampfs ab
   for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) L.buoy(cx + sx * 150, cy + sy * 150);
-  // Ring aus Treibgut; die Flugbahn vom Start zum Gegner und weiter zum Tor bleibt frei
+  // Ring aus Treibgut; die Flugbahn vom Start zum Gegner und weiter zum Wurmloch bleibt frei
   const n = 7,
     a0 = R() * 6.28;
   for (let k = 0; k < n; k++) {

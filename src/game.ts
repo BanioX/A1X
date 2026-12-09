@@ -358,7 +358,6 @@ export interface Foe {
   st: FoeState;
   t: number;
   cd: number;
-  walk: number;
   dead: boolean;
   done: boolean;
   tp: number;
@@ -390,7 +389,7 @@ export interface Foe {
   n: number;
   sk: number;
   dodge: number;
-  /** Kiste: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
+  /** Asteroid mit Beute: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
   drops?: Drop[];
   sig?: Sig | null;
   /** Zeitschloss: Sekunden bis zur Selbstzerstörung */
@@ -507,15 +506,17 @@ const ULT_C: Record<MechId, RGB> = { android: [120, 220, 255], rover: [255, 170,
 /**
  * Flug: Schub mit Trägheit. accel mal grip = wie schnell das Schiff den gewünschten Kurs annimmt (je Sekunde),
  * coast: ohne Schub gleitet es so viel länger aus. jet/boost: Funken je Sekunde aus dem Triebwerk bei vollem Schub und im Ausweich-Schub.
- * lift/bob: Flughöhe und sanftes Wiegen im Bild.
+ * lift/bob: Flughöhe und sanftes Wiegen im Bild. flick: Bilder je Sekunde, mit denen das Triebwerk des Schiffs flackert, spin: Takt der Sonden-Bilder.
  */
-const FLIGHT = { accel: 14.5, coast: 0.6, jet: 34, boost: 110, lift: 6, bob: 1.5 };
+const FLIGHT = { accel: 14.5, coast: 0.6, jet: 34, boost: 110, lift: 6, bob: 1.5, flick: 12, spin: 9 };
 /**
  * Kamera: folgt dem Schiff auf beiden Achsen. look: Sekunden Vorausblick in Flugrichtung (höchstens lead Einheiten), rate: Nachziehen je Sekunde.
  * Am Feldrand gibt sie weich nach: ab edge Einheiten vor dem Rand folgt sie nur noch mit dem Anteil give, das Schiff klebt so nie am Bildrand.
  * boss: so weit rückt das Bild höchstens zum Wächter.
  */
 const CAM = { look: 0.22, lead: 18, rate: 5, edge: 48, give: 0.35, boss: 26, up: 10, view: [150, 300, 240] };
+/** Wurmloch: Umkreis und Stärke des Sogs, sobald es offen ist (das Schiff kommt jederzeit dagegen an) */
+const WORM = { r: 46, pull: 420 };
 /** Raster über dem Treibgut: Zellgrösse, und so viel Radius darf ein Suchender haben */
 const GRID = { cell: 32, reach: 30 };
 interface Solid {
@@ -526,6 +527,7 @@ interface Solid {
 /** Farben: Eis, Fels, Licht */
 const ICE: RGB = [170, 230, 255];
 const ROCK: RGB = [200, 165, 115];
+const STONE: RGB[] = [[158, 156, 168], [104, 100, 112]];
 const LIGHT: RGB = [255, 240, 200];
 
 export class Game {
@@ -535,7 +537,7 @@ export class Game {
   room!: RoomDef;
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
-  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
   slots: WeaponId[] = slotsOf('android');
   /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
   cur = 0;
@@ -590,13 +592,13 @@ export class Game {
   slashes: Slash[] = [];
   parts: Part[] = [];
   puffs: Puff[] = [];
-  /** Brandflecken, die der Renderer einmal in den Boden stempelt */
+  /** Brandflecken gibt es im Raum nicht mehr: bleibt leer, bis der Renderer die Liste nicht mehr liest */
   scorchQ: { x: number; y: number; r: number }[] = [];
   texts: Text[] = [];
   flashes: Light[] = [];
   gateOpen = false;
   gateAnim = 0;
-  /** Demo: durch die Schleuse des letzten Demo-Raums gegangen, der Lauf ist zu Ende */
+  /** Demo: durch das Wurmloch des letzten Demo-Sektors geflogen, der Lauf ist zu Ende */
   demoDone = false;
   wave = 0;
   cam = { x: 0, y: 0 };
@@ -638,7 +640,7 @@ export class Game {
   terr: Terrain | null = null;
   hz = 0;
   th: Theme = theme();
-  /** Linie vom Schiff zum offenen Sprungtor (Wegweiser und Minimap) */
+  /** Linie vom Schiff zum offenen Wurmloch (Wegweiser und Minimap) */
   exitPath: [number, number][] = [];
   /** Linie zum nächsten Gegner, wenn länger keiner zu sehen war */
   huntPath: [number, number][] = [];
@@ -762,7 +764,7 @@ export class Game {
   }
 
   // ---------- Ereignisse ----------
-  /** Ein Ereignis je Sektor, mit Glück: Ort im freien Raum, weg vom Start und vom Sprungtor */
+  /** Ein Ereignis je Sektor, mit Glück: Ort im freien Raum, weg vom Start und vom Wurmloch */
   private placeEvent(i: number): void {
     this.events = [];
     const r = this.room;
@@ -801,7 +803,7 @@ export class Game {
             break;
           }
         this.events.push({ kind, x, y, q: 0, done: true });
-        this.delayed.push({ t: 3.8, fn: () => this.say(`Zeitschloss: Kisten zerstören sich in ${EVENT.cache.t} s`, 2.5) });
+        this.delayed.push({ t: 3.8, fn: () => this.say(`Zeitschloss: Die Geoden zerfallen in ${EVENT.cache.t} s`, 2.5) });
       } else this.events.push({ kind, x, y, q: 0, done: false });
       return;
     }
@@ -832,7 +834,7 @@ export class Game {
         if (e.q >= EVENT.hold) this.trigger(e);
       } else e.q = Math.max(0, e.q - dt * 2);
     }
-    // Zeitschloss-Kisten laufen ab
+    // Geoden des Zeitschlosses zerfallen
     for (const f of this.foes) {
       if (f.dead || f.lock === undefined) continue;
       f.lock -= dt;
@@ -1056,7 +1058,7 @@ export class Game {
     this.foes = [];
     this.tele = [];
     const eliteP = Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') * this.ck.elite + DIRECTOR.elite * this.pressure()) + HEAT_K.elite * this.ht('elite');
-    // Bergung: zusätzliche Kisten im freien Raum
+    // Bergung: zusätzliche Erzasteroiden im freien Raum
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
     if (!r.boss)
       for (let k = 0; k < upl('salvage'); k++)
@@ -1113,7 +1115,7 @@ export class Game {
     if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     else hp *= (1 + HEAT_K.hp * this.ht('tough')) * this.ck.foeHp;
     const over = this.room.anomaly === 'overload';
-    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
+    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
     this.foes.push(f);
     return f;
   }
@@ -1167,7 +1169,7 @@ export class Game {
     return false;
   }
 
-  /** Körper aus dem Treibgut schieben und im Feld halten; ist das Sprungtor offen, bleibt oben die Lücke */
+  /** Körper aus dem Treibgut schieben und im Feld halten; ist das Wurmloch offen, bleibt oben die Lücke */
   private collide(o: { x: number; y: number }, rad: number, gateGap: boolean): void {
     for (const s of this.solidsAt(o.x, o.y)) {
       const dx = o.x - s.x,
@@ -1326,10 +1328,10 @@ export class Game {
     if ((f.frz ?? 0) > 0 && !f.def.loot) this.shatter(f);
     if (!f.def.loot && !f.def.blast) this.killCombo();
     const big = f.def.ai === 'boss';
-    for (let k = 0; k < (big ? 80 : 20); k++) this.part(f.x + rnd(-f.def.r, f.def.r) * 0.6, f.y, rnd(2, f.def.ht), big ? 90 : 55, '*.'[k % 2], k % 3 ? [255, 170, 70] : [200, 200, 210]);
+    if (f.def.loot) this.crumble(f);
+    else for (let k = 0; k < (big ? 80 : 20); k++) this.part(f.x + rnd(-f.def.r, f.def.r) * 0.6, f.y, rnd(2, f.def.ht), big ? 90 : 55, '*.'[k % 2], k % 3 ? [255, 170, 70] : [200, 200, 210]);
     this.flashes.push({ x: f.x, y: f.y, r: big ? 140 : 40, i: big ? 2 : 1, c: f.def.loot ? [1.2, 0.9, 0.3] : [1.2, 0.6, 0.25] });
     if (!f.def.loot) this.blast(f.x, f.y, big ? 44 : f.def.r * 1.8);
-    else for (let k = 0; k < 4; k++) this.puff(f.x, f.y, this.gz(f.x, f.y) + 4, 2.5, 7, 0.8, 1, 10, 12);
     if (big) this.shake = 0.6;
     sfx.boom(big ? 2 : f.def.loot ? 0 : 1);
     this.reward(f);
@@ -1347,6 +1349,21 @@ export class Game {
     if (f.chain && !f.def.loot) this.explode(f.x, f.y, 20, f.max * 0.25 + 20, [120, 255, 90], {});
     else if (!f.def.loot && !big && this.mk('boom') && Math.random() < 0.12 * this.mk('boom')) this.explode(f.x, f.y, 22, f.max * 0.3 + 15, [255, 150, 60], {});
     this.checkClear();
+  }
+
+  /** Asteroid bricht auf: Gesteinssplitter treiben auseinander, dazwischen glüht das Erz in der Farbe der Beute, Staub bleibt kurz stehen */
+  private crumble(f: Foe): void {
+    const glow: RGB = f.def.blast ? [255, 150, 60] : f.sig ? SIG_C[f.sig] : isCrate(f.kind) ? CRATE_C[f.kind] : ROCK,
+      n = f.kind === 'vault' ? 30 : 18,
+      z0 = this.gz(f.x, f.y);
+    for (let k = 0; k < n; k++) {
+      const a = rnd(0, 6.28),
+        v = rnd(14, 62),
+        o = rnd(0, f.def.r * 0.7);
+      this.parts.push({ x: f.x + Math.cos(a) * o, y: f.y + Math.sin(a) * o, z: z0 + rnd(2, f.def.ht + 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(-12, 16), t: rnd(0.6, 1.3), ch: k % 3 ? '*' : '.', c: k % 4 === 0 ? glow : STONE[k % 2]! });
+    }
+    for (let k = 0; k < 4; k++) this.puff(f.x, f.y, z0 + 4, 2.5, 7, 0.8, 1, 2, 12);
+    this.rings.push({ x: f.x, y: f.y, r: f.def.r + 8, t: 0.3, life: 0.3, c: glow });
   }
 
   /** Splitterträger platzt: Splitterlinge laufen in alle Richtungen los */
@@ -1379,7 +1396,7 @@ export class Game {
     }
   }
 
-  /** Sprengfass: trifft Gegner, Kisten, andere Fässer (Kettenreaktion) und dich */
+  /** Gasbrocken: die Gastasche zündet und trifft Sonden, Asteroiden, andere Gasbrocken (Kettenreaktion) und dich */
   private barrel(f: Foe): void {
     const R = f.def.blast ?? 30,
       h = this.hero;
@@ -1390,7 +1407,7 @@ export class Game {
   }
 
   /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
-  /** Kisteninhalt beim Betreten würfeln, damit die Kiste zeigen kann, was drin ist */
+  /** Inhalt eines Asteroiden beim Einflug würfeln, damit seine Adern zeigen können, was drin ist */
   private fillCrate(f: Foe): void {
     if (!isCrate(f.kind)) return;
     const L = CRATE_LOOT[f.kind];
@@ -1424,7 +1441,7 @@ export class Game {
         save.stats.vaults++;
         this.hitStop = Math.max(this.hitStop, 0.06);
         this.rings.push({ x: f.x, y: f.y, r: 34, t: 0.5, life: 0.5, c: CRATE_C.vault });
-        this.say('Tresor geknackt!', 1.4);
+        this.say('Geode aufgebrochen!', 1.4);
       }
       return;
     }
@@ -1685,7 +1702,7 @@ export class Game {
   private part(x: number, y: number, z: number, sp: number, ch: string, c: RGB): void {
     const a = Math.random() * Math.PI * 2,
       s = sp * (0.4 + Math.random() * 0.6);
-    this.parts.push({ x, y, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 20 + Math.random() * 40, t: 0.5 + Math.random() * 0.4, ch, c });
+    this.parts.push({ x, y, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: rnd(-18, 30), t: 0.5 + Math.random() * 0.4, ch, c });
   }
 
   private puff(x: number, y: number, z: number, r: number, gr: number, life: number, k: 0 | 1 | 2, vz: number, sp = 0): void {
@@ -1693,16 +1710,15 @@ export class Game {
     const a = Math.random() * Math.PI * 2;
     this.puffs.push({ x, y, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz, r, gr, t: 0, life, k });
   }
-  /** Explosion sichtbar machen: Feuerball, Rauchsäule, Funken, Brandfleck */
+  /** Explosion sichtbar machen: Feuerball, Trümmerwolke und Funken breiten sich nach allen Seiten aus, nichts steigt auf, nichts brennt sich in einen Boden */
   blast(x: number, y: number, r: number, fire = true): void {
     const z0 = this.gz(x, y),
       n0 = Math.min(9, 3 + Math.floor(r / 8)),
       n = this.puffs.length > 140 ? Math.ceil(n0 / 2) : n0;
     if (this.puffs.length > PUFF_MAX - 30) this.puffs.splice(0, 30);
-    if (fire) for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.25, y + rnd(-r, r) * 0.25, z0 + rnd(2, 6), r * rnd(0.16, 0.28), r * 0.7, rnd(0.22, 0.38), 2, rnd(10, 30), r * 0.6);
-    for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.3, y + rnd(-r, r) * 0.3, z0 + rnd(3, 8), r * rnd(0.12, 0.2), r * 0.35, rnd(1, 1.8), k % 3 ? 0 : 1, rnd(8, 18), r * 0.25);
+    if (fire) for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.25, y + rnd(-r, r) * 0.25, z0 + rnd(2, 6), r * rnd(0.16, 0.28), r * 0.7, rnd(0.22, 0.38), 2, rnd(-3, 8), r * 0.8);
+    for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.3, y + rnd(-r, r) * 0.3, z0 + rnd(3, 8), r * rnd(0.12, 0.2), r * 0.35, rnd(1, 1.8), k % 3 ? 0 : 1, rnd(-2, 6), r * 0.45);
     for (let k = 0; k < 6 + r / 4; k++) this.part(x, y, z0 + 4, r * 4, '*', k % 2 ? [255, 230, 150] : [255, 150, 60]);
-    if (fire && r >= 10) this.scorchQ.push({ x, y, r: r * 0.65 });
   }
 
   private explode(x: number, y: number, r: number, dmg: number, c: RGB, o: { stun?: number; burn?: number }): void {
@@ -2210,7 +2226,7 @@ export class Game {
       if (f.dead || !this.visible(f)) continue;
       const d = Math.hypot(f.x - h.x, f.y - h.y);
       if (d > range * 1.15) continue;
-      // Kisten nur, wenn sonst nichts da ist; frei sichtbare zuerst
+      // Asteroiden nur, wenn sonst nichts da ist; frei sichtbare zuerst
       const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150);
       if (sc < bs) {
         bs = sc;
@@ -3078,7 +3094,7 @@ export class Game {
     const L = this.compLv('pulse');
     return L ? CV.pulse.dmg(L) + (this.buffT > 0 ? CV.pulse.bdmg(L) : 0) : 0;
   }
-  /** nächster sichtbarer Gegner (keine Kiste) */
+  /** nächster sichtbarer Gegner (kein Asteroid) */
   private nearFoe(x: number, y: number, r: number): Foe | null {
     let best: Foe | null = null,
       bd = r;
@@ -3588,7 +3604,7 @@ export class Game {
         const f = this.spawn(P[Math.floor(Math.random() * P.length)], this.room.gateX + rnd(-10, 10), 14 + k * 3);
         f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
       }
-      this.say('Nachschub durch das Sprungtor!', 2);
+      this.say('Nachschub durch das Wurmloch!', 2);
       sfx.alarm();
       return;
     }
@@ -3598,7 +3614,7 @@ export class Game {
       this.eventClear();
       const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
       const goal = this.atGoal() ? this.goal : undefined;
-      this.say(goal ? `Wächter zerstört. Sprungtor offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Wächter zerstört. Sprungtor offen.' : 'Sektor frei. Sprungtor offen.', goal || core ? 4 : 2.4);
+      this.say(goal ? `Wächter zerstört. Wurmloch offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Wächter zerstört. Wurmloch offen.' : 'Sektor frei. Wurmloch offen.', goal || core ? 4 : 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
@@ -3645,7 +3661,11 @@ export class Game {
         for (const o of this.foes) if (!o.dead && o !== f && !o.def.loot && Math.hypot(o.x - f.x, o.y - f.y) < 50) o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
       }
       if (this.has(f, 'cloak') && !this.visible(f) && Math.random() < dt * 3) this.parts.push({ x: f.x + rnd(-4, 4), y: f.y, z: rnd(4, f.def.ht), vx: 0, vy: 0, vz: 4, t: 0.4, ch: '.', c: [150, 150, 190], fl: true });
-      if (f.def.loot) continue;
+      if (f.def.loot) {
+        // Asteroiden taumeln langsam um sich selbst
+        f.a += (f.id % 2 ? 1 : -1) * (0.3 + (f.id % 5) * 0.09) * dt;
+        continue;
+      }
       // Trugbild in der Nähe: Gegner (ausser Bossen) greifen es statt dich an
       const lu = this.lure && f.def.ai !== 'boss' && Math.hypot(this.lure.x - f.x, this.lure.y - f.y) < this.lure.r ? this.lure : null;
       f.lure = !!lu;
@@ -3844,7 +3864,7 @@ export class Game {
       h = this.hero,
       P = DIRECTOR.pack;
     const n = Math.round(P[0] + (P[1] - P[0]) * Math.min(1, this.pressure() / DIRECTOR.max)) + Math.floor(this.roomIndex / 15);
-    // aus Richtung Sprungtor (bist du schon dort: aus Richtung Start), höchstens PACK_R entfernt
+    // aus Richtung Wurmloch (bist du schon dort: aus Richtung Start), höchstens PACK_R entfernt
     const atGate = Math.hypot(h.x - r.gateX, h.y - 14) > 90;
     const gx = atGate ? r.gateX : r.start.x,
       gy = atGate ? 14 : r.start.y,
@@ -3933,7 +3953,6 @@ export class Game {
     if (!f.def.float && sp > 0 && ml > 0.3) [mx, my] = this.steer(f, mx, my);
     f.x += (mx * sp + f.vx) * dt;
     f.y += (my * sp + f.vy) * dt;
-    f.walk += Math.hypot(mx * sp, my * sp) * dt;
     const k = Math.exp(-8 * dt);
     f.vx *= k;
     f.vy *= k;
@@ -4151,7 +4170,6 @@ export class Game {
         my = (-Math.sin(toHero) * pull + Math.cos(toHero) * side * 0.6) * D.speed * f.spd;
       f.x += mx * dt;
       f.y += my * dt;
-      f.walk += Math.hypot(mx, my) * dt;
       this.collide(f, D.r - 4, false);
     }
     // Wächter: wacht auf, wenn du nah kommst oder triffst; dann Abstand halten und seitlich kreisen
@@ -4171,7 +4189,6 @@ export class Game {
       const a = Math.atan2(f.cy - f.y, f.cx - f.x);
       f.x += Math.cos(a) * 230 * dt;
       f.y += Math.sin(a) * 230 * dt;
-      f.walk += 230 * dt;
       this.collide(f, D.r - 4, false);
       if (!f.done && d < D.r + 6) {
         f.done = true;
@@ -4344,7 +4361,6 @@ export class Game {
       const a = Math.atan2(f.cy - f.y, f.cx - f.x);
       f.x += Math.cos(a) * 230 * dt;
       f.y += Math.sin(a) * 230 * dt;
-      f.walk += 230 * dt;
       this.collide(f, f.def.r - 2, false);
       if (!f.done && d < f.def.r + 8) {
         f.done = true;
@@ -4381,7 +4397,6 @@ export class Game {
       }
       f.x += vx * dt;
       f.y += vy * dt;
-      f.walk += Math.hypot(vx, vy) * dt;
       this.collide(f, f.def.r - 2, false);
     }
     if (R.shield > 0 && Math.random() < dt * 8) this.rings.push({ x: f.x, y: f.y, r: 14, t: 0.25, life: 0.25, c: [255, 120, 150] });
@@ -4573,7 +4588,6 @@ export class Game {
       sp = D.speed * f.spd * (f.slow > 0 ? 0.6 : 1);
     f.x += mx * sp * dt;
     f.y += my * sp * dt;
-    f.walk += Math.hypot(mx, my) * sp * dt;
     if (D.float) {
       f.x = Math.max(12, Math.min(this.room.w - 12, f.x));
       f.y = Math.max(14, Math.min(this.room.h - 8, f.y));
@@ -5155,7 +5169,7 @@ export class Game {
           p.t = 0;
           continue;
         }
-        // Glutkugel rollt weiter, nur Bosse und Kisten halten sie auf
+        // Glutkugel fliegt weiter, nur Wächter und Asteroiden halten sie auf
         if (p.kind === 'meteor') {
           this.hitFoe(f, p.dmg * 0.6, Math.cos(a) * 120, Math.sin(a) * 120, { burn: p.burn, pierce: true, stun: 0.3 });
           (p.hit ??= []).push(f.id);
@@ -5746,10 +5760,10 @@ export class Game {
           this.regenAcc %= 1;
         }
       }
-      // Wegweiser zum offenen Sprungtor
+      // Wegweiser zum offenen Wurmloch
       this.exitPath = this.gateOpen ? this.line(h.x, h.y, this.room.gateX, 0, 90) : [];
       this.hunt(dt);
-      // Sprungtor
+      // Wurmloch: wer hindurchfliegt, kommt im nächsten Sektor an
       if (this.gateOpen && h.y < -2 && Math.abs(h.x - this.room.gateX) < 10) {
         // liegengebliebene Wertsachen gehen mit
         for (const p of this.pickups) if (VALUABLE.includes(p.kind)) this.collect(p);
@@ -5809,12 +5823,12 @@ export class Game {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
-      if (!p.fl) p.vz -= 110 * dt;
-      if (p.z < 0) {
-        p.z = 0;
-        p.vz *= -0.3;
-        p.vx *= 0.6;
-        p.vy *= 0.6;
+      // im Raum fällt nichts: Teilchen treiben aus und werden dabei langsamer
+      if (!p.fl) {
+        const k = 1 - dt * 1.8;
+        p.vx *= k;
+        p.vy *= k;
+        p.vz *= k;
       }
     }
     this.parts = this.parts.filter((p) => p.t > 0);
@@ -6000,7 +6014,6 @@ export class Game {
     if (h.firing <= 0 && !inp.drag && !inp.mouse && Math.hypot(h.mvx, h.mvy) > 5) h.a = nose ? h.b : Math.atan2(h.mvy, h.mvx);
     h.x += (h.mvx + h.vx) * dt;
     h.y += (h.mvy + h.vy) * dt;
-    h.walk += Math.hypot(h.mvx, h.mvy) * dt;
     // Bastion: Stillstand zählt, das Verankern zeigt sich mit Staub
     if (this.mechId === 'bastion') {
       const was = this.braced();
@@ -6014,7 +6027,7 @@ export class Game {
     const k = Math.exp(-9 * dt);
     h.vx *= k;
     h.vy *= k;
-    // grosse Gegner und Kisten schieben das Schiff weg
+    // grosse Gegner und Asteroiden schieben das Schiff weg
     for (const f of this.foes) {
       if (f.dead || f.def.float) continue;
       const dx = h.x - f.x,
@@ -6026,6 +6039,17 @@ export class Game {
         h.y = f.y + (dy / d) * mn;
       }
     }
+    // Sog des offenen Wurmlochs: nah davor zieht es das Schiff sanft hinein
+    if (this.gateOpen && this.gateAnim >= 1) {
+      const dx = this.room.gateX - h.x,
+        dy = -8 - h.y,
+        d = Math.hypot(dx, dy) || 1;
+      if (d < WORM.r) {
+        const k = ((1 - d / WORM.r) * WORM.pull * dt) / d;
+        h.vx += dx * k;
+        h.vy += dy * k;
+      }
+    }
     this.collide(h, this.mechId === 'breaker' ? 6 : 5, this.gateOpen);
   }
 
@@ -6034,9 +6058,7 @@ export class Game {
     const md = this.md,
       r = this.room,
       out: Sprite[] = [];
-    const gZ = this.gz(r.gateX, 1);
-    out.push({ m: md.gate, x: r.gateX, y: -4, z: gZ, sh: 0 });
-    out.push({ m: md.bars, x: r.gateX, y: -3.5, z: gZ - this.gateAnim * 26, sh: 0 });
+    // Das Wurmloch zeichnet der Renderer aus room.gateX, gateOpen und gateAnim: kein Modell
     for (const p of r.props) {
       const pm = md[p.m] as Model | Model[];
       const m = Array.isArray(pm) ? dir(pm, p.a ?? 0) : pm;
@@ -6054,17 +6076,17 @@ export class Game {
     for (const p of this.pickups) if (p.kind === 'repair') out.push({ m: md.potion, x: p.x, y: p.y, z: this.gz(p.x, p.y) + Math.round(1 + Math.sin(this.time * 3)), g: this.gz(p.x, p.y), sh: 3 });
     for (const f of this.foes) {
       if (f.dead || !this.visible(f)) continue;
-      const step = f.walk > 0 ? Math.round(Math.sin(f.walk / 3)) : 0;
+      // Bilder der Maschinen: drehende oder pulsierende Teile im festen Takt, nie Schritte; Asteroiden haben nur eins
+      const step = f.def.loot ? 0 : (Math.floor(this.time * FLIGHT.spin + f.id * 0.37) % 3) - 1;
       const up = f.st === 'windup' || (f.def.ai === 'flyer' && f.st === 'recover');
       if (f.rv) {
-        // Rivale: sein Mech im Rivalen-Lack, verwandelt ab halbem Leben; Flieger schweben
+        // Rivale: sein Schiff im Rivalen-Lack, verwandelt ab halbem Leben
         const R = f.rv,
           id = R.mech,
-          fly = id === 'hover' || id === 'falcon' || id === 'prism',
           set = md.rival(id, R.ult > 0, this.roomIndex >= 20 ? 2 : 1),
           g0 = this.gz(f.x, f.y),
-          lift = id === 'hover' ? 3 + Math.round(Math.sin(this.time * 3)) : id === 'falcon' ? 7 + Math.round(Math.sin(this.time * 4) * 1.5) : id === 'prism' ? 2 + Math.round(Math.sin(this.time * 3.5)) : 0;
-        if (R.dash <= 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[fly ? 1 : step + 1]!, f.a), x: f.x, y: f.y, z: g0 + lift, g: g0, sh: 7 });
+          lift = FLIGHT.lift + Math.round(Math.sin(this.time * 2.4 + 1) * FLIGHT.bob);
+        if (R.dash <= 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[step + 1]!, f.a), x: f.x, y: f.y, z: g0 + lift, g: g0, sh: 7 });
         continue;
       }
       const fm = md.foe[f.kind];
@@ -6107,12 +6129,13 @@ export class Game {
         ult = h.ult > 0 && this.phase === 'play';
       const set = md.hero(id, ult, tierOf(mechLvl(id)));
       const a = h.firing > 0 || this.aimPt ? h.a : Number.isFinite(this.mech.turn) ? h.b : h.a;
-      // jedes Schiff fliegt: mittleres Bild, leichtes Wiegen
+      // jedes Schiff fliegt: das Bild folgt dem Schub (Triebwerk flackert), ohne Schub ruht es auf dem mittleren; dazu ein leichtes Wiegen
+      const fr = this.thrust > 0.15 && this.phase === 'play' ? Math.floor(this.time * (FLIGHT.flick + this.thrust * 8)) % 3 : 1;
       let lift = FLIGHT.lift + Math.round(Math.sin(this.time * 2.4) * FLIGHT.bob);
       // Bohrer abgetaucht: nur Trümmer (Teilchen), kein Schiff
       if (this.burrowed() && this.phase === 'play') return out;
       if (id === 'weaver' && h.dash > 0) lift += Math.round(Math.sin(Math.PI * Math.min(1, 1 - h.dash / this.mech.dash)) * 12);
-      if (h.inv <= 0 || h.dash > 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[1]!, a), x: h.x, y: h.y, z: this.hz + lift, g: this.hz, sh: id === 'rover' || id === 'breaker' ? 9 : 7, hero: true });
+      if (h.inv <= 0 || h.dash > 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[fr]!, a), x: h.x, y: h.y, z: this.hz + lift, g: this.hz, sh: id === 'rover' || id === 'breaker' ? 9 : 7, hero: true });
     }
     return out;
   }
@@ -6153,9 +6176,10 @@ export class Game {
         if (p.m === 'buoy') out.push({ x: p.x, y: p.y, r: 54 * (this.dark ? 0.7 : 1), i: fl, c: this.th.light });
         else if (!this.dark) out.push({ x: p.x, y: p.y, r: 32, i: fl, c: p.m === 'crystal' ? [1.0, 0.45, 1.4] : [0.4, 0.9, 1.1] });
       }
-    // Sprungtor: zu glimmt es rot, offen strahlt es weit ins Feld
-    const gt = this.gateAnim;
-    out.push({ x: this.room.gateX, y: 6, r: 34 + gt * 46, i: 0.45 + gt * (0.9 + Math.sin(this.time * 4) * 0.12), c: [1.2 - gt * 0.85, 0.45 + gt * 0.7, 0.3 + gt * 0.85] });
+    // Wurmloch: als Riss flackert es schwach und unruhig, aufgerissen strahlt es weit ins Feld
+    const gt = this.gateAnim,
+      rift = 0.24 + 0.16 * Math.sin(this.time * 9 + Math.sin(this.time * 2.3) * 3);
+    out.push({ x: this.room.gateX, y: 6, r: 26 + gt * 64, i: rift * (1 - gt) + gt * (1.2 + Math.sin(this.time * 4) * 0.12), c: [0.6 + gt * 0.15, 0.5 + gt * 0.55, 1.25 + gt * 0.1] });
     for (const e of this.events) {
       if (e.done && !e.armed) continue;
       const c = EVENTS[e.kind].c;
@@ -6186,7 +6210,7 @@ export class Game {
     }
     for (const w of this.tele) out.push({ x: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.tx : w.x, y: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.ty : w.y, r: 30, i: (1 - w.t / w.max) * 0.8, c: [w.c[0] / 200, w.c[1] / 200, w.c[2] / 200] });
     for (const p of this.pickups) if (p.kind !== 'cr') out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
-    // Kisten leuchten nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
+    // Asteroiden glühen nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
     for (const f of this.foes)
       if (!f.dead && f.sig) {
         const c = SIG_C[f.sig];

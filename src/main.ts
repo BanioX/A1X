@@ -308,7 +308,7 @@ function hud(): void {
   }
   // Restliche Gegner: hilft, die letzten zu finden
   const left = game.foes.filter((f) => !f.dead && !f.def.loot).length;
-  set('left', game.gateOpen ? t('SPRUNGTOR OFFEN') : left === 1 ? t('1 SONDE') : left ? t('{n} SONDEN', { n: left }) : '');
+  set('left', game.gateOpen ? t('WURMLOCH OFFEN') : left === 1 ? t('1 SONDE') : left ? t('{n} SONDEN', { n: left }) : '');
   $('left').classList.toggle('open', game.gateOpen);
   set('msg', game.msg.text);
   $('msg').classList.toggle('on', game.msg.t > 0);

@@ -16,13 +16,13 @@ export const EVENTS: Record<EventKind, EventDef> = {
   shrine: { name: 'Kraftschrein', info: 'kurz im Ring bleiben: ein Segen für diesen Lauf', c: [110, 230, 255], w: 35 },
   altar: { name: 'Fluch-Altar', info: 'ruft eine Elite-Truppe, dafür nach dem Sektor ein epischer Fund', c: [255, 70, 60], w: 25 },
   trader: { name: 'Händler-Drohne', info: 'über ein Feld fliegen und kaufen, mit Credits', c: [255, 194, 58], w: 25 },
-  cache: { name: 'Zeitschloss', info: 'zusätzliche Kisten, die sich nach kurzer Zeit selbst zerstören', c: [190, 120, 255], w: 15 },
+  cache: { name: 'Zeitschloss', info: 'reiche Asteroiden und Geoden, die nach kurzer Zeit zerfallen', c: [190, 120, 255], w: 15 },
 };
 export const EVENT_IDS = Object.keys(EVENTS) as EventKind[];
 
 /**
  * Häufigkeit und Werte: ab Sektor from (Index), Chance je normalem Sektor, Sekunden im Ring, Ringgrösse.
- * altar: Elite-Truppe (Anzahl), cache: Kisten und Sekunden bis zur Selbstzerstörung, trader: Preisanstieg je Sektor.
+ * altar: Elite-Truppe (Anzahl), cache: Asteroiden und Sekunden bis zum Zerfall, trader: Preisanstieg je Sektor.
  */
 export const EVENT = {
   from: 2,

@@ -9,7 +9,7 @@ import { UPGRADES, UP_IDS } from './workshop';
 
 /** Demo-Build: Vite setzt den Wert beim Bauen fest ein (vite.config.ts) */
 export const DEMO = import.meta.env.VITE_DEMO === '1';
-/** Die Demo endet, wenn du durch das Sprungtor dieses Sektors fliegst (Sektor 10 = Wächter der zweiten Etappe) */
+/** Die Demo endet, wenn du durch das Wurmloch dieses Sektors fliegst (Sektor 10 = Wächter der zweiten Etappe) */
 export const DEMO_ROOMS = 10;
 /** Das eine Schiff der Demo */
 export const DEMO_MECH: MechId = 'android';

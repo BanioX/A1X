@@ -61,7 +61,7 @@ export const M = {
   P2: 27,
   P3: 28,
   GOLD: 37,
-  /** Abgrund-Titan: Panzer, Plattenkante, Horn, Klauen */
+  /** Leerengreifer: Panzer, Plattenkante, Dorn, Greifer */
   NAVY: 38,
   NAVY2: 39,
   HORN: 40,

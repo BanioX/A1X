@@ -1,4 +1,4 @@
-// Bilder fürs Wiki: jeder Mech auf Stufe 1, 4, 8 und verwandelt, dazu eine Spielszene.
+// Bilder fürs Wiki: jedes Schiff auf Stufe 1, 4, 8 und verwandelt, dazu eine Spielszene.
 // Vorher: npm run build && npx vite preview --port 4173. Aufruf: npm run wiki:img
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -49,7 +49,7 @@ const run = (p, room, mech, lvl, extra = {}, fixed = false) =>
     [room, mech, lvl, extra, fixed && SEED],
   );
 
-// Mechs: Nahaufnahme in der Mitte, Gegner aus dem Bild geschoben
+// Schiffe: Nahaufnahme in der Mitte, Gegner aus dem Bild geschoben
 const p = await open({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 for (const m of ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'driller', 'bastion', 'cryo', 'prism']) {
   for (const [tag, lvl, ult] of [['1', 1, false], ['4', 4, false], ['8', 8, false], ['u', 1, true]]) {
@@ -60,7 +60,7 @@ for (const m of ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'dr
       await p.keyboard.press('KeyR');
       await p.waitForTimeout(700);
     }
-    // Mech auf dem Bildschirm: Mitte des Rumpfs durch die Projektion des Renderers, auch auf erhöhtem Boden
+    // Schiff auf dem Bildschirm: Mitte des Rumpfs durch die Projektion des Renderers
     const clip = await p.evaluate(() => {
       const { game: g, renderer: r } = window.a1x;
       g.hero.inv = 0;

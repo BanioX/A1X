@@ -20,7 +20,7 @@ Details und Termine in `RELEASE.md`.
 ## Phase 2: Handy (nach dem Steam-Launch)
 
 - **Capacitor 8** für Android und iOS aus demselben Build. Ein TWA ginge nur für Android.
-- Käufe mit RevenueCat. Modell: gratis bis Raum 15, dann ein Einmalkauf (`MONETARISIERUNG.md`).
+- Käufe mit RevenueCat. Modell: gratis bis Sektor 15, dann ein Einmalkauf (`MONETARISIERUNG.md`).
 - iOS-Regel 4.2 (Mindestfunktion): offline spielbar, Game-Center-Achievements, Haptik, Controller. Dann ist A1X kein reiner Web-Wrapper.
 - Google Play mit neuem Privatkonto: vorher 12 Tester für 14 Tage im geschlossenen Test.
 - Spielstand: Android Auto-Backup oder Play Games, iOS iCloud.
@@ -42,10 +42,10 @@ Ideen aus den Rückmeldungen (Dezember 2026), noch nicht geplant:
 
 | Idee | Kurz | Braucht |
 |---|---|---|
-| **Koop** | 2 bis 4 Mechs im selben Lauf, Beute für alle | Server, feste Tickrate, Gegner-KI auf dem Server |
+| **Koop** | 2 bis 4 Schiffe im selben Lauf, Beute für alle | Server, feste Tickrate, Gegner-KI auf dem Server |
 | **1 gegen 1** | Duell-Arena gegen andere Spieler, wie die Rivalen-Duelle | Konten, angeglichene Ausrüstung, Matchmaking |
 | **2 gegen 2** | Teams in grösseren Arenen | wie 1 gegen 1, dazu Team-Wertung |
-| **Wechselnde Räume und Gegner** | Wöchentliche Regeln für alle: andere Grundrisse, Gegner-Mischungen, Chips | nur Daten und ein Wochen-Startwert, geht auch ohne Server |
+| **Wechselnde Sektoren und Gegner** | Wöchentliche Regeln für alle: andere Felder, Gegner-Mischungen, Chips | nur Daten und ein Wochen-Startwert, geht auch ohne Server |
 | **Clan-Kriege** | Gruppen sammeln Punkte in Wochen-Wertungen | Konten, Gruppen, Bestenlisten, Moderation |
 | **Server** | Colyseus oder Nakama für Räume, Konten, Bestenlisten | Betrieb und Kosten, siehe Phase 3 |
 
@@ -53,9 +53,11 @@ Die Rivalen-Duelle im Einzelspieler sind die Vorstufe: Die KI des Rivalen nutzt 
 
 ## Inhalte
 
-Mehr Mechs mit eigener Bewegung und eigener Fähigkeit sind der wichtigste Hebel für Wiederspielwert und der Inhalt der DLCs. Vorschläge, jeder mit 3 eigenen Waffen (Slot 5, 7, 9) und einer Spezialfähigkeit:
+Mehr Schiffe mit eigener Flugart und eigener Fähigkeit sind der wichtigste Hebel für Wiederspielwert und der Inhalt der DLCs. Dazu kommen neue Reiseziele im Sternenkatalog (`src/cosmos.ts`): Jedes ist ein Eintrag mit Daten, Fakten und Farbwelt.
 
-| Mech | Bewegung | Spezial statt Schild | Idee |
+Die Tabelle stammt aus der Zeit vor dem Raumflug (Beine, Ketten, Abgründe). Ein Teil ist als Schiff schon da (Weber, Träger, Bastion). Die Ideen für ein Spezial statt des Schilds gelten weiter, die Flugarten müssen neu gefasst werden:
+
+| Entwurf | Bewegung (alt) | Spezial statt Schild | Idee |
 |---|---|---|---|
 | Spinnenläufer | 6 Beine, läuft über Abgründe und klettert über niedrige Wände | Netz: verlangsamt alle Gegner im Radius | Kontrolle, Fallen |
 | Phasenrahmen | kurze Sprünge statt Ausweichen (Blink) | Echo: ein Abbild wiederholt 3 s lang deine Schüsse | Hohes Risiko, hoher Schaden |
@@ -66,8 +68,8 @@ Mehr Mechs mit eigener Bewegung und eigener Fähigkeit sind der wichtigste Hebel
 
 Weitere Inhalte:
 
-- Je Abschnitt ein neuer Boss (heute 3 im Wechsel), ein Thema pro DLC.
+- Je Etappe ein eigener Wächter (heute 6 im Wechsel), ein Reiseziel-Paket pro DLC.
 - Chips: erster Platz ist da (`src/chips.ts`), weitere Plätze und mehr Chips folgen (F27).
-- Übertaktung je Mech statt global, mit Belohnung für den ersten Sieg je Stufe und Mech.
+- Übertaktung je Schiff statt global, mit Belohnung für den ersten Sieg je Stufe und Schiff (hängt an F39).
 - Werkstatt erstattbar machen (100 % zurück), damit Ausprobieren nichts kostet.
-- Geheime Räume und Boss-Varianten.
+- Geheime Sektoren und Boss-Varianten.

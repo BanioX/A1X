@@ -7,8 +7,8 @@ Stand 7.12.2026. Quellen und Zahlen: `docs/quellen/2026-12-07-release-monetarisi
 | Punkt | Plan |
 |---|---|
 | Preis | 5,99 $ (4,99 $, falls der Inhalt zum Launch dünn ist). 15 bis 20 % Launch-Rabatt. Den Preis später nie erhöhen: Eine Erhöhung sperrt Rabatte für 30 Tage. |
-| Genre-Tags | Bullet Heaven, Action Roguelike, Roguelite, Mechs, Top-Down Shooter, Pixel Graphics, Singleplayer, Sci-fi, Robots, Replay Value, Controller |
-| Direkter Vergleich | „Vital Shell“ (Mech-Bullet-Heaven, 5,99 $, Januar 2026). A1X grenzt sich ab: Räume mit Ausgang statt offener Arena, Farm-Schleife ohne Ende, 9 Slots mit Augmenten, Bewegung je Mech, Handy zuerst. |
+| Genre-Tags | Bullet Heaven, Action Roguelike, Roguelite, Space, Top-Down Shooter, Pixel Graphics, Singleplayer, Sci-fi, Exploration, Replay Value, Controller. Seit der Generalrevision ohne Mechs und Robots; vor der Steam-Seite gegen die aktuelle Tag-Liste prüfen. |
+| Direkter Vergleich | Offen seit der Generalrevision. Der alte Vergleich war „Vital Shell“ (Mech-Bullet-Heaven, 5,99 $, Januar 2026). Das Spiel grenzt sich jetzt so ab: Reise zu echten Zielen im All mit Logbuch, Sektoren mit Wurmloch statt offener Arena, Farm-Schleife ohne Ende, ein Bordgeschütz und drei Systeme je Schiff, Flugart je Schiff, Handy zuerst. Ein neuer Vergleichstitel braucht eine Recherche. |
 | Wunschlisten-Ziel | 7.000 als Untergrenze, 10.000 bis 20.000 als gutes Ziel |
 | Kosten | Steam Direct 100 $ pro App, zurück ab 1.000 $ Umsatz. Valve nimmt 30 %. |
 | Desktop-Hülle | Electron mit `steamworks-ffi-node` (oder `steamworks.js`, beide an App-ID 480 testen). Tauri fällt weg: Das Steam-Overlay geht dort nicht, und WebKitGTK ist auf dem Deck langsam. |
@@ -19,7 +19,7 @@ Stand 7.12.2026. Quellen und Zahlen: `docs/quellen/2026-12-07-release-monetarisi
 |---|---|
 | Dez. 2026 | Endgültigen Namen festlegen und Markenrecht prüfen. Steamworks-Konto anlegen, 100 $ zahlen, Steuer- und Bankdaten eintragen. Electron-Prototyp mit App-ID 480 (Overlay, Spielstand als Datei, Vollbild). |
 | Jan. 2027 | Coming-Soon-Seite einreichen (Prüfung 3 bis 5 Werktage, 7 einplanen). Kostenlose Web-Version auf itch.io als Lockangebot. Erste Devlogs. |
-| Feb. bis Apr. 2027 | Gamepad-Bedienung im ganzen Hangar (Pflicht für das Deck). Schriftgrösse mindestens 12 px bei 1280×800. Steam-Achievements aus den Erfolgen. Zwei weitere Mechs, ein vierter Boss. Alle 2 bis 4 Wochen ein Devlog mit GIF. |
+| Feb. bis Apr. 2027 | Gamepad-Bedienung im ganzen Hangar (Pflicht für das Deck). Schriftgrösse mindestens 12 px bei 1280×800. Steam-Achievements aus den Erfolgen. Zwei weitere Schiffe, ein vierter Boss. Alle 2 bis 4 Wochen ein Devlog mit GIF. |
 | Apr. 2027 | Steam-Demo als eigene App veröffentlichen. Demos, die Monate vor dem Next Fest erscheinen, holen rund 2,5-mal so viele Wunschlisten. |
 | spätestens 24.5.2027 | Demo für das Next Fest einreichen (3 Wochen vorher). |
 | 14. bis 21.6.2027 | Steam Next Fest. Das Fest im Februar 2027 ist abgesagt. |

@@ -5,7 +5,7 @@ Kurz: Alles kommt aus einem Code-Stand. Eine neue Version wird gebaut, als Seite
 ## Ablauf für eine neue Version
 
 1. **Ändern** auf dem Arbeits-Branch, nie direkt auf `main`.
-2. **Prüfen:** `npx tsc --noEmit && npm run build`. Nach Daten-Änderungen `npm run wiki`, nach sichtbaren Mech-Änderungen `npm run wiki:img`. Neue Texte über `t()` und in `src/lang/en.ts`, Stand mit `node scripts/i18n.mjs`.
+2. **Prüfen:** `npx tsc --noEmit && npm run build`. Nach Daten-Änderungen `npm run wiki`, nach sichtbaren Änderungen an Schiffen `npm run wiki:img`. Neue Texte über `t()` und in `src/lang/en.ts`, Stand mit `node scripts/i18n.mjs`.
 3. **Testen:** `node scripts/playtest.mjs` oder im Hangar „Test: direkt in Raum“ (Skill `playtest`).
 4. **Cache-Version** in `public/sw.js` um 1 erhöhen (`a1x-vNN`). Daran merkt das Gerät, dass es etwas Neues gibt.
 5. **Festhalten:** Eintrag in `docs/log.md` (was und warum), Commit, dann `main` per Fast-Forward nachziehen.
@@ -27,13 +27,13 @@ Kurz: Alles kommt aus einem Code-Stand. Eine neue Version wird gebaut, als Seite
 
 ## Inhalte nachliefern
 
-Fast alles ist Daten: Ein neuer Mech, eine Waffe, ein Chip, ein Modul, ein Gegner oder eine Welt ist ein neuer Eintrag in der passenden Datei (Liste in `CLAUDE.md`). Darum sind Inhalts-Updates klein und sicher. Neue Systeme (wie Rivalen oder Chips) brauchen zusätzlich Code in `game.ts` und eine Karte im Hangar.
+Fast alles ist Daten: Ein neues Schiff, eine Waffe, ein Chip, ein Modul, ein Gegner oder eine Welt ist ein neuer Eintrag in der passenden Datei (Liste in `CLAUDE.md`). Darum sind Inhalts-Updates klein und sicher. Neue Systeme (wie Rivalen oder Chips) brauchen zusätzlich Code in `game.ts` und eine Karte im Hangar.
 
 ## Rhythmus (Vorschlag)
 
 - **Fehler-Updates** sofort, einzeln.
 - **Inhalts-Updates** gebündelt, etwa alle 4 bis 6 Wochen, mit kurzen Patch-Notes (aus `docs/log.md`).
-- **Grosse Updates** (neue Welt, neue Mechs, neuer Modus) mit Ankündigung, auf Steam als Event.
+- **Grosse Updates** (neue Reiseziele, neue Schiffe, neuer Modus) mit Ankündigung, auf Steam als Event.
 
 ## Später: Steam und Handy
 

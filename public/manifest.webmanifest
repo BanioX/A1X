@@ -1,7 +1,7 @@
 {
   "name": "A1X",
   "short_name": "A1X",
-  "description": "Mech-Shooter ohne Ende: farmen, aufrüsten, stärker werden.",
+  "description": "Weltraum-Shooter ohne Ende: fliegen, entdecken, aufrüsten.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

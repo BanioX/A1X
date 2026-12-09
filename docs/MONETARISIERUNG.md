@@ -17,9 +17,9 @@ Damit ist A1X auch für den Entwurf des EU Digital Fairness Act (11.11.2026) sic
 
 | ID | Was | Preis | Hinweis |
 |---|---|---|---|
-| `a1x.game` | Grundspiel | 4,99 bis 5,99 $ | Auf dem Handy: Demo bis Raum 15, dann einmal freischalten |
+| `a1x.game` | Grundspiel | 4,99 bis 5,99 $ | Auf dem Handy: Demo bis Sektor 15, dann einmal freischalten |
 | `a1x.supporter` | Unterstützer-Paket: 2 Lackierungen und der Soundtrack | 1,99 $ | reine Optik |
-| `a1x.dlc.mechs1` | Erweiterung „Prototypen“: 2 Mechs mit eigenen Waffen, 1 Thema, 1 Boss | 2,99 $ | erst, wenn der Inhalt fertig ist |
+| `a1x.dlc.mechs1` | Erweiterung „Prototypen“: 2 Schiffe mit eigenen Waffen, 1 Reiseziel, 1 Boss | 2,99 $ | erst, wenn der Inhalt fertig ist |
 
 Alle Produkte stehen auf `live: false`. Sie erscheinen nirgends im Spiel, bis eine Plattform echte Käufe abwickelt.
 
@@ -44,7 +44,7 @@ Steam-Mikrotransaktionen brauchen einen eigenen Server mit Publisher-Schlüssel.
 
 ## Handy-Modell
 
-Empfehlung: gratis laden, Demo bis Raum 15, dann ein Einmalkauf für das ganze Spiel. Keine Werbung. Vampire Survivors und Brotato zeigen, dass auch „gratis mit freiwilliger Werbung“ geht. Auf Steam ist Werbung aber verboten, und A1X wäre dann auf zwei Plattformen verschieden.
+Empfehlung: gratis laden, Demo bis Sektor 15, dann ein Einmalkauf für das ganze Spiel. Keine Werbung. Vampire Survivors und Brotato zeigen, dass auch „gratis mit freiwilliger Werbung“ geht. Auf Steam ist Werbung aber verboten, und A1X wäre dann auf zwei Plattformen verschieden.
 
 ## Steuern
 

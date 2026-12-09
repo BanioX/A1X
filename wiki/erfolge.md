@@ -80,7 +80,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 |---|---|---|
 | **Flottille** | Besitze 3 Schiffe | **Schiff Brecher baubar**, 2 000 Cr |
 | **Lichtblick** | Besitze 5 Schiffe | **Schiff Prisma baubar**, 3 000 Cr |
-| **Ganze Halle** | Besitze 6 Schiffe | Titel „Hallenchef“ |
+| **Geschwader** | Besitze 6 Schiffe | Titel „Hangarchef“ |
 | **Vollpanzer** | Bring ein Schiff auf Stufe 10 | Titel „Panzermeister“ |
 | **Meisterhand** | Bring ein Schiff auf Meisterschaft 10 | 6 Fragmente |
 | **Grossmeister** | Bring ein Schiff auf Meisterschaft 20 | Titel „Grossmeister“, 15 Fragmente |
@@ -95,7 +95,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Festungsbau** | Erreiche Sektor 20 mit der Bastion | 4 Fragmente |
 | **Kältewelle** | Erreiche Sektor 20 mit dem Kryo | 4 Fragmente |
 | **Lichtjahr** | Erreiche Sektor 20 mit dem Prisma | Titel „Lichtbrecher“ |
-| **Volle Halle** | Besitze 10 Schiffe | Titel „Hallenmeister“, 10 Fragmente |
+| **Voller Hangar** | Besitze 10 Schiffe | Titel „Hangarmeister“, 10 Fragmente |
 
 ## Sammeln
 

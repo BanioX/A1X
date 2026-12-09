@@ -131,7 +131,7 @@ export const FEATS: Feat[] = [
   // Schiffe
   F('m3', 'mechs', 'Flottille', 'Besitze 3 Schiffe', 'mechs', 3, { cr: 2000, mech: 'breaker' }),
   F('m5', 'mechs', 'Lichtblick', 'Besitze 5 Schiffe', 'mechs', 5, { cr: 3000, mech: 'prism' }),
-  F('m6', 'mechs', 'Ganze Halle', 'Besitze 6 Schiffe', 'mechs', 6, { title: 'Hallenchef' }),
+  F('m6', 'mechs', 'Geschwader', 'Besitze 6 Schiffe', 'mechs', 6, { title: 'Hangarchef' }),
   F('mlvl10', 'mechs', 'Vollpanzer', 'Bring ein Schiff auf Stufe 10', 'mlvl', 10, { title: 'Panzermeister' }),
   F('mast10', 'mechs', 'Meisterhand', 'Bring ein Schiff auf Meisterschaft 10', 'mast', 10, { frags: 6 }),
   F('mast20', 'mechs', 'Grossmeister', 'Bring ein Schiff auf Meisterschaft 20', 'mast', 20, { frags: 15, title: 'Grossmeister' }),
@@ -146,7 +146,7 @@ export const FEATS: Feat[] = [
   MF('bastion20', 'bastion', 'Festungsbau', 'Erreiche Sektor 20 mit der Bastion', 20, { frags: 4 }),
   MF('cryo20', 'cryo', 'Kältewelle', 'Erreiche Sektor 20 mit dem Kryo', 20, { frags: 4 }),
   MF('prism20', 'prism', 'Lichtjahr', 'Erreiche Sektor 20 mit dem Prisma', 20, { title: 'Lichtbrecher' }),
-  F('m10', 'mechs', 'Volle Halle', 'Besitze 10 Schiffe', 'mechs', 10, { frags: 10, title: 'Hallenmeister' }),
+  F('m10', 'mechs', 'Voller Hangar', 'Besitze 10 Schiffe', 'mechs', 10, { frags: 10, title: 'Hangarmeister' }),
   // Sammeln
   F('c50', 'sammeln', 'Plünderer', 'Brich 50 Asteroiden auf', 'crates', 50, { cr: 600 }),
   F('c500', 'sammeln', 'Erzbaron', 'Brich 500 Asteroiden auf', 'crates', 500, { frags: 5 }),

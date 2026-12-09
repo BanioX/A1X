@@ -29,7 +29,7 @@ Selectable before a run once the matching feat is reached. Every heat point give
 | **Fast Enemies** | +10% speed and attack speed | 2 | 1 | Feat [Boss Expert](feats.md) |
 | **Elite Duty** | +10% elite chance | 3 | 1 | Feat [Elite Hunter](feats.md) |
 | **Scarce Repairs** | −40% repair from pickups and after bosses | 2 | 1 | Feat [Depth 25](feats.md) |
-| **Early Disruptions** | Stomps, webs, poison and boss stuns from sector 1 | 1 | 2 | Feat [Stress Test](feats.md) |
+| **Early Disruptions** | Shock rings, webs, poison and boss stuns from sector 1 | 1 | 2 | Feat [Stress Test](feats.md) |
 | **High Pressure** | Pressure starts at 1 and never drops below 0.5 | 1 | 2 | Feat [Hardened](feats.md) |
 | **No Cover** | no shield | 1 | 3 | Feat [No Cover](feats.md) |
 

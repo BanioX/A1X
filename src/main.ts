@@ -714,7 +714,7 @@ function setTab(): string {
     <p>Rechner: WASD, Maus zielt und feuert, Leertaste Schild, Shift ausweichen.</p>
     <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, A ausweichen, B Schild.</p>
     <p>Asteroiden leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
-    <p class="dim">Karte oben rechts antippen: gross. Lange Karten zeigen einen Ausschnitt, der mit dir mitläuft. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zum Wurmloch. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
+    <p class="dim">Karte oben rechts antippen: gross. Grosse Sektoren zeigen einen Ausschnitt, der mit dir mitfliegt. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zum Wurmloch. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
     'help',
   );
   return h;

@@ -86,7 +86,7 @@ export const COMPS: Record<CompId, CompDef> = {
     name: 'Greifhaken',
     act: 'Hakenzug',
     passive: (l) => `Ausweichen lädt ${pc(CV.hook.dash(l))} schneller`,
-    active: (l) => `zieht dich bis zu ${Math.round(CV.hook.range(l) / C)} Felder weit in Laufrichtung, über Abgründe, Kanten und Mauern; am Ziel ein Stoss (Grundschaden ${CV.hook.hit(l)})`,
+    active: (l) => `zieht dich bis zu ${Math.round(CV.hook.range(l) / C)} Felder weit in Flugrichtung, an Treibgut vorbei; am Ziel ein Stoss (Grundschaden ${CV.hook.hit(l)})`,
     auto: 'wenn dein Leben unter 35 % fällt und Gegner nah sind: zieht dich weg',
     c: [190, 200, 230],
   },

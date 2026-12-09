@@ -80,7 +80,7 @@ The big goal: 100%. The collection is the average of seven areas: feats, ships, 
 |---|---|---|
 | **Flotilla** | Own 3 ships | **Breaker ship can be built**, 2,000 Cr |
 | **Bright Spot** | Own 5 ships | **Prism ship can be built**, 3,000 Cr |
-| **Busy Hangar** | Own 6 ships | Title “Hangar Chief” |
+| **Squadron** | Own 6 ships | Title “Hangar Chief” |
 | **Full Armor** | Get a ship to tier 10 | Title “Armor Master” |
 | **Deft Hand** | Get a ship to mastery 10 | 6 fragments |
 | **Grandmaster** | Get a ship to mastery 20 | Title “Grandmaster”, 15 fragments |

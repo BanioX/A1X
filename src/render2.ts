@@ -1,15 +1,26 @@
-// Farbiger Sprite-Stacking-Renderer. Gleiche Modelle, gleicher Stapel-Puffer wie ASCII,
-// aber jedes Pufferpixel wird ein farbiges Pixel statt eines Zeichens.
+// Farbiger Sprite-Stacking-Renderer für den Raumflug: Figuren als Stapel aus Pixelschichten, dahinter der Weltraum.
+// Jedes Pufferpixel trägt Material, Helligkeit und Kennung; ein Lichtdurchgang macht daraus Farbe.
+// Wo keine Figur steht, zeigt das Bild den Hintergrund aus backdrop.ts: Nebel, Reiseziel, Sterne.
 // k = Pufferpixel je Welteinheit: 1 = grobe Pixel-Art, 3 = feines Voxel-HD.
-import type { Game, Sprite } from './game';
+import type { Game, Light, Sprite } from './game';
 import { HERO_TAG, M, MATS, Q, Z, hsh, type Model, type RGB } from './models';
-import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
 import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
 import { EVENT, EVENTS, WARES } from './events';
 import { save } from './meta';
+import { BODY, HOME, stageStart } from './cosmos';
+import { HANGAR_STEP, HOLE, drawHole, drawStars, holeState, space, type HoleState } from './backdrop';
+import { t } from './i18n';
 
+/** Schein starker Lichter im freien Raum: ab dieser Stärke über dem Grundlicht, mal diesen Faktor (Farbwerte) */
+const HAZE = { from: 0.3, k: 46 };
+/** Randlicht vom Reiseziel auf allen Figuren: Anteil seiner Farbe auf den Kanten oben und links */
+const RIM_K = 0.55;
+/** Triebwerk des eigenen Schiffs: Punkte der Spur (einer je Bild), Abstand des Hecks von der Mitte, Tempo für vollen Schub */
+const WAKE = { n: 30, back: 4.5, full: 46 };
+/** Triebwerke der Sonden: ab diesem Tempo sichtbar, Länge des Strahls je Tempo, längster Strahl */
+const JET = { from: 7, len: 0.11, max: 9 };
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -18,10 +29,14 @@ export class PixelRenderer {
   private out = document.createElement('canvas');
   private ox: CanvasRenderingContext2D;
   private img!: ImageData;
+  /** dasselbe Bild als 32-Bit-Werte: ein Schreibzugriff je Hintergrundpixel */
+  private o32 = new Uint32Array(0);
   /** Lichtkarte in halber Auflösung (je 2×2 Pufferpixel eine Zelle) */
   private lr = new Float32Array(0);
   private lg = new Float32Array(0);
   private lb = new Float32Array(0);
+  /** Schein je Lichtzelle, fertig gepackt (0 = keiner) */
+  private hz = new Uint32Array(0);
   /** Weiche Leuchtränder (shadowBlur): auf Handys aus, Safari zeichnet sie sehr langsam */
   private soft = !matchMedia('(pointer: coarse)').matches;
   /** Fertig gestapelte Modelle je Auflösung: ein drawImage statt eines je Schicht */
@@ -35,6 +50,21 @@ export class PixelRenderer {
   /** Rauch und Feuer in Puffer-Auflösung */
   private fxc = document.createElement('canvas');
   private fx = this.fxc.getContext('2d')!;
+  /** Wurmloch in diesem Bild */
+  private hole: HoleState = holeState(0, 0);
+  /** Spur des eigenen Triebwerks: x, y, z je Punkt, der neueste zuletzt */
+  private wake: number[] = [];
+  /** Höhe des eigenen Schiffs (Mitte) in diesem Bild */
+  private heroZ = 6;
+  /** Ort und Tempo jeder Sonde (x, y, vx, vy): daraus Richtung und Länge des Triebwerkstrahls */
+  private was = new WeakMap<object, [number, number, number, number]>();
+  private jetB: number[] = [];
+  /** Spielzeit und Kamera im letzten Bild, Tempo der Kamera (Pufferpixel je Sekunde), Schub des eigenen Schiffs 0..1 */
+  private lastT = -1;
+  private dt = 0;
+  private camWas = [0, 0];
+  private camV = [0, 0];
+  private thrust = 0;
   cols = 1;
   rows = 1;
   ms = [0, 0, 0, 0];
@@ -47,7 +77,6 @@ export class PixelRenderer {
   private dpr = 1;
   private e = 0;
   private f = 0;
-  private baked: { t: Terrain; k: number; m: number; rows: { cv: HTMLCanvasElement; y0: number }[] } | null = null;
 
   constructor(
     private cv: HTMLCanvasElement,
@@ -78,6 +107,7 @@ export class PixelRenderer {
     this.cols = this.buf.width = this.out.width = Math.ceil(r.width / this.px);
     this.rows = this.buf.height = this.out.height = Math.ceil(r.height / this.px);
     this.img = this.ox.createImageData(this.cols, this.rows);
+    this.o32 = new Uint32Array(this.img.data.buffer);
   }
 
   /** Bildschirm (CSS-Pixel) zu Welt, auf Höhe z */
@@ -109,7 +139,7 @@ export class PixelRenderer {
       this.bx.drawImage(c.cv, x0, Math.round(yb - s.z * k * Z) - c.top);
       return;
     }
-    // unter dem Boden (Sturz in den Schacht): Schichten einzeln, untere fallen weg
+    // unter der Feldebene (etwas taucht auf): Schichten einzeln, untere fallen weg
     for (let i = 0; i < m.h; i++) {
       const l = m.L[i];
       if (!l || s.z + i < 0) continue;
@@ -138,44 +168,6 @@ export class PixelRenderer {
     return { k, cv, top };
   }
 
-  /** Brandflecken einmal in die gebackenen Bodenreihen stempeln: nur die Helligkeit (G) sinkt, unregelmässiger Rand */
-  private scorch(g: Game, rows: { cv: HTMLCanvasElement; y0: number }[]): void {
-    const k = this.k,
-      kq = k * Q,
-      kz = k * Z;
-    for (const s of g.scorchQ) {
-      const gz = g.gz(s.x, s.y);
-      for (let r = Math.max(0, Math.floor((s.y - s.r) / C)); r <= Math.floor((s.y + s.r) / C); r++) {
-        const R = rows[r];
-        if (!R) continue;
-        const cx = k * s.x,
-          cy = kq * s.y - gz * kz - R.y0,
-          rx = s.r * k,
-          ry = s.r * kq;
-        const x0 = Math.max(0, Math.floor(cx - rx)),
-          x1 = Math.min(R.cv.width, Math.ceil(cx + rx)),
-          y0 = Math.max(0, Math.floor(cy - ry)),
-          y1 = Math.min(R.cv.height, Math.ceil(cy + ry));
-        if (x1 <= x0 || y1 <= y0) continue;
-        const c2 = R.cv.getContext('2d', { willReadFrequently: true })!,
-          im = c2.getImageData(x0, y0, x1 - x0, y1 - y0),
-          d = im.data;
-        for (let yy = y0; yy < y1; yy++)
-          for (let xx = x0; xx < x1; xx++) {
-            const u = (xx + 0.5 - cx) / rx,
-              v = (yy + 0.5 - cy) / ry,
-              e = u * u + v * v + (hsh(xx >> 1, yy >> 1, 11) - 0.5) * 0.5;
-            if (e >= 1) continue;
-            const q = ((yy - y0) * (x1 - x0) + xx - x0) * 4;
-            if (d[q + 3] === 0 || d[q + 2] !== 200) continue;
-            d[q + 1] = d[q + 1]! * (0.45 + 0.5 * Math.max(0, e));
-          }
-        c2.putImageData(im, x0, y0);
-      }
-    }
-    g.scorchQ.length = 0;
-  }
-
   draw(g: Game): void {
     const t0 = performance.now();
     const { cols, rows, k, bx } = this,
@@ -188,62 +180,48 @@ export class PixelRenderer {
     bx.setTransform(1, 0, 0, 1, 0, 0);
     bx.clearRect(0, 0, cols, rows);
     bx.imageSmoothingEnabled = false;
-    const spr = g.sprites();
-    const T = g.terr;
-    if (T) {
-      if (!this.baked || this.baked.t !== T || this.baked.k !== k || this.baked.m !== g.th.mats[0]) this.baked = { t: T, k, m: g.th.mats[0], rows: T.bake(k, g.th.mats) };
-      const rows = this.baked.rows;
-      if (g.scorchQ.length) this.scorch(g, rows);
-      spr.sort((p, q) => p.y - q.y);
-      let si = 0;
-      const ex = Math.round(e),
-        fy = Math.round(f);
-      const one = (s: (typeof spr)[number]) => {
-        if (s.sh) {
-          // Schatten dunkelt nur die Helligkeit (Grün) darunter ab
-          bx.globalCompositeOperation = 'multiply';
-          bx.fillStyle = 'rgb(255,120,255)';
-          bx.beginPath();
-          bx.ellipse(k * (s.x + 1.5) + e, d * (s.y + 1.5) + f - (s.g ?? 0) * k * Z, s.sh * k, s.sh * 0.8 * d, 0, 0, 7);
-          bx.fill();
-          bx.globalCompositeOperation = 'source-over';
-        }
-        this.stack(s);
-      };
-      for (let r = 0; r < T.rows; r++) {
-        const R = rows[r];
-        if (R) bx.drawImage(R.cv, ex, fy + R.y0);
-        const lim = (r + 1) * C;
-        while (si < spr.length && spr[si]!.y < lim) one(spr[si++]!);
-      }
-      while (si < spr.length) one(spr[si++]!);
-    } else {
-    bx.setTransform(k, 0, 0, d, e, f);
-    bx.fillStyle = 'rgb(0,0,120)';
-    for (const s of spr)
-      if (s.sh) {
-        bx.beginPath();
-        bx.ellipse(s.x + 1.5, s.y + 1.5, s.sh, s.sh * 0.8, 0, 0, 7);
-        bx.fill();
-      }
-    bx.setTransform(1, 0, 0, 1, 0, 0);
-    spr.sort((p, q) => p.y - q.y);
+    // Zeit seit dem letzten Bild und Tempo der Kamera: für Staubstriche und Triebwerke
+    const dt = this.lastT < 0 ? 0 : Math.max(0, Math.min(0.1, g.time - this.lastT));
+    this.dt = dt;
+    this.lastT = g.time;
+    if (dt > 0) {
+      const jx = g.cam.x - this.camWas[0]!,
+        jy = g.cam.y - this.camWas[1]!,
+        jump = Math.abs(jx) + Math.abs(jy) > 60,
+        a = Math.min(1, dt * 10);
+      // neuer Sektor: die Kamera springt, das ist kein Flug
+      this.camV[0] = jump ? 0 : this.camV[0]! + ((jx * k) / dt - this.camV[0]!) * a;
+      this.camV[1] = jump ? 0 : this.camV[1]! + ((jy * k * Q) / dt - this.camV[1]!) * a;
     }
+    this.camWas[0] = g.cam.x;
+    this.camWas[1] = g.cam.y;
+    // Offener Raum: kein Boden, keine Wände, keine Schatten. Figuren von hinten nach vorn stapeln.
+    const spr = g.sprites();
+    spr.sort((p, q) => p.y - q.y);
+    // Brandflecken brauchen einen Boden: verwerfen
+    g.scorchQ.length = 0;
+    // Der Ausgang ist ein Wurmloch, das der Renderer selbst zeichnet: die Figuren des alten Tors bleiben weg
+    const old = (g as unknown as { md?: { gate?: Model; bars?: Model } }).md,
+      gate = old?.gate,
+      bars = old?.bars;
     const dark: [number, number, number, number][] = [];
     for (const s of spr) {
-      if (!T) this.stack(s);
+      if (s.m === gate || s.m === bars || (!s.hero && s.y < 0 && s.x === room.gateX)) continue;
+      if (s.hero) this.heroZ = s.z + Math.min(s.m.h, 14) * 0.45;
+      this.stack(s);
       if (s.tint !== undefined && s.tint < 1) {
         const wD = s.m.w * k;
         dark.push([k * s.x + e - wD, k * Q * s.y + f - (s.m.h + s.z) * k * Z - wD, wD * 2, (s.m.h + s.z) * k * Z + wD * 2]);
       }
     }
-    const px = bx.getImageData(0, 0, cols, rows).data;
+    // Pufferpixel als 32-Bit-Werte: 0 = frei, sonst Material (Bits 0–7), Helligkeit (8–15), Kennung (16–23)
+    const px = new Uint32Array(bx.getImageData(0, 0, cols, rows).data.buffer);
     const t1 = performance.now();
 
-    // Grundlicht gedämpft, Licht kommt von Lampen, Schüssen und dem Mech; Stromausfall fast dunkel
+    // Grundlicht gedämpft, Licht kommt von Bojen, Schüssen und dem Schiff; Stromausfall fast dunkel
     const amb = room.amb.map((v) => v * (g.dark ? 0.15 : 0.7)) as RGB,
       o = this.img.data,
-      halle = false;
+      o32 = this.o32;
     // Lichtkarte: halbe Auflösung, jedes Licht nur in seinem Rahmen. Spart drei Viertel der Rechnung
     // und jede Schleife über alle Lichter je Pixel.
     const LW = (cols + 1) >> 1,
@@ -252,15 +230,18 @@ export class PixelRenderer {
       this.lr = new Float32Array(LW * LH);
       this.lg = new Float32Array(LW * LH);
       this.lb = new Float32Array(LW * LH);
+      this.hz = new Uint32Array(LW * LH);
     }
     const LR = this.lr,
       LG = this.lg,
-      LB = this.lb;
+      LB = this.lb,
+      HZ = this.hz;
     LR.fill(amb[0]);
     LG.fill(amb[1]);
     LB.fill(amb[2]);
-    for (const L of g.lights()) {
-      const ly = L.y - (g.gz(L.x, L.y) * Z) / Q,
+    const wh = (this.hole = holeState(g.gateOpen ? g.gateAnim : 0, g.time));
+    const shine = (L: Light): void => {
+      const ly = L.y < 0 ? L.y : L.y - (g.gz(L.x, L.y) * Z) / Q,
         rr = L.r,
         r2 = rr * rr,
         inv = 1 / rr;
@@ -269,7 +250,7 @@ export class PixelRenderer {
         c1 = Math.min(LW - 1, Math.ceil(((L.x + rr) * k + e - 1) / 2)),
         r0 = Math.max(0, Math.floor(((ly - rr) * d + f - 1) / 2)),
         r1 = Math.min(LH - 1, Math.ceil(((ly + rr) * d + f - 1) / 2));
-      if (c0 > c1 || r0 > r1) continue;
+      if (c0 > c1 || r0 > r1) return;
       const cr = L.c[0] * L.i,
         cg = L.c[1] * L.i,
         cb = L.c[2] * L.i;
@@ -290,139 +271,115 @@ export class PixelRenderer {
           }
         }
       }
+    };
+    for (const L of g.lights()) shine(L);
+    // Schein: starkes Licht hellt auch den leeren Raum auf (Staub), so bleiben Blitze und Bojen ohne Boden sichtbar
+    const h0 = amb[0] + HAZE.from,
+      h1 = amb[1] + HAZE.from,
+      h2 = amb[2] + HAZE.from;
+    for (let q = LW * LH - 1; q >= 0; q--) {
+      const r = (LR[q]! - h0) * HAZE.k,
+        gg = (LG[q]! - h1) * HAZE.k,
+        b = (LB[q]! - h2) * HAZE.k;
+      HZ[q] = r < 1 && gg < 1 && b < 1 ? 0 : (r > 255 ? 255 : r < 0 ? 0 : r) | ((gg > 255 ? 255 : gg < 0 ? 0 : gg) << 8) | ((b > 255 ? 255 : b < 0 ? 0 : b) << 16);
     }
-    const nd = dark.length;
-    const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
-    // Figuren (B 255, eigener Mech B 230) bekommen auch gegen Gelände (B 200) einen Umriss
-    const obj = (n: number) => px[n * 4 + 2]! >= HERO_TAG && px[n * 4 + 3]! > 200;
-    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe
+    // Das Wurmloch leuchtet auf alle Figuren im Sektor: als Riss schwach, offen weit. Seinen Schein im Raum zeichnet es selbst.
+    if (g.phase !== 'hangar') shine({ x: room.gateX, y: HOLE.y, r: wh.lr, i: wh.li, c: HOLE.c });
+    // Hintergrund: im Hangar der Ort der Raststätte, im Lauf das Reiseziel, das mit jedem Sektor wächst
+    const hang = g.phase === 'hangar',
+      body = hang ? (BODY[save.at] ?? HOME) : g.goal,
+      step = hang ? HANGAR_STEP : body ? Math.max(0, Math.min(4, g.roomIndex - stageStart(body))) : 0,
+      sp = space(body, step, g.th, cols, rows),
+      B = sp.pix,
+      BW = sp.w,
+      pad = sp.pad;
+    // Parallaxe: quer durch den Sektor wandert das Ziel um den Rand des Bilds, viel langsamer als die Kamera
+    const bgx = pad + Math.max(-pad, Math.min(pad, Math.round((g.cam.x / room.w - 0.5) * 2 * pad))),
+      bgy = pad + Math.max(-pad, Math.min(pad, Math.round((g.cam.y / room.h - 0.5) * 2 * pad)));
+    // Leuchtkante des eigenen Schiffs in seiner Lack-Leuchtfarbe, Randlicht aller Figuren in der Farbe des Ziels
     const RIM = MATS[M.P3]!.c,
-      fo = g.th.fog,
-      gl = g.th.glow;
-    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende
+      rimR = sp.rim[0] * RIM_K,
+      rimG = sp.rim[1] * RIM_K,
+      rimB = sp.rim[2] * RIM_K;
+    // Schild: blaue Ummantelung über dem eigenen Schiff, flackert kurz vor dem Ende
     const hs = g.hero.shield,
       coat = hs > 0 && g.phase === 'play' && !(hs < 0.6 && Math.floor(g.time * 16) % 2),
-      cw = 0.85 + 0.15 * Math.sin(g.time * 9);
+      cw = 0.85 + 0.15 * Math.sin(g.time * 9),
+      nd = dark.length;
     for (let j = 0; j < rows; j++) {
-      const wy = (j + 0.5 - f) / d,
-        lrow = (j >> 1) * LW;
+      const lrow = (j >> 1) * LW,
+        bo = (j + bgy) * BW + bgx;
       for (let i = 0; i < cols; i++) {
         const n = j * cols + i,
-          p = n * 4;
-        const wx = (i + 0.5 - e) / k;
-        const li = lrow + (i >> 1),
-          lr = LR[li]!,
-          lg = LG[li]!,
-          lb = LB[li]!;
-        let r = 0,
-          gg = 0,
-          b = 0;
-        if (solid(n)) {
-          const m = MATS[px[p]!];
-          if (m) {
-            const sh = px[p + 1]! / 255,
-              bt = px[p + 2]!;
-            // Umriss: Kante zu Leere wird dunkler, das macht Figuren lesbar
-            const edge = bt >= HERO_TAG ? !obj(n - 1) || !obj(n + 1) || !obj(n - cols) || !obj(n + cols) : !solid(n - 1) || !solid(n + 1) || !solid(n - cols) || !solid(n + cols);
-            if (m.em) {
-              const kk = 0.85 + 0.3 * sh;
-              r = m.c[0] * kk + 50 * m.em;
-              gg = m.c[1] * kk + 50 * m.em;
-              b = m.c[2] * kk + 50 * m.em;
-            } else {
-              const kk = (0.35 + sh * 0.65) * (edge ? 0.5 : bt === HERO_TAG ? 1.12 : 1);
-              const nz = 0.92 + hsh(i, j, 3) * 0.14;
-              r = m.c[0] * kk * (0.55 + lr) * nz;
-              gg = m.c[1] * kk * (0.55 + lg) * nz;
-              b = m.c[2] * kk * (0.55 + lb) * nz;
-              // eigener Mech: Kante oben und links leuchtet, hebt ihn vom Boden ab
-              if (bt === HERO_TAG && edge && (!obj(n - cols) || !obj(n - 1))) {
-                r += RIM[0] * 0.6;
-                gg += RIM[1] * 0.6;
-                b += RIM[2] * 0.6;
-              }
-            }
-            if (coat && bt === HERO_TAG) {
-              if (edge) {
-                r = 150 * cw;
-                gg = 232 * cw;
-                b = 255;
-              } else {
-                const L = (r * 0.3 + gg * 0.5 + b * 0.2) * cw;
-                r = r * 0.3 + L * 0.2 + 25;
-                gg = gg * 0.3 + L * 0.55 + 70;
-                b = b * 0.3 + L * 0.85 + 125;
-              }
-            }
-            for (let di = 0; di < nd; di++) {
-              const D = dark[di]!;
-              if (i >= D[0] && i < D[0] + D[2] && j >= D[1] && j < D[1] + D[3]) {
-                r *= 0.25;
-                gg *= 0.27;
-                b *= 0.5;
-                break;
-              }
-            }
+          v = px[n]!,
+          m = v ? MATS[v & 255] : undefined;
+        if (!m) {
+          // freier Raum
+          const c = B[bo + i]!,
+            a = HZ[lrow + (i >> 1)]!;
+          if (a === 0) o32[n] = c;
+          else {
+            const r = (c & 255) + (a & 255),
+              gg = ((c >>> 8) & 255) + ((a >>> 8) & 255),
+              b = ((c >>> 16) & 255) + (a >>> 16);
+            o32[n] = 0xff000000 | ((b > 255 ? 255 : b) << 16) | ((gg > 255 ? 255 : gg) << 8) | (r > 255 ? 255 : r);
           }
+          continue;
+        }
+        const p = n * 4,
+          li = lrow + (i >> 1),
+          sh = ((v >>> 8) & 255) / 255,
+          hero = ((v >>> 16) & 255) === HERO_TAG;
+        // Kanten: das eigene Schiff auch gegen andere Figuren (im Schwarm), alle anderen gegen den freien Raum
+        const up = px[n - cols]!,
+          lf = px[n - 1]!,
+          lit = hero ? ((up >>> 16) & 255) !== HERO_TAG || ((lf >>> 16) & 255) !== HERO_TAG : !up || !lf,
+          edge = lit || (hero ? ((px[n + 1]! >>> 16) & 255) !== HERO_TAG || ((px[n + cols]! >>> 16) & 255) !== HERO_TAG : !px[n + 1] || !px[n + cols]);
+        let r: number, gg: number, b: number;
+        if (m.em) {
+          const kk = 0.85 + 0.3 * sh;
+          r = m.c[0] * kk + 50 * m.em;
+          gg = m.c[1] * kk + 50 * m.em;
+          b = m.c[2] * kk + 50 * m.em;
         } else {
-          // Grundfarbe als drei Zahlen, ohne neues Array je Pixel
-          let b0: number, b1: number, b2: number;
-          if (T) {
-            // Abgrund: Glut der Welt leuchtet aus der Tiefe und wabert langsam, unter der Kante liegt Schatten
-            const q = hsh(i >> 1, j >> 1, 7);
-            // ausserhalb des Raums nur ein Hauch, im Stromausfall gedämpft
-            const out = wx < 0 || wx > room.w || wy < 0 || wy > room.h ? 0.15 : g.dark ? 0.55 : 1;
-            const lip = solid(n - cols) ? 0.3 : solid(n - 2 * cols) || solid(n - 3 * cols) ? 0.6 : 1;
-            const w = (0.24 + 0.11 * Math.sin(wx * 0.4 + wy * 0.3 + g.time * 1.6) + q * 0.1) * lip * out,
-              fq = 0.6 + q * 0.4;
-            o[p] = fo[0] * fq + gl[0] * w;
-            o[p + 1] = fo[1] * fq + gl[1] * w;
-            o[p + 2] = fo[2] * fq + gl[2] * w;
-            o[p + 3] = 255;
-            continue;
-          } else if (wx < 0 || wx > room.w || wy < 0 || wy > room.h) {
-            const star = hsh(Math.floor(wx), Math.floor(wy), 3) > 0.97;
-            b0 = star ? 60 : 8;
-            b1 = star ? 66 : 9;
-            b2 = star ? 90 : 14;
-          } else if (!halle) {
-            const tx = Math.floor(wx / 14),
-              ty = Math.floor(wy / 10),
-              gx = wx - tx * 14,
-              gy = wy - ty * 10;
-            const q = hsh(Math.floor(wx * 2), Math.floor(wy * 2), 5);
-            if (gx < 0.7 || gy < 0.6) {
-              const moss = q > 0.8;
-              b0 = moss ? 58 : 30;
-              b1 = moss ? 72 : 26;
-              b2 = moss ? 44 : 26;
+          // Umriss: die Kante im Schatten wird dunkler, die Kante zum Licht bekommt das Randlicht
+          const kk = (0.35 + sh * 0.65) * (hero ? (edge ? 0.5 : 1.12) : lit ? 0.95 : edge ? 0.5 : 1);
+          const nz = 0.92 + hsh(i, j, 3) * 0.14;
+          r = m.c[0] * kk * (0.55 + LR[li]!) * nz;
+          gg = m.c[1] * kk * (0.55 + LG[li]!) * nz;
+          b = m.c[2] * kk * (0.55 + LB[li]!) * nz;
+          if (lit) {
+            if (hero) {
+              r += RIM[0] * 0.6;
+              gg += RIM[1] * 0.6;
+              b += RIM[2] * 0.6;
             } else {
-              // Steinplatten: graubraun, jede Platte etwas anders, feine Körnung
-              const tone = 0.8 + hsh(tx, ty, 9) * 0.3 + (q - 0.5) * 0.12;
-              b0 = 104 * tone;
-              b1 = 96 * tone;
-              b2 = 88 * tone;
-            }
-          } else {
-            const cx = Math.abs(wx - room.w / 2);
-            // Läufer: dunkles Karmesin mit Silberborte
-            if (cx < 15) {
-              const silver = cx > 13.5,
-                odd = Math.floor(wy / 6) & 1;
-              b0 = silver ? 170 : odd ? 110 : 96;
-              b1 = silver ? 172 : odd ? 26 : 22;
-              b2 = silver ? 180 : odd ? 32 : 28;
-            } else {
-              const chk = (Math.floor(wx / 16) + Math.floor(wy / 16)) & 1;
-              b0 = chk ? 88 : 66;
-              b1 = chk ? 82 : 61;
-              b2 = chk ? 78 : 58;
+              r += rimR;
+              gg += rimG;
+              b += rimB;
             }
           }
-          const shadow = px[p + 2]! >= 60 && px[p + 3]! > 60 ? 0.5 : 1;
-          r = b0 * lr * 1.3 * shadow;
-          gg = b1 * lg * 1.3 * shadow;
-          b = b2 * lb * 1.3 * shadow;
+        }
+        if (coat && hero) {
+          if (edge) {
+            r = 150 * cw;
+            gg = 232 * cw;
+            b = 255;
+          } else {
+            const L = (r * 0.3 + gg * 0.5 + b * 0.2) * cw;
+            r = r * 0.3 + L * 0.2 + 25;
+            gg = gg * 0.3 + L * 0.55 + 70;
+            b = b * 0.3 + L * 0.85 + 125;
+          }
+        }
+        for (let di = 0; di < nd; di++) {
+          const D = dark[di]!;
+          if (i >= D[0] && i < D[0] + D[2] && j >= D[1] && j < D[1] + D[3]) {
+            r *= 0.25;
+            gg *= 0.27;
+            b *= 0.5;
+            break;
+          }
         }
         o[p] = r > 255 ? 255 : r;
         o[p + 1] = gg > 255 ? 255 : gg;
@@ -430,6 +387,10 @@ export class PixelRenderer {
         o[p + 3] = 255;
       }
     }
+    // Sterne: drei Schichten, jede zieht langsamer als die Kamera; davor Staub, der im Flug zu Strichen wird
+    drawStars(o32, px, cols, rows, sp, bgx, bgy, k * g.cam.x, d * g.cam.y, g.time, this.camV[0], this.camV[1]);
+    // Wurmloch am Ausgang: verzieht Hintergrund und Sterne, Figuren liegen davor
+    if (!hang) drawHole(o32, px, cols, rows, k * room.gateX + e, d * HOLE.y + f, k, wh, g.time);
     this.ox.putImageData(this.img, 0, 0);
     const t2 = performance.now();
 
@@ -445,7 +406,7 @@ export class PixelRenderer {
     this.ms = [this.ms[0]! + (t1 - t0 - this.ms[0]!) * a, this.ms[1]! + (t2 - t1 - this.ms[1]!) * a, this.ms[2]! + (t3 - t2 - this.ms[2]!) * a, 0];
   }
 
-  /** Wegweiser: Pfeile am Boden entlang des Wegs zur offenen Schleuse (blau) oder zum nächsten Gegner (rot), ein Puls läuft voraus */
+  /** Wegweiser: Pfeile entlang des Wegs zum offenen Wurmloch (blau) oder zur nächsten Sonde (rot), ein Puls läuft voraus */
   private guide(g: Game, S: number, P: (x: number, y: number, z: number) => [number, number]): void {
     if (g.phase !== 'play') return;
     if (g.gateOpen) this.trail(g, S, P, g.exitPath, '95,232,255');
@@ -456,28 +417,40 @@ export class PixelRenderer {
     const ctx = this.ctx,
       K = this.k * S,
       n = Math.min(pts.length, 26),
-      head = (g.time * 10) % 6;
-    ctx.lineWidth = 1.6 * this.dpr;
+      head = (g.time * 10) % 6,
+      r = 1.6 * K,
+      tips: number[] = [];
     for (let i = 1; i < n; i += 2) {
       const [ax, ay] = pts[i - 1]!,
         [bx, by] = pts[i]!;
       const [x, y] = P(bx, by, 1);
       const [px, py] = P(ax, ay, 1);
       const a = Math.atan2(y - py, x - px);
+      tips.push(x - Math.cos(a - 0.7) * r, y - Math.sin(a - 0.7) * r, x, y, x - Math.cos(a + 0.7) * r, y - Math.sin(a + 0.7) * r);
+    }
+    const path = (q: number): void => {
+      ctx.moveTo(tips[q]!, tips[q + 1]!);
+      ctx.lineTo(tips[q + 2]!, tips[q + 3]!);
+      ctx.lineTo(tips[q + 4]!, tips[q + 5]!);
+    };
+    // dunkler Grund unter allen Pfeilen: so lesen sie sich auch vor einem hellen Planeten
+    ctx.strokeStyle = 'rgba(2,4,10,0.5)';
+    ctx.lineWidth = 3.6 * this.dpr;
+    ctx.beginPath();
+    for (let q = 0; q < tips.length; q += 6) path(q);
+    ctx.stroke();
+    ctx.lineWidth = 1.8 * this.dpr;
+    for (let q = 0, i = 1; q < tips.length; q += 6, i += 2) {
       const pulse = Math.max(0, 1 - Math.abs(((i / 2) % 6) - head) / 1.5);
-      const al = (1 - i / n) * (0.35 + 0.65 * pulse);
-      ctx.strokeStyle = `rgba(${rgb},${al})`;
-      const r = 1.6 * K;
+      ctx.strokeStyle = `rgba(${rgb},${(1 - i / n) * (0.4 + 0.6 * pulse)})`;
       ctx.beginPath();
-      ctx.moveTo(x - Math.cos(a - 0.7) * r, y - Math.sin(a - 0.7) * r);
-      ctx.lineTo(x, y);
-      ctx.lineTo(x - Math.cos(a + 0.7) * r, y - Math.sin(a + 0.7) * r);
+      path(q);
       ctx.stroke();
     }
   }
 
-  /** Randpfeile: zur Schleuse, wenn sie offen ist; zum nächsten Gegner, wenn länger keiner auf dem Bild war */
-  private edges(g: Game, P: (x: number, y: number, z: number) => [number, number]): void {
+  /** Randpfeile: zum Wurmloch, wenn es offen ist; zur nächsten Sonde, wenn länger keine auf dem Bild war */
+  private arrows(g: Game, P: (x: number, y: number, z: number) => [number, number]): void {
     if (g.phase !== 'play') return;
     const ctx = this.ctx,
       W = ctx.canvas.width,
@@ -489,7 +462,7 @@ export class PixelRenderer {
     const arrow = (wx: number, wy: number, c: string, label: string) => {
       const [x, y] = P(wx, wy, 6);
       if (inside(x, y)) return;
-      // Strahl vom Mech zum Ziel, am Rand abschneiden
+      // Strahl vom Schiff zum Ziel, am Rand abschneiden
       const dx = x - hx,
         dy = y - hy;
       const t = Math.min(Math.abs((dx > 0 ? W - m - hx : m - hx) / (dx || 1e-6)), Math.abs((dy > 0 ? H - m * 2 - hy : m * 2 - hy) / (dy || 1e-6)));
@@ -503,6 +476,7 @@ export class PixelRenderer {
       ctx.lineTo(ex + Math.cos(a + 2.5) * r, ey + Math.sin(a + 2.5) * r);
       ctx.lineTo(ex + Math.cos(a - 2.5) * r, ey + Math.sin(a - 2.5) * r);
       ctx.closePath();
+      ctx.stroke();
       ctx.fill();
       if (label) {
         ctx.font = `700 ${Math.round(10 * this.dpr)}px "JetBrains Mono", monospace`;
@@ -514,9 +488,9 @@ export class PixelRenderer {
     ctx.strokeStyle = 'rgba(0,0,0,0.8)';
     if (g.gateOpen) {
       const d = Math.round(Math.hypot(g.room.gateX - h.x, h.y) / 8);
-      arrow(g.room.gateX, 0, '#5fe8ff', `AUSGANG ${d}`);
+      arrow(g.room.gateX, HOLE.y, '#5fe8ff', `${t('Wurmloch').toUpperCase()} ${d}`);
     } else {
-      // Ein Gegner ist auf dem Bild: der Wegweiser wartet wieder
+      // Eine Sonde ist auf dem Bild: der Wegweiser wartet wieder
       for (const f of g.foes)
         if (!f.dead && !f.def.loot && g.seen(f)) {
           const [x, y] = P(f.x, f.y, 6);
@@ -526,8 +500,213 @@ export class PixelRenderer {
           }
         }
       const f = g.huntFoe;
-      if (f && !f.dead) arrow(f.x, f.y, '#ff5a44', `GEGNER ${Math.round(Math.hypot(f.x - h.x, f.y - h.y) / 8)}`);
+      if (f && !f.dead) arrow(f.x, f.y, '#ff5a44', `${t('Sonde').toUpperCase()} ${Math.round(Math.hypot(f.x - h.x, f.y - h.y) / 8)}`);
     }
+  }
+
+  /** Rand des Sektors: gestrichelte Energielinie um das Feld, am Wurmloch offen. Wird heller, wenn das Schiff nah kommt. */
+  private border(g: Game, S: number): void {
+    const ctx = this.ctx,
+      { w, h, gateX } = g.room,
+      hr = g.hero,
+      near = g.phase === 'play' ? Math.max(0, 1 - Math.min(hr.x, w - hr.x, hr.y, h - hr.y) / 36) : 0,
+      al = 0.2 + 0.5 * near,
+      c = g.th.light,
+      mx = Math.max(c[0], c[1], c[2]) || 1,
+      rgb = `${Math.round((c[0] / mx) * 150 + 90)},${Math.round((c[1] / mx) * 150 + 90)},${Math.round((c[2] / mx) * 150 + 90)}`;
+    const X = (x: number) => (this.k * x + this.e) * S,
+      Y = (y: number) => (this.k * Q * y + this.f) * S,
+      x0 = X(0),
+      x1 = X(w),
+      y0 = Y(0),
+      y1 = Y(h),
+      dash = 5 * this.dpr,
+      // Lücke am Wurmloch: so breit wie der Riss oder der Strudel
+      gap = g.phase === 'hangar' ? 0 : Math.max(5, this.hole.r * this.hole.asp + 2);
+    const path = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(X(gateX + gap), y0);
+      ctx.lineTo(x1, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x0, y1);
+      ctx.lineTo(x0, y0);
+      ctx.lineTo(X(gateX - gap), y0);
+    };
+    ctx.lineCap = 'butt';
+    // breiter, schwacher Saum, darauf die Striche, die langsam umlaufen
+    ctx.strokeStyle = `rgba(${rgb},${al * 0.22})`;
+    ctx.lineWidth = 5 * this.dpr;
+    path();
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(${rgb},${al})`;
+    ctx.lineWidth = 1.4 * this.dpr;
+    ctx.setLineDash([dash * 1.6, dash]);
+    ctx.lineDashOffset = -g.time * 9 * this.dpr;
+    path();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineCap = 'round';
+    // Ecken als Winkel
+    const cl = 7 * this.dpr;
+    ctx.strokeStyle = `rgba(${rgb},${Math.min(1, al * 2)})`;
+    ctx.lineWidth = 2 * this.dpr;
+    ctx.beginPath();
+    for (const [cx, cy, sx, sy] of [
+      [x0, y0, 1, 1],
+      [x1, y0, -1, 1],
+      [x1, y1, -1, -1],
+      [x0, y1, 1, -1],
+    ] as const) {
+      ctx.moveTo(cx + sx * cl, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + sy * cl);
+    }
+    ctx.stroke();
+  }
+
+  /** Wurmloch, Teil über dem Pixelbild: beim Aufreissen läuft ein Stoss als Ring nach aussen */
+  private holeFx(g: Game, S: number): void {
+    const st = this.hole;
+    if (st.q <= 0 || st.q >= 1 || g.phase === 'hangar') return;
+    const ctx = this.ctx,
+      K = this.k * S,
+      x = (this.k * g.room.gateX + this.e) * S,
+      y = (this.k * Q * HOLE.y + this.f) * S,
+      rr = HOLE.open * (0.5 + 2.6 * st.q) * K;
+    if (x < -rr || x > ctx.canvas.width + rr || y < -rr || y > ctx.canvas.height + rr) return;
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [f, al, w] of [
+      [1, 0.75, 1.2],
+      [0.82, 0.3, 4],
+    ] as const) {
+      ctx.strokeStyle = `rgba(170,238,255,${(1 - st.q) * al})`;
+      ctx.lineWidth = w * (1 + 2 * (1 - st.q)) * this.dpr;
+      ctx.beginPath();
+      ctx.arc(x, y, rr * f, 0, 7);
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /**
+   * Triebwerke in Puffer-Auflösung, additiv: Spur und Glut hinter dem eigenen Schiff (in der Leuchtfarbe des Lacks),
+   * kurze Strahlen hinter jeder fliegenden Sonde. Hell am Heck, nach hinten verblassend.
+   */
+  private jets(g: Game): void {
+    const fx = this.fx,
+      k = this.k,
+      dt = this.dt,
+      h = g.hero,
+      W = this.wake,
+      J = this.jetB,
+      cols = this.cols,
+      rows = this.rows;
+    fx.setTransform(1, 0, 0, 1, 0, 0);
+    fx.globalCompositeOperation = 'lighter';
+    fx.lineCap = 'round';
+    // Sonden: Strahl gegen die Flugrichtung, Länge nach Tempo
+    J.length = 0;
+    const a = Math.min(1, dt * 14);
+    for (const f of g.foes) {
+      if (f.dead || f.def.loot || f.def.ai === 'boss' || f.def.ai === 'static') continue;
+      let w = this.was.get(f);
+      if (!w) {
+        this.was.set(f, (w = [f.x, f.y, 0, 0]));
+        continue;
+      }
+      if (dt > 0) {
+        w[2] += ((f.x - w[0]) / dt - w[2]) * a;
+        w[3] += ((f.y - w[1]) / dt - w[3]) * a;
+        w[0] = f.x;
+        w[1] = f.y;
+      }
+      const sp = Math.hypot(w[2], w[3]);
+      if (sp < JET.from || sp > 400 || !g.seen(f)) continue;
+      const ux = w[2] / sp,
+        uy = w[3] / sp,
+        len = Math.min(JET.max, sp * JET.len) * (0.8 + 0.2 * Math.sin(g.time * 40 + f.id)),
+        z = f.def.ht * 0.4 + (f.lift ?? f.def.float ?? 0) + g.gz(f.x, f.y),
+        [x0, y0] = this.proj(f.x - ux * f.def.r * 0.7, f.y - uy * f.def.r * 0.7, z);
+      if (x0 < -20 || x0 > cols + 20 || y0 < -20 || y0 > rows + 20) continue;
+      const [x1, y1] = this.proj(f.x - ux * (f.def.r * 0.7 + len), f.y - uy * (f.def.r * 0.7 + len), z);
+      J.push(x0, y0, x1, y1);
+    }
+    if (J.length) {
+      for (const [col, lw, part] of [
+        ['rgba(255,84,40,0.3)', 1.6 * k, 1],
+        ['rgba(255,150,70,0.55)', 0.9 * k, 0.6],
+        ['rgba(255,236,190,0.9)', Math.max(1, 0.45 * k), 0.28],
+      ] as const) {
+        fx.strokeStyle = col;
+        fx.lineWidth = lw;
+        fx.beginPath();
+        for (let n = 0; n < J.length; n += 4) {
+          fx.moveTo(J[n]!, J[n + 1]!);
+          fx.lineTo(J[n]! + (J[n + 2]! - J[n]!) * part, J[n + 1]! + (J[n + 3]! - J[n + 1]!) * part);
+        }
+        fx.stroke();
+      }
+    }
+    // Eigenes Schiff: das Heck zieht eine Spur, die dem Flugweg folgt (so sieht man auch das Driften)
+    if ((g.phase === 'play' || g.phase === 'hangar') && !(g.phase === 'play' && g.burrowed())) {
+      const rx = h.x - Math.cos(h.a) * WAKE.back,
+        ry = h.y - Math.sin(h.a) * WAKE.back,
+        rz = this.heroZ;
+      if (dt > 0) {
+        const n = W.length,
+          step = n ? Math.hypot(rx - W[n - 3]!, ry - W[n - 2]!) : 0;
+        // neuer Sektor oder Sprung: alte Spur verwerfen
+        if (step > 40) W.length = 0;
+        W.push(rx, ry, rz);
+        if (W.length > WAKE.n * 3) W.splice(0, W.length - WAKE.n * 3);
+        const want = h.dash > 0 ? 1.4 : Math.min(1, step / dt / WAKE.full);
+        this.thrust += (want - this.thrust) * Math.min(1, dt * 9);
+      }
+      const ec = MATS[M.P3]!.c,
+        th = this.thrust,
+        fl = 0.86 + 0.14 * Math.sin(g.time * 53) * Math.sin(g.time * 31),
+        hot = `${Math.round(ec[0] * 0.3 + 178)},${Math.round(ec[1] * 0.3 + 178)},${Math.round(ec[2] * 0.3 + 178)}`,
+        glow = `${ec[0] | 0},${ec[1] | 0},${ec[2] | 0}`,
+        n = W.length / 3;
+      let [px, py] = n ? this.proj(W[0]!, W[1]!, W[2]!) : [0, 0];
+      for (let i = 1; i < n; i++) {
+        const t = i / (n - 1),
+          [x, y] = this.proj(W[i * 3]!, W[i * 3 + 1]!, W[i * 3 + 2]!);
+        if (Math.abs(x - px) + Math.abs(y - py) > 0.2) {
+          fx.beginPath();
+          fx.moveTo(px, py);
+          fx.lineTo(x, y);
+          fx.strokeStyle = `rgba(${glow},${0.55 * t * t})`;
+          fx.lineWidth = (0.5 + 1.9 * t) * k;
+          fx.stroke();
+          fx.strokeStyle = `rgba(${hot},${0.95 * t * t * t})`;
+          fx.lineWidth = Math.max(1, (0.2 + 0.7 * t) * k);
+          fx.stroke();
+        }
+        px = x;
+        py = y;
+      }
+      // Glut am Heck und eine kurze Flamme gegen die Blickrichtung, auch im Stand
+      const [ex, ey] = this.proj(rx, ry, rz),
+        fl2 = (1.6 + 3.4 * th) * fl,
+        [tx, ty] = this.proj(rx - Math.cos(h.a) * fl2, ry - Math.sin(h.a) * fl2, rz),
+        r = (0.9 + 0.8 * th) * k * fl;
+      fx.strokeStyle = `rgba(${glow},0.6)`;
+      fx.lineWidth = 1.5 * k;
+      fx.beginPath();
+      fx.moveTo(ex, ey);
+      fx.lineTo(tx, ty);
+      fx.stroke();
+      fx.fillStyle = `rgba(${glow},0.5)`;
+      fx.beginPath();
+      fx.arc(ex, ey, r * 1.9, 0, 7);
+      fx.fill();
+      fx.fillStyle = `rgba(${hot},0.95)`;
+      fx.beginPath();
+      fx.arc(ex, ey, r * 0.9, 0, 7);
+      fx.fill();
+    }
+    fx.globalCompositeOperation = 'source-over';
   }
 
   private effects(g: Game, S: number): void {
@@ -544,6 +723,8 @@ export class PixelRenderer {
     };
     const col = (c: RGB, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
     const lw = 2 * this.dpr;
+    this.border(g, S);
+    this.holeFx(g, S);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const glow = (c: RGB, blur: number) => {
@@ -555,7 +736,7 @@ export class PixelRenderer {
       ctx.beginPath();
       ctx.ellipse(x, y, r * K, r * K * Q, 0, 0, 7);
     };
-    // Flächen am Boden
+    // Flächen im Feld
     for (const z of g.zones) {
       const [x, y] = P(z.x, z.y, 0);
       const al = Math.min(1, z.t) * (0.18 + 0.06 * Math.sin(g.time * 6 + z.x));
@@ -609,9 +790,9 @@ export class PixelRenderer {
         }
       }
     }
-    // Bastion verankert: fester Ring mit vier Stützen
+    // Bastion verankert: fester Energiering um den Rumpf, vier Streben nach aussen
     if (g.braced()) {
-      const [x, y] = P(g.hero.x, g.hero.y, 0.5);
+      const [x, y] = PA(g.hero.x, g.hero.y, this.heroZ);
       ctx.strokeStyle = 'rgba(150,255,130,0.7)';
       ctx.lineWidth = lw;
       ell(x, y, 13);
@@ -624,9 +805,9 @@ export class PixelRenderer {
       }
       ctx.stroke();
     }
-    // Verwandlung: gestrichelter Ring dreht sich unter dem Mech
+    // Verwandlung: gestrichelter Energiering dreht sich um den Rumpf
     if (g.hero.ult > 0 && g.phase === 'play') {
-      const [x, y] = P(g.hero.x, g.hero.y, 0.5);
+      const [x, y] = PA(g.hero.x, g.hero.y, this.heroZ);
       ctx.strokeStyle = col(g.ultC(), 0.6);
       ctx.lineWidth = lw;
       ctx.setLineDash([lw * 2, lw * 1.5]);
@@ -676,38 +857,29 @@ export class PixelRenderer {
         }
       }
     }
-    // Kisten-Signal: pulsierender Ring in der Farbe des Inhalts
+    // Fund im Asteroiden: drei Bögen in der Farbe des Inhalts kreisen um den Brocken (Peilung, kein Ring am Boden).
+    // Sonden und Asteroiden tragen sonst keine Marke: im freien Raum gibt es keinen Boden, sie heben sich durch Umriss und Randlicht ab.
     for (const f of g.foes) {
       if (f.dead || !f.sig) continue;
       const c = SIG_C[f.sig];
-      const [x, y] = P(f.x, f.y, 0.5);
+      const [x, y] = P(f.x, f.y, f.def.ht * 0.5 + (f.def.float ?? 0));
       const q = 0.5 + 0.5 * Math.sin(g.time * 4 + f.id);
-      const rr = f.def.r * 1.4 + q * 1.5;
-      ctx.strokeStyle = col(c, 0.22 + 0.2 * q);
-      ctx.lineWidth = lw * 3;
-      ell(x, y, rr);
-      ctx.stroke();
-      ctx.strokeStyle = col(c, 0.9);
-      ctx.lineWidth = lw;
-      ell(x, y, rr);
-      ctx.stroke();
-    }
-    // Gegner am Boden markieren: roter Ring, Elite in ihrer Farbe. Kisten ohne Signal: schwacher goldener Ring.
-    ctx.lineWidth = lw * 0.8;
-    for (const f of g.foes) {
-      if (f.dead || f.sig || f.def.blast) continue;
-      if (f.def.loot) {
-        const [x, y] = P(f.x, f.y, 0.5);
-        ctx.strokeStyle = 'rgba(255,194,58,0.4)';
-        ell(x, y, f.def.r * 1.3);
+      const rr = (f.def.r * 1.5 + 1.5 + q * 1.2) * K,
+        a0 = g.time * 1.6 + f.id;
+      for (const [w, al] of [
+        [lw * 2.6, 0.2 + 0.16 * q],
+        [lw * 0.9, 0.95],
+      ] as const) {
+        ctx.strokeStyle = col(c, al);
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        for (let n = 0; n < 3; n++) {
+          const a = a0 + (n * Math.PI * 2) / 3;
+          ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+          ctx.arc(x, y, rr, a, a + 1.25);
+        }
         ctx.stroke();
-        continue;
       }
-      if (!g.seen(f)) continue;
-      const [x, y] = P(f.x, f.y, 0.5);
-      ctx.strokeStyle = col(f.elite.length ? AFFIXES[f.elite[0]!].c : [255, 70, 50], f.def.ai === 'boss' ? 0.75 : 0.55);
-      ell(x, y, f.def.r * 1.2);
-      ctx.stroke();
     }
     // Ringe: Schockwelle, EMP, Explosionen
     for (const r of g.rings) {
@@ -721,7 +893,7 @@ export class PixelRenderer {
     }
     ctx.shadowBlur = 0;
 
-    // Ereignisse: Ring am Boden, Ladung als Bogen, Name; Händler mit Feldern und Preisen
+    // Ereignisse: Energiering im Feld, Ladung als Bogen, Name; Händler mit Feldern und Preisen
     const tag = (s: string, x: number, y: number, c: string) => {
       ctx.font = `700 ${Math.round(9 * this.dpr)}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
@@ -957,7 +1129,7 @@ export class PixelRenderer {
         ctx.stroke();
       }
     }
-    // Schild um den Mech
+    // Schild um das Schiff
     if (h.shield > 0 && g.phase === 'play') {
       const [x, y] = PA(h.x, h.y, g.hz + 9);
       const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
@@ -984,7 +1156,7 @@ export class PixelRenderer {
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
-    // Kryo: gefrorene Gegner in einer Eishülle, Kälte als Bogen darunter
+    // Kryo: gefrorene Sonden in einer Eishülle, Kälte als Bogen um den Rumpf
     for (const f of g.foes) {
       if (f.dead || (!f.frz && !f.chill)) continue;
       const [x, y] = P(f.x, f.y, f.def.ht * 0.5 + (f.def.float ?? 0));
@@ -997,7 +1169,7 @@ export class PixelRenderer {
         ctx.fill();
         ctx.stroke();
       } else if ((f.chill ?? 0) > 0.05) {
-        const [bx, by] = P(f.x, f.y, 0.5);
+        const [bx, by] = [x, y];
         ctx.strokeStyle = 'rgba(170,230,255,0.8)';
         ctx.lineWidth = lw * 0.8;
         ctx.beginPath();
@@ -1064,6 +1236,7 @@ export class PixelRenderer {
     }
     fx.setTransform(1, 0, 0, 1, 0, 0);
     fx.clearRect(0, 0, fc.width, fc.height);
+    this.jets(g);
     fx.lineCap = 'round';
     if (g.puffs.length) {
       fx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1321,6 +1494,6 @@ export class PixelRenderer {
       ctx.strokeText(t.s, x, y);
       ctx.fillText(t.s, x, y);
     }
-    this.edges(g, P);
+    this.arrows(g, P);
   }
 }

@@ -228,7 +228,9 @@ function hud(): void {
   // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Namen des Sektors
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
   const rv = r.duel ? game.rival() : null;
-  set('path', `${r.boss ? t('Wächter der Etappe') : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
+  // Schwarm: was von der Quote noch übrig ist, vorn in der Zeile unter dem Namen des Sektors
+  const ql = game.swarm.guard || game.phase !== 'play' ? 0 : game.quotaLeft();
+  set('path', `${game.gateOpen ? `${t('Wurmloch offen')}  ·  ` : ql ? `${t('{n} Sonden', { n: ql })}  ·  ` : ''}${r.boss ? t('Wächter der Etappe') : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
   $('btns').classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);

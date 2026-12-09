@@ -4,6 +4,7 @@ import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
 import { RELIC_MAX, THEMES } from './themes';
+import { BODY, HOME, discoverCr, discoverFrags } from './cosmos';
 import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
@@ -87,6 +88,9 @@ export interface Save {
   /** Chips: gebaut und gewählt (leer = keiner) */
   chips: ChipId[];
   chip: ChipId | '';
+  /** Entdeckungsreise: erreichte Orte (ids aus cosmos.ts) und die Raststätte, an der der Mech steht */
+  found: string[];
+  at: string;
 }
 
 export const SAVE_V = 4;
@@ -139,6 +143,8 @@ function fresh(): Save {
     cal: {},
     chips: [],
     chip: '',
+    found: [],
+    at: HOME.id,
   };
 }
 
@@ -221,6 +227,7 @@ function migrate(o: Old): Save {
     o.bp = (o.bp ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BP.boss;
     o.bpBoss = (o.bossBest ?? 0) - 1;
   }
+  const found = [...new Set(o.found ?? [])].filter((id) => id in BODY && id !== HOME.id);
   return {
     ...f,
     ...o,
@@ -241,6 +248,8 @@ function migrate(o: Old): Save {
     cal: { ...o.cal },
     chips: (o.chips ?? []).filter((id) => id in CHIPS),
     chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
+    found,
+    at: o.at && found.includes(o.at) ? o.at : HOME.id,
     v: SAVE_V,
   };
 }
@@ -598,6 +607,26 @@ export function buyUp(id: UpId): boolean {
   return true;
 }
 
+
+// ---------- Entdeckungsreise ----------
+/** Ankunft an einem Ort: Die Raststätte zieht dorthin. Beim ersten Mal kommt er ins Logbuch und es gibt die Belohnung. */
+export function arriveAt(id: string): { first: boolean; cr: number; frags: number } {
+  const b = BODY[id];
+  if (!b || id === HOME.id) return { first: false, cr: 0, frags: 0 };
+  save.at = id;
+  const first = !save.found.includes(id);
+  let cr = 0,
+    frags = 0;
+  if (first) {
+    save.found.push(id);
+    cr = discoverCr(b);
+    frags = discoverFrags(b);
+    save.credits += cr;
+    save.frags += frags;
+  }
+  store();
+  return { first, cr, frags };
+}
 
 // ---------- Übertaktung ----------
 export function setOc(n: number): void {

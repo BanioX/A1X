@@ -2,7 +2,7 @@
 
 # Runs
 
-[Home](README.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · **Runs** · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../laeufe.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · **Runs** · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../laeufe.md)
 
 What makes every deployment different: stars and fusions during the run, Heat and chips before it, events along the way and mastery for each mech.
 

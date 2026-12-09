@@ -18,7 +18,9 @@ import { MAST_PERK, MASTERY, mastReward } from '../src/mastery';
 import { FEATS, GROUPS, featFor, type FeatGroup, type Reward } from '../src/feats';
 import { PRODUCTS } from '../src/store';
 import { C } from '../src/terrain';
-import { RELIC_MAX, THEMES } from '../src/themes';
+import { RELIC_MAX, THEMES, theme } from '../src/themes';
+import { BODIES, DISCOVER, ELEMS, HOME, KIND_NAME, discoverCr, discoverFrags, type Body } from '../src/cosmos';
+import { EN_COSMOS, EN_ELEMS, EN_KIND } from '../src/lang/en-cosmos';
 import { OC_MAX, UPGRADES, UP_IDS, ocDmg, ocElite, ocHp, ocLoot, upPrice } from '../src/workshop';
 import { EN } from '../src/lang/en';
 import { EN_DATA } from '../src/lang/en-data';
@@ -98,6 +100,7 @@ const slug = (s: string): string =>
 // ---------- Seiten, Links, Navigation ----------
 /** Seiten: ID (= deutscher Dateiname), Titel, Inhalt */
 const PAGES: [string, string, string][] = [
+  ['karte', 'Sternenkarte', 'das Ziel des Spiels: alle Reiseziele mit echten Daten, Etappen, Abstecher'],
   ['mechs', 'Mechs', 'alle Mechs, Werte, Mech-Stufen, Verwandlung'],
   ['waffen', 'Waffen', 'Klassen, Varianten, eigene Waffen, Formen, Freischaltung, Ranglisten'],
   ['werkstatt', 'Werkstatt', 'dauerhafte Upgrades und Übertaktung'],
@@ -111,7 +114,7 @@ const PAGES: [string, string, string][] = [
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
 /** englische Dateinamen je Seiten-ID ('' = Startseite) */
-const EN_FILE: Record<string, string> = { '': 'README', mechs: 'mechs', waffen: 'weapons', werkstatt: 'workshop', module: 'modules', pilot: 'pilot', gegner: 'enemies', beute: 'loot', welten: 'worlds', laeufe: 'runs', erfolge: 'feats', kampf: 'combat' };
+const EN_FILE: Record<string, string> = { '': 'README', karte: 'starmap', mechs: 'mechs', waffen: 'weapons', werkstatt: 'workshop', module: 'modules', pilot: 'pilot', gegner: 'enemies', beute: 'loot', welten: 'worlds', laeufe: 'runs', erfolge: 'feats', kampf: 'combat' };
 const file = (id: string, l: WikiLang = LANG): string => `${l === 'de' ? id || 'README' : EN_FILE[id]}.md`;
 /** Ziel eines Links: Seite und Anker aus der (übersetzten) Überschrift */
 const to = (id: string, head?: string): string => `${file(id)}${head ? `#${slug(head)}` : ''}`;
@@ -788,11 +791,60 @@ const PLAN_INFO: Record<keyof typeof PLANS, string> = {
   breit: 'breit und flach, Gegner auf ganzer Breite',
   winkel: 'eine obere Ecke ist zu, der Weg führt ums Eck',
 };
+/** Eintrag des Sternenkatalogs in der Wiki-Sprache */
+const bx = (b: Body): Body => (LANG === 'en' ? { ...b, ...EN_COSMOS[b.id] } : b);
+const kindOf = (b: Body): string => (LANG === 'en' ? EN_KIND[b.kind]! : KIND_NAME[b.kind]);
+const elemOf = (e: string): string => (LANG === 'en' ? EN_ELEMS[e]! : ELEMS[e]!);
+/** Sternenkarte: die Reise als Tabelle, danach jeder Ort mit Datenblatt, Fakten und Grundsatz */
+function starmap(): string {
+  const mains = BODIES.filter((b) => b.main);
+  const entry = (b0: Body, lvl: string): string[] => {
+    const b = bx(b0);
+    const out = [`${lvl} ${b.name}`, `*${kindOf(b0)}* · ${b.dist}`, table(H('Wert', 'Angabe'), b.data.map(([k, v]) => [k, v])), b.facts.map((f) => `- ${f}`).join('\n')];
+    if (b.law) out.push(`> **${b.law[0]}:** ${b.law[1]}`);
+    const foot = [`**${tx(b0.kind === 'sonde' ? 'Gebaut von' : 'Entdeckung')}:** ${b.found}`];
+    if (b.visit) foot.push(`**${tx('Besuche')}:** ${b.visit}`);
+    if (b0.elems?.length) foot.push(`**${tx('Elemente')}:** ${b0.elems.map((e) => `${e} (${elemOf(e)})`).join(', ')}`);
+    if (b.sites?.length) foot.push(`**${tx('Räume')}:** ${b.sites.join(', ')}`);
+    if (b0 !== HOME) foot.push(`**${tx('Farbwelt')}:** ${tx(theme(b0.theme).world)} · **${tx('Erste Ankunft')}:** ${n(discoverCr(b0))} Credits, ${discoverFrags(b0)} ${tx(discoverFrags(b0) === 1 ? 'Fragment' : 'Fragmente')}`);
+    out.push(foot.join('  \n'));
+    return out;
+  };
+  const body = [
+    tx('Das Entdecken ist das Ziel des Spiels. Jede Etappe führt zu einem echten Ort: vier Räume voller Sonden, im fünften der Wächter, dahinter das Sprungtor. Nach der Ankunft steht der Ort mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik im Logbuch.'),
+    tx('Nach der Ankunft wählst du: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden). Wird der Mech zerstört, steht er wieder an der letzten Raststätte. Ein Ort ist erreichbar, sobald sein Ausgangsort entdeckt ist.'),
+    tx('Die erste Ankunft gibt {cr} Credits und {t} mehr je Etappe, dazu {f} Fragment, auf der Hauptroute {m} mehr.', { cr: DISCOVER.cr, t: DISCOVER.crTier, f: DISCOVER.frag, m: DISCOVER.fragMain }),
+    `## ${tx('Die Route')}`,
+    table(
+      H('Etappe', 'Räume', 'Ziel', 'Art', 'Entfernung', 'Abstecher'),
+      mains.map((m) => [
+        m.tier + 1,
+        `${m.tier * 5 + 1}–${m.tier * 5 + 5}`,
+        `[${bx(m).name}](${here(bx(m).name)})`,
+        kindOf(m),
+        bx(m).dist,
+        BODIES.filter((b) => !b.main && b.tier === m.tier)
+          .map((b) => `[${bx(b).name}](${here(bx(b).name)})`)
+          .join(', ') || '–',
+      ]),
+      [0],
+    ),
+    tx('Alle Zahlen sind echt. Quellen: NASA Planetary Fact Sheets, NASA Science, JPL Small-Body Database, ESA, NASA Exoplanet Archive, SIMBAD, IAU. Stand der Mond-Zahlen und Missionen: 2025.'),
+    `## ${tx('Start')}`,
+    ...entry(HOME, '###'),
+  ];
+  for (const m of mains) {
+    body.push(`## ${tx('Etappe {n}', { n: m.tier + 1 })}`, ...entry(m, '###'));
+    for (const s of BODIES.filter((b) => !b.main && b.tier === m.tier)) body.push(...entry(s, '###'), tx('Abstecher von {name}.', { name: bx(BODIES.find((b) => b.id === s.from) ?? HOME).name }));
+  }
+  return page('karte', tx('Sternenkarte'), tx('{n} Reiseziele von der Erde bis ins Zentrum der Milchstrasse.', { n: BODIES.length }), body);
+}
+
 function worlds(): string {
   const body = [
     table(
       H('Welt', 'Orte', 'Relikt', 'Wirkung', 'Freischalten'),
-      THEMES.map((t) => {
+      THEMES.filter((t) => !t.rel).map((t) => {
         const f = featFor('world', t.id);
         return [`**${tx(t.world)}**`, t.places.map((p) => tx(p)).join(', '), t.relic ? tx(t.relic.name) : '–', t.relic ? tx(t.relic.info) : tx('Boss-Arenen'), f ? tx('Erfolg {feat}: {info}', { feat: featLink(f.name), info: tx(f.info) }) : '–'];
       },
@@ -983,6 +1035,7 @@ export function wiki(lang: WikiLang = 'de'): Record<string, string> {
     const dir = lang === 'de' ? '' : 'en/';
     const pages: [string, () => string][] = [
       ['', start],
+      ['karte', starmap],
       ['mechs', mechs],
       ['waffen', weapons],
       ['werkstatt', workshop],

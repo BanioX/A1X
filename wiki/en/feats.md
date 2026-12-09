@@ -2,7 +2,7 @@
 
 # Feats
 
-[Home](README.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · **Feats** · [Combat rules](combat.md) · [Deutsch](../erfolge.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · **Feats** · [Combat rules](combat.md) · [Deutsch](../erfolge.md)
 
 Goals with unlocks, the collection and all paints.
 

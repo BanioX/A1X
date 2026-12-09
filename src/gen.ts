@@ -4,7 +4,7 @@
 import { CORE, FOES, type FoeKind } from './foes';
 import type { Prop, RoomDef } from './rooms';
 import { C, Terrain } from './terrain';
-import { THEMES } from './themes';
+import { THEMES, theme } from './themes';
 
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -459,18 +459,29 @@ function bossRoom(idx: number): RoomDef {
 
 const cache = new Map<string, RoomDef>();
 
+/** Etappe zu einem Reiseziel (cosmos.ts): Farbwelt für alle fünf Räume, echte Orte als Raumnamen */
+export interface Leg {
+  world: string;
+  sites?: string[];
+}
+
 /** Raum mit Index i (ab 0) für einen Lauf mit Startwert seed; jeder 5. ist ein Boss-Raum */
-export function roomAt(i: number, seed: number): RoomDef {
-  const key = `${seed}:${i}`;
+export function roomAt(i: number, seed: number, leg?: Leg): RoomDef {
+  const key = `${seed}:${i}:${leg?.world ?? ''}`;
   const hit = cache.get(key);
   if (hit) return hit;
   let r: RoomDef | null = null;
   if ((i + 1) % 5 === 0) r = bossRoom(i);
   // Welten wechseln je Abschnitt (5 Räume bis zum Boss), in einer Reihenfolge je Lauf
-  const TH = worldOrder(seed)[Math.floor(i / 5) % NORMAL.length]!;
+  const TH = leg ? theme(leg.world) : worldOrder(seed)[Math.floor(i / 5) % NORMAL.length]!;
   if (!r && isDuel(i)) r = duelRoom(i, TH);
   for (let t = 0; t < 60 && !r; t++) r = build(i, seed + i * 977 + t * 31, TH);
   if (!r) r = bossRoom(i);
+  if (leg) {
+    // Der Wächter steht in der Farbwelt des Ziels, die Räume davor heissen nach echten Orten dort
+    if (r.boss) r = { ...r, theme: TH.id, amb: TH.amb };
+    else if (leg.sites?.length) r = { ...r, name: leg.sites[(i % 5) % leg.sites.length]! };
+  }
   if (cache.size > 200) cache.clear();
   cache.set(key, r);
   return r;

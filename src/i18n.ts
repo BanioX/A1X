@@ -7,6 +7,7 @@ import { CHIPS } from './chips';
 import { FOES } from './foes';
 import { MODS } from './mods';
 import { THEMES } from './themes';
+import { BODIES, ELEMS, HOME, KIND_NAME } from './cosmos';
 import { EN, EN_DEMO } from './lang/en';
 import { DEMO } from './demo';
 
@@ -62,6 +63,14 @@ function localizeData(): void {
   local(THEMES, ['world']);
 }
 
+/** Sternenkatalog: eigene Datei, nur geladen, wenn nicht Deutsch gewählt ist */
+async function localizeCosmos(): Promise<void> {
+  const { EN_COSMOS, EN_KIND, EN_ELEMS } = await import('./lang/en-cosmos');
+  for (const b of [HOME, ...BODIES]) Object.assign(b, EN_COSMOS[b.id]);
+  Object.assign(KIND_NAME, EN_KIND);
+  Object.assign(ELEMS, EN_ELEMS);
+}
+
 /** feste Texte im HTML: data-t setzt den Text, data-ta das aria-label (Wert = deutscher Text) */
 export function applyStatic(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t!)));
@@ -71,7 +80,10 @@ export function applyStatic(root: ParentNode = document): void {
 /** beim Start: Daten und feste Texte in die gewählte Sprache */
 export function initLang(): void {
   document.documentElement.lang = lang;
-  if (lang !== 'de') localizeData();
+  if (lang !== 'de') {
+    localizeData();
+    void localizeCosmos();
+  }
   applyStatic();
 }
 

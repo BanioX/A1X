@@ -2,7 +2,7 @@
 
 # Module
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/modules.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · **Module** · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/modules.md)
 
 Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.
 

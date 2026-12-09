@@ -1,0 +1,398 @@
+/* Sternenkarte, Logbuch, Elemententafel und Ankunft. Farben und Kanten aus style.css. */
+
+/* Ort als Punkt: Farbe aus den Daten, Form je Art */
+.orb {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0, var(--c) 34%, color-mix(in srgb, var(--c) 30%, #000) 100%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.orb.k-sonde,
+.orb.k-region {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.8);
+}
+.orb.k-stern,
+.orb.k-exo,
+.orb.k-haufen {
+  background: radial-gradient(circle, #fff 0 22%, var(--c) 48%, transparent 72%);
+  box-shadow: 0 0 12px var(--c);
+}
+.orb.k-nebel {
+  background: radial-gradient(circle, var(--c) 0, transparent 70%);
+  box-shadow: 0 0 14px var(--c);
+}
+.orb.k-loch {
+  background: #000;
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 0 12px var(--c);
+}
+
+/* Sprungadresse */
+.adr {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0;
+}
+.adr svg {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--line2);
+  fill: none;
+  stroke: var(--c, var(--cyan));
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+
+/* Datenblatt */
+.dsheet {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 10px;
+  margin: 8px 0;
+}
+.dsheet span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.dsheet b {
+  display: block;
+  font: 700 13px 'JetBrains Mono', monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hi);
+}
+.facts {
+  margin: 8px 0;
+  padding: 0 0 0 16px;
+  color: var(--steel);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.facts li {
+  margin-bottom: 4px;
+}
+.facts li::marker {
+  color: var(--c, var(--cyan));
+}
+.law {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--gold);
+  background: rgba(255, 194, 58, 0.06);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--steel);
+}
+.law b {
+  display: block;
+  margin-bottom: 2px;
+  font: 800 11px Orbitron, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.els {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+.els abbr {
+  min-width: 26px;
+  padding: 3px 4px;
+  border: 1px solid var(--line2);
+  text-align: center;
+  text-decoration: none;
+  font: 700 11px 'JetBrains Mono', monospace;
+  color: var(--cyan);
+}
+
+/* Karte */
+.nav-d {
+  margin: 4px 0 10px 34px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 7%, rgba(8, 11, 17, 0.9));
+}
+#hBody .nav-d h3 {
+  margin: 0 0 2px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#hBody .nav-d h3 small {
+  font: 600 10px 'JetBrains Mono', monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+#hBody .found {
+  color: var(--gold);
+  font: 700 12px 'JetBrains Mono', monospace;
+}
+.route {
+  position: relative;
+  margin-top: 8px;
+  padding-left: 2px;
+}
+/* Linie der Hauptroute */
+.route::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--cyan), var(--line2));
+  opacity: 0.5;
+}
+.route-row {
+  position: relative;
+  margin-bottom: 6px;
+}
+.route-edge {
+  margin: 10px 0 10px 34px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--gold);
+  font: 700 10px 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.route-more {
+  margin-left: 34px !important;
+}
+#hBody .nd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  clip-path: none;
+  text-align: left;
+  color: var(--steel);
+}
+#hBody .nd.main {
+  width: 100%;
+  padding-left: 9px;
+}
+#hBody .nd span {
+  flex: 1;
+  min-width: 0;
+}
+#hBody .nd b {
+  display: block;
+  font: 800 12px Orbitron, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--hi);
+}
+#hBody .nd small {
+  display: block;
+  font: 600 10px 'JetBrains Mono', monospace;
+  color: var(--dim);
+}
+#hBody .nd em {
+  font: 700 9px 'JetBrains Mono', monospace;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+#hBody .nd.here em {
+  color: var(--cyan);
+}
+#hBody .nd .ic {
+  color: var(--dim);
+  font-size: 12px;
+}
+#hBody .nd.lock {
+  opacity: 0.45;
+}
+#hBody .nd.lock .orb {
+  filter: grayscale(1);
+}
+#hBody .nd.open .orb {
+  animation: navpulse 1.6s ease-in-out infinite;
+}
+#hBody .nd.sel {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+.sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px 34px;
+}
+#hBody .nd.side {
+  min-height: 30px;
+  padding: 2px 8px;
+  gap: 6px;
+  border-color: var(--line);
+}
+#hBody .nd.side b {
+  font-size: 10px;
+}
+#hBody .nd.side .orb {
+  width: 10px;
+  height: 10px;
+}
+@keyframes navpulse {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+/* Elemententafel */
+.pse {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 2px;
+  margin: 8px 0;
+}
+.pse i {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  font: 700 8px 'JetBrains Mono', monospace;
+  font-style: normal;
+  color: #04121a;
+}
+.pse i.kn {
+  border-color: var(--line2);
+  background: rgba(95, 232, 255, 0.07);
+}
+.pse i.on {
+  border-color: var(--cyan);
+  background: var(--cyan);
+}
+/* Lanthanoide und Actinoide stehen abgesetzt darunter */
+.pse i[style*='area:8/'],
+.pse i[style*='area: 8 /'] {
+  margin-top: 4px;
+}
+.lawlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#hBody .lawlist button {
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 11px;
+  text-align: left;
+  color: var(--gold);
+}
+#hBody .lawlist small {
+  display: block;
+  font-size: 9px;
+  color: var(--dim);
+}
+
+/* Ankunft */
+#arrive {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--safe-t) + 14px) calc(var(--safe-r) + 14px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 14px);
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--c) 26%, transparent), transparent 60%),
+    rgba(4, 6, 10, 0.97);
+  animation: arrin 0.5s ease-out;
+  touch-action: pan-y;
+}
+#arrive[hidden] {
+  display: none;
+}
+@keyframes arrin {
+  from {
+    opacity: 0;
+  }
+}
+.abox {
+  width: min(100%, 520px);
+  margin: auto 0;
+  color: var(--steel);
+}
+.abox .top {
+  font: 700 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+.abox h1 {
+  margin: 4px 0 2px;
+  font: 900 34px/1.05 Orbitron, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hi);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.abox .k {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.abox .new {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--gold);
+  font: 700 12px 'JetBrains Mono', monospace;
+  color: var(--gold);
+}
+.abox .btns {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.abox button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, #16222e, #0c131b);
+  border: 1px solid var(--line2);
+  color: #fff;
+  text-align: left;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.abox button.first {
+  background: linear-gradient(180deg, #1c5a74, #103446);
+  border-color: #4fa8c2;
+}
+.abox button:active {
+  transform: scale(0.98);
+}
+.abox button b {
+  display: block;
+  font: 800 13px Orbitron, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.abox button small {
+  display: block;
+  font: 600 10px 'JetBrains Mono', monospace;
+  color: var(--dim);
+}
+.abox button.rest {
+  background: transparent;
+}
+.abox .hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--dim);
+}

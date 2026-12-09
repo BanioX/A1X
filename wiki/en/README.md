@@ -2,7 +2,7 @@
 
 # A1X Wiki
 
-[Home](README.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../README.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../README.md)
 
 ![Game scene](../img/spiel.png)
 
@@ -12,6 +12,7 @@ A1X is an endless mech shooter. You clear room after room, collect credits and f
 
 | Section | Contents |
 |---|---|
+| [Star map](starmap.md) | the goal of the game: all destinations with real data, legs, side trips |
 | [Mechs](mechs.md) | all mechs, stats, mech tiers, Transform |
 | [Weapons](weapons.md) | classes, variants, signature weapons, forms, unlocks, rankings |
 | [Workshop](workshop.md) | permanent upgrades and Overclock |

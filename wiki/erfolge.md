@@ -2,7 +2,7 @@
 
 # Erfolge
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · **Erfolge** · [Kampfregeln](kampf.md) · [English](en/feats.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · **Erfolge** · [Kampfregeln](kampf.md) · [English](en/feats.md)
 
 Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.
 

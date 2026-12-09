@@ -2,7 +2,7 @@
 
 # Weapons
 
-[Home](README.md) · [Mechs](mechs.md) · **Weapons** · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../waffen.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · **Weapons** · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../waffen.md)
 
 41 weapons: 6 classes with variants for all mechs, plus 3 signature weapons per mech.
 

@@ -91,6 +91,8 @@ import { initPlatform } from './platform';
 import { RELIC_MAX, THEMES } from './themes';
 import { MODS, type ModId } from './mods';
 import { HEAT, HEAT_IDS, HEAT_K, HEAT_MAX, type HeatId } from './heat';
+import { BODY, stageStart } from './cosmos';
+import { arrivalShow, arrivalUp, navDest, navPick, navReset, navTab } from './nav';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -226,7 +228,8 @@ function hud(): void {
   const h = game.hero,
     r = game.room;
   if (!r) return;
-  set('roomName', r.boss ? r.name.toUpperCase() : `RAUM ${game.roomIndex + 1}`);
+  const goal = game.goal;
+  set('roomName', goal ? `${goal.name.toUpperCase()} ${game.roomIndex - stageStart(goal) + 1}/5` : r.boss ? r.name.toUpperCase() : `RAUM ${game.roomIndex + 1}`);
   const an = ANOMALY[r.anomaly];
   // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
@@ -310,6 +313,15 @@ function hud(): void {
   set('msg', game.msg.text);
   $('msg').classList.toggle('on', game.msg.t > 0);
   $('dead').classList.toggle('on', game.phase === 'dead');
+  // Ankunft: Logbuch-Eintrag zeigen, dann weiterreisen oder rasten
+  if (game.phase === 'arrived' && game.arrival && !arrivalUp()) {
+    input.reset();
+    arrivalShow(game.arrival, (dest) => {
+      input.reset();
+      if (dest) game.travel(dest);
+      else game.endRun();
+    });
+  }
   if (game.phase === 'debrief' && hangar.hidden && !titleUp()) {
     if (DEMO && game.demoDone) demoEnd();
     else openHangar(true);
@@ -321,7 +333,6 @@ const hangar = $('hangar'),
   hBody = $('hBody');
 type Tab = 'run' | 'mech' | 'wpn' | 'shop' | 'skill' | 'quest' | 'set';
 let tab: Tab = 'run';
-let startAt = 0;
 let lastRun: typeof game.run | null = null;
 let testRoom = 0;
 let daily = false;
@@ -344,6 +355,7 @@ function openHangar(after: boolean): void {
   if (after) {
     lastRun = { ...game.run, mods: { ...game.run.mods } };
     tab = 'run';
+    navReset();
   }
   input.reset();
   game.preview();
@@ -356,7 +368,7 @@ function startRun(): void {
   if (!save.mechs.length) return;
   // Demo: immer ab Raum 1, kein Tageslauf, Munition wieder voll
   if (DEMO) {
-    startAt = testRoom = 0;
+    testRoom = 0;
     daily = false;
     demoAmmo();
   }
@@ -365,7 +377,7 @@ function startRun(): void {
   titleHide();
   hangar.hidden = true;
   $('game').classList.remove('hangar');
-  game.startRun(testRoom > 0 ? testRoom - 1 : startAt, daily);
+  game.startRun(testRoom > 0 ? testRoom - 1 : 0, daily, testRoom > 0 || daily ? '' : navDest().id);
   daily = false;
   requestAnimationFrame(placeBoss);
   try {
@@ -493,7 +505,7 @@ function renderHangar(): void {
   });
   $('bSet').classList.toggle('on', tab === 'set');
   $<HTMLButtonElement>('go').disabled = !save.mechs.length;
-  $('go').textContent = t(daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN');
+  $('go').textContent = daily ? t('TAGESLAUF STARTEN') : testRoom ? t('EINSATZ STARTEN') : t('AUFBRECHEN: {name}', { name: navDest().name.toUpperCase() });
   const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab, set: setTab }[tab]();
   hBody.innerHTML = html;
   if (DEMO) demoLock();
@@ -552,22 +564,16 @@ function runTab(): string {
       <span>Räume<b>${r.rooms}</b></span><span>Zerstört<b>${r.kills}</b></span><span>Kisten<b>${r.crates}</b></span>
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
       ${r.bp || r.duels || r.chip ? `<p class="dim">${r.chip ? `Chip: ${CHIPS[r.chip].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
+      ${r.found.length ? `<p class="found">${t('Neu im Logbuch')}: ${r.found.map((id) => BODY[id]?.name ?? id).join(', ')}</p>` : ''}
       ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Verschmelzungen: ${r.evos}</p>` : ''}
       ${r.mxp ? `<p class="dim">Meisterschaft: +${fmt(r.mxp)} EP${r.mup.length ? `, Stufe ${r.mup.join(', ')} erreicht` : ''}</p>` : ''}
       <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
       'debrief',
     );
   }
+  // Sternenkarte: Ziel wählen, Logbuch lesen
+  h += navTab();
   if (DEMO) return h + demoCard();
-  // Startpunkte: Raum 1 und der Anfang jedes Abschnitts, dessen Boss besiegt ist
-  const starts: number[] = [0];
-  for (let b = 5; b <= save.bossBest; b += 5) starts.push(b);
-  if (!starts.includes(startAt)) startAt = 0;
-  h += card(
-    t('Startpunkt'),
-    `<div class="chips">${starts.map((s) => `<button data-start="${s}" class="${s === startAt && !testRoom && !daily ? 'on' : ''}">Raum ${s + 1}</button>`).join('')}</div>
-    <p class="dim">Besiege den Boss eines Abschnitts (jeder 5. Raum), dann startest du danach.</p>`,
-  );
   // Übertaktung
   const oc = save.oc;
   h += card(
@@ -986,10 +992,12 @@ hBody.addEventListener('click', (e) => {
   if (!b || b.disabled || (DEMO && spends(b))) return;
   const d = b.dataset;
   let ok = true;
-  if (d.start) {
-    startAt = Number(d.start);
+  if (d.dest) {
+    navPick(d.dest);
     testRoom = 0;
     daily = false;
+    // der gewählte Ort klappt in der Route auf: dorthin rollen
+    requestAnimationFrame(() => hBody.querySelector('.nd.sel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   } else if (d.oc) setOc(Number(d.oc));
   else if (d.chipbuy) ok = buyChip(d.chipbuy as ChipId);
   else if (d.chip) ok = setChip(d.chip as ChipId);

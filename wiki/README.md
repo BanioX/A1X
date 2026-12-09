@@ -2,7 +2,7 @@
 
 # A1X Wiki
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/README.md)
+[Start](README.md) · [Sternenkarte](karte.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/README.md)
 
 ![Spielszene](img/spiel.png)
 
@@ -14,6 +14,7 @@ Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English](en/README.md)
 
 | Bereich | Inhalt |
 |---|---|
+| [Sternenkarte](karte.md) | das Ziel des Spiels: alle Reiseziele mit echten Daten, Etappen, Abstecher |
 | [Mechs](mechs.md) | alle Mechs, Werte, Mech-Stufen, Verwandlung |
 | [Waffen](waffen.md) | Klassen, Varianten, eigene Waffen, Formen, Freischaltung, Ranglisten |
 | [Werkstatt](werkstatt.md) | dauerhafte Upgrades und Übertaktung |

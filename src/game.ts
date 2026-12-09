@@ -2,10 +2,11 @@
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
-import { ANOMALY, roomAt, setWorlds } from './gen';
+import { ANOMALY, roomAt, setWorlds, type Leg } from './gen';
+import { BODY, HOME, stageEnd, stageStart } from './cosmos';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { addMxp, arriveAt, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -441,7 +442,7 @@ const rngOf = (seed: number): (() => number) => {
   };
 };
 
-export type Phase = 'hangar' | 'play' | 'dead' | 'debrief';
+export type Phase = 'hangar' | 'play' | 'dead' | 'debrief' | 'arrived';
 
 export interface RunStats {
   start: number;
@@ -468,8 +469,12 @@ export interface RunStats {
   /** Meisterschaft: Erfahrung des Mechs in diesem Lauf, erreichte Stufen */
   mxp: number;
   mup: number[];
+  /** Reiseziel dieser Etappe (id aus cosmos.ts, leer = Lauf ohne Ziel), geschaffte Etappen, neu entdeckte Orte */
+  dest: string;
+  legs: number;
+  found: string[];
 }
-const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, minis: 0, duels: 0, bp: 0, chip: '', crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [] });
+const freshRun = (start: number, daily = false): RunStats => ({ start, rooms: 0, kills: 0, cr: 0, xp: 0, frags: 0, sp: 0, bosses: 0, minis: 0, duels: 0, bp: 0, chip: '', crates: 0, daily, mods: {}, evos: 0, events: 0, mxp: 0, mup: [], dest: '', legs: 0, found: [] });
 
 /** Startwert des Tageslaufs: für alle gleich an einem Tag */
 export const dailySeed = (d = new Date()): number => {
@@ -577,6 +582,10 @@ export class Game {
   phaseT = 0;
   msg = { text: '', t: 0 };
   run: RunStats = freshRun(0);
+  /** Etappe zum Reiseziel: Farbwelt und Raumnamen (undefined = Lauf ohne Ziel) */
+  leg?: Leg;
+  /** gerade angekommen: Ort und Belohnung der ersten Ankunft, bis Weiterreisen oder Rasten gewählt ist */
+  arrival: { id: string; first: boolean; cr: number; frags: number } | null = null;
   /** Lauf-Waffen: Sterne und Zerstörungen je Waffe, geliehene Stufe (Funde, Verschmelzungen), Munition aus Funden */
   stars = new Map<WeaponId, number>();
   private wkills = new Map<WeaponId, number>();
@@ -656,13 +665,20 @@ export class Game {
     this.pickStart();
     this.hero.ult = 0;
     this.seed = (Math.random() * 1e9) | 0;
+    // Raststätte: der Hangar steht in der Farbwelt des Orts, an dem der Mech rastet
+    this.leg = { world: BODY[save.at]?.theme ?? HOME.theme };
+    this.arrival = null;
     this.enterRoom(0);
     this.msg.t = 0;
     this.phase = 'hangar';
   }
 
-  /** Lauf starten. Tageslauf: fester Startwert des Tages, immer ab Raum 1 */
-  startRun(startIdx: number, daily = false): void {
+  /** Lauf starten. Mit dest geht er zu diesem Reiseziel: seine fünf Räume, am Ende der Wächter. Tageslauf: fester Startwert des Tages, immer ab Raum 1 */
+  startRun(startIdx: number, daily = false, dest = ''): void {
+    const goal = daily ? undefined : BODY[dest];
+    if (goal) startIdx = stageStart(goal);
+    this.leg = goal ? { world: goal.theme, sites: goal.sites } : undefined;
+    this.arrival = null;
     this.mechId = save.mech;
     this.mech = MECHS[this.mechId];
     this.slots = slotsOf(this.mechId);
@@ -671,6 +687,7 @@ export class Game {
     this.seed = daily ? dailySeed() : (Math.random() * 1e9) | 0;
     if (daily) startIdx = 0;
     this.run = freshRun(startIdx, daily);
+    this.run.dest = goal?.id ?? '';
     this.resetGuns();
     this.mxpPend = 0;
     this.mirrors = [];
@@ -985,12 +1002,13 @@ export class Game {
 
   enterRoom(i: number): void {
     this.roomIndex = i;
-    const src = roomAt(i, this.seed);
+    const src = roomAt(i, this.seed, this.leg);
     this.terr = new Terrain(src.hmap);
     this.room = { ...src, w: this.terr.w, h: this.terr.h };
     this.last = new WeakMap();
     this.th = theme(src.theme);
-    if (this.th.relic) this.world = this.th.id;
+    const rw = this.th.rel ?? (this.th.relic ? this.th.id : '');
+    if (rw) this.world = rw;
     this.pitLights = [];
     const gl = this.th.glow;
     if (gl) {
@@ -1551,7 +1569,7 @@ export class Game {
         h.hp += h.max - old;
       }
       this.texts.push({ x: h.x, y: h.y, z: 48, s: `${t.relic?.name.toUpperCase() ?? 'RELIKT'} ${lv}`, t: 2.2, c: PICK_C.relic, big: true });
-      this.say(`Relikt ${t.world}: ${t.relic?.name} Stufe ${lv} (${t.relic?.info})`, 3);
+      this.say(`Relikt: ${t.relic?.name} Stufe ${lv} (${t.relic?.info})`, 3);
       this.hitStop = Math.max(this.hitStop, 0.1);
       sfx.relic();
       store();
@@ -1627,12 +1645,32 @@ export class Game {
     }
     if (h.hp <= 0) this.die();
   }
-  /** Runde freiwillig beenden: Beute ist schon gesichert, weiter zur Auswertung im Hangar */
+  /** Runde freiwillig beenden: Beute ist schon gesichert, weiter zur Auswertung im Hangar. Nach der Ankunft heisst das Rasten. */
   endRun(): void {
-    if (this.phase !== 'play') return;
+    if (this.phase !== 'play' && this.phase !== 'arrived') return;
     this.mastFlush();
     store();
     this.phase = 'debrief';
+  }
+  /** Ziel dieser Etappe: der Raum mit dem Wächter davor ist ihr letzter */
+  get goal() {
+    return this.run.dest ? BODY[this.run.dest] : undefined;
+  }
+  /** steht der Mech im letzten Raum der Etappe? */
+  private atGoal(): boolean {
+    const g = this.goal;
+    return !!g && this.roomIndex === stageEnd(g);
+  }
+  /** Nach der Ankunft gleich weiter zum nächsten Ziel: Module, Sterne und Leben bleiben, wie sie sind */
+  travel(dest: string): void {
+    const g = BODY[dest];
+    if (this.phase !== 'arrived' || !g || g === HOME) return;
+    this.run.dest = g.id;
+    this.leg = { world: g.theme, sites: g.sites };
+    this.arrival = null;
+    this.seed = (Math.random() * 1e9) | 0;
+    this.phase = 'play';
+    this.enterRoom(stageStart(g));
   }
   private die(): void {
     const h = this.hero;
@@ -3581,7 +3619,8 @@ export class Game {
       this.judge();
       this.eventClear();
       const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
-      this.say(core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', core ? 4 : 2.4);
+      const goal = this.atGoal() ? this.goal : undefined;
+      this.say(goal ? `Wächter zerstört. Sprungtor offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', goal || core ? 4 : 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
@@ -5755,9 +5794,22 @@ export class Game {
         h.hp = Math.min(h.max, h.hp + h.max * 0.1);
         store();
         // Demo: nach dem letzten Demo-Raum ist Schluss, die Anzeige zeigt das Demo-Ende
+        const goal = this.atGoal() ? this.goal : undefined;
+        if (goal) {
+          // Ankunft: der Ort kommt ins Logbuch, die Raststätte zieht dorthin
+          const res = arriveAt(goal.id);
+          this.arrival = { id: goal.id, ...res };
+          this.run.legs++;
+          this.run.cr += res.cr;
+          this.run.frags += res.frags;
+          if (res.first) this.run.found.push(goal.id);
+        }
         if (DEMO && this.roomIndex + 1 >= DEMO_ROOMS) {
           this.demoDone = true;
           this.endRun();
+        } else if (goal) {
+          this.phase = 'arrived';
+          sfx.relic();
         } else this.enterRoom(this.roomIndex + 1);
       }
       this.saveT -= dt;

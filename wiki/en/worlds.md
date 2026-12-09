@@ -2,7 +2,7 @@
 
 # Worlds
 
-[Home](README.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · **Worlds** · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../welten.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · **Worlds** · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../welten.md)
 
 The worlds change every 5 rooms. Each has its own colors, its own light and its own relic.
 

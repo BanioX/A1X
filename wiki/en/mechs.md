@@ -2,7 +2,7 @@
 
 # Mechs
 
-[Home](README.md) · **Mechs** · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../mechs.md)
+[Home](README.md) · [Star map](starmap.md) · **Mechs** · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../mechs.md)
 
 Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6.
 

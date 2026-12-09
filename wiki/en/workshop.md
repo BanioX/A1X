@@ -2,7 +2,7 @@
 
 # Workshop
 
-[Home](README.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · **Workshop** · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../werkstatt.md)
+[Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · **Workshop** · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../werkstatt.md)
 
 Permanent upgrades for all mechs, paid with credits. Each level costs more than the one before. None of it will ever be sold for real money.
 

@@ -614,8 +614,10 @@ export function statOf(id: StatId): number {
 export const featProgress = (f: Feat): number => (f.mech ? (save.mbest[f.mech] ?? 0) : statOf(f.stat!));
 export const featDone = (f: Feat): boolean => featProgress(f) >= f.need;
 export const featGot = (id: string): boolean => save.quests.includes(id);
+/** Erfolge, die das Spiel zeigt: die Demo ohne die von Silver (dort nicht erreichbar) */
+export const FEATS_SHOWN: Feat[] = DEMO ? FEATS.filter((f) => !f.admin) : FEATS;
 /** Erfolge, die erreicht, aber noch nicht abgeholt sind */
-export const featOpen = (): Feat[] => FEATS.filter((f) => featDone(f) && !featGot(f.id));
+export const featOpen = (): Feat[] => FEATS_SHOWN.filter((f) => featDone(f) && !featGot(f.id));
 /** Freigeschaltet über einen Erfolg (erreicht reicht, Abholen nicht nötig). Ohne Erfolg: immer frei. */
 const open = (f: Feat | undefined): boolean => save.admin || !f || featDone(f);
 export const mechOpen = (id: MechId): boolean => save.mechs.includes(id) || open(featFor('mech', id));
@@ -666,7 +668,7 @@ export function collection(): { parts: { name: string; have: number; all: number
     P = PAINTS.filter((p) => !('product' in p.from)),
     R = THEMES.filter((t) => t.relic);
   const parts = [
-    { name: 'Erfolge', have: FEATS.filter((f) => featGot(f.id)).length, all: FEATS.length },
+    { name: 'Erfolge', have: FEATS_SHOWN.filter((f) => featGot(f.id)).length, all: FEATS_SHOWN.length },
     { name: 'Mechs', have: M.filter((m) => save.mechs.includes(m)).length, all: M.length },
     { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
     { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },

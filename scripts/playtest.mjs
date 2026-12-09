@@ -45,9 +45,13 @@ await p.evaluate(() => {
 await p.goto('about:blank');
 await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
 await p.waitForTimeout(900);
-// Titel überspringen: der erste Knopf öffnet den Hangar
+// Titel überspringen: Start-Zeichen wegtippen, dann öffnet der erste Knopf den Hangar.
+// Der Titel nimmt Klicks erst kurz nach dem Zeichen an, der Hangar erst kurz nach dem Öffnen.
+await p.evaluate(() => document.getElementById('splash')?.dispatchEvent(new PointerEvent('pointerdown')));
+await p.waitForFunction(() => document.getElementById('title').classList.contains('in'));
+await p.waitForTimeout(600);
 await p.evaluate(() => document.getElementById('tGo')?.click());
-await p.waitForTimeout(150);
+await p.waitForTimeout(400);
 await p.evaluate((m) => {
   const a = window.a1x;
   if (m === 'liquid' && !a.save.mechs.includes('liquid')) return;

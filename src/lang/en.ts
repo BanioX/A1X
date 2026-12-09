@@ -385,13 +385,10 @@ export const EN: Record<string, string> = {
   'Zur Startseite': 'Back to title',
   'Der Name': 'The name',
   'A1X steht für Artificial 1ntelligence X. Die Eins an der Stelle des I ist kein Tippfehler, sondern Absicht.': 'A1X stands for Artificial 1ntelligence X. The one in place of the I is not a typo, it is on purpose.',
-  'Sie passt zum Studio dahinter: ONESTRAND, ein einziger Strang, in dem Mensch und Maschine zusammenarbeiten. Das Motto dazu heisst „human feat. ai“.': 'It fits the studio behind the game: ONESTRAND, a single strand in which human and machine work together. Its motto is “human feat. ai”.',
   'Wie A1X entstand': 'How A1X came to be',
-  'Am Anfang stand eine kleine Pixel-Engine aus einem früheren Prototyp. Sie baut Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.': 'It started with a small pixel engine from an earlier prototype. It builds figures from many stacked pixel layers that turn like little models.',
+  'Am Anfang stand die Technik: Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.': 'It started with the technique: figures built from many stacked pixel layers that turn like little models.',
   'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle, kleine Begleiter-Bots und der Zauberer Silver.': 'Room by room it grew into an endless mech shooter: mechs with their own weapons, bosses and wardens, rival duels, small companion bots and the sorcerer Silver.',
   'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.': 'A1X is built with AI as a working partner. It runs in the browser, on phone and computer alike, and you need no account.',
-  'Über mich': 'About me',
-  'Ich bin Indie-Entwickler aus der Schweiz und mache Spiele unter dem Namen ONESTRAND. „human feat. ai“ heisst für mich: Mensch und Maschine arbeiten an einem Strang. Mir ist wichtig, dass nichts Kaufbares stärker macht und du ohne Konto sofort loslegen kannst.': 'I am an indie developer from Switzerland and make games under the name ONESTRAND. To me, “human feat. ai” means human and machine pulling on the same strand. It matters to me that nothing you can buy makes you stronger and that you can start right away without an account.',
   'Danke fürs Spielen.': 'Thanks for playing.',
 };
 

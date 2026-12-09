@@ -16,7 +16,10 @@ const open = async (opts) => {
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(url);
   await p.waitForTimeout(800);
-  // Titel überspringen: der erste Knopf öffnet den Hangar
+  // Titel überspringen: Start-Zeichen wegtippen, dann öffnet der erste Knopf den Hangar (der Titel nimmt Klicks erst kurz nach dem Zeichen an)
+  await p.evaluate(() => document.getElementById('splash')?.dispatchEvent(new PointerEvent('pointerdown')));
+  await p.waitForFunction(() => document.getElementById('title').classList.contains('in'));
+  await p.waitForTimeout(600);
   await p.evaluate(() => document.getElementById('tGo')?.click());
   return p;
 };

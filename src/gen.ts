@@ -50,7 +50,7 @@ export const ANOM = { from: 2, p: 0.5 };
  * arena: Feld eines Wächters. edge: Abstand des Treibguts zum Rand (Zellen). gap: freie Lücke zwischen zwei Stücken,
  * da passt jedes Schiff und jede Sonde durch. foes: Faktor auf die Zahl der Gegner.
  */
-export const FIELD = { w: [64, 72] as [number, number], h: [72, 80] as [number, number], arena: [64, 72] as [number, number], edge: 3, gap: 16, foes: 1.6 };
+export const FIELD = { w: [64, 72] as [number, number], h: [76, 84] as [number, number], arena: [64, 72] as [number, number], edge: 3, gap: 16, foes: 1.6 };
 
 /** Baustein eines Felds: n Stücke Treibgut als Haufen um einen Punkt oder als Band von at nach to (Anteile des Felds, 0 bis 1), s = Streuung in Zellen */
 interface Bit {

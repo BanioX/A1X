@@ -1,5 +1,5 @@
-// Ereignisse im Lauf: Dinge im Raum, in die du hineinläufst oder nicht. Keine Pause, keine Auswahlfenster.
-// Stehst du kurz im Ring, löst es aus. Welche Räume eins haben, hängt vom Startwert ab (Tageslauf für alle gleich).
+// Ereignisse im Lauf: Dinge im Sektor, in die du hineinfliegst oder nicht. Keine Pause, keine Auswahlfenster.
+// Bleibst du kurz im Ring, löst es aus. Welche Sektoren eins haben, hängt vom Startwert ab (Tageslauf für alle gleich).
 import type { RGB } from './models';
 
 export type EventKind = 'shrine' | 'altar' | 'trader' | 'cache';
@@ -13,16 +13,16 @@ export interface EventDef {
 }
 
 export const EVENTS: Record<EventKind, EventDef> = {
-  shrine: { name: 'Kraftschrein', info: 'kurz hineinstellen: ein Segen für diesen Lauf', c: [110, 230, 255], w: 35 },
-  altar: { name: 'Fluch-Altar', info: 'ruft eine Elite-Truppe, dafür nach dem Raum ein epischer Fund', c: [255, 70, 60], w: 25 },
-  trader: { name: 'Händler-Drohne', info: 'auf ein Feld stellen und kaufen, mit Credits', c: [255, 194, 58], w: 25 },
+  shrine: { name: 'Kraftschrein', info: 'kurz im Ring bleiben: ein Segen für diesen Lauf', c: [110, 230, 255], w: 35 },
+  altar: { name: 'Fluch-Altar', info: 'ruft eine Elite-Truppe, dafür nach dem Sektor ein epischer Fund', c: [255, 70, 60], w: 25 },
+  trader: { name: 'Händler-Drohne', info: 'über ein Feld fliegen und kaufen, mit Credits', c: [255, 194, 58], w: 25 },
   cache: { name: 'Zeitschloss', info: 'zusätzliche Kisten, die sich nach kurzer Zeit selbst zerstören', c: [190, 120, 255], w: 15 },
 };
 export const EVENT_IDS = Object.keys(EVENTS) as EventKind[];
 
 /**
- * Häufigkeit und Werte: ab Raum from (Index), Chance je normalem Raum, Sekunden im Ring, Ringgrösse.
- * altar: Elite-Truppe (Anzahl), cache: Kisten und Sekunden bis zur Selbstzerstörung, trader: Preisanstieg je Raum.
+ * Häufigkeit und Werte: ab Sektor from (Index), Chance je normalem Sektor, Sekunden im Ring, Ringgrösse.
+ * altar: Elite-Truppe (Anzahl), cache: Kisten und Sekunden bis zur Selbstzerstörung, trader: Preisanstieg je Sektor.
  */
 export const EVENT = {
   from: 2,

@@ -1825,7 +1825,7 @@ export class Game {
     const w = pool[Math.floor(Math.random() * pool.length)];
     if (!w) return;
     this.pickups.push({ kind: 'gun', x, y, t: GUN.life, w, wait: 0.6, vx: rnd(-25, 25), vy: rnd(10, 30) });
-    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberlaufen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
+    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberfliegen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
   }
   /** Was ein Waffenfund bringt, für die Schrift unter dem Namen */
   gunTag(w: WeaponId): string {
@@ -1864,7 +1864,7 @@ export class Game {
     this.combo = this.fireSlots();
     this.texts.push({ x: h.x, y: h.y, z: 44, s: `${WEAPONS[w].name.toUpperCase()}${this.loaned(w) ? ' (GELIEHEN)' : ''}`, t: 1.8, c: PICK_C.gun, big: true });
     const r = EVOS.find((e) => (e.a === w && this.slots.includes(e.b)) || (e.b === w && this.slots.includes(e.a)));
-    this.say(r ? `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Passt zu ${WEAPONS[r.a === w ? r.b : r.a].name}: daraus wird ${r.name}.` : `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberlaufen tauscht zurück.`, 2.6);
+    this.say(r ? `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Passt zu ${WEAPONS[r.a === w ? r.b : r.a].name}: daraus wird ${r.name}.` : `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberfliegen tauscht zurück.`, 2.6);
     sfx.chime();
   }
   /** Startwaffe: die zuletzt gewählte, wenn noch frei, sonst der erste freie Slot */

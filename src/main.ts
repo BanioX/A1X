@@ -802,9 +802,9 @@ function weaponBody(id: WeaponId, cap: number): string {
   }
   const fr = (k: number) => `style="--rc:${rc(formRare(id, k))}"`;
   const forms = [
-    `<li class="${f === 0 ? 'on' : ''}" ${fr(0)}><b>Basis</b> ${rtag(formRare(id, 0))} ${w.info}</li>`,
-    `<li class="${f >= 1 ? 'on' : 'lock'}" ${fr(1)}><b>Erweitert</b> ${rtag(formRare(id, 1))} ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
-    ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}" ${fr(2)}><b>${a.name}</b> ${rtag(formRare(id, 2))} ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
+    `<li class="${f === 0 ? 'on' : ''}" ${fr(0)}><b>Basis</b> ${w.info}</li>`,
+    `<li class="${f >= 1 ? 'on' : 'lock'}" ${fr(1)}><b>Erweitert</b> ${L < EXT_LVL ? `(ab Stufe ${EXT_LVL}) ` : ''}${w.ext}</li>`,
+    ...w.aug.map((a, k) => `<li class="${A === k + 1 ? 'on' : 'lock'}" ${fr(2)}><b>${a.name}</b> ${a.info}${L >= MAX_LVL ? `<button data-aug="${id}:${k + 1}" ${A === k + 1 ? 'disabled' : !(own & (k + 1)) && save.frags < AUG_COST ? 'disabled' : ''}>${A === k + 1 ? 'eingesetzt' : own & (k + 1) ? 'einsetzen' : `${AUG_COST} ${FR}`}</button>` : ''}</li>`),
   ].join('');
   const pr = upgradePrice(w, L);
   return `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>

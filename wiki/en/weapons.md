@@ -25,10 +25,10 @@ The color shows how far along a weapon is: in the hangar on the card frame, in t
 
 |  | Rarity | Color | Base rarity of | Weapons when Advanced | Weapons with augment |
 |---|---|---|---|---:|---:|
-| <img src="../img/rar-0-en.svg" height="16" alt="Common"> | **Common** | `#c8d6e6` | [Pistol](weapons.md#pistol), [Light Shotgun](weapons.md#light-shotgun) | – | – |
-| <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | **Uncommon** | `#5fe07a` | [Light MG](weapons.md#light-mg), [Rifle](weapons.md#rifle), [Tesla Arc](weapons.md#tesla-arc), [Grenade Launcher](weapons.md#grenade-launcher), [Magnet Mines](weapons.md#magnet-mines), [Needle Launcher](weapons.md#needle-launcher), [Snare Net](weapons.md#snare-net), [Ram Hammer](weapons.md#ram-hammer), [Drill Head](weapons.md#drill-head), [Watchtower](weapons.md#watchtower), [Frost Lance](weapons.md#frost-lance), [Light Beam](weapons.md#light-beam) | 2 | – |
-| <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | **Rare** | `#6ebeff` | [Chainsaw](weapons.md#chainsaw), [Sniper Rifle](weapons.md#sniper-rifle), [Laser Gatling](weapons.md#laser-gatling), [Blade Storm](weapons.md#blade-storm), [Shockwave](weapons.md#shockwave), [EMP Pulse](weapons.md#emp-pulse), [Whirlwind](weapons.md#whirlwind), [Brood Pods](weapons.md#brood-pods), [Chain Anchor](weapons.md#chain-anchor), [Earth Spike](weapons.md#earth-spike), [Mortar](weapons.md#mortar), [Ice Shards](weapons.md#ice-shards), [Mirror Disc](weapons.md#mirror-disc) | 12 | 2 |
-| <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | **Epic** | `#c88cff` | [Plasma Laser](weapons.md#plasma-laser), [Scattergun](weapons.md#scattergun), [Railgun](weapons.md#railgun), [Rocket Launcher](weapons.md#rocket-launcher), [Orbital Strike](weapons.md#orbital-strike), [Acid Plasma Bomb](weapons.md#acid-plasma-bomb), [Drone Swarm](weapons.md#drone-swarm), [Carpet Bomb](weapons.md#carpet-bomb), [Venom Sting](weapons.md#venom-sting), [Ember Ball](weapons.md#ember-ball), [Tunnel Mine](weapons.md#tunnel-mine), [Bulwark](weapons.md#bulwark), [Cold Field](weapons.md#cold-field), [Burning Lens](weapons.md#burning-lens) | 13 | 12 |
+| <img src="../img/rar-0-en.svg" height="16" alt="Common"> | **Common** | `#c8d6e6` | [Pulse Laser](weapons.md#pulse-laser), [Mass Driver](weapons.md#mass-driver) | – | – |
+| <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | **Uncommon** | `#5fe07a` | [Ion Repeater](weapons.md#ion-repeater), [Coil Cannon](weapons.md#coil-cannon), [Electric Arc](weapons.md#electric-arc), [Blast Capsule](weapons.md#blast-capsule), [Magnet Mines](weapons.md#magnet-mines), [Needle Launcher](weapons.md#needle-launcher), [Snare Net](weapons.md#snare-net), [Ram Spur](weapons.md#ram-spur), [Drill Head](weapons.md#drill-head), [Sentry Satellite](weapons.md#sentry-satellite), [Frost Lance](weapons.md#frost-lance), [Light Beam](weapons.md#light-beam) | 2 | – |
+| <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | **Rare** | `#6ebeff` | [Plasma Cutter](weapons.md#plasma-cutter), [Particle Cannon](weapons.md#particle-cannon), [Rotary Laser](weapons.md#rotary-laser), [Hard-Light Blades](weapons.md#hard-light-blades), [Pressure Wave](weapons.md#pressure-wave), [EMP Pulse](weapons.md#emp-pulse), [Gravity Well](weapons.md#gravity-well), [Brood Pods](weapons.md#brood-pods), [Grapple Harpoon](weapons.md#grapple-harpoon), [Crystal Thorn](weapons.md#crystal-thorn), [Siege Gun](weapons.md#siege-gun), [Ice Shards](weapons.md#ice-shards), [Mirror Disc](weapons.md#mirror-disc) | 12 | 2 |
+| <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | **Epic** | `#c88cff` | [Plasma Launcher](weapons.md#plasma-launcher), [Shrapnel Launcher](weapons.md#shrapnel-launcher), [Railgun](weapons.md#railgun), [Torpedo Launcher](weapons.md#torpedo-launcher), [Satellite Strike](weapons.md#satellite-strike), [Caustic Bomb](weapons.md#caustic-bomb), [Drone Swarm](weapons.md#drone-swarm), [Blast Chain](weapons.md#blast-chain), [Caustic Sting](weapons.md#caustic-sting), [Ember Ball](weapons.md#ember-ball), [Subspace Mine](weapons.md#subspace-mine), [Shield Wall](weapons.md#shield-wall), [Cold Field](weapons.md#cold-field), [Burning Lens](weapons.md#burning-lens) | 13 | 12 |
 | <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> | **Legendary** | `#ff9a3a` | – | 14 | 13 |
 | <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> | **Mythic** | `#ff5fb4` | – | – | 14 |
 
@@ -36,25 +36,25 @@ The color shows how far along a weapon is: in the hangar on the card frame, in t
 
 | Slot | Class | Starter weapon | Variants |
 |---:|---|---|---|
-| 1 | Pistol | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> [Pistol](weapons.md#pistol) | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> [Plasma Laser](weapons.md#plasma-laser) |
-| 2 | Shotgun | <img src="../img/w-slug.svg" width="16" height="16" alt=""> [Light Shotgun](weapons.md#light-shotgun) | <img src="../img/w-saw.svg" width="16" height="16" alt=""> [Chainsaw](weapons.md#chainsaw), <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> [Scattergun](weapons.md#scattergun) |
-| 3 | Machine Gun | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> [Light MG](weapons.md#light-mg) | – |
-| 4 | Rifle | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> [Rifle](weapons.md#rifle) | – |
-| 5 | Sniper | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> [Sniper Rifle](weapons.md#sniper-rifle) | <img src="../img/w-rail.svg" width="16" height="16" alt=""> [Railgun](weapons.md#railgun) |
-| 6 | Heavy Weapon | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> [Laser Gatling](weapons.md#laser-gatling) | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> [Rocket Launcher](weapons.md#rocket-launcher) |
+| 1 | Pulse | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> [Pulse Laser](weapons.md#pulse-laser) | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> [Plasma Launcher](weapons.md#plasma-launcher) |
+| 2 | Close Range | <img src="../img/w-slug.svg" width="16" height="16" alt=""> [Mass Driver](weapons.md#mass-driver) | <img src="../img/w-saw.svg" width="16" height="16" alt=""> [Plasma Cutter](weapons.md#plasma-cutter), <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> [Shrapnel Launcher](weapons.md#shrapnel-launcher) |
+| 3 | Sustained Fire | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> [Ion Repeater](weapons.md#ion-repeater) | – |
+| 4 | Coil | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> [Coil Cannon](weapons.md#coil-cannon) | – |
+| 5 | Long Range | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> [Particle Cannon](weapons.md#particle-cannon) | <img src="../img/w-rail.svg" width="16" height="16" alt=""> [Railgun](weapons.md#railgun) |
+| 6 | Heavy | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> [Rotary Laser](weapons.md#rotary-laser) | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> [Torpedo Launcher](weapons.md#torpedo-launcher) |
 
 ## By mech
 
 | Mech | Slot 7 | Slot 8 | Slot 9 |
 |---|---|---|---|
-| [Android](mechs.md#android) | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> [Tesla Arc](weapons.md#tesla-arc) | <img src="../img/w-blades.svg" width="16" height="16" alt=""> [Blade Storm](weapons.md#blade-storm) | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> [Orbital Strike](weapons.md#orbital-strike) |
-| [Rover](mechs.md#rover) | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> [Grenade Launcher](weapons.md#grenade-launcher) | <img src="../img/w-shock.svg" width="16" height="16" alt=""> [Shockwave](weapons.md#shockwave) | <img src="../img/w-acid.svg" width="16" height="16" alt=""> [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) |
+| [Android](mechs.md#android) | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> [Electric Arc](weapons.md#electric-arc) | <img src="../img/w-blades.svg" width="16" height="16" alt=""> [Hard-Light Blades](weapons.md#hard-light-blades) | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> [Satellite Strike](weapons.md#satellite-strike) |
+| [Rover](mechs.md#rover) | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> [Blast Capsule](weapons.md#blast-capsule) | <img src="../img/w-shock.svg" width="16" height="16" alt=""> [Pressure Wave](weapons.md#pressure-wave) | <img src="../img/w-acid.svg" width="16" height="16" alt=""> [Caustic Bomb](weapons.md#caustic-bomb) |
 | [Hover Mech](mechs.md#hover-mech) | <img src="../img/w-mines.svg" width="16" height="16" alt=""> [Magnet Mines](weapons.md#magnet-mines) | <img src="../img/w-emp.svg" width="16" height="16" alt=""> [EMP Pulse](weapons.md#emp-pulse) | <img src="../img/w-swarm.svg" width="16" height="16" alt=""> [Drone Swarm](weapons.md#drone-swarm) |
-| [Falcon](mechs.md#falcon) | <img src="../img/w-needle.svg" width="16" height="16" alt=""> [Needle Launcher](weapons.md#needle-launcher) | <img src="../img/w-gust.svg" width="16" height="16" alt=""> [Whirlwind](weapons.md#whirlwind) | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> [Carpet Bomb](weapons.md#carpet-bomb) |
-| [Weaver](mechs.md#weaver) | <img src="../img/w-net.svg" width="16" height="16" alt=""> [Snare Net](weapons.md#snare-net) | <img src="../img/w-brood.svg" width="16" height="16" alt=""> [Brood Pods](weapons.md#brood-pods) | <img src="../img/w-venom.svg" width="16" height="16" alt=""> [Venom Sting](weapons.md#venom-sting) |
-| [Breaker](mechs.md#breaker) | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> [Ram Hammer](weapons.md#ram-hammer) | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> [Chain Anchor](weapons.md#chain-anchor) | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> [Ember Ball](weapons.md#ember-ball) |
-| [Driller](mechs.md#driller) | <img src="../img/w-drill.svg" width="16" height="16" alt=""> [Drill Head](weapons.md#drill-head) | <img src="../img/w-spike.svg" width="16" height="16" alt=""> [Earth Spike](weapons.md#earth-spike) | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> [Tunnel Mine](weapons.md#tunnel-mine) |
-| [Bastion](mechs.md#bastion) | <img src="../img/w-turret.svg" width="16" height="16" alt=""> [Watchtower](weapons.md#watchtower) | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> [Mortar](weapons.md#mortar) | <img src="../img/w-wall.svg" width="16" height="16" alt=""> [Bulwark](weapons.md#bulwark) |
+| [Falcon](mechs.md#falcon) | <img src="../img/w-needle.svg" width="16" height="16" alt=""> [Needle Launcher](weapons.md#needle-launcher) | <img src="../img/w-gust.svg" width="16" height="16" alt=""> [Gravity Well](weapons.md#gravity-well) | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> [Blast Chain](weapons.md#blast-chain) |
+| [Weaver](mechs.md#weaver) | <img src="../img/w-net.svg" width="16" height="16" alt=""> [Snare Net](weapons.md#snare-net) | <img src="../img/w-brood.svg" width="16" height="16" alt=""> [Brood Pods](weapons.md#brood-pods) | <img src="../img/w-venom.svg" width="16" height="16" alt=""> [Caustic Sting](weapons.md#caustic-sting) |
+| [Breaker](mechs.md#breaker) | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> [Ram Spur](weapons.md#ram-spur) | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> [Grapple Harpoon](weapons.md#grapple-harpoon) | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> [Ember Ball](weapons.md#ember-ball) |
+| [Driller](mechs.md#driller) | <img src="../img/w-drill.svg" width="16" height="16" alt=""> [Drill Head](weapons.md#drill-head) | <img src="../img/w-spike.svg" width="16" height="16" alt=""> [Crystal Thorn](weapons.md#crystal-thorn) | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> [Subspace Mine](weapons.md#subspace-mine) |
+| [Bastion](mechs.md#bastion) | <img src="../img/w-turret.svg" width="16" height="16" alt=""> [Sentry Satellite](weapons.md#sentry-satellite) | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> [Siege Gun](weapons.md#siege-gun) | <img src="../img/w-wall.svg" width="16" height="16" alt=""> [Shield Wall](weapons.md#shield-wall) |
 | [Cryo](mechs.md#cryo) | <img src="../img/w-frost.svg" width="16" height="16" alt=""> [Frost Lance](weapons.md#frost-lance) | <img src="../img/w-shard.svg" width="16" height="16" alt=""> [Ice Shards](weapons.md#ice-shards) | <img src="../img/w-cold.svg" width="16" height="16" alt=""> [Cold Field](weapons.md#cold-field) |
 | [Prism](mechs.md#prism) | <img src="../img/w-beam.svg" width="16" height="16" alt=""> [Light Beam](weapons.md#light-beam) | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> [Mirror Disc](weapons.md#mirror-disc) | <img src="../img/w-lens.svg" width="16" height="16" alt=""> [Burning Lens](weapons.md#burning-lens) |
 
@@ -62,41 +62,41 @@ The color shows how far along a weapon is: in the hangar on the card frame, in t
 
 |  | Weapon | Rarity | Slot | Group | Damage per hit (1 → 10) | Shots/s | Base DPS (10) | Range (1 → 10) | Ammo | Price |
 |---|---|---|---:|---|---:|---:|---:|---:|---:|---:|
-| <img src="../img/w-pistol.svg" width="20" height="20" alt=""> | [Pistol](weapons.md#pistol) | <img src="../img/rar-0-en.svg" height="16" alt="Common"> | 1 | Pistol, Starter weapon | 8 → 19 | 2.0 | 37 | 83 → 110 | ∞ | free |
-| <img src="../img/w-plasma.svg" width="20" height="20" alt=""> | [Plasma Laser](weapons.md#plasma-laser) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 1 | Pistol, Variant | 6.5 → 15 | 2.8 | 42 | 86 → 115 | ∞ | 6,000 Cr |
-| <img src="../img/w-slug.svg" width="20" height="20" alt=""> | [Light Shotgun](weapons.md#light-shotgun) | <img src="../img/rar-0-en.svg" height="16" alt="Common"> | 2 | Shotgun, Starter weapon | 17 → 40 | 1.2 | 47 | 53 → 70 | ∞ | 400 Cr |
-| <img src="../img/w-saw.svg" width="20" height="20" alt=""> | [Chainsaw](weapons.md#chainsaw) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 2 | Shotgun, Variant | 3 → 7 | 8.8 | 62 | 18 → 24 | ∞ | 3,500 Cr |
-| <img src="../img/w-shotgun.svg" width="20" height="20" alt=""> | [Scattergun](weapons.md#scattergun) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 2 | Shotgun, Variant | 3.5 → 8.2 | 1.5 | 12 | 45 → 60 | ∞ | 5,000 Cr |
-| <img src="../img/w-lmg.svg" width="20" height="20" alt=""> | [Light MG](weapons.md#light-mg) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 3 | Machine Gun, Starter weapon | 3.5 → 8.2 | 5.9 | 48 | 64 → 85 | ∞ | 1,000 Cr |
-| <img src="../img/w-rifle.svg" width="20" height="20" alt=""> | [Rifle](weapons.md#rifle) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 4 | Rifle, Starter weapon | 6 → 14 | 2.9 | 41 | 113 → 150 | ∞ | 1,500 Cr |
-| <img src="../img/w-sniper.svg" width="20" height="20" alt=""> | [Sniper Rifle](weapons.md#sniper-rifle) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 5 | Sniper, Starter weapon | 40 → 94 | 0.6 | 55 | 158 → 210 | 24 | 3,000 Cr |
-| <img src="../img/w-rail.svg" width="20" height="20" alt=""> | [Railgun](weapons.md#railgun) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 5 | Sniper, Variant | 28 → 65 | 0.7 | 44 | 150 → 200 | 20 | 12,000 Cr |
-| <img src="../img/w-gatling.svg" width="20" height="20" alt=""> | [Laser Gatling](weapons.md#laser-gatling) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 6 | Heavy Weapon, Starter weapon | 2.5 → 5.9 | 11.0 | 65 | 90 → 120 | 300 | 5,000 Cr |
-| <img src="../img/w-rocket.svg" width="20" height="20" alt=""> | [Rocket Launcher](weapons.md#rocket-launcher) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 6 | Heavy Weapon, Variant | 12 → 28 | 0.8 | 23 | 120 → 160 | 30 | 9,000 Cr |
-| <img src="../img/w-tesla.svg" width="20" height="20" alt=""> | [Tesla Arc](weapons.md#tesla-arc) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Android | 7.5 → 18 | 1.6 | 28 | 64 → 85 | 60 | 4,000 Cr |
-| <img src="../img/w-blades.svg" width="20" height="20" alt=""> | [Blade Storm](weapons.md#blade-storm) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Android | 4.5 → 11 | 0.3 | 3.1 | 24 → 32 | 15 | 6,500 Cr |
-| <img src="../img/w-orbital.svg" width="20" height="20" alt=""> | [Orbital Strike](weapons.md#orbital-strike) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Android | 25 → 59 | 0.4 | 21 | 113 → 150 | 12 | 9,000 Cr |
-| <img src="../img/w-grenade.svg" width="20" height="20" alt=""> | [Grenade Launcher](weapons.md#grenade-launcher) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Rover | 14 → 33 | 1.1 | 36 | 86 → 115 | 30 | 4,000 Cr |
-| <img src="../img/w-shock.svg" width="20" height="20" alt=""> | [Shockwave](weapons.md#shockwave) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Rover | 13 → 31 | 0.5 | 17 | 36 → 48 | 20 | 6,500 Cr |
-| <img src="../img/w-acid.svg" width="20" height="20" alt=""> | [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Rover | 10 → 23 | 0.4 | 9.4 | 105 → 140 | 12 | 9,000 Cr |
+| <img src="../img/w-pistol.svg" width="20" height="20" alt=""> | [Pulse Laser](weapons.md#pulse-laser) | <img src="../img/rar-0-en.svg" height="16" alt="Common"> | 1 | Pulse, Starter weapon | 8 → 19 | 2.0 | 37 | 83 → 110 | ∞ | free |
+| <img src="../img/w-plasma.svg" width="20" height="20" alt=""> | [Plasma Launcher](weapons.md#plasma-launcher) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 1 | Pulse, Variant | 6.5 → 15 | 2.8 | 42 | 86 → 115 | ∞ | 6,000 Cr |
+| <img src="../img/w-slug.svg" width="20" height="20" alt=""> | [Mass Driver](weapons.md#mass-driver) | <img src="../img/rar-0-en.svg" height="16" alt="Common"> | 2 | Close Range, Starter weapon | 17 → 40 | 1.2 | 47 | 53 → 70 | ∞ | 400 Cr |
+| <img src="../img/w-saw.svg" width="20" height="20" alt=""> | [Plasma Cutter](weapons.md#plasma-cutter) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 2 | Close Range, Variant | 3 → 7 | 8.8 | 62 | 18 → 24 | ∞ | 3,500 Cr |
+| <img src="../img/w-shotgun.svg" width="20" height="20" alt=""> | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 2 | Close Range, Variant | 3.5 → 8.2 | 1.5 | 12 | 45 → 60 | ∞ | 5,000 Cr |
+| <img src="../img/w-lmg.svg" width="20" height="20" alt=""> | [Ion Repeater](weapons.md#ion-repeater) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 3 | Sustained Fire, Starter weapon | 3.5 → 8.2 | 5.9 | 48 | 64 → 85 | ∞ | 1,000 Cr |
+| <img src="../img/w-rifle.svg" width="20" height="20" alt=""> | [Coil Cannon](weapons.md#coil-cannon) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 4 | Coil, Starter weapon | 6 → 14 | 2.9 | 41 | 113 → 150 | ∞ | 1,500 Cr |
+| <img src="../img/w-sniper.svg" width="20" height="20" alt=""> | [Particle Cannon](weapons.md#particle-cannon) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 5 | Long Range, Starter weapon | 40 → 94 | 0.6 | 55 | 158 → 210 | 24 | 3,000 Cr |
+| <img src="../img/w-rail.svg" width="20" height="20" alt=""> | [Railgun](weapons.md#railgun) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 5 | Long Range, Variant | 28 → 65 | 0.7 | 44 | 150 → 200 | 20 | 12,000 Cr |
+| <img src="../img/w-gatling.svg" width="20" height="20" alt=""> | [Rotary Laser](weapons.md#rotary-laser) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 6 | Heavy, Starter weapon | 2.5 → 5.9 | 11.0 | 65 | 90 → 120 | 300 | 5,000 Cr |
+| <img src="../img/w-rocket.svg" width="20" height="20" alt=""> | [Torpedo Launcher](weapons.md#torpedo-launcher) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 6 | Heavy, Variant | 12 → 28 | 0.8 | 23 | 120 → 160 | 30 | 9,000 Cr |
+| <img src="../img/w-tesla.svg" width="20" height="20" alt=""> | [Electric Arc](weapons.md#electric-arc) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Android | 7.5 → 18 | 1.6 | 28 | 64 → 85 | 60 | 4,000 Cr |
+| <img src="../img/w-blades.svg" width="20" height="20" alt=""> | [Hard-Light Blades](weapons.md#hard-light-blades) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Android | 4.5 → 11 | 0.3 | 3.1 | 24 → 32 | 15 | 6,500 Cr |
+| <img src="../img/w-orbital.svg" width="20" height="20" alt=""> | [Satellite Strike](weapons.md#satellite-strike) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Android | 25 → 59 | 0.4 | 21 | 113 → 150 | 12 | 9,000 Cr |
+| <img src="../img/w-grenade.svg" width="20" height="20" alt=""> | [Blast Capsule](weapons.md#blast-capsule) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Rover | 14 → 33 | 1.1 | 36 | 86 → 115 | 30 | 4,000 Cr |
+| <img src="../img/w-shock.svg" width="20" height="20" alt=""> | [Pressure Wave](weapons.md#pressure-wave) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Rover | 13 → 31 | 0.5 | 17 | 36 → 48 | 20 | 6,500 Cr |
+| <img src="../img/w-acid.svg" width="20" height="20" alt=""> | [Caustic Bomb](weapons.md#caustic-bomb) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Rover | 10 → 23 | 0.4 | 9.4 | 105 → 140 | 12 | 9,000 Cr |
 | <img src="../img/w-mines.svg" width="20" height="20" alt=""> | [Magnet Mines](weapons.md#magnet-mines) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Hover Mech | 16 → 38 | 1.0 | 37 | 45 → 60 | 30 | 4,000 Cr |
 | <img src="../img/w-emp.svg" width="20" height="20" alt=""> | [EMP Pulse](weapons.md#emp-pulse) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Hover Mech | 5 → 12 | 0.2 | 2.6 | 47 → 62 | 12 | 6,500 Cr |
 | <img src="../img/w-swarm.svg" width="20" height="20" alt=""> | [Drone Swarm](weapons.md#drone-swarm) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Hover Mech | 8 → 19 | 0.4 | 6.6 | 113 → 150 | 15 | 9,000 Cr |
 | <img src="../img/w-needle.svg" width="20" height="20" alt=""> | [Needle Launcher](weapons.md#needle-launcher) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Falcon | 4.5 → 11 | 1.3 | 13 | 83 → 110 | 40 | 4,000 Cr |
-| <img src="../img/w-gust.svg" width="20" height="20" alt=""> | [Whirlwind](weapons.md#whirlwind) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Falcon | 7 → 16 | 0.4 | 6.6 | 90 → 120 | 16 | 6,500 Cr |
-| <img src="../img/w-carpet.svg" width="20" height="20" alt=""> | [Carpet Bomb](weapons.md#carpet-bomb) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Falcon | 15 → 35 | 0.4 | 13 | 113 → 150 | 12 | 9,000 Cr |
+| <img src="../img/w-gust.svg" width="20" height="20" alt=""> | [Gravity Well](weapons.md#gravity-well) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Falcon | 7 → 16 | 0.4 | 6.6 | 90 → 120 | 16 | 6,500 Cr |
+| <img src="../img/w-carpet.svg" width="20" height="20" alt=""> | [Blast Chain](weapons.md#blast-chain) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Falcon | 15 → 35 | 0.4 | 13 | 113 → 150 | 12 | 9,000 Cr |
 | <img src="../img/w-net.svg" width="20" height="20" alt=""> | [Snare Net](weapons.md#snare-net) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Weaver | 5 → 12 | 0.8 | 9.4 | 75 → 100 | 30 | 4,000 Cr |
 | <img src="../img/w-brood.svg" width="20" height="20" alt=""> | [Brood Pods](weapons.md#brood-pods) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Weaver | 11 → 26 | 0.4 | 9.5 | 90 → 120 | 16 | 6,500 Cr |
-| <img src="../img/w-venom.svg" width="20" height="20" alt=""> | [Venom Sting](weapons.md#venom-sting) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Weaver | 17 → 40 | 0.5 | 22 | 128 → 170 | 12 | 9,000 Cr |
-| <img src="../img/w-hammer.svg" width="20" height="20" alt=""> | [Ram Hammer](weapons.md#ram-hammer) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Breaker | 15 → 35 | 1.0 | 36 | 23 → 30 | 40 | 4,000 Cr |
-| <img src="../img/w-anchor.svg" width="20" height="20" alt=""> | [Chain Anchor](weapons.md#chain-anchor) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Breaker | 13 → 31 | 0.5 | 15 | 83 → 110 | 20 | 6,500 Cr |
+| <img src="../img/w-venom.svg" width="20" height="20" alt=""> | [Caustic Sting](weapons.md#caustic-sting) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Weaver | 17 → 40 | 0.5 | 22 | 128 → 170 | 12 | 9,000 Cr |
+| <img src="../img/w-hammer.svg" width="20" height="20" alt=""> | [Ram Spur](weapons.md#ram-spur) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Breaker | 15 → 35 | 1.0 | 36 | 23 → 30 | 40 | 4,000 Cr |
+| <img src="../img/w-anchor.svg" width="20" height="20" alt=""> | [Grapple Harpoon](weapons.md#grapple-harpoon) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Breaker | 13 → 31 | 0.5 | 15 | 83 → 110 | 20 | 6,500 Cr |
 | <img src="../img/w-meteor.svg" width="20" height="20" alt=""> | [Ember Ball](weapons.md#ember-ball) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Breaker | 20 → 47 | 0.3 | 15 | 113 → 150 | 12 | 9,000 Cr |
 | <img src="../img/w-drill.svg" width="20" height="20" alt=""> | [Drill Head](weapons.md#drill-head) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Driller | 3 → 7 | 7.3 | 52 | 21 → 28 | 40 | 4,000 Cr |
-| <img src="../img/w-spike.svg" width="20" height="20" alt=""> | [Earth Spike](weapons.md#earth-spike) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Driller | 11 → 26 | 0.8 | 21 | 83 → 110 | 30 | 6,500 Cr |
-| <img src="../img/w-tmine.svg" width="20" height="20" alt=""> | [Tunnel Mine](weapons.md#tunnel-mine) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Driller | 17 → 40 | 0.5 | 22 | 105 → 140 | 20 | 9,000 Cr |
-| <img src="../img/w-turret.svg" width="20" height="20" alt=""> | [Watchtower](weapons.md#watchtower) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Bastion | 4.5 → 11 | 0.4 | 4.7 | 83 → 110 | 30 | 4,000 Cr |
-| <img src="../img/w-mortar.svg" width="20" height="20" alt=""> | [Mortar](weapons.md#mortar) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Bastion | 18 → 42 | 0.5 | 21 | 128 → 170 | 20 | 6,500 Cr |
-| <img src="../img/w-wall.svg" width="20" height="20" alt=""> | [Bulwark](weapons.md#bulwark) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Bastion | 5 → 12 | 0.3 | 3.2 | 30 → 40 | 12 | 9,000 Cr |
+| <img src="../img/w-spike.svg" width="20" height="20" alt=""> | [Crystal Thorn](weapons.md#crystal-thorn) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Driller | 11 → 26 | 0.8 | 21 | 83 → 110 | 30 | 6,500 Cr |
+| <img src="../img/w-tmine.svg" width="20" height="20" alt=""> | [Subspace Mine](weapons.md#subspace-mine) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Driller | 17 → 40 | 0.5 | 22 | 105 → 140 | 20 | 9,000 Cr |
+| <img src="../img/w-turret.svg" width="20" height="20" alt=""> | [Sentry Satellite](weapons.md#sentry-satellite) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Bastion | 4.5 → 11 | 0.4 | 4.7 | 83 → 110 | 30 | 4,000 Cr |
+| <img src="../img/w-mortar.svg" width="20" height="20" alt=""> | [Siege Gun](weapons.md#siege-gun) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Bastion | 18 → 42 | 0.5 | 21 | 128 → 170 | 20 | 6,500 Cr |
+| <img src="../img/w-wall.svg" width="20" height="20" alt=""> | [Shield Wall](weapons.md#shield-wall) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Bastion | 5 → 12 | 0.3 | 3.2 | 30 → 40 | 12 | 9,000 Cr |
 | <img src="../img/w-frost.svg" width="20" height="20" alt=""> | [Frost Lance](weapons.md#frost-lance) | <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> | 7 | Cryo | 10 → 23 | 1.0 | 23 | 113 → 150 | 40 | 4,000 Cr |
 | <img src="../img/w-shard.svg" width="20" height="20" alt=""> | [Ice Shards](weapons.md#ice-shards) | <img src="../img/rar-2-en.svg" height="16" alt="Rare"> | 8 | Cryo | 3.5 → 8.2 | 1.1 | 9 | 53 → 70 | 30 | 6,500 Cr |
 | <img src="../img/w-cold.svg" width="20" height="20" alt=""> | [Cold Field](weapons.md#cold-field) | <img src="../img/rar-3-en.svg" height="16" alt="Epic"> | 9 | Cryo | 4 → 9.4 | 0.3 | 3.2 | 98 → 130 | 16 | 9,000 Cr |
@@ -112,191 +112,191 @@ The same weapons, sorted differently. Values at level 10.
 
 | # |  | Weapon | Group | Damage per hit |
 |---:|---|---|---|---:|
-| 1 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Sniper Rifle](weapons.md#sniper-rifle) | Sniper, Starter weapon | 94 |
-| 2 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Sniper, Variant | 65 |
-| 3 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Orbital Strike](weapons.md#orbital-strike) | Android | 59 |
+| 1 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Particle Cannon](weapons.md#particle-cannon) | Long Range, Starter weapon | 94 |
+| 2 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Long Range, Variant | 65 |
+| 3 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Satellite Strike](weapons.md#satellite-strike) | Android | 59 |
 | 4 | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> | [Ember Ball](weapons.md#ember-ball) | Breaker | 47 |
-| 5 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Mortar](weapons.md#mortar) | Bastion | 42 |
-| 6 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Light Shotgun](weapons.md#light-shotgun) | Shotgun, Starter weapon | 40 |
-| 7 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Venom Sting](weapons.md#venom-sting) | Weaver | 40 |
-| 8 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Tunnel Mine](weapons.md#tunnel-mine) | Driller | 40 |
+| 5 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Siege Gun](weapons.md#siege-gun) | Bastion | 42 |
+| 6 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Mass Driver](weapons.md#mass-driver) | Close Range, Starter weapon | 40 |
+| 7 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Caustic Sting](weapons.md#caustic-sting) | Weaver | 40 |
+| 8 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Subspace Mine](weapons.md#subspace-mine) | Driller | 40 |
 | 9 | <img src="../img/w-mines.svg" width="16" height="16" alt=""> | [Magnet Mines](weapons.md#magnet-mines) | Hover Mech | 38 |
-| 10 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Carpet Bomb](weapons.md#carpet-bomb) | Falcon | 35 |
-| 11 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Hammer](weapons.md#ram-hammer) | Breaker | 35 |
-| 12 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Grenade Launcher](weapons.md#grenade-launcher) | Rover | 33 |
-| 13 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Shockwave](weapons.md#shockwave) | Rover | 31 |
-| 14 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Chain Anchor](weapons.md#chain-anchor) | Breaker | 31 |
-| 15 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Rocket Launcher](weapons.md#rocket-launcher) | Heavy Weapon, Variant | 28 |
+| 10 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Blast Chain](weapons.md#blast-chain) | Falcon | 35 |
+| 11 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Spur](weapons.md#ram-spur) | Breaker | 35 |
+| 12 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Blast Capsule](weapons.md#blast-capsule) | Rover | 33 |
+| 13 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Pressure Wave](weapons.md#pressure-wave) | Rover | 31 |
+| 14 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Grapple Harpoon](weapons.md#grapple-harpoon) | Breaker | 31 |
+| 15 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedo Launcher](weapons.md#torpedo-launcher) | Heavy, Variant | 28 |
 | 16 | <img src="../img/w-brood.svg" width="16" height="16" alt=""> | [Brood Pods](weapons.md#brood-pods) | Weaver | 26 |
-| 17 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Earth Spike](weapons.md#earth-spike) | Driller | 26 |
-| 18 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) | Rover | 23 |
+| 17 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Crystal Thorn](weapons.md#crystal-thorn) | Driller | 26 |
+| 18 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Caustic Bomb](weapons.md#caustic-bomb) | Rover | 23 |
 | 19 | <img src="../img/w-frost.svg" width="16" height="16" alt=""> | [Frost Lance](weapons.md#frost-lance) | Cryo | 23 |
-| 20 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pistol](weapons.md#pistol) | Pistol, Starter weapon | 19 |
+| 20 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pulse Laser](weapons.md#pulse-laser) | Pulse, Starter weapon | 19 |
 | 21 | <img src="../img/w-swarm.svg" width="16" height="16" alt=""> | [Drone Swarm](weapons.md#drone-swarm) | Hover Mech | 19 |
-| 22 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Tesla Arc](weapons.md#tesla-arc) | Android | 18 |
+| 22 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Electric Arc](weapons.md#electric-arc) | Android | 18 |
 | 23 | <img src="../img/w-beam.svg" width="16" height="16" alt=""> | [Light Beam](weapons.md#light-beam) | Prism | 18 |
-| 24 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Whirlwind](weapons.md#whirlwind) | Falcon | 16 |
+| 24 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Gravity Well](weapons.md#gravity-well) | Falcon | 16 |
 | 25 | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> | [Mirror Disc](weapons.md#mirror-disc) | Prism | 16 |
-| 26 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Laser](weapons.md#plasma-laser) | Pistol, Variant | 15 |
-| 27 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Rifle](weapons.md#rifle) | Rifle, Starter weapon | 14 |
+| 26 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Launcher](weapons.md#plasma-launcher) | Pulse, Variant | 15 |
+| 27 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Coil Cannon](weapons.md#coil-cannon) | Coil, Starter weapon | 14 |
 | 28 | <img src="../img/w-emp.svg" width="16" height="16" alt=""> | [EMP Pulse](weapons.md#emp-pulse) | Hover Mech | 12 |
 | 29 | <img src="../img/w-net.svg" width="16" height="16" alt=""> | [Snare Net](weapons.md#snare-net) | Weaver | 12 |
-| 30 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Bulwark](weapons.md#bulwark) | Bastion | 12 |
-| 31 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Blade Storm](weapons.md#blade-storm) | Android | 11 |
+| 30 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Shield Wall](weapons.md#shield-wall) | Bastion | 12 |
+| 31 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Hard-Light Blades](weapons.md#hard-light-blades) | Android | 11 |
 | 32 | <img src="../img/w-needle.svg" width="16" height="16" alt=""> | [Needle Launcher](weapons.md#needle-launcher) | Falcon | 11 |
-| 33 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Watchtower](weapons.md#watchtower) | Bastion | 11 |
+| 33 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Sentry Satellite](weapons.md#sentry-satellite) | Bastion | 11 |
 | 34 | <img src="../img/w-cold.svg" width="16" height="16" alt=""> | [Cold Field](weapons.md#cold-field) | Cryo | 9.4 |
-| 35 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Scattergun](weapons.md#scattergun) | Shotgun, Variant | 8.2 |
-| 36 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Light MG](weapons.md#light-mg) | Machine Gun, Starter weapon | 8.2 |
+| 35 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | Close Range, Variant | 8.2 |
+| 36 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Ion Repeater](weapons.md#ion-repeater) | Sustained Fire, Starter weapon | 8.2 |
 | 37 | <img src="../img/w-shard.svg" width="16" height="16" alt=""> | [Ice Shards](weapons.md#ice-shards) | Cryo | 8.2 |
-| 38 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Chainsaw](weapons.md#chainsaw) | Shotgun, Variant | 7 |
+| 38 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Plasma Cutter](weapons.md#plasma-cutter) | Close Range, Variant | 7 |
 | 39 | <img src="../img/w-drill.svg" width="16" height="16" alt=""> | [Drill Head](weapons.md#drill-head) | Driller | 7 |
-| 40 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Laser Gatling](weapons.md#laser-gatling) | Heavy Weapon, Starter weapon | 5.9 |
+| 40 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Rotary Laser](weapons.md#rotary-laser) | Heavy, Starter weapon | 5.9 |
 | 41 | <img src="../img/w-lens.svg" width="16" height="16" alt=""> | [Burning Lens](weapons.md#burning-lens) | Prism | 4.7 |
 
 ### By base DPS
 
 | # |  | Weapon | Group | Base DPS |
 |---:|---|---|---|---:|
-| 1 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Laser Gatling](weapons.md#laser-gatling) | Heavy Weapon, Starter weapon | 65 |
-| 2 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Chainsaw](weapons.md#chainsaw) | Shotgun, Variant | 62 |
-| 3 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Sniper Rifle](weapons.md#sniper-rifle) | Sniper, Starter weapon | 55 |
+| 1 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Rotary Laser](weapons.md#rotary-laser) | Heavy, Starter weapon | 65 |
+| 2 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Plasma Cutter](weapons.md#plasma-cutter) | Close Range, Variant | 62 |
+| 3 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Particle Cannon](weapons.md#particle-cannon) | Long Range, Starter weapon | 55 |
 | 4 | <img src="../img/w-drill.svg" width="16" height="16" alt=""> | [Drill Head](weapons.md#drill-head) | Driller | 52 |
-| 5 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Light MG](weapons.md#light-mg) | Machine Gun, Starter weapon | 48 |
-| 6 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Light Shotgun](weapons.md#light-shotgun) | Shotgun, Starter weapon | 47 |
-| 7 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Sniper, Variant | 44 |
-| 8 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Laser](weapons.md#plasma-laser) | Pistol, Variant | 42 |
-| 9 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Rifle](weapons.md#rifle) | Rifle, Starter weapon | 41 |
+| 5 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Ion Repeater](weapons.md#ion-repeater) | Sustained Fire, Starter weapon | 48 |
+| 6 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Mass Driver](weapons.md#mass-driver) | Close Range, Starter weapon | 47 |
+| 7 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Long Range, Variant | 44 |
+| 8 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Launcher](weapons.md#plasma-launcher) | Pulse, Variant | 42 |
+| 9 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Coil Cannon](weapons.md#coil-cannon) | Coil, Starter weapon | 41 |
 | 10 | <img src="../img/w-lens.svg" width="16" height="16" alt=""> | [Burning Lens](weapons.md#burning-lens) | Prism | 41 |
-| 11 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pistol](weapons.md#pistol) | Pistol, Starter weapon | 37 |
+| 11 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pulse Laser](weapons.md#pulse-laser) | Pulse, Starter weapon | 37 |
 | 12 | <img src="../img/w-mines.svg" width="16" height="16" alt=""> | [Magnet Mines](weapons.md#magnet-mines) | Hover Mech | 37 |
-| 13 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Hammer](weapons.md#ram-hammer) | Breaker | 36 |
-| 14 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Grenade Launcher](weapons.md#grenade-launcher) | Rover | 36 |
-| 15 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Tesla Arc](weapons.md#tesla-arc) | Android | 28 |
+| 13 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Spur](weapons.md#ram-spur) | Breaker | 36 |
+| 14 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Blast Capsule](weapons.md#blast-capsule) | Rover | 36 |
+| 15 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Electric Arc](weapons.md#electric-arc) | Android | 28 |
 | 16 | <img src="../img/w-beam.svg" width="16" height="16" alt=""> | [Light Beam](weapons.md#light-beam) | Prism | 28 |
 | 17 | <img src="../img/w-frost.svg" width="16" height="16" alt=""> | [Frost Lance](weapons.md#frost-lance) | Cryo | 23 |
-| 18 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Rocket Launcher](weapons.md#rocket-launcher) | Heavy Weapon, Variant | 23 |
-| 19 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Venom Sting](weapons.md#venom-sting) | Weaver | 22 |
-| 20 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Tunnel Mine](weapons.md#tunnel-mine) | Driller | 22 |
-| 21 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Orbital Strike](weapons.md#orbital-strike) | Android | 21 |
-| 22 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Mortar](weapons.md#mortar) | Bastion | 21 |
-| 23 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Earth Spike](weapons.md#earth-spike) | Driller | 21 |
-| 24 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Shockwave](weapons.md#shockwave) | Rover | 17 |
-| 25 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Chain Anchor](weapons.md#chain-anchor) | Breaker | 15 |
+| 18 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedo Launcher](weapons.md#torpedo-launcher) | Heavy, Variant | 23 |
+| 19 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Caustic Sting](weapons.md#caustic-sting) | Weaver | 22 |
+| 20 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Subspace Mine](weapons.md#subspace-mine) | Driller | 22 |
+| 21 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Satellite Strike](weapons.md#satellite-strike) | Android | 21 |
+| 22 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Siege Gun](weapons.md#siege-gun) | Bastion | 21 |
+| 23 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Crystal Thorn](weapons.md#crystal-thorn) | Driller | 21 |
+| 24 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Pressure Wave](weapons.md#pressure-wave) | Rover | 17 |
+| 25 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Grapple Harpoon](weapons.md#grapple-harpoon) | Breaker | 15 |
 | 26 | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> | [Ember Ball](weapons.md#ember-ball) | Breaker | 15 |
 | 27 | <img src="../img/w-needle.svg" width="16" height="16" alt=""> | [Needle Launcher](weapons.md#needle-launcher) | Falcon | 13 |
-| 28 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Carpet Bomb](weapons.md#carpet-bomb) | Falcon | 13 |
-| 29 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Scattergun](weapons.md#scattergun) | Shotgun, Variant | 12 |
+| 28 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Blast Chain](weapons.md#blast-chain) | Falcon | 13 |
+| 29 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | Close Range, Variant | 12 |
 | 30 | <img src="../img/w-brood.svg" width="16" height="16" alt=""> | [Brood Pods](weapons.md#brood-pods) | Weaver | 9.5 |
-| 31 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) | Rover | 9.4 |
+| 31 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Caustic Bomb](weapons.md#caustic-bomb) | Rover | 9.4 |
 | 32 | <img src="../img/w-net.svg" width="16" height="16" alt=""> | [Snare Net](weapons.md#snare-net) | Weaver | 9.4 |
 | 33 | <img src="../img/w-shard.svg" width="16" height="16" alt=""> | [Ice Shards](weapons.md#ice-shards) | Cryo | 9 |
 | 34 | <img src="../img/w-swarm.svg" width="16" height="16" alt=""> | [Drone Swarm](weapons.md#drone-swarm) | Hover Mech | 6.6 |
-| 35 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Whirlwind](weapons.md#whirlwind) | Falcon | 6.6 |
+| 35 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Gravity Well](weapons.md#gravity-well) | Falcon | 6.6 |
 | 36 | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> | [Mirror Disc](weapons.md#mirror-disc) | Prism | 6.6 |
-| 37 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Watchtower](weapons.md#watchtower) | Bastion | 4.7 |
-| 38 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Bulwark](weapons.md#bulwark) | Bastion | 3.2 |
+| 37 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Sentry Satellite](weapons.md#sentry-satellite) | Bastion | 4.7 |
+| 38 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Shield Wall](weapons.md#shield-wall) | Bastion | 3.2 |
 | 39 | <img src="../img/w-cold.svg" width="16" height="16" alt=""> | [Cold Field](weapons.md#cold-field) | Cryo | 3.2 |
-| 40 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Blade Storm](weapons.md#blade-storm) | Android | 3.1 |
+| 40 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Hard-Light Blades](weapons.md#hard-light-blades) | Android | 3.1 |
 | 41 | <img src="../img/w-emp.svg" width="16" height="16" alt=""> | [EMP Pulse](weapons.md#emp-pulse) | Hover Mech | 2.6 |
 
 ### By range
 
 | # |  | Weapon | Group | Range |
 |---:|---|---|---|---:|
-| 1 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Sniper Rifle](weapons.md#sniper-rifle) | Sniper, Starter weapon | 210 (26 tiles) |
-| 2 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Sniper, Variant | 200 (25 tiles) |
-| 3 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Venom Sting](weapons.md#venom-sting) | Weaver | 170 (21 tiles) |
-| 4 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Mortar](weapons.md#mortar) | Bastion | 170 (21 tiles) |
-| 5 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Rocket Launcher](weapons.md#rocket-launcher) | Heavy Weapon, Variant | 160 (20 tiles) |
+| 1 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Particle Cannon](weapons.md#particle-cannon) | Long Range, Starter weapon | 210 (26 tiles) |
+| 2 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Long Range, Variant | 200 (25 tiles) |
+| 3 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Caustic Sting](weapons.md#caustic-sting) | Weaver | 170 (21 tiles) |
+| 4 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Siege Gun](weapons.md#siege-gun) | Bastion | 170 (21 tiles) |
+| 5 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedo Launcher](weapons.md#torpedo-launcher) | Heavy, Variant | 160 (20 tiles) |
 | 6 | <img src="../img/w-beam.svg" width="16" height="16" alt=""> | [Light Beam](weapons.md#light-beam) | Prism | 160 (20 tiles) |
-| 7 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Rifle](weapons.md#rifle) | Rifle, Starter weapon | 150 (19 tiles) |
-| 8 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Orbital Strike](weapons.md#orbital-strike) | Android | 150 (19 tiles) |
+| 7 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Coil Cannon](weapons.md#coil-cannon) | Coil, Starter weapon | 150 (19 tiles) |
+| 8 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Satellite Strike](weapons.md#satellite-strike) | Android | 150 (19 tiles) |
 | 9 | <img src="../img/w-swarm.svg" width="16" height="16" alt=""> | [Drone Swarm](weapons.md#drone-swarm) | Hover Mech | 150 (19 tiles) |
-| 10 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Carpet Bomb](weapons.md#carpet-bomb) | Falcon | 150 (19 tiles) |
+| 10 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Blast Chain](weapons.md#blast-chain) | Falcon | 150 (19 tiles) |
 | 11 | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> | [Ember Ball](weapons.md#ember-ball) | Breaker | 150 (19 tiles) |
 | 12 | <img src="../img/w-frost.svg" width="16" height="16" alt=""> | [Frost Lance](weapons.md#frost-lance) | Cryo | 150 (19 tiles) |
-| 13 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) | Rover | 140 (18 tiles) |
-| 14 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Tunnel Mine](weapons.md#tunnel-mine) | Driller | 140 (18 tiles) |
+| 13 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Caustic Bomb](weapons.md#caustic-bomb) | Rover | 140 (18 tiles) |
+| 14 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Subspace Mine](weapons.md#subspace-mine) | Driller | 140 (18 tiles) |
 | 15 | <img src="../img/w-cold.svg" width="16" height="16" alt=""> | [Cold Field](weapons.md#cold-field) | Cryo | 130 (16 tiles) |
-| 16 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Laser Gatling](weapons.md#laser-gatling) | Heavy Weapon, Starter weapon | 120 (15 tiles) |
-| 17 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Whirlwind](weapons.md#whirlwind) | Falcon | 120 (15 tiles) |
+| 16 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Rotary Laser](weapons.md#rotary-laser) | Heavy, Starter weapon | 120 (15 tiles) |
+| 17 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Gravity Well](weapons.md#gravity-well) | Falcon | 120 (15 tiles) |
 | 18 | <img src="../img/w-brood.svg" width="16" height="16" alt=""> | [Brood Pods](weapons.md#brood-pods) | Weaver | 120 (15 tiles) |
 | 19 | <img src="../img/w-lens.svg" width="16" height="16" alt=""> | [Burning Lens](weapons.md#burning-lens) | Prism | 120 (15 tiles) |
-| 20 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Laser](weapons.md#plasma-laser) | Pistol, Variant | 115 (14 tiles) |
-| 21 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Grenade Launcher](weapons.md#grenade-launcher) | Rover | 115 (14 tiles) |
-| 22 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pistol](weapons.md#pistol) | Pistol, Starter weapon | 110 (14 tiles) |
+| 20 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Launcher](weapons.md#plasma-launcher) | Pulse, Variant | 115 (14 tiles) |
+| 21 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Blast Capsule](weapons.md#blast-capsule) | Rover | 115 (14 tiles) |
+| 22 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pulse Laser](weapons.md#pulse-laser) | Pulse, Starter weapon | 110 (14 tiles) |
 | 23 | <img src="../img/w-needle.svg" width="16" height="16" alt=""> | [Needle Launcher](weapons.md#needle-launcher) | Falcon | 110 (14 tiles) |
-| 24 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Chain Anchor](weapons.md#chain-anchor) | Breaker | 110 (14 tiles) |
-| 25 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Earth Spike](weapons.md#earth-spike) | Driller | 110 (14 tiles) |
-| 26 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Watchtower](weapons.md#watchtower) | Bastion | 110 (14 tiles) |
+| 24 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Grapple Harpoon](weapons.md#grapple-harpoon) | Breaker | 110 (14 tiles) |
+| 25 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Crystal Thorn](weapons.md#crystal-thorn) | Driller | 110 (14 tiles) |
+| 26 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Sentry Satellite](weapons.md#sentry-satellite) | Bastion | 110 (14 tiles) |
 | 27 | <img src="../img/w-net.svg" width="16" height="16" alt=""> | [Snare Net](weapons.md#snare-net) | Weaver | 100 (13 tiles) |
-| 28 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Light MG](weapons.md#light-mg) | Machine Gun, Starter weapon | 85 (11 tiles) |
-| 29 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Tesla Arc](weapons.md#tesla-arc) | Android | 85 (11 tiles) |
-| 30 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Light Shotgun](weapons.md#light-shotgun) | Shotgun, Starter weapon | 70 (8.8 tiles) |
+| 28 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Ion Repeater](weapons.md#ion-repeater) | Sustained Fire, Starter weapon | 85 (11 tiles) |
+| 29 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Electric Arc](weapons.md#electric-arc) | Android | 85 (11 tiles) |
+| 30 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Mass Driver](weapons.md#mass-driver) | Close Range, Starter weapon | 70 (8.8 tiles) |
 | 31 | <img src="../img/w-shard.svg" width="16" height="16" alt=""> | [Ice Shards](weapons.md#ice-shards) | Cryo | 70 (8.8 tiles) |
 | 32 | <img src="../img/w-emp.svg" width="16" height="16" alt=""> | [EMP Pulse](weapons.md#emp-pulse) | Hover Mech | 62 (7.8 tiles) |
-| 33 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Scattergun](weapons.md#scattergun) | Shotgun, Variant | 60 (7.5 tiles) |
+| 33 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | Close Range, Variant | 60 (7.5 tiles) |
 | 34 | <img src="../img/w-mines.svg" width="16" height="16" alt=""> | [Magnet Mines](weapons.md#magnet-mines) | Hover Mech | 60 (7.5 tiles) |
 | 35 | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> | [Mirror Disc](weapons.md#mirror-disc) | Prism | 60 (7.5 tiles) |
-| 36 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Shockwave](weapons.md#shockwave) | Rover | 48 (6 tiles) |
-| 37 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Bulwark](weapons.md#bulwark) | Bastion | 40 (5 tiles) |
-| 38 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Blade Storm](weapons.md#blade-storm) | Android | 32 (4 tiles) |
-| 39 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Hammer](weapons.md#ram-hammer) | Breaker | 30 (3.8 tiles) |
+| 36 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Pressure Wave](weapons.md#pressure-wave) | Rover | 48 (6 tiles) |
+| 37 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Shield Wall](weapons.md#shield-wall) | Bastion | 40 (5 tiles) |
+| 38 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Hard-Light Blades](weapons.md#hard-light-blades) | Android | 32 (4 tiles) |
+| 39 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Spur](weapons.md#ram-spur) | Breaker | 30 (3.8 tiles) |
 | 40 | <img src="../img/w-drill.svg" width="16" height="16" alt=""> | [Drill Head](weapons.md#drill-head) | Driller | 28 (3.5 tiles) |
-| 41 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Chainsaw](weapons.md#chainsaw) | Shotgun, Variant | 24 (3 tiles) |
+| 41 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Plasma Cutter](weapons.md#plasma-cutter) | Close Range, Variant | 24 (3 tiles) |
 
 ### By price
 
 | # |  | Weapon | Group | Price |
 |---:|---|---|---|---:|
-| 1 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pistol](weapons.md#pistol) | Pistol, Starter weapon | free |
-| 2 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Light Shotgun](weapons.md#light-shotgun) | Shotgun, Starter weapon | 400 Cr |
-| 3 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Light MG](weapons.md#light-mg) | Machine Gun, Starter weapon | 1,000 Cr |
-| 4 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Rifle](weapons.md#rifle) | Rifle, Starter weapon | 1,500 Cr |
-| 5 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Sniper Rifle](weapons.md#sniper-rifle) | Sniper, Starter weapon | 3,000 Cr |
-| 6 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Chainsaw](weapons.md#chainsaw) | Shotgun, Variant | 3,500 Cr |
-| 7 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Tesla Arc](weapons.md#tesla-arc) | Android | 4,000 Cr |
-| 8 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Grenade Launcher](weapons.md#grenade-launcher) | Rover | 4,000 Cr |
+| 1 | <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | [Pulse Laser](weapons.md#pulse-laser) | Pulse, Starter weapon | free |
+| 2 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> | [Mass Driver](weapons.md#mass-driver) | Close Range, Starter weapon | 400 Cr |
+| 3 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | [Ion Repeater](weapons.md#ion-repeater) | Sustained Fire, Starter weapon | 1,000 Cr |
+| 4 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | [Coil Cannon](weapons.md#coil-cannon) | Coil, Starter weapon | 1,500 Cr |
+| 5 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | [Particle Cannon](weapons.md#particle-cannon) | Long Range, Starter weapon | 3,000 Cr |
+| 6 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> | [Plasma Cutter](weapons.md#plasma-cutter) | Close Range, Variant | 3,500 Cr |
+| 7 | <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | [Electric Arc](weapons.md#electric-arc) | Android | 4,000 Cr |
+| 8 | <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | [Blast Capsule](weapons.md#blast-capsule) | Rover | 4,000 Cr |
 | 9 | <img src="../img/w-mines.svg" width="16" height="16" alt=""> | [Magnet Mines](weapons.md#magnet-mines) | Hover Mech | 4,000 Cr |
 | 10 | <img src="../img/w-needle.svg" width="16" height="16" alt=""> | [Needle Launcher](weapons.md#needle-launcher) | Falcon | 4,000 Cr |
 | 11 | <img src="../img/w-net.svg" width="16" height="16" alt=""> | [Snare Net](weapons.md#snare-net) | Weaver | 4,000 Cr |
-| 12 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Hammer](weapons.md#ram-hammer) | Breaker | 4,000 Cr |
+| 12 | <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | [Ram Spur](weapons.md#ram-spur) | Breaker | 4,000 Cr |
 | 13 | <img src="../img/w-drill.svg" width="16" height="16" alt=""> | [Drill Head](weapons.md#drill-head) | Driller | 4,000 Cr |
-| 14 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Watchtower](weapons.md#watchtower) | Bastion | 4,000 Cr |
+| 14 | <img src="../img/w-turret.svg" width="16" height="16" alt=""> | [Sentry Satellite](weapons.md#sentry-satellite) | Bastion | 4,000 Cr |
 | 15 | <img src="../img/w-frost.svg" width="16" height="16" alt=""> | [Frost Lance](weapons.md#frost-lance) | Cryo | 4,000 Cr |
 | 16 | <img src="../img/w-beam.svg" width="16" height="16" alt=""> | [Light Beam](weapons.md#light-beam) | Prism | 4,000 Cr |
-| 17 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Scattergun](weapons.md#scattergun) | Shotgun, Variant | 5,000 Cr |
-| 18 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Laser Gatling](weapons.md#laser-gatling) | Heavy Weapon, Starter weapon | 5,000 Cr |
-| 19 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Laser](weapons.md#plasma-laser) | Pistol, Variant | 6,000 Cr |
-| 20 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Blade Storm](weapons.md#blade-storm) | Android | 6,500 Cr |
-| 21 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Shockwave](weapons.md#shockwave) | Rover | 6,500 Cr |
+| 17 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | Close Range, Variant | 5,000 Cr |
+| 18 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | [Rotary Laser](weapons.md#rotary-laser) | Heavy, Starter weapon | 5,000 Cr |
+| 19 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | [Plasma Launcher](weapons.md#plasma-launcher) | Pulse, Variant | 6,000 Cr |
+| 20 | <img src="../img/w-blades.svg" width="16" height="16" alt=""> | [Hard-Light Blades](weapons.md#hard-light-blades) | Android | 6,500 Cr |
+| 21 | <img src="../img/w-shock.svg" width="16" height="16" alt=""> | [Pressure Wave](weapons.md#pressure-wave) | Rover | 6,500 Cr |
 | 22 | <img src="../img/w-emp.svg" width="16" height="16" alt=""> | [EMP Pulse](weapons.md#emp-pulse) | Hover Mech | 6,500 Cr |
-| 23 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Whirlwind](weapons.md#whirlwind) | Falcon | 6,500 Cr |
+| 23 | <img src="../img/w-gust.svg" width="16" height="16" alt=""> | [Gravity Well](weapons.md#gravity-well) | Falcon | 6,500 Cr |
 | 24 | <img src="../img/w-brood.svg" width="16" height="16" alt=""> | [Brood Pods](weapons.md#brood-pods) | Weaver | 6,500 Cr |
-| 25 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Chain Anchor](weapons.md#chain-anchor) | Breaker | 6,500 Cr |
-| 26 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Earth Spike](weapons.md#earth-spike) | Driller | 6,500 Cr |
-| 27 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Mortar](weapons.md#mortar) | Bastion | 6,500 Cr |
+| 25 | <img src="../img/w-anchor.svg" width="16" height="16" alt=""> | [Grapple Harpoon](weapons.md#grapple-harpoon) | Breaker | 6,500 Cr |
+| 26 | <img src="../img/w-spike.svg" width="16" height="16" alt=""> | [Crystal Thorn](weapons.md#crystal-thorn) | Driller | 6,500 Cr |
+| 27 | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> | [Siege Gun](weapons.md#siege-gun) | Bastion | 6,500 Cr |
 | 28 | <img src="../img/w-shard.svg" width="16" height="16" alt=""> | [Ice Shards](weapons.md#ice-shards) | Cryo | 6,500 Cr |
 | 29 | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> | [Mirror Disc](weapons.md#mirror-disc) | Prism | 6,500 Cr |
-| 30 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Rocket Launcher](weapons.md#rocket-launcher) | Heavy Weapon, Variant | 9,000 Cr |
-| 31 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Orbital Strike](weapons.md#orbital-strike) | Android | 9,000 Cr |
-| 32 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Acid Plasma Bomb](weapons.md#acid-plasma-bomb) | Rover | 9,000 Cr |
+| 30 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | [Torpedo Launcher](weapons.md#torpedo-launcher) | Heavy, Variant | 9,000 Cr |
+| 31 | <img src="../img/w-orbital.svg" width="16" height="16" alt=""> | [Satellite Strike](weapons.md#satellite-strike) | Android | 9,000 Cr |
+| 32 | <img src="../img/w-acid.svg" width="16" height="16" alt=""> | [Caustic Bomb](weapons.md#caustic-bomb) | Rover | 9,000 Cr |
 | 33 | <img src="../img/w-swarm.svg" width="16" height="16" alt=""> | [Drone Swarm](weapons.md#drone-swarm) | Hover Mech | 9,000 Cr |
-| 34 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Carpet Bomb](weapons.md#carpet-bomb) | Falcon | 9,000 Cr |
-| 35 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Venom Sting](weapons.md#venom-sting) | Weaver | 9,000 Cr |
+| 34 | <img src="../img/w-carpet.svg" width="16" height="16" alt=""> | [Blast Chain](weapons.md#blast-chain) | Falcon | 9,000 Cr |
+| 35 | <img src="../img/w-venom.svg" width="16" height="16" alt=""> | [Caustic Sting](weapons.md#caustic-sting) | Weaver | 9,000 Cr |
 | 36 | <img src="../img/w-meteor.svg" width="16" height="16" alt=""> | [Ember Ball](weapons.md#ember-ball) | Breaker | 9,000 Cr |
-| 37 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Tunnel Mine](weapons.md#tunnel-mine) | Driller | 9,000 Cr |
-| 38 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Bulwark](weapons.md#bulwark) | Bastion | 9,000 Cr |
+| 37 | <img src="../img/w-tmine.svg" width="16" height="16" alt=""> | [Subspace Mine](weapons.md#subspace-mine) | Driller | 9,000 Cr |
+| 38 | <img src="../img/w-wall.svg" width="16" height="16" alt=""> | [Shield Wall](weapons.md#shield-wall) | Bastion | 9,000 Cr |
 | 39 | <img src="../img/w-cold.svg" width="16" height="16" alt=""> | [Cold Field](weapons.md#cold-field) | Cryo | 9,000 Cr |
 | 40 | <img src="../img/w-lens.svg" width="16" height="16" alt=""> | [Burning Lens](weapons.md#burning-lens) | Prism | 9,000 Cr |
-| 41 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Sniper, Variant | 12,000 Cr |
+| 41 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> | [Railgun](weapons.md#railgun) | Long Range, Variant | 12,000 Cr |
 
 ## In detail
 
-### Pistol
+### Pulse Laser
 
-<img src="../img/w-pistol.svg" width="40" height="40" alt=""> **Slot 1** · Pistol, Starter weapon · <img src="../img/rar-0-en.svg" height="16" alt="Common">
+<img src="../img/w-pistol.svg" width="40" height="40" alt=""> **Slot 1** · Pulse, Starter weapon · <img src="../img/rar-0-en.svg" height="16" alt="Common">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -305,17 +305,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 2.0 |  |  |
 | Base DPS | 16 | 25 | 37 |
 
-- **Base** <img src="../img/rar-0-en.svg" height="16" alt="Common"> Single shot, medium range
-- **Advanced** (from level 5) <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Double shot: two bullets in quick succession
-- **Augment 1, Burst Pistol** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 bullets in a row
-- **Augment 2, Armor Piercer** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Bullets pierce 2 enemies and make them stagger
+- **Base** <img src="../img/rar-0-en.svg" height="16" alt="Common"> short light pulse, medium range
+- **Advanced** (from level 5) <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Double pulse: two pulses in quick succession
+- **Augment 1, Triple Pulse** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 pulses in a row
+- **Augment 2, Hard Light** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Pulses pierce 2 probes and send them tumbling
 - **Ammo:** unlimited
 - **Unlock:** from the start
 - **Levels 2 to 10:** 40 · 64 · 102 · 164 · 262 · 419 · 671 · 1,074 · 1,718 credits, 4,514 Cr in total
 
-### Plasma Laser
+### Plasma Launcher
 
-<img src="../img/w-plasma.svg" width="40" height="40" alt=""> **Slot 1** · Pistol, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
+<img src="../img/w-plasma.svg" width="40" height="40" alt=""> **Slot 1** · Pulse, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -324,17 +324,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 2.8 |  |  |
 | Base DPS | 18 | 29 | 42 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> green bolt, medium range
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Double shot, pierces 1 enemy
-- **Augment 1, Acid Core** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hits leave acid
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> green plasma bolt, medium range
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Double shot, pierces 1 probe
+- **Augment 1, Caustic Plasma** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hits leave a caustic cloud
 - **Augment 2, Overload** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> every 4th shot: large plasma ball
 - **Ammo:** unlimited
-- **Unlock:** Pistol level 7, Pilot 12, 2 boss wins, 6,000 Cr
+- **Unlock:** Pulse Laser level 7, Pilot 12, 2 boss wins, 6,000 Cr
 - **Levels 2 to 10:** 220 · 352 · 563 · 901 · 1,442 · 2,307 · 3,691 · 5,906 · 9,449 credits, 24,831 Cr in total
 
-### Light Shotgun
+### Mass Driver
 
-<img src="../img/w-slug.svg" width="40" height="40" alt=""> **Slot 2** · Shotgun, Starter weapon · <img src="../img/rar-0-en.svg" height="16" alt="Common">
+<img src="../img/w-slug.svg" width="40" height="40" alt=""> **Slot 2** · Close Range, Starter weapon · <img src="../img/rar-0-en.svg" height="16" alt="Common">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -343,17 +343,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.2 |  |  |
 | Base DPS | 20 | 32 | 47 |
 
-- **Base** <img src="../img/rar-0-en.svg" height="16" alt="Common"> Single shot, short range, more punch than the pistol
-- **Advanced** (from level 5) <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Buckshot core: 3 pellets in a tight spread, enemies stagger
-- **Augment 1, Impact Slug** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> one heavy slug, knocks far back
-- **Augment 2, Fire Charge** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Bullets set targets on fire
+- **Base** <img src="../img/rar-0-en.svg" height="16" alt="Common"> heavy slug, short range, knocks back
+- **Advanced** (from level 5) <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Shard core: 3 slugs in a tight spread, probes tumble
+- **Augment 1, Impact Core** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> one heavy slug, knocks far back
+- **Augment 2, Thermite Core** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Slugs overheat their target
 - **Ammo:** unlimited
 - **Unlock:** 400 Cr
 - **Levels 2 to 10:** 52 · 83 · 133 · 213 · 341 · 545 · 872 · 1,396 · 2,233 credits, 5,868 Cr in total
 
-### Chainsaw
+### Plasma Cutter
 
-<img src="../img/w-saw.svg" width="40" height="40" alt=""> **Slot 2** · Shotgun, Variant · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
+<img src="../img/w-saw.svg" width="40" height="40" alt=""> **Slot 2** · Close Range, Variant · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -362,17 +362,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 8.8 |  |  |
 | Base DPS | 26 | 42 | 62 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Melee, continuous damage
-- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Double blade: wider, slows enemies
-- **Augment 1, Spark Storm** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Sparks jump to 2 enemies
-- **Augment 2, Chipper** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> pulls enemies in, every hit repairs you
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> short plasma blade off the bow, continuous damage
+- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Double blade: wider, slows probes
+- **Augment 1, Flying Sparks** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Sparks jump to 2 probes
+- **Augment 2, Pull Blade** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> pulls probes in, every hit repairs you
 - **Ammo:** unlimited
-- **Unlock:** Light Shotgun level 5, Pilot 7, 1 boss win, 3,500 Cr
+- **Unlock:** Mass Driver level 5, Pilot 7, 1 boss win, 3,500 Cr
 - **Levels 2 to 10:** 145 · 232 · 371 · 594 · 950 · 1,520 · 2,433 · 3,892 · 6,228 credits, 16,365 Cr in total
 
-### Scattergun
+### Shrapnel Launcher
 
-<img src="../img/w-shotgun.svg" width="40" height="40" alt=""> **Slot 2** · Shotgun, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
+<img src="../img/w-shotgun.svg" width="40" height="40" alt=""> **Slot 2** · Close Range, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -381,17 +381,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.5 |  |  |
 | Base DPS | 5.1 | 8.2 | 12 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> short range, spread of 6 pellets
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 9 pellets, enemies stagger
-- **Augment 1, Ricochet** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Pellets ricochet and pierce
-- **Augment 2, Fire Buckshot** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Bullets set targets on fire
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> short range, spread of 6 shards
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 9 shards, probes tumble
+- **Augment 1, Ricochet** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shards ricochet and pierce
+- **Augment 2, Ember Shards** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shards overheat their target
 - **Ammo:** unlimited
-- **Unlock:** Light Shotgun level 7, Pilot 11, 2 boss wins, 5,000 Cr
+- **Unlock:** Mass Driver level 7, Pilot 11, 2 boss wins, 5,000 Cr
 - **Levels 2 to 10:** 190 · 304 · 486 · 778 · 1,245 · 1,992 · 3,188 · 5,100 · 8,160 credits, 21,443 Cr in total
 
-### Light MG
+### Ion Repeater
 
-<img src="../img/w-lmg.svg" width="40" height="40" alt=""> **Slot 3** · Machine Gun, Starter weapon · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
+<img src="../img/w-lmg.svg" width="40" height="40" alt=""> **Slot 3** · Sustained Fire, Starter weapon · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -400,17 +400,17 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 5.9 |  |  |
 | Base DPS | 21 | 33 | 48 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Sustained fire, short range, spreads
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Belt feed: less spread, pierces 1 enemy
-- **Augment 1, Tracer Rounds** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every 4th shot sets targets on fire
-- **Augment 2, Heavy Barrel** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> +40% damage, hits slow enemies down
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> sustained fire of ion bolts, short range, spreads
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Focus coil: less spread, pierces 1 probe
+- **Augment 1, Hot Ions** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every 4th shot overheats
+- **Augment 2, Heavy Ions** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> +40% damage, hits slow probes down
 - **Ammo:** unlimited
-- **Unlock:** Pistol level 3, Pilot 2, 1,000 Cr
+- **Unlock:** Pulse Laser level 3, Pilot 2, 1,000 Cr
 - **Levels 2 to 10:** 70 · 112 · 179 · 287 · 459 · 734 · 1,174 · 1,879 · 3,006 credits, 7,900 Cr in total
 
-### Rifle
+### Coil Cannon
 
-<img src="../img/w-rifle.svg" width="40" height="40" alt=""> **Slot 4** · Rifle, Starter weapon · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
+<img src="../img/w-rifle.svg" width="40" height="40" alt=""> **Slot 4** · Coil, Starter weapon · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -420,16 +420,16 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 18 | 28 | 41 |
 
 - **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> long range, fast single shots
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> pierces 1 enemy, fires faster
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> pierces 1 probe, fires faster
 - **Augment 1, Shard Jacket** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Hits burst into 3 shards
-- **Augment 2, Punch-Through** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pierces 3 enemies, +20% damage
+- **Augment 2, Tungsten Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pierces 3 probes, +20% damage
 - **Ammo:** unlimited
-- **Unlock:** Pistol level 4, Pilot 3, 1,500 Cr
+- **Unlock:** Pulse Laser level 4, Pilot 3, 1,500 Cr
 - **Levels 2 to 10:** 85 · 136 · 218 · 348 · 557 · 891 · 1,426 · 2,282 · 3,651 credits, 9,594 Cr in total
 
-### Sniper Rifle
+### Particle Cannon
 
-<img src="../img/w-sniper.svg" width="40" height="40" alt=""> **Slot 5** · Sniper, Starter weapon · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
+<img src="../img/w-sniper.svg" width="40" height="40" alt=""> **Slot 5** · Long Range, Starter weapon · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -439,16 +439,16 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 23 | 38 | 55 |
 
 - **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> very long range, slow, heavy single shot
-- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pierces 3 enemies, reloads faster
-- **Augment 1, Headshot** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 25% chance of triple damage
-- **Augment 2, Explosive Round** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Explosion at the first target
+- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pierces 3 probes, charges faster
+- **Augment 1, Resonance** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 25% chance of triple damage
+- **Augment 2, Decay Core** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Explosion at the first target
 - **Ammo:** 24 shots per pack, 39 Cr
-- **Unlock:** Rifle level 4, Pilot 6, 1 boss win, 3,000 Cr
+- **Unlock:** Coil Cannon level 4, Pilot 6, 1 boss win, 3,000 Cr
 - **Levels 2 to 10:** 130 · 208 · 333 · 532 · 852 · 1,363 · 2,181 · 3,490 · 5,583 credits, 14,672 Cr in total
 
 ### Railgun
 
-<img src="../img/w-rail.svg" width="40" height="40" alt=""> **Slot 5** · Sniper, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
+<img src="../img/w-rail.svg" width="40" height="40" alt=""> **Slot 5** · Long Range, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -458,16 +458,16 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 19 | 30 | 44 |
 
 - **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> very long range, pierces everything
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> reloads faster, breaks shields
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> charges faster, breaks shields
 - **Augment 1, Twin Rail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> two parallel beams
-- **Augment 2, Ember Trail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> tears open a burning trail
+- **Augment 2, Ember Trail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> tears open a glowing trail
 - **Ammo:** 20 shots per pack, 111 Cr
-- **Unlock:** Sniper Rifle level 7, Pilot 20, 4 boss wins, 12,000 Cr
+- **Unlock:** Particle Cannon level 7, Pilot 20, 4 boss wins, 12,000 Cr
 - **Levels 2 to 10:** 400 · 640 · 1,024 · 1,638 · 2,621 · 4,194 · 6,711 · 10,737 · 17,180 credits, 45,145 Cr in total
 
-### Laser Gatling
+### Rotary Laser
 
-<img src="../img/w-gatling.svg" width="40" height="40" alt=""> **Slot 6** · Heavy Weapon, Starter weapon · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
+<img src="../img/w-gatling.svg" width="40" height="40" alt=""> **Slot 6** · Heavy, Starter weapon · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -481,12 +481,12 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Heat Buildup** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> the hotter, the more damage
 - **Augment 2, Cooling Loop** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> never overheats, beams pierce
 - **Ammo:** 300 shots per pack, 55 Cr
-- **Unlock:** Light MG level 5, Pilot 8, 1 boss win, 5,000 Cr
+- **Unlock:** Ion Repeater level 5, Pilot 8, 1 boss win, 5,000 Cr
 - **Levels 2 to 10:** 190 · 304 · 486 · 778 · 1,245 · 1,992 · 3,188 · 5,100 · 8,160 credits, 21,443 Cr in total
 
-### Rocket Launcher
+### Torpedo Launcher
 
-<img src="../img/w-rocket.svg" width="40" height="40" alt=""> **Slot 6** · Heavy Weapon, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
+<img src="../img/w-rocket.svg" width="40" height="40" alt=""> **Slot 6** · Heavy, Variant · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
 | Value | Level 1 | Level 5 | Level 10 |
 |---|---:|---:|---:|
@@ -496,14 +496,14 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 9.6 | 15 | 23 |
 
 - **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> long range, homing
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Volley of 3 rockets
-- **Augment 1, Swarm Volley** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 7 small rockets
-- **Augment 2, Bunker Buster** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> one heavy rocket, huge explosion
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Volley of 3 torpedoes
+- **Augment 1, Swarm Volley** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 7 small torpedoes
+- **Augment 2, Heavy Torpedo** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> one heavy torpedo, huge explosion
 - **Ammo:** 30 shots per pack, 87 Cr
-- **Unlock:** Laser Gatling level 5, Pilot 16, 3 boss wins, 9,000 Cr
+- **Unlock:** Rotary Laser level 5, Pilot 16, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
-### Tesla Arc
+### Electric Arc
 
 <img src="../img/w-tesla.svg" width="40" height="40" alt=""> **Slot 7** · Android · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
@@ -514,15 +514,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.6 |  |  |
 | Base DPS | 12 | 19 | 28 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Lightning jumps to 2 enemies
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Arc jumps to 2 probes
 - **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 4 jumps, brief stun
-- **Augment 1, Thunderstorm** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 8 jumps
-- **Augment 2, Tesla Field** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Field at the target, crackles for 3 s
+- **Augment 1, Chain Lightning** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 8 jumps
+- **Augment 2, Arc Field** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Field at the target, crackles for 3 s
 - **Ammo:** 60 shots per pack, 47 Cr
-- **Unlock:** Android owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Android owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Blade Storm
+### Hard-Light Blades
 
 <img src="../img/w-blades.svg" width="40" height="40" alt=""> **Slot 8** · Android · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -538,10 +538,10 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Harvester** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Blades cut through projectiles
 - **Augment 2, Throwing Blades** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> at the end the blades fly off
 - **Ammo:** 15 shots per pack, 67 Cr
-- **Unlock:** Android owned, Tesla Arc level 4, Pilot 10, 2 boss wins, 6,500 Cr
+- **Unlock:** Android owned, Electric Arc level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Orbital Strike
+### Satellite Strike
 
 <img src="../img/w-orbital.svg" width="40" height="40" alt=""> **Slot 9** · Android · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -552,15 +552,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 8.8 | 14 | 21 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Laser from space, through walls
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> an escort satellite fires at the marker on the target
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 2 impacts
-- **Augment 1, Lance** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam follows the target for 2 s
-- **Augment 2, Bombardment** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 6 small impacts
+- **Augment 1, Guide Beam** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam follows the target for 2 s
+- **Augment 2, Barrage** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 6 small impacts
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Android owned, Blade Storm level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Android owned, Hard-Light Blades level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
-### Grenade Launcher
+### Blast Capsule
 
 <img src="../img/w-grenade.svg" width="40" height="40" alt=""> **Slot 7** · Rover · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
@@ -571,15 +571,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.1 |  |  |
 | Base DPS | 15 | 25 | 36 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Lobbed arc, explosion
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Capsule flies to the target and explodes
 - **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Shrapnel: 3 small follow-up explosions
-- **Augment 1, Napalm** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> leaves a burning patch
-- **Augment 2, Magnet Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pulls enemies together before the explosion
+- **Augment 1, Ember Charge** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> leaves an ember cloud
+- **Augment 2, Magnet Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pulls probes together before the explosion
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Rover owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Rover owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Shockwave
+### Pressure Wave
 
 <img src="../img/w-shock.svg" width="40" height="40" alt=""> **Slot 8** · Rover · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -592,13 +592,13 @@ The same weapons, sorted differently. Values at level 10.
 
 - **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Ring around you, pushes away
 - **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> wider ring, stuns
-- **Augment 1, Aftershock** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> two more waves
-- **Augment 2, Reflector** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Ring throws projectiles back at enemies
+- **Augment 1, Echo** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> two more waves
+- **Augment 2, Reflector** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Ring throws projectiles back at the probes
 - **Ammo:** 20 shots per pack, 67 Cr
-- **Unlock:** Rover owned, Grenade Launcher level 4, Pilot 10, 2 boss wins, 6,500 Cr
+- **Unlock:** Rover owned, Blast Capsule level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Acid Plasma Bomb
+### Caustic Bomb
 
 <img src="../img/w-acid.svg" width="40" height="40" alt=""> **Slot 9** · Rover · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -609,12 +609,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 4 | 6.4 | 9.4 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> flies through walls, acid puddle
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> bigger puddle, lasts longer
-- **Augment 1, Chain Reaction** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> whoever dies in the acid explodes
-- **Augment 2, Corrosive Rain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> splits into 4 bombs
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> flies through everything, leaves a caustic cloud
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> bigger cloud, lasts longer
+- **Augment 1, Chain Reaction** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> whatever breaks up in the cloud explodes
+- **Augment 2, Scatter Charge** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> splits into 4 bombs
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Rover owned, Shockwave level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Rover owned, Pressure Wave level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Magnet Mines
@@ -629,11 +629,11 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 16 | 25 | 37 |
 
 - **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Mine, explodes on proximity
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 2 mines, attract enemies
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 2 mines, attract probes
 - **Augment 1, Scatter Mine** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Explosion scatters 3 small mines
-- **Augment 2, Sticky Mine** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> is thrown and sticks to the enemy
+- **Augment 2, Sticky Mine** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> is launched and sticks to the probe
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Hover Mech owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Hover Mech owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### EMP Pulse
@@ -649,7 +649,7 @@ The same weapons, sorted differently. Values at level 10.
 
 - **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> stuns everything nearby, erases projectiles
 - **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> bigger pulse, stuns longer
-- **Augment 1, Overvoltage** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Stunned enemies take +50% damage
+- **Augment 1, Overvoltage** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Stunned probes take +50% damage
 - **Augment 2, Cascade** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> second pulse after 1 s
 - **Ammo:** 12 shots per pack, 67 Cr
 - **Unlock:** Hover Mech owned, Magnet Mines level 4, Pilot 10, 2 boss wins, 6,500 Cr
@@ -666,12 +666,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 2.8 | 4.5 | 6.6 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 4 combat drones, through walls
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 4 combat drones seek their target
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 6 drones
 - **Augment 1, Hunter** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Drones keep hunting for 6 s
 - **Augment 2, Kamikaze** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Drones explode on hit
 - **Ammo:** 15 shots per pack, 87 Cr
-- **Unlock:** Hover Mech owned, EMP Pulse level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Hover Mech owned, EMP Pulse level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Needle Launcher
@@ -690,10 +690,10 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Double Volley** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> second volley right after
 - **Augment 2, Shard Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every detonation scatters 3 needles
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Falcon owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Falcon owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Whirlwind
+### Gravity Well
 
 <img src="../img/w-gust.svg" width="40" height="40" alt=""> **Slot 8** · Falcon · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -704,15 +704,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 2.8 | 4.5 | 6.6 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Vortex at the target, sucks enemies in for 2 s
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Well at the target pulls probes in for 2 s
 - **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 3 s, stronger pull
-- **Augment 1, Storm Cell** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> two vortices
-- **Augment 2, Lightning Vortex** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> the vortex lashes out with lightning
+- **Augment 1, Twin Well** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> two wells
+- **Augment 2, Lightning Well** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> the well lashes out with lightning
 - **Ammo:** 16 shots per pack, 67 Cr
 - **Unlock:** Falcon owned, Needle Launcher level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Carpet Bomb
+### Blast Chain
 
 <img src="../img/w-carpet.svg" width="40" height="40" alt=""> **Slot 9** · Falcon · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -723,12 +723,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 5.5 | 8.8 | 13 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 5 bombs fall in a line up to the target
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 8 bombs, wider
-- **Augment 1, Fire Carpet** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Bombs leave fire behind
-- **Augment 2, Cluster Bombs** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> every bomb splits into 3
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 5 charges detonate in a line up to the target
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 8 charges, wider
+- **Augment 1, Ember Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Charges leave ember clouds behind
+- **Augment 2, Cluster Charges** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> every charge splits into 3
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Falcon owned, Whirlwind level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Falcon owned, Gravity Well level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Snare Net
@@ -742,12 +742,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.8 |  |  |
 | Base DPS | 4 | 6.4 | 9.4 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Net at the target, snares enemies for 1.5 s
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> bigger net, snared enemies take +50% damage
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Net at the target, snares probes for 1.5 s
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> bigger net, snared probes take +50% damage
 - **Augment 1, Sticky Net** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Net stays for 4 s and slows
 - **Augment 2, Shock Net** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> The net is electrified
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Weaver owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Weaver owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Brood Pods
@@ -761,15 +761,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 4 | 6.5 | 9.5 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 pods, from each one a spiderling crawls to an enemy and bursts
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 pods, from each one a swarmer hatches, seeks its target and bursts
 - **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 5 pods
-- **Augment 1, Venom Brood** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Spiderlings leave acid
-- **Augment 2, Mother Pod** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> one big spiderling that bites for 6 s
+- **Augment 1, Caustic Brood** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Swarmers leave a caustic cloud
+- **Augment 2, Mother Pod** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> one big swarmer that bites for 6 s
 - **Ammo:** 16 shots per pack, 67 Cr
 - **Unlock:** Weaver owned, Snare Net level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Venom Sting
+### Caustic Sting
 
 <img src="../img/w-venom.svg" width="40" height="40" alt=""> **Slot 9** · Weaver · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -780,15 +780,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.5 |  |  |
 | Base DPS | 9.3 | 15 | 22 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> long sting pierces everything, poisons
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> long sting pierces everything, corrodes
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 3 stings in a spread
-- **Augment 1, Paralytic Venom** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hit enemies freeze in place for 1 s
-- **Augment 2, Plague** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Poison spreads to 2 nearby enemies
+- **Augment 1, Jamming Venom** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hit probes freeze in place for 1 s
+- **Augment 2, Infestation** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> spreads to 2 nearby probes
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Weaver owned, Brood Pods level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Weaver owned, Brood Pods level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
-### Ram Hammer
+### Ram Spur
 
 <img src="../img/w-hammer.svg" width="40" height="40" alt=""> **Slot 7** · Breaker · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
@@ -799,15 +799,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.0 |  |  |
 | Base DPS | 16 | 25 | 36 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> heavy forward blow, knocks back, brief stun
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> heavy forward thrust, knocks back, brief stun
 - **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> wider, blast wave reaching far ahead
-- **Augment 1, Fissure** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> tears open the ground in front of you
-- **Augment 2, Double Blow** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> second blow right after
+- **Augment 1, Space Rift** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> tears open a rift in front of you
+- **Augment 2, Double Thrust** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> second thrust right after
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Breaker owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Breaker owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Chain Anchor
+### Grapple Harpoon
 
 <img src="../img/w-anchor.svg" width="40" height="40" alt=""> **Slot 8** · Breaker · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -818,12 +818,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.5 |  |  |
 | Base DPS | 6.4 | 10 | 15 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Anchor hits and yanks the enemy to you
-- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> also yanks enemies around the target
-- **Augment 1, Wrecking Ball** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Anchor swings around you for 1 s
-- **Augment 2, Barbs** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Pulled enemies bleed for 3 s
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Harpoon hits and yanks the probe to you
+- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> also yanks probes around the target
+- **Augment 1, Sling Chain** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Harpoon swings around you for 1 s
+- **Augment 2, Barbs** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Pulled probes lose hull for 3 s
 - **Ammo:** 20 shots per pack, 67 Cr
-- **Unlock:** Breaker owned, Ram Hammer level 4, Pilot 10, 2 boss wins, 6,500 Cr
+- **Unlock:** Breaker owned, Ram Spur level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
 ### Ember Ball
@@ -837,12 +837,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.3 |  |  |
 | Base DPS | 6.3 | 10 | 15 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> big ember ball rolls through everything, fire trail, explosion at the end
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> bigger, longer fire trail
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> big ember ball drifts slowly through everything, leaves an ember trail, explosion at the end
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> bigger, longer ember trail
 - **Augment 1, Meltdown** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> huge explosion at the end
 - **Augment 2, Triple** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> three smaller balls in a spread
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Breaker owned, Chain Anchor level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Breaker owned, Grapple Harpoon level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Drill Head
@@ -857,14 +857,14 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 22 | 35 | 52 |
 
 - **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Drill in front, continuous damage, slows
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> longer and wider, breaks armor (hit enemies briefly take more damage)
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> longer and wider, breaks armor (hit probes briefly take more damage)
 - **Augment 1, Spiral Drill** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every 5th thrust hurls a drill head through everything
-- **Augment 2, Ember Drill** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> sets targets on fire
+- **Augment 2, Ember Drill** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> overheats its target
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Driller owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Driller owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Earth Spike
+### Crystal Thorn
 
 <img src="../img/w-spike.svg" width="40" height="40" alt=""> **Slot 8** · Driller · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -875,15 +875,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.8 |  |  |
 | Base DPS | 8.8 | 14 | 21 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Row of rock spikes up to the target, launches and stuns
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Crystal thorns grow in a row up to the target, fling and stun
 - **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> two rows in a spread
-- **Augment 1, Spike Ring** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Spikes burst up in two rings around you
-- **Augment 2, Stone Crypt** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> at the end a big boulder that holds for 3 s
+- **Augment 1, Thorn Ring** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Thorns burst out in two rings around you
+- **Augment 2, Crystal Crypt** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> at the end a big crystal that holds for 3 s
 - **Ammo:** 30 shots per pack, 67 Cr
 - **Unlock:** Driller owned, Drill Head level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Tunnel Mine
+### Subspace Mine
 
 <img src="../img/w-tmine.svg" width="40" height="40" alt=""> **Slot 9** · Driller · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -894,15 +894,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.5 |  |  |
 | Base DPS | 9.3 | 15 | 22 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> digs to the nearest enemy and bursts out beneath it
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> dives through subspace to the nearest probe and bursts out there
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> two mines, bigger explosion
 - **Augment 1, Mine Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> bursts out three times in a row
-- **Augment 2, Earth Pull** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> pulls enemies together before it bursts
+- **Augment 2, Pull** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> pulls probes together before it bursts
 - **Ammo:** 20 shots per pack, 87 Cr
-- **Unlock:** Driller owned, Earth Spike level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Driller owned, Crystal Thorn level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
-### Watchtower
+### Sentry Satellite
 
 <img src="../img/w-turret.svg" width="40" height="40" alt=""> **Slot 7** · Bastion · <img src="../img/rar-1-en.svg" height="16" alt="Uncommon">
 
@@ -913,15 +913,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.4 |  |  |
 | Base DPS | 2 | 3.2 | 4.7 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> sets up a turret that fires at enemies for 12 s (2 at a time)
-- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 turrets, fire faster
-- **Augment 1, Flak Tower** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Turrets fire explosive rounds
-- **Augment 2, Seeker Tower** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Turrets fire homing rockets
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> deploys a satellite that fires for 12 s (2 at a time)
+- **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> 3 satellites, fire faster
+- **Augment 1, Flak Satellite** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Satellites fire explosive rounds
+- **Augment 2, Seeker Satellite** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Satellites fire homing torpedoes
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Bastion owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Bastion owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
-### Mortar
+### Siege Gun
 
 <img src="../img/w-mortar.svg" width="40" height="40" alt=""> **Slot 8** · Bastion · <img src="../img/rar-2-en.svg" height="16" alt="Rare">
 
@@ -932,15 +932,15 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.5 |  |  |
 | Base DPS | 8.8 | 14 | 21 |
 
-- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> heavy grenade in a high arc, big explosion
-- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 3 grenades spread out
-- **Augment 1, Fire Mortar** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Impacts leave fire
-- **Augment 2, Barrage** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 8 small grenades across the area
+- **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> heavy shell, big explosion at the target
+- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 3 shells spread out
+- **Augment 1, Ember Shells** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Impacts leave ember clouds
+- **Augment 2, Barrage** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 8 small shells across the area
 - **Ammo:** 20 shots per pack, 67 Cr
-- **Unlock:** Bastion owned, Watchtower level 4, Pilot 10, 2 boss wins, 6,500 Cr
+- **Unlock:** Bastion owned, Sentry Satellite level 4, Pilot 10, 2 boss wins, 6,500 Cr
 - **Levels 2 to 10:** 235 · 376 · 602 · 963 · 1,540 · 2,464 · 3,943 · 6,308 · 10,093 credits, 26,524 Cr in total
 
-### Bulwark
+### Shield Wall
 
 <img src="../img/w-wall.svg" width="40" height="40" alt=""> **Slot 9** · Bastion · <img src="../img/rar-3-en.svg" height="16" alt="Epic">
 
@@ -951,12 +951,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 0.3 |  |  |
 | Base DPS | 1.4 | 2.2 | 3.2 |
 
-- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Energy wall in front of you stops enemies and their shots for 6 s
+- **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Energy wall in front of you stops probes and their shots for 6 s
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> wider, lasts 9 s
-- **Augment 1, Spike Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Enemies at the wall take damage
-- **Augment 2, Mirror Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shots bounce back to the enemies
+- **Augment 1, Spike Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Probes at the wall take damage
+- **Augment 2, Mirror Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shots bounce back to the probes
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Bastion owned, Mortar level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Bastion owned, Siege Gun level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Frost Lance
@@ -970,12 +970,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.0 |  |  |
 | Base DPS | 9.8 | 16 | 23 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Ice spear pierces 2 enemies and chills hard
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> Ice spear pierces 2 probes and chills hard
 - **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> pierces everything, flies faster
-- **Augment 1, Ice Thorn** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Frozen enemies take triple damage
-- **Augment 2, Crevasse** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Spear leaves an ice trail
+- **Augment 1, Ice Thorn** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Frozen probes take triple damage
+- **Augment 2, Ice Trail** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Spear leaves an ice trail
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Cryo owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Cryo owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Ice Shards
@@ -1010,10 +1010,10 @@ The same weapons, sorted differently. Values at level 10.
 
 - **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Field at the target chills and slows everything inside for 4 s
 - **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> bigger, lasts 6 s
-- **Augment 1, Snowstorm** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> the field moves with you
+- **Augment 1, Comet Tail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> the field moves with you
 - **Augment 2, Lasting Frost** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> at the end everything in the field freezes
 - **Ammo:** 16 shots per pack, 87 Cr
-- **Unlock:** Cryo owned, Ice Shards level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Cryo owned, Ice Shards level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Light Beam
@@ -1027,12 +1027,12 @@ The same weapons, sorted differently. Values at level 10.
 | Shots per second | 1.6 |  |  |
 | Base DPS | 12 | 19 | 28 |
 
-- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> straight light beam to the first enemy, mirrors redirect it to more
+- **Base** <img src="../img/rar-1-en.svg" height="16" alt="Uncommon"> straight light beam to the first probe, mirrors redirect it to more
 - **Advanced** (from level 5) <img src="../img/rar-2-en.svg" height="16" alt="Rare"> pierces everything, mirrors redirect more strongly
 - **Augment 1, Double Beam** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> two parallel beams
-- **Augment 2, Blinding Beam** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Hit enemies are blinded for 1 s
+- **Augment 2, Blinding Beam** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Hit probes are blinded for 1 s
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Prism owned, Light Shotgun level 3, Light MG level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Prism owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Mirror Disc
@@ -1047,8 +1047,8 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 2.8 | 4.5 | 6.6 |
 
 - **Base** <img src="../img/rar-2-en.svg" height="16" alt="Rare"> Mirror drone circles you for 10 s and redirects your beams (2 at a time)
-- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 3 drones that cut enemies as they circle
-- **Augment 1, Prism Fan** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> each drone redirects to 2 enemies
+- **Advanced** (from level 5) <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 3 drones that cut probes as they circle
+- **Augment 1, Prism Fan** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> each drone redirects to 2 probes
 - **Augment 2, Mirror Break** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Drone shatters into light shards at the end
 - **Ammo:** 20 shots per pack, 67 Cr
 - **Unlock:** Prism owned, Light Beam level 4, Pilot 10, 2 boss wins, 6,500 Cr
@@ -1066,9 +1066,9 @@ The same weapons, sorted differently. Values at level 10.
 | Base DPS | 18 | 28 | 41 |
 
 - **Base** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> focused beam, grows hotter on the same target (up to triple)
-- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> heats up faster, sets targets on fire
-- **Augment 1, Hot Spot** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> the ground burns at the target
-- **Augment 2, Lens Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam jumps to a second enemy
+- **Advanced** (from level 5) <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> heats up faster, overheats its target
+- **Augment 1, Burn Spot** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> a burn spot stays at the target
+- **Augment 2, Lens Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam jumps to a second probe
 - **Ammo:** 30 shots per pack, 87 Cr
-- **Unlock:** Prism owned, Mirror Disc level 4, Sniper Rifle level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Prism owned, Mirror Disc level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total

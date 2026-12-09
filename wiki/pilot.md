@@ -95,16 +95,16 @@ Neue Waffen brauchen eine Vorgänger-Waffe auf Mindeststufe, eine Pilot-Stufe un
 
 | Pilot | Boss-Siege | Freischaltung | braucht | Preis |
 |---:|---:|---|---|---:|
-| 1 | 0 | <img src="img/w-slug.svg" width="16" height="16" alt=""> [Leichte Flinte](waffen.md#leichte-flinte) | – | 400 Cr |
-| 2 | 0 | <img src="img/w-lmg.svg" width="16" height="16" alt=""> [Leichtes MG](waffen.md#leichtes-mg) | Pistole 3 | 1 000 Cr |
-| 3 | 0 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> [Gewehr](waffen.md#gewehr) | Pistole 4 | 1 500 Cr |
-| 5 | 0 | eigene Waffe Slot 7 (je Mech) | Leichte Flinte 3, Leichtes MG 3 | 4 000 Cr |
-| 6 | 1 | <img src="img/w-sniper.svg" width="16" height="16" alt=""> [Scharfschützengewehr](waffen.md#scharfschützengewehr) | Gewehr 4 | 3 000 Cr |
-| 7 | 1 | <img src="img/w-saw.svg" width="16" height="16" alt=""> [Kettensäge](waffen.md#kettensäge) | Leichte Flinte 5 | 3 500 Cr |
-| 8 | 1 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> [Laser-Gatling](waffen.md#laser-gatling) | Leichtes MG 5 | 5 000 Cr |
+| 1 | 0 | <img src="img/w-slug.svg" width="16" height="16" alt=""> [Massetreiber](waffen.md#massetreiber) | – | 400 Cr |
+| 2 | 0 | <img src="img/w-lmg.svg" width="16" height="16" alt=""> [Ionenrepetierer](waffen.md#ionenrepetierer) | Impulslaser 3 | 1 000 Cr |
+| 3 | 0 | <img src="img/w-rifle.svg" width="16" height="16" alt=""> [Spulenkanone](waffen.md#spulenkanone) | Impulslaser 4 | 1 500 Cr |
+| 5 | 0 | eigene Waffe Slot 7 (je Mech) | Massetreiber 3, Ionenrepetierer 3 | 4 000 Cr |
+| 6 | 1 | <img src="img/w-sniper.svg" width="16" height="16" alt=""> [Partikelkanone](waffen.md#partikelkanone) | Spulenkanone 4 | 3 000 Cr |
+| 7 | 1 | <img src="img/w-saw.svg" width="16" height="16" alt=""> [Plasmaschneider](waffen.md#plasmaschneider) | Massetreiber 5 | 3 500 Cr |
+| 8 | 1 | <img src="img/w-gatling.svg" width="16" height="16" alt=""> [Rotationslaser](waffen.md#rotationslaser) | Ionenrepetierer 5 | 5 000 Cr |
 | 10 | 2 | eigene Waffe Slot 8 (je Mech) | eigene Waffe Slot 7 4 | 6 500 Cr |
-| 11 | 2 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> [Streuflinte](waffen.md#streuflinte) | Leichte Flinte 7 | 5 000 Cr |
-| 12 | 2 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> [Plasma-Laser](waffen.md#plasma-laser) | Pistole 7 | 6 000 Cr |
-| 14 | 3 | eigene Waffe Slot 9 (je Mech) | eigene Waffe Slot 8 4, Scharfschützengewehr 4 | 9 000 Cr |
-| 16 | 3 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> [Raketenwerfer](waffen.md#raketenwerfer) | Laser-Gatling 5 | 9 000 Cr |
-| 20 | 4 | <img src="img/w-rail.svg" width="16" height="16" alt=""> [Schienenkanone](waffen.md#schienenkanone) | Scharfschützengewehr 7 | 12 000 Cr |
+| 11 | 2 | <img src="img/w-shotgun.svg" width="16" height="16" alt=""> [Schrapnellwerfer](waffen.md#schrapnellwerfer) | Massetreiber 7 | 5 000 Cr |
+| 12 | 2 | <img src="img/w-plasma.svg" width="16" height="16" alt=""> [Plasmawerfer](waffen.md#plasmawerfer) | Impulslaser 7 | 6 000 Cr |
+| 14 | 3 | eigene Waffe Slot 9 (je Mech) | eigene Waffe Slot 8 4, Partikelkanone 4 | 9 000 Cr |
+| 16 | 3 | <img src="img/w-rocket.svg" width="16" height="16" alt=""> [Torpedowerfer](waffen.md#torpedowerfer) | Rotationslaser 5 | 9 000 Cr |
+| 20 | 4 | <img src="img/w-rail.svg" width="16" height="16" alt=""> [Schienenkanone](waffen.md#schienenkanone) | Partikelkanone 7 | 12 000 Cr |

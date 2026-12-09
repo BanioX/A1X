@@ -10,14 +10,14 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 
 |  | Mech | Bewegung | Leben (Stufe 1 → 10) | Tempo (1 → 10) | Schild | Ausweichen | Preis | Eigene Waffen |
 |---|---|---|---:|---:|---:|---|---:|---|
-| <img src="img/mech-android-1.png" width="56" alt=""> | [Android](mechs.md#android) | läuft | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 3 Baupläne | [Tesla-Bogen](waffen.md#tesla-bogen), [Klingensturm](waffen.md#klingensturm), [Orbitalschlag](waffen.md#orbitalschlag) |
-| <img src="img/mech-rover-1.png" width="56" alt=""> | [Radpanzer](mechs.md#radpanzer) | rollt | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 3 Baupläne | [Granatwerfer](waffen.md#granatwerfer), [Schockwelle](waffen.md#schockwelle), [Säure-Plasmabombe](waffen.md#säure-plasmabombe) |
+| <img src="img/mech-android-1.png" width="56" alt=""> | [Android](mechs.md#android) | läuft | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 3 Baupläne | [Lichtbogen](waffen.md#lichtbogen), [Hartlicht-Klingen](waffen.md#hartlicht-klingen), [Satellitenschlag](waffen.md#satellitenschlag) |
+| <img src="img/mech-rover-1.png" width="56" alt=""> | [Radpanzer](mechs.md#radpanzer) | rollt | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 3 Baupläne | [Sprengkapsel](waffen.md#sprengkapsel), [Druckwelle](waffen.md#druckwelle), [Ätzbombe](waffen.md#ätzbombe) |
 | <img src="img/mech-hover-1.png" width="56" alt=""> | [Schwebe-Mech](mechs.md#schwebe-mech) | schwebt | 60 → 103 | 60 → 68 | 2,4 s | alle 0,75 s | 4 Baupläne | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
-| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 4 Baupläne, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Windhose](waffen.md#windhose), [Bombenteppich](waffen.md#bombenteppich) |
-| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 4 Baupläne, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Giftstachel](waffen.md#giftstachel) |
-| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 5 Baupläne, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammhammer](waffen.md#rammhammer), [Kettenanker](waffen.md#kettenanker), [Glutkugel](waffen.md#glutkugel) |
-| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | gräbt | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 5 Baupläne, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Bohrkopf](waffen.md#bohrkopf), [Erdstachel](waffen.md#erdstachel), [Tunnelmine](waffen.md#tunnelmine) |
-| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
+| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | fliegt | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 4 Baupläne, nach dem Erfolg [Bosskenner](erfolge.md) | [Nadelwerfer](waffen.md#nadelwerfer), [Schwerkraftsenke](waffen.md#schwerkraftsenke), [Sprengkette](waffen.md#sprengkette) |
+| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | krabbelt | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 4 Baupläne, nach dem Erfolg [Spurensucher](erfolge.md) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Ätzstachel](waffen.md#ätzstachel) |
+| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | stampft | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 5 Baupläne, nach dem Erfolg [Fuhrpark](erfolge.md) | [Rammsporn](waffen.md#rammsporn), [Fangharpune](waffen.md#fangharpune), [Glutkugel](waffen.md#glutkugel) |
+| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | gräbt | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 5 Baupläne, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Bohrkopf](waffen.md#bohrkopf), [Kristalldorn](waffen.md#kristalldorn), [Subraum-Mine](waffen.md#subraum-mine) |
+| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachsatellit](waffen.md#wachsatellit), [Belagerungsgeschütz](waffen.md#belagerungsgeschütz), [Schildwand](waffen.md#schildwand) |
 | <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
 | <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
 
@@ -58,7 +58,7 @@ Läuft, wendig, schnelle Ausweichschritte.
 | Ausweichen | 0,22 s lang, alle 0,5 s |
 | Preis | 3 Baupläne |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Tesla-Bogen](waffen.md#tesla-bogen) · Slot 8 <img src="img/w-blades.svg" width="16" height="16" alt=""> [Klingensturm](waffen.md#klingensturm) · Slot 9 <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Orbitalschlag](waffen.md#orbitalschlag)
+**Eigene Waffen:** Slot 7 <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Lichtbogen](waffen.md#lichtbogen) · Slot 8 <img src="img/w-blades.svg" width="16" height="16" alt=""> [Hartlicht-Klingen](waffen.md#hartlicht-klingen) · Slot 9 <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Satellitenschlag](waffen.md#satellitenschlag)
 
 **Verwandlung Klingenform:** Lichtklingen am Rücken, Blitze springen von selbst auf Gegner. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,45 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
@@ -80,9 +80,9 @@ Rollt, viel Panzerung, rammt beim Ausweichen.
 | Ausweichen | 0,4 s lang, alle 1,1 s |
 | Preis | 3 Baupläne |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Granatwerfer](waffen.md#granatwerfer) · Slot 8 <img src="img/w-shock.svg" width="16" height="16" alt=""> [Schockwelle](waffen.md#schockwelle) · Slot 9 <img src="img/w-acid.svg" width="16" height="16" alt=""> [Säure-Plasmabombe](waffen.md#säure-plasmabombe)
+**Eigene Waffen:** Slot 7 <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Sprengkapsel](waffen.md#sprengkapsel) · Slot 8 <img src="img/w-shock.svg" width="16" height="16" alt=""> [Druckwelle](waffen.md#druckwelle) · Slot 9 <img src="img/w-acid.svg" width="16" height="16" alt=""> [Ätzbombe](waffen.md#ätzbombe)
 
-**Verwandlung Belagerung:** fährt Werfer aus, Granaten hageln auf alles in Reichweite. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Belagerung:** fährt Werfer aus, Sprengkapseln hageln auf alles in Reichweite. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Schwebe-Mech
 
@@ -125,7 +125,7 @@ Fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen. Besonderheite
 | Preis | 4 Baupläne |
 | Freischalten | Erfolg [Bosskenner](erfolge.md): Besiege 3 Bosse |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · Slot 8 <img src="img/w-gust.svg" width="16" height="16" alt=""> [Windhose](waffen.md#windhose) · Slot 9 <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Bombenteppich](waffen.md#bombenteppich)
+**Eigene Waffen:** Slot 7 <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · Slot 8 <img src="img/w-gust.svg" width="16" height="16" alt=""> [Schwerkraftsenke](waffen.md#schwerkraftsenke) · Slot 9 <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Sprengkette](waffen.md#sprengkette)
 
 **Verwandlung Überschall:** Schwingen klappen aus, Nadelsalven auf alles in der Nähe. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,4 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
@@ -148,9 +148,9 @@ Krabbelt, säurefest, springt beim Ausweichen über Abgründe. Besonderheiten: S
 | Preis | 4 Baupläne |
 | Freischalten | Erfolg [Spurensucher](erfolge.md): Zerstöre 50 Elite-Gegner |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · Slot 8 <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · Slot 9 <img src="img/w-venom.svg" width="16" height="16" alt=""> [Giftstachel](waffen.md#giftstachel)
+**Eigene Waffen:** Slot 7 <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · Slot 8 <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · Slot 9 <img src="img/w-venom.svg" width="16" height="16" alt=""> [Ätzstachel](waffen.md#ätzstachel)
 
-**Verwandlung Brutmutter:** Brutsack auf dem Rücken, laufend neue Spinnlinge. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Brutmutter:** Brutsack auf dem Rücken, laufend neue Schwärmer. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Brecher
 
@@ -171,7 +171,7 @@ Stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer. B
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Fuhrpark](erfolge.md): Besitze 3 Mechs |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammhammer](waffen.md#rammhammer) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Kettenanker](waffen.md#kettenanker) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
+**Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammsporn](waffen.md#rammsporn) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Fangharpune](waffen.md#fangharpune) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
 
 **Verwandlung Bollwerk:** Panzerplatten und Glutofen, jeder Schritt bebt. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,7 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
@@ -194,9 +194,9 @@ Gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem B
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Tiefbohrung](erfolge.md): Erreiche Raum 30 |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · Slot 8 <img src="img/w-spike.svg" width="16" height="16" alt=""> [Erdstachel](waffen.md#erdstachel) · Slot 9 <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Tunnelmine](waffen.md#tunnelmine)
+**Eigene Waffen:** Slot 7 <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · Slot 8 <img src="img/w-spike.svg" width="16" height="16" alt=""> [Kristalldorn](waffen.md#kristalldorn) · Slot 9 <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Subraum-Mine](waffen.md#subraum-mine)
 
-**Verwandlung Beben:** Felsstacheln brechen laufend unter Gegnern in der Nähe aus. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Beben:** Kristalldornen brechen laufend bei Sonden in der Nähe aus. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Bastion
 
@@ -204,7 +204,7 @@ Gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem B
 |---|---|---|---|
 | <img src="img/mech-bastion-1.png" width="150" alt=""> | <img src="img/mech-bastion-4.png" width="150" alt=""> | <img src="img/mech-bastion-8.png" width="150" alt=""> | <img src="img/mech-bastion-u.png" width="150" alt=""> |
 
-Langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen.
+Langsam und schwer, setzt Wachsatelliten aus. Steht er kurz still, verankert er sich: +30 % Schaden, 30 % weniger Schaden genommen.
 
 | Wert |  |
 |---|---|
@@ -217,9 +217,9 @@ Langsam und schwer, stellt Türme auf. Steht er kurz still, verankert er sich: +
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Stellung halten](erfolge.md): Besiege 5 Bosse |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachturm](waffen.md#wachturm) · Slot 8 <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Mörser](waffen.md#mörser) · Slot 9 <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schutzwall](waffen.md#schutzwall)
+**Eigene Waffen:** Slot 7 <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachsatellit](waffen.md#wachsatellit) · Slot 8 <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Belagerungsgeschütz](waffen.md#belagerungsgeschütz) · Slot 9 <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schildwand](waffen.md#schildwand)
 
-**Verwandlung Festung:** Mörser feuern von selbst auf die nächsten Gegner, Türme schiessen doppelt so schnell. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,6 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Festung:** Geschütze feuern von selbst auf die nächsten Sonden, Wachsatelliten schiessen doppelt so schnell. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,6 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Kryo
 

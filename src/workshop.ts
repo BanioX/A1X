@@ -20,7 +20,7 @@ export const UPGRADES: Record<UpId, UpDef> = {
   ultCore: { name: 'Wandlungskern', info: 'Verwandlung +0,5 s länger, −1,5 s Abklingzeit', max: 6, base: 600, mul: 1.6 },
   ultCharge: { name: 'Dynamo', info: 'jeder Abschuss: −0,3 s Abklingzeit der Verwandlung', max: 4, base: 700, mul: 1.7 },
   twin: { name: 'Zwillingskammer', info: '+6 % Chance, dass ein Schuss sofort nachgeladen ist', max: 5, base: 650, mul: 1.6 },
-  pod: { name: 'Schulterwerfer', info: 'feuert im Kampf von selbst Mini-Raketen, mehr je Stufe', max: 5, base: 1000, mul: 1.7 },
+  pod: { name: 'Schulterwerfer', info: 'feuert im Kampf von selbst Mini-Torpedos, mehr je Stufe', max: 5, base: 1000, mul: 1.7 },
   crit: { name: 'Zielprozessor', info: '+4 % Chance auf doppelten Schaden', max: 5, base: 700, mul: 1.6 },
   repair: { name: 'Nanoreparatur', info: 'jeder Abschuss repariert 0,8 % Leben', max: 4, base: 800, mul: 1.7 },
   nova: { name: 'Schildnova', info: 'Schild zündet eine Druckwelle, stärker je Stufe', max: 4, base: 750, mul: 1.7 },

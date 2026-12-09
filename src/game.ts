@@ -528,7 +528,9 @@ interface Solid {
 const ICE: RGB = [170, 230, 255];
 const ROCK: RGB = [200, 165, 115];
 const STONE: RGB[] = [[158, 156, 168], [104, 100, 112]];
-const LIGHT: RGB = [255, 240, 200];
+const LIGHT: RGB = [222, 246, 255];
+/** Feld-Waffen: violett */
+const FELD: RGB = [190, 130, 255];
 
 export class Game {
   phase: Phase = 'hangar';
@@ -2095,14 +2097,14 @@ export class Game {
       t.cd = t.evo ? 0.5 : t.ext ? TURRET.cdExt : TURRET.cd;
       const z = this.gz(t.x, t.y) + 9,
         own = (o: Partial<Proj>): void => {
-          if (this.ownShots++ < 220) this.projs.push({ kind: 'bolt', x: t.x + Math.cos(a) * 5, y: t.y + Math.sin(a) * 5, z, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, t: 0.5, dmg: t.dmg, c: [150, 255, 130], foe: false, hit: [], ...o });
+          if (this.ownShots++ < 220) this.projs.push({ kind: 'bolt', x: t.x + Math.cos(a) * 5, y: t.y + Math.sin(a) * 5, z, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, t: 0.5, dmg: t.dmg, c: [200, 245, 255], foe: false, hit: [], ...o });
         };
       if (t.evo)
-        for (const o of [-3, 3]) own({ x: t.x + Math.cos(a) * 5 - Math.sin(a) * o, y: t.y + Math.sin(a) * 5 + Math.cos(a) * o, pierce: 3, c: [200, 255, 160] });
+        for (const o of [-3, 3]) own({ x: t.x + Math.cos(a) * 5 - Math.sin(a) * o, y: t.y + Math.sin(a) * 5 + Math.cos(a) * o, pierce: 3, c: [225, 250, 255] });
       else if (t.aug === 1) own({ rad: 12, c: [255, 200, 120] });
       else if (t.aug === 2) own({ kind: 'rocket', vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, t: 1.4, home: 5, rad: 11, sz: 0.7, dmg: t.dmg * 1.4 });
       else own({});
-      this.flashes.push({ x: t.x + Math.cos(a) * 6, y: t.y + Math.sin(a) * 6, r: 18, i: 0.6, c: [0.8, 1.3, 0.7] });
+      this.flashes.push({ x: t.x + Math.cos(a) * 6, y: t.y + Math.sin(a) * 6, r: 18, i: 0.6, c: [0.8, 1.1, 1.3] });
       if (Math.random() < 0.5) sfx.shot(0);
     }
     this.turrets = this.turrets.filter((t) => t.t > 0);
@@ -2147,7 +2149,7 @@ export class Game {
     this.mirrors = this.mirrors.filter((m) => m.t > 0);
   }
 
-  /** Schulterwerfer: Mini-Raketen auf den nächsten Gegner */
+  /** Schulterwerfer: Mini-Torpedos auf das nächste Ziel */
   private updatePod(dt: number): void {
     const L = upl('pod');
     if (!L) return;
@@ -2298,20 +2300,20 @@ export class Game {
     switch (id) {
       // ---------- Klassen-Basis ----------
       case 'pistol': {
-        // Basis 1 Kugel; erweitert 2 kurz nacheinander; Salvenpistole 3
+        // Basis 1 Impuls; erweitert 2 kurz nacheinander; Dreifachimpuls 3
         const n = A === 1 ? 3 : ext ? 2 : 1,
           k = n === 3 ? 0.7 : n === 2 ? 0.8 : 1;
         const o = (): Partial<Proj> => ({ t: RG / 240, pierce: A === 2 ? 2 : 0, stun: A === 2 ? 0.2 : 0, hit: [] });
-        const C: RGB = [255, 226, 150];
+        const C: RGB = [200, 245, 255];
         this.shoot('bolt', a, 240, dmg * k, C, o());
         for (let j = 1; j < n; j++) this.delayed.push({ t: j * 0.09, fn: () => (this.shoot('bolt', this.hero.a, 240, dmg * k, C, o()), sfx.shot(0)) });
-        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 22, i: 0.6, c: [1.2, 1, 0.6] });
+        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 22, i: 0.6, c: [0.8, 1.1, 1.3] });
         sfx.shot(0);
         break;
       }
       case 'slug': {
-        // Einzelschuss mit Wucht; erweitert 3 Kugeln eng; Wuchtgeschoss; Brandladung
-        const C: RGB = A === 2 ? [255, 140, 50] : [255, 214, 140];
+        // ein Projektil mit Wucht; erweitert 3 eng; Wuchtkern; Thermitkern
+        const C: RGB = A === 2 ? [255, 140, 50] : [255, 196, 100];
         if (A === 1) this.shoot('pellet', a, 230, dmg * 1.6, C, { t: RG / 230, kb: 260, stun: 0.4, sz: 2, hit: [] });
         else if (ext) for (const d of [-0.12, 0, 0.12]) this.shoot('pellet', a + d, rnd(220, 240), dmg * 0.55, C, { t: RG / 230, kb: 110, stun: 0.25, burn: A === 2 ? dmg * 0.3 : 0, hit: [] });
         else this.shoot('pellet', a, 230, dmg, C, { t: RG / 230, kb: 140, hit: [] });
@@ -2322,32 +2324,32 @@ export class Game {
         break;
       }
       case 'lmg': {
-        // streut; erweitert weniger Streuung und durchschlägt 1; Leuchtspur jeder 4. brennt; Schwerer Lauf bremst
+        // streut; erweitert weniger Streuung und durchschlägt 1; Heisse Ionen: jeder 4. überhitzt; Schwere Ionen bremsen
         this.lmgN++;
         const sp = ext ? 0.04 : 0.09,
           tr = A === 1 && this.lmgN % 4 === 0;
-        this.shoot('gat', a + rnd(-sp, sp), 250, dmg * (A === 2 ? 1.4 : 1), tr ? [255, 120, 50] : [255, 206, 120], { t: RG / 250, pierce: ext ? 1 : 0, burn: tr ? dmg * 1.5 : 0, slow: A === 2 ? 0.6 : 0, hit: [] });
+        this.shoot('gat', a + rnd(-sp, sp), 250, dmg * (A === 2 ? 1.4 : 1), tr ? [255, 120, 50] : [190, 130, 255], { t: RG / 250, pierce: ext ? 1 : 0, burn: tr ? dmg * 1.5 : 0, slow: A === 2 ? 0.6 : 0, hit: [] });
         sfx.shot(2);
         break;
       }
       case 'rifle': {
-        // weit und schnell; erweitert durchschlägt 1 und feuert schneller; Splittermantel; Durchschlag
+        // weit und schnell; erweitert durchschlägt 1 und feuert schneller; Splittermantel; Wolframkern
         if (ext) cd *= 0.85;
-        this.shoot('bolt', a, 330, dmg * (A === 2 ? 1.2 : 1), [255, 240, 190], { t: RG / 330, pierce: A === 2 ? 3 : ext ? 1 : 0, split: A === 1, hit: [] });
+        this.shoot('bolt', a, 330, dmg * (A === 2 ? 1.2 : 1), [255, 206, 120], { t: RG / 330, pierce: A === 2 ? 3 : ext ? 1 : 0, split: A === 1, hit: [] });
         this.flashes.push({ x: h.x + Math.cos(a) * 9, y: h.y + Math.sin(a) * 9, r: 20, i: 0.5, c: [1.2, 1, 0.7] });
         sfx.shot(0);
         break;
       }
       case 'sniper': {
-        // ein schwerer Schuss mit Leuchtspur; erweitert durchschlägt 3; Kopfschuss; Sprenggeschoss
+        // ein schwerer Schuss mit Leuchtspur; erweitert durchschlägt 3; Resonanz; Zerfallskern
         if (ext) cd *= 0.8;
         const crit = A === 1 && Math.random() < 0.25;
-        const p = this.shoot('bolt', a, 560, dmg * (crit ? 3 : 1), crit ? [255, 120, 90] : [200, 240, 255], { t: RG / 560, pierce: A === 2 ? 0 : ext ? 3 : 0, rad: A === 2 ? 24 : 0, stun: 0.3, kb: 120, hit: [] });
-        this.bolts.push({ pts: [[p.x, p.y, this.hz + 12], [h.x + Math.cos(a) * RG, h.y + Math.sin(a) * RG, this.hz + 12]], t: 0.08, life: 0.08, c: crit ? [255, 140, 110] : [210, 240, 255], w: 1 });
-        if (crit) this.texts.push({ x: h.x, y: h.y, z: 40, s: 'KOPFSCHUSS', t: 0.9, c: [255, 140, 110] });
+        const p = this.shoot('bolt', a, 560, dmg * (crit ? 3 : 1), crit ? [255, 120, 90] : [205, 150, 255], { t: RG / 560, pierce: A === 2 ? 0 : ext ? 3 : 0, rad: A === 2 ? 24 : 0, stun: 0.3, kb: 120, hit: [] });
+        this.bolts.push({ pts: [[p.x, p.y, this.hz + 12], [h.x + Math.cos(a) * RG, h.y + Math.sin(a) * RG, this.hz + 12]], t: 0.08, life: 0.08, c: crit ? [255, 140, 110] : [215, 170, 255], w: 1 });
+        if (crit) this.texts.push({ x: h.x, y: h.y, z: 40, s: 'RESONANZ', t: 0.9, c: [255, 140, 110] });
         h.vx -= Math.cos(a) * 30;
         h.vy -= Math.sin(a) * 30;
-        this.flashes.push({ x: h.x + Math.cos(a) * 10, y: h.y + Math.sin(a) * 10, r: 40, i: 1, c: [1, 1.1, 1.3] });
+        this.flashes.push({ x: h.x + Math.cos(a) * 10, y: h.y + Math.sin(a) * 10, r: 40, i: 1, c: [1.1, 0.8, 1.4] });
         this.shake = Math.max(this.shake, 0.1);
         sfx.rail();
         break;
@@ -2380,8 +2382,8 @@ export class Game {
             this.hitFoe(o, dmg * 0.5, 0, 0, {});
           }
         }
-        this.slashes.push({ x: h.x, y: h.y, a: a + rnd(-0.3, 0.3), t: 0.1, life: 0.1, c: [255, 190, 90], r: R * 0.8, arc: arc * 0.6 });
-        if (first) for (let k = 0; k < 3; k++) this.part(h.x + Math.cos(a) * 14, h.y + Math.sin(a) * 14, 11, 50, '*', [255, 200, 90]);
+        this.slashes.push({ x: h.x, y: h.y, a: a + rnd(-0.3, 0.3), t: 0.1, life: 0.1, c: [130, 255, 110], r: R * 0.8, arc: arc * 0.6 });
+        if (first) for (let k = 0; k < 3; k++) this.part(h.x + Math.cos(a) * 14, h.y + Math.sin(a) * 14, 11, 50, '*', [130, 255, 110]);
         this.sawT -= W.cd;
         if (this.sawT <= 0) {
           sfx.saw();
@@ -2393,7 +2395,7 @@ export class Game {
         const n = ext ? 9 : 6;
         for (let k = 0; k < n; k++) {
           const aa = a + (k / (n - 1) - 0.5) * 0.55 + rnd(-0.04, 0.04);
-          this.shoot('pellet', aa, rnd(220, 250), dmg, A === 2 ? [255, 140, 50] : [255, 230, 160], { t: RG / 230, stun: ext ? 0.3 : 0, bounce: A === 1 ? 1 : 0, pierce: A === 1 ? 1 : 0, burn: A === 2 ? dmg * 0.5 : 0, hit: [] });
+          this.shoot('pellet', aa, rnd(220, 250), dmg, A === 2 ? [255, 140, 50] : [255, 200, 110], { t: RG / 230, stun: ext ? 0.3 : 0, bounce: A === 1 ? 1 : 0, pierce: A === 1 ? 1 : 0, burn: A === 2 ? dmg * 0.5 : 0, hit: [] });
         }
         h.vx -= Math.cos(a) * 30;
         h.vy -= Math.sin(a) * 30;
@@ -2422,9 +2424,9 @@ export class Game {
         const o: Partial<Proj> = { t: RG / 260, pierce: A === 2 ? 2 : 0, hit: [] };
         const sp = rnd(-0.06, 0.06);
         if (ext) {
-          this.shoot('gat', a + sp, 260, dmg * 0.7 * k, [255, 60, 50], o, -2);
-          this.shoot('gat', a - sp, 260, dmg * 0.7 * k, [255, 60, 50], { ...o, hit: [] }, 2);
-        } else this.shoot('gat', a + sp, 260, dmg * k, [255, 60, 50], o);
+          this.shoot('gat', a + sp, 260, dmg * 0.7 * k, [170, 240, 255], o, -2);
+          this.shoot('gat', a - sp, 260, dmg * 0.7 * k, [170, 240, 255], { ...o, hit: [] }, 2);
+        } else this.shoot('gat', a + sp, 260, dmg * k, [170, 240, 255], o);
         if (A !== 2) {
           this.heat += ext ? 0.022 : 0.034;
           if (this.heat >= 1) {
@@ -2441,7 +2443,7 @@ export class Game {
         const n = A === 1 ? 7 : A === 2 ? 1 : ext ? 3 : 1;
         for (let k = 0; k < n; k++) {
           const aa = a + (n > 1 ? (k / (n - 1) - 0.5) * 1.4 : 0);
-          this.shoot('rocket', aa, A === 2 ? 95 : 120, A === 1 ? dmg * 0.55 : A === 2 ? dmg * 3.2 : dmg, [255, 150, 60], { t: 2.4, home: A === 2 ? 2 : 3.5, rad: A === 2 ? 42 : A === 1 ? 13 : 18, sz: A === 2 ? 2 : 1, stun: A === 2 ? 1 : 0.2 });
+          this.shoot('rocket', aa, A === 2 ? 95 : 120, A === 1 ? dmg * 0.55 : A === 2 ? dmg * 3.2 : dmg, [255, 186, 90], { t: 2.4, home: A === 2 ? 2 : 3.5, rad: A === 2 ? 42 : A === 1 ? 13 : 18, sz: A === 2 ? 2 : 1, stun: A === 2 ? 1 : 0.2 });
         }
         sfx.rocket();
         break;
@@ -2464,13 +2466,13 @@ export class Game {
       }
       case 'shock': {
         const R = ext ? 58 : 44;
-        this.wave2(h.x, h.y, R, dmg, ext ? 1 : 0.2, A === 2);
+        this.wave2(h.x, h.y, R, dmg, ext ? 1 : 0.2, A === 2, FELD);
         if (A === 1)
           for (const [t, k] of [
             [0.35, 1.2],
             [0.7, 1.4],
           ] as const)
-            this.delayed.push({ t, fn: () => this.wave2(this.hero.x, this.hero.y, R * k, dmg * 0.6, ext ? 0.6 : 0.2, false) });
+            this.delayed.push({ t, fn: () => this.wave2(this.hero.x, this.hero.y, R * k, dmg * 0.6, ext ? 0.6 : 0.2, false, FELD) });
         break;
       }
       case 'acid': {
@@ -2489,12 +2491,12 @@ export class Game {
       case 'tesla': {
         const first = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < RG * 1.15 ? tg.foe : null;
         if (!first) {
-          this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [tg.x, tg.y, this.gz(tg.x, tg.y) + 2], [140, 200, 255], 0.2));
+          this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [tg.x, tg.y, this.gz(tg.x, tg.y) + 2], [185, 140, 255], 0.2));
           sfx.zap(0);
           break;
         }
         this.chain(first, A === 1 ? 8 : ext ? 4 : 2, dmg, ext ? 0.45 : 0);
-        if (A === 2) this.zones.push({ x: first.x, y: first.y, r: 28, t: 3, max: 3, dps: dmg * 0.5, c: [120, 190, 255], kind: 'tesla', tick: 0 });
+        if (A === 2) this.zones.push({ x: first.x, y: first.y, r: 28, t: 3, max: 3, dps: dmg * 0.5, c: [170, 130, 255], kind: 'tesla', tick: 0 });
         sfx.zap(1);
         break;
       }
@@ -2513,11 +2515,11 @@ export class Game {
           for (let k = 0; k < 6; k++) {
             const b = Math.random() * Math.PI * 2,
               rr = Math.random() * 30;
-            this.tele.push({ kind: 'strike', x: x + Math.cos(b) * rr, y: y + Math.sin(b) * rr * 0.8, tx: 0, ty: 0, t: 0.6 + k * 0.12, max: 0.6 + k * 0.12, r: 12, dmg: dmg * 0.55, c: [255, 120, 60], friend: true });
+            this.tele.push({ kind: 'strike', x: x + Math.cos(b) * rr, y: y + Math.sin(b) * rr * 0.8, tx: 0, ty: 0, t: 0.6 + k * 0.12, max: 0.6 + k * 0.12, r: 12, dmg: dmg * 0.55, c: [200, 245, 255], friend: true });
           }
         } else {
-          this.tele.push({ kind: 'strike', x, y, tx: 0, ty: 0, t: 0.7, max: 0.7, r: 16, dmg, c: [255, 120, 60], friend: true });
-          if (ext) this.tele.push({ kind: 'strike', x: x + rnd(-10, 10), y: y + rnd(-8, 8), tx: 0, ty: 0, t: 1.05, max: 1.05, r: 16, dmg, c: [255, 120, 60], friend: true });
+          this.tele.push({ kind: 'strike', x, y, tx: 0, ty: 0, t: 0.7, max: 0.7, r: 16, dmg, c: [200, 245, 255], friend: true });
+          if (ext) this.tele.push({ kind: 'strike', x: x + rnd(-10, 10), y: y + rnd(-8, 8), tx: 0, ty: 0, t: 1.05, max: 1.05, r: 16, dmg, c: [200, 245, 255], friend: true });
         }
         sfx.zap(1);
         break;
@@ -2544,7 +2546,7 @@ export class Game {
         const n = ext ? 6 : 4;
         for (let k = 0; k < n; k++) {
           const aa = a + (k / n - 0.5) * 2.4;
-          this.shoot('drone', aa, 110, A === 2 ? dmg * 1.4 : dmg, [120, 220, 255], { t: A === 1 ? 6 : 3, home: 5, ghost: true, pierce: A === 1 ? 3 : 0, rad: A === 2 ? 16 : 0, hit: [] });
+          this.shoot('drone', aa, 110, A === 2 ? dmg * 1.4 : dmg, [255, 204, 120], { t: A === 1 ? 6 : 3, home: 5, ghost: true, pierce: A === 1 ? 3 : 0, rad: A === 2 ? 16 : 0, hit: [] });
         }
         sfx.swarm();
         break;
@@ -2565,7 +2567,7 @@ export class Game {
         const d = Math.min(RG, Math.max(30, Math.hypot(tg.x - h.x, tg.y - h.y)));
         const x = h.x + Math.cos(a) * d,
           y = h.y + Math.sin(a) * d;
-        const add = (xx: number, yy: number) => this.zones.push({ x: xx, y: yy, r: ext ? 30 : 24, t: ext ? 3 : 2, max: ext ? 3 : 2, dps: dmg * 0.7, c: [200, 230, 255], kind: 'wind', tick: 0, pull: ext ? 170 : 110, zap: A === 2 });
+        const add = (xx: number, yy: number) => this.zones.push({ x: xx, y: yy, r: ext ? 30 : 24, t: ext ? 3 : 2, max: ext ? 3 : 2, dps: dmg * 0.7, c: [185, 140, 255], kind: 'wind', tick: 0, pull: ext ? 170 : 110, zap: A === 2 });
         if (A === 1) {
           add(x - Math.sin(a) * 22, y + Math.cos(a) * 22);
           add(x + Math.sin(a) * 22, y - Math.cos(a) * 22);
@@ -2587,12 +2589,12 @@ export class Game {
       // ---------- Weber ----------
       case 'net': {
         const d = Math.min(RG, Math.hypot(tg.x - h.x, tg.y - h.y));
-        this.lob(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 0.4, dmg, [225, 228, 240], `net${ext ? 'x' : ''}${A}`, ext ? 28 : 22);
+        this.lob(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 0.4, dmg, [205, 170, 255], `net${ext ? 'x' : ''}${A}`, ext ? 28 : 22);
         sfx.swish();
         break;
       }
       case 'brood': {
-        const V: RGB = [190, 120, 255];
+        const V: RGB = [190, 255, 90];
         if (A === 2) this.shoot('crawl', a, 70, dmg * 1.3, V, { t: 6, home: 6, bite: 0.35, pierce: 99, sz: 1.8, hit: [] });
         else {
           const n = ext ? 5 : 3;
@@ -2645,7 +2647,7 @@ export class Game {
       }
       case 'anchor': {
         if (A === 1) this.blades = { t: 1, max: 1, r: 28, n: 1, a, dmg: dmg * 0.9, aug: 0, hitCD: new Map() };
-        else this.shoot('anchor', a, 230, dmg, [190, 200, 215], { t: RG / 230, pull: ext ? 24 : 1, bleed: A === 2, hit: [] });
+        else this.shoot('anchor', a, 230, dmg, [235, 200, 140], { t: RG / 230, pull: ext ? 24 : 1, bleed: A === 2, hit: [] });
         sfx.shot(2);
         break;
       }
@@ -2712,7 +2714,7 @@ export class Game {
       }
       case 'tmine': {
         const n = ext ? 2 : 1;
-        for (let k = 0; k < n; k++) this.shoot('mole', a + (k - (n - 1) / 2) * 0.5, 95, dmg, ROCK, { t: 3, home: 6, ghost: true, rad: ext ? 26 : 20, fx: `mole${A}`, hit: [] });
+        for (let k = 0; k < n; k++) this.shoot('mole', a + (k - (n - 1) / 2) * 0.5, 95, dmg, [175, 135, 255], { t: 3, home: 6, ghost: true, rad: ext ? 26 : 20, fx: `mole${A}`, hit: [] });
         sfx.thump();
         break;
       }
@@ -2726,7 +2728,7 @@ export class Game {
           y = h.y + Math.sin(a) * 12;
         this.turrets.push({ x, y, a, t: evo ? 16 : TURRET.life, cd: 0.4, dmg, aug: evo ? 0 : A, ext, evo });
         for (let k = 0; k < 10; k++) this.part(x, y, 2, 40, '.', [190, 200, 170]);
-        this.rings.push({ x, y, r: 12, t: 0.3, life: 0.3, c: [150, 255, 130] });
+        this.rings.push({ x, y, r: 12, t: 0.3, life: 0.3, c: [200, 245, 255] });
         sfx.click();
         break;
       }
@@ -2863,9 +2865,9 @@ export class Game {
       }
       // ---------- Verschmelzungen ----------
       case 'hail': {
-        const C: RGB = [255, 200, 120];
+        const C: RGB = [200, 245, 255];
         for (let j = 0; j < 4; j++) this.delayed.push({ t: j * 0.06, fn: () => (this.shoot('bolt', this.hero.a + rnd(-0.08, 0.08), 250, dmg, C, { t: RG / 250, home: 4, pierce: 1, hit: [] }), sfx.shot(0)) });
-        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 26, i: 0.8, c: [1.3, 1, 0.6] });
+        this.flashes.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 8, r: 26, i: 0.8, c: [0.8, 1.1, 1.3] });
         break;
       }
       case 'thunder': {
@@ -2883,20 +2885,20 @@ export class Game {
           this.shoot('rocket', a, 140, dmg * 3, [255, 150, 60], { t: 1.6, home: 4, rad: 14, sz: 0.8, stun: 0.2 });
           sfx.rocket();
         }
-        this.shoot('gat', a, 280, dmg, [255, 226, 140], { t: RG / 280, pierce: 2, hit: [] });
+        this.shoot('gat', a, 280, dmg, [190, 130, 255], { t: RG / 280, pierce: 2, hit: [] });
         sfx.shot(2);
         break;
       }
       case 'eagle': {
         this.evoN++;
         const crit = this.evoN % 5 === 0;
-        this.shoot('bolt', a, 380, dmg * (crit ? 3 : 1), crit ? [255, 140, 110] : [255, 244, 200], { t: RG / 380, pierce: 3, hit: [] });
+        this.shoot('bolt', a, 380, dmg * (crit ? 3 : 1), crit ? [255, 140, 110] : [255, 212, 130], { t: RG / 380, pierce: 3, hit: [] });
         if (crit) this.texts.push({ x: h.x, y: h.y, z: 40, s: 'VOLLTREFFER', t: 0.8, c: [255, 140, 110] });
         sfx.shot(0);
         break;
       }
       case 'lance': {
-        this.rail(a, 0, dmg, true, true, RG, [255, 220, 150]);
+        this.rail(a, 0, dmg, true, true, RG, [215, 170, 255]);
         h.vx -= Math.cos(a) * 40;
         h.vy -= Math.sin(a) * 40;
         this.shake = Math.max(this.shake, 0.16);
@@ -2912,7 +2914,7 @@ export class Game {
         }
         const B = this.blades;
         if (!B || B.t < 0.3) this.blades = { t: 1.2, max: 1.2, r: 26, n: 2, a: B?.a ?? 0, dmg: dmg * 1.5, aug: 0, hitCD: B?.hitCD ?? new Map() };
-        this.slashes.push({ x: h.x, y: h.y, a: a + rnd(-0.3, 0.3), t: 0.1, life: 0.1, c: [255, 160, 90], r: R * 0.8, arc: arc * 0.6 });
+        this.slashes.push({ x: h.x, y: h.y, a: a + rnd(-0.3, 0.3), t: 0.1, life: 0.1, c: [130, 255, 110], r: R * 0.8, arc: arc * 0.6 });
         this.sawT -= W.cd;
         if (this.sawT <= 0) {
           sfx.saw();
@@ -2970,12 +2972,12 @@ export class Game {
       case 'front': {
         const first = tg.foe && Math.hypot(tg.foe.x - h.x, tg.foe.y - h.y) < RG * 1.15 ? tg.foe : null;
         if (!first) {
-          this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [tg.x, tg.y, this.gz(tg.x, tg.y) + 2], [140, 200, 255], 0.2));
+          this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [tg.x, tg.y, this.gz(tg.x, tg.y) + 2], [185, 140, 255], 0.2));
           sfx.zap(0);
           break;
         }
         this.chain(first, 8, dmg, 0.45);
-        for (const f of [first, ...this.nearFoes(first.x, first.y, 50, [first]).slice(0, 2)]) if (this.zones.length < 60) this.zones.push({ x: f.x, y: f.y, r: 22, t: 2, max: 2, dps: dmg * 0.4, c: [120, 190, 255], kind: 'tesla', tick: 0 });
+        for (const f of [first, ...this.nearFoes(first.x, first.y, 50, [first]).slice(0, 2)]) if (this.zones.length < 60) this.zones.push({ x: f.x, y: f.y, r: 22, t: 2, max: 2, dps: dmg * 0.4, c: [170, 130, 255], kind: 'tesla', tick: 0 });
         sfx.zap(2);
         break;
       }
@@ -3021,12 +3023,12 @@ export class Game {
               this.hitFoe(f, dmg, 0, 0, { stun: 2.5, slow: 3 });
               f.amp = Math.max(f.amp, 4);
             }
-            this.zones.push({ x, y, r: R, t: 2.5, max: 2.5, dps: dmg * 0.8, c: [190, 230, 255], kind: 'web', tick: 0, shock: true, amp: true });
-            this.rings.push({ x, y, r: R, t: 0.3, life: 0.3, c: [190, 230, 255] });
+            this.zones.push({ x, y, r: R, t: 2.5, max: 2.5, dps: dmg * 0.8, c: [205, 170, 255], kind: 'web', tick: 0, shock: true, amp: true });
+            this.rings.push({ x, y, r: R, t: 0.3, life: 0.3, c: [205, 170, 255] });
             sfx.zap(1);
           },
         });
-        this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [x, y, this.gz(x, y) + 2], [190, 230, 255], 0.3));
+        this.bolts.push(this.makeBolt([h.x, h.y, this.hz + 14], [x, y, this.gz(x, y) + 2], [205, 170, 255], 0.3));
         break;
       }
       case 'quake': {
@@ -3450,7 +3452,7 @@ export class Game {
   }
 
   /** Schienenkanone: Linie bis zur Mauer, alles darin wird getroffen */
-  private rail(a: number, off: number, dmg: number, pierce: boolean, trail: boolean, len = WEAPONS.rail.range, c: RGB = [170, 230, 255]): void {
+  private rail(a: number, off: number, dmg: number, pierce: boolean, trail: boolean, len = WEAPONS.rail.range, c: RGB = [255, 212, 130]): void {
     const h = this.hero,
       ux = Math.cos(a),
       uy = Math.sin(a),
@@ -3481,7 +3483,7 @@ export class Game {
   }
 
   /** Schockwelle: Ring um einen Punkt */
-  private wave2(x: number, y: number, R: number, dmg: number, stun: number, reflect: boolean): void {
+  private wave2(x: number, y: number, R: number, dmg: number, stun: number, reflect: boolean, c: RGB = [150, 210, 255]): void {
     for (const f of this.nearFoes(x, y, R + 6)) {
       const d = Math.hypot(f.x - x, f.y - y) || 1;
       this.hitFoe(f, dmg, ((f.x - x) / d) * 240, ((f.y - y) / d) * 240, { stun });
@@ -3499,7 +3501,7 @@ export class Game {
           p.t = 1;
           p.hit = [];
         }
-    this.rings.push({ x, y, r: R, t: 0.4, life: 0.4, c: [150, 210, 255] });
+    this.rings.push({ x, y, r: R, t: 0.4, life: 0.4, c });
     this.shake = Math.max(this.shake, 0.2);
     sfx.boom(1);
   }
@@ -3513,8 +3515,8 @@ export class Game {
     }
     this.projs = this.projs.filter((p) => !(p.foe && Math.hypot(p.x - x, p.y - y) < R));
     this.tele = this.tele.filter((w) => !(w.kind === 'rocket' && Math.hypot(w.x - x, w.y - y) < R * 0.6));
-    this.rings.push({ x, y, r: R, t: 0.5, life: 0.5, c: [90, 220, 255] });
-    this.flashes.push({ x, y, r: R * 1.6, i: 1.2, c: [0.4, 0.9, 1.3] });
+    this.rings.push({ x, y, r: R, t: 0.5, life: 0.5, c: FELD });
+    this.flashes.push({ x, y, r: R * 1.6, i: 1.2, c: [0.9, 0.6, 1.4] });
     sfx.zap(2);
   }
 
@@ -3527,8 +3529,8 @@ export class Game {
       k = 1;
     for (let j = 0; j <= n && cur; j++) {
       const to: [number, number, number] = [cur.x, cur.y, this.gz(cur.x, cur.y) + cur.def.ht + (cur.def.float ?? 0)];
-      this.bolts.push(this.makeBolt(from, to, [150, 200, 255], 0.3));
-      this.flashes.push({ x: cur.x, y: cur.y, r: 50, i: 1, c: [0.5, 0.7, 1.3] });
+      this.bolts.push(this.makeBolt(from, to, [185, 140, 255], 0.3));
+      this.flashes.push({ x: cur.x, y: cur.y, r: 50, i: 1, c: [0.9, 0.6, 1.4] });
       this.hitFoe(cur, dmg * k, 0, 0, { stun });
       hit.push(cur);
       k *= 0.85;

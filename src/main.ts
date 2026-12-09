@@ -33,6 +33,7 @@ import {
   packSize,
   paintOwned,
   pilot,
+  FEATS_SHOWN,
   featDone,
   featGot,
   featOpen,
@@ -80,7 +81,7 @@ import {
   demoReset,
 } from './meta';
 import { DEMO } from './demo';
-import { demoEndShow, initTitle, titleHide, titleShow, titleUp } from './title';
+import { demoEndShow, initTitle, titleHide, titleShow, titleSub, titleUp } from './title';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
 import { LANGS, initLang, lang, setLang, t, type Lang } from './i18n';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
@@ -515,9 +516,22 @@ let startAt = 0;
 let lastRun: typeof game.run | null = null;
 let testRoom = 0;
 let daily = false;
+/** Kurz nach dem Öffnen nimmt der Hangar keine Klicks an: ein schneller zweiter Tipp auf den Titel
+ *  (oder auf den Feuerknopf, wenn der Lauf endet) landet sonst auf einem Tab oder Knopf darunter */
+let hangarAt = 0;
+hangar.addEventListener(
+  'click',
+  (e) => {
+    if (performance.now() >= hangarAt) return;
+    e.stopPropagation();
+    e.preventDefault();
+  },
+  true,
+);
 
 function openHangar(after: boolean): void {
   titleHide();
+  hangarAt = performance.now() + 300;
   if (after) {
     lastRun = { ...game.run, mods: { ...game.run.mods } };
     tab = 'run';
@@ -584,6 +598,7 @@ function toTitle(): void {
 }
 function openSettings(): void {
   titleHide();
+  hangarAt = performance.now() + 300;
   setOnly = true;
   tab = 'set';
   hangar.classList.add('setonly');
@@ -591,6 +606,11 @@ function openSettings(): void {
   $('game').classList.add('hangar');
   renderHangar();
   hBody.scrollTop = 0;
+  // Tasten und Gamepad bedient weiter der Titel: B, Escape und Rücktaste führen zurück
+  titleSub(hangar, () => {
+    sfx.click();
+    toTitle();
+  });
 }
 $('bHome').addEventListener('click', () => {
   sfx.click();
@@ -1158,7 +1178,7 @@ function questTab(): string {
   const T = titlesOwned();
   if (T.length) h += card('Titel', `<div class="titles"><button data-title="" class="${save.title ? '' : 'on'}">Keiner</button>${T.map((t) => `<button data-title="${t.feat}" class="${save.title === t.feat ? 'on' : ''}">${t.name}</button>`).join('')}</div>`);
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
-    const list = FEATS.filter((f) => f.group === g);
+    const list = FEATS_SHOWN.filter((f) => f.group === g);
     const got = list.filter((f) => featGot(f.id)).length;
     h += `<h3 class="grp">${GROUPS[g]} <small>${got} / ${list.length}</small></h3>`;
     const order = [...list].sort((a, b) => Number(featGot(a.id)) - Number(featGot(b.id)) || Number(featDone(b)) - Number(featDone(a)));

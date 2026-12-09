@@ -260,3 +260,10 @@ Wunsch vom Nutzer: „Silver hat keine anderen Waffen, nur die 8 Kugeln. Er hat 
 - `npm run build:demo` baut mit `VITE_DEMO=1` nach `dist-demo/`. Der Build setzt Seitentitel und Manifest auf „A1X Demo“ und den Cache-Namen des Service Workers auf `a1x-demo-vN`. Der Service Worker räumt nur noch eigene Caches auf, so stören sich Spiel und Demo nicht.
 - Im normalen Build bleibt vom Demo-Code nichts übrig (geprüft: kein Demo-Schlüssel, keine Demo-Texte im Bundle). Englische Texte nur für die Demo stehen deshalb getrennt in `EN_DEMO`.
 - `scripts/playtest.mjs` und `scripts/wiki-img.mjs` klicken zuerst den Titel weg.
+
+## [2026-12-09] umsetzung | Titelmenü und Demo: Funde aus dem Review
+
+- **Über A1X:** Nur noch, was belegt ist: der Name (Artificial 1ntelligence X) und wie das Spiel entstand. Der Abschnitt „Über mich“, das Motto und der „frühere Prototyp“ sind raus, bis der Entwickler eigene Worte dafür schreibt.
+- **Start-Zeichen wegtippen:** Derselbe Tipp (oder ein schneller zweiter) landete auf „Weiter“ darunter und übersprang den Titel. Jetzt lösen die Knöpfe erst 0,5 s nach dem Zeichen aus, und solange der Titel einblendet, gehen Tipps nicht durch. Der Hangar nimmt 0,3 s nach dem Öffnen keine Klicks an, damit ein Doppeltipp keinen Tab wechselt.
+- **Einstellungen vom Titel aus:** Gamepad und Tastatur bedienen sie wie den Titel: Steuerkreuz oder Pfeile wählen, A oder Enter löst aus, B, Escape und Rücktaste führen zurück. Mit Tasten geöffnet liegt die Wahl auf „Zurück“, der gewählte Knopf leuchtet cyan.
+- **Demo ohne Silver:** Die drei Silver-Erfolge (Alchemist, Elementlehre, Grosses Werk) sind in `src/feats.ts` als `admin` markiert. Die Demo zeigt sie nicht und zählt sie nicht in der Sammlung.

@@ -306,7 +306,7 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
     guards,
     anomaly,
     plan: field,
-    wave: anomaly === 'reinforce' ? pool(idx + 4) : undefined,
+    wave: anomaly === 'reinforce' ? pool(idx + 2) : undefined,
   };
 }
 

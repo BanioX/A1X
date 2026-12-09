@@ -293,6 +293,8 @@ const PUFF_MAX = 260;
 const HUNT = { delay: 4, steps: 60 };
 /** Rudel des Spielleiters: so weit vom Schiff taucht es höchstens auf */
 const PACK_R = 180;
+/** Zielhilfe: so viel näher darf Geleit sein, bevor das Bordgeschütz vom Wächter ablässt */
+const AIM_BOSS = 40;
 /** Farbe eines Sprungs: Ankündigung und Auftauchen einer Welle */
 const WARP_C: RGB = [150, 200, 255];
 /** Wächter der Etappen, die sich bewegen: so viel Abstand halten sie zu dir */
@@ -614,7 +616,7 @@ export class Game {
   demoDone = false;
   wave = 0;
   /** Schwarm des Sektors (Daten in swarm.ts): Quote, noch zu schicken, Grenze der Lebenden, Wellen; guard = Sektor eines Wächters mit Geleit */
-  swarm = { quota: 0, toSend: 0, cap: 0, wave: 0, gap: 0, t: 0, side: 0, rot: 0, leashT: 0, eliteP: 0, rush: 0, guard: false };
+  swarm = { quota: 0, toSend: 0, cap: 0, wave: 0, gap: 0, t: 0, age: 0, side: 0, rot: 0, leashT: 0, eliteP: 0, rush: 0, guard: false };
   private warps: Warp[] = [];
   cam = { x: 0, y: 0 };
   shake = 0;
@@ -1116,7 +1118,7 @@ export class Game {
         here++;
       }
     const quota = guard ? 0 : Math.max(here, sw.quota);
-    Object.assign(S, { quota, toSend: guard ? Math.round(E.budget + E.deep * i) : quota - here, cap: guard ? E.live : sw.cap, wave: guard ? E.n : sw.wave, gap: guard ? E.gap : sw.gap, t: guard ? E.t0 : SWARM.t0, side: 0, rot: rnd(0, 6.28), leashT: 1, eliteP, rush: r.wave && !guard ? Math.round(quota * SWARM.rush) : 0, guard });
+    Object.assign(S, { quota, toSend: guard ? Math.round(E.budget + E.deep * i) : quota - here, cap: guard ? E.live : sw.cap, wave: guard ? E.n : sw.wave, gap: guard ? E.gap : sw.gap, t: guard ? E.t0 : SWARM.t0, age: 0, side: 0, rot: rnd(0, 6.28), leashT: 1, eliteP, rush: r.wave && !guard ? Math.round(quota * SWARM.rush) : 0, guard });
     this.warps = [];
     this.exitPath = [];
     this.huntPath = [];
@@ -1147,7 +1149,7 @@ export class Game {
     const big = def.ai === 'boss',
       dk = at(big ? SWARM.boss.dmg : SWARM.dmg, i);
     if (big) hp *= SCALE.boss * at(SWARM.boss.hp, i);
-    else if (!def.loot) hp *= at(SWARM.hp, i);
+    else if (!def.loot) hp *= at(SWARM.hp, i) * this.grow();
     if (this.room.anomaly === 'swarm' && !def.loot) hp *= SCALE.swarm;
     if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     else hp *= (1 + HEAT_K.hp * this.ht('tough')) * this.ck.foeHp;
@@ -1164,7 +1166,8 @@ export class Game {
       const a = pool[Math.floor(Math.random() * pool.length)];
       if (!f.elite.includes(a)) f.elite.push(a);
     }
-    f.hp = f.max = f.max * 2.2 * SWARM.elite.hp;
+    // Elite misst sich an den Grundwerten, nicht an der Schwarm-Härte: sie bleibt ein einzelner, zäher Gegner
+    f.hp = f.max = (f.max / at(SWARM.hp, this.roomIndex) / this.grow()) * at(SWARM.elite.hp, this.roomIndex) * 2.2;
     f.mul *= 1.25;
     for (const a of f.elite) this.applyAffix(f, a, false);
   }
@@ -1179,6 +1182,10 @@ export class Game {
   /** So viele Sonden dürfen noch dazukommen (Brut, Teilung), bevor die harte Grenze der Lebenden erreicht ist; beim Wächter ohne Grenze */
   private room4(): number {
     return this.swarm.guard ? 99 : Math.max(0, Math.round(this.swarm.cap * SWARM.over) - this.live().length);
+  }
+  /** Der Schwarm wächst mit jedem Sektor, den du in diesem Lauf geräumt hast: hält mit Sternen und Modulen Schritt */
+  private grow(): number {
+    return 1 + Math.min(SWARM.grow.max, SWARM.grow.hp * this.run.rooms);
   }
   /** lebende Elite-Sonden */
   private elites(): number {
@@ -1502,7 +1509,7 @@ export class Game {
       w = full ? 1 : at(SWARM.worth.cr, i),
       wx = full ? 1 : at(SWARM.worth.xp, i),
       tk = full ? 1 : SWARM.tick;
-    this.starKill(tk);
+    this.starKill(full ? 1 : SWARM.star);
     this.mxpPend += (D.ai === 'boss' ? MASTERY.boss : el ? MASTERY.elite : MASTERY.kill * wx) * this.heatLoot();
     if (el) save.stats.elites++;
     let cr = D.cr * crMul(i) * (el ? SCALE.eliteCr : 1) * this.crK() * w;
@@ -2252,9 +2259,11 @@ export class Game {
     for (const f of this.foes) {
       if (f.dead || !this.visible(f)) continue;
       const d = Math.hypot(f.x - h.x, f.y - h.y);
-      if (d > range * 1.15) continue;
+      // es zählt der Rumpf: grosse Wächter sind in Reichweite, sobald ihr Rand es ist
+      if (d - f.def.r > range * 1.15 - 7) continue;
       // Asteroiden nur, wenn sonst nichts da ist; frei sichtbare zuerst
-      const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150);
+      // ein Wächter in Reichweite geht vor, solange ihn kein Schild deckt: sein Geleit lenkt das Bordgeschütz sonst dauernd ab
+      const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150) - (f.def.ai === 'boss' && f.bar <= 0 ? AIM_BOSS : 0);
       if (sc < bs) {
         bs = sc;
         best = f;
@@ -3693,10 +3702,17 @@ export class Game {
     const S = this.swarm,
       [x, y] = gate ? [this.room.gateX, 34] : this.warpSpot(S.rot + [0, 2, 1, 3][S.side++ % 4]! * (Math.PI / 2) + rnd(-0.5, 0.5));
     this.announce(x, y, SWARM.spread);
-    // halb Kleinzeug, halb aus dem Vorrat der Tiefe
-    const kinds = Array.from({ length: n }, () => {
-      const L = !gate && Math.random() < SWARM.mix ? SWARM.fodder : P;
-      return L[Math.floor(Math.random() * L.length)]!;
+    // Kleinzeug und Sonden aus dem Vorrat der Tiefe gemischt. Fernkämpfer nur bis zu ihrem Anteil an der Grenze: ein Feld voller Sonden, die Abstand halten, ist kein Schwarm.
+    const isFar = (k: FoeKind) => FOES[k].want >= SWARM.far.want || FOES[k].ai === 'static';
+    let far = 0;
+    for (const f of this.foes) if (!f.dead && !f.def.loot && isFar(f.kind)) far++;
+    // dauert der Sektor schon lange, dünnt der Schwarm aus: nur noch Kleinzeug
+    const small = gate ? 0 : S.age > SWARM.tire ? n : Math.round(n * SWARM.mix);
+    const kinds = Array.from({ length: n }, (_, j) => {
+      const L = j < small ? SWARM.fodder : P;
+      let k = L[Math.floor(Math.random() * L.length)]!;
+      if (isFar(k) && ++far > S.cap * SWARM.far.share) k = SWARM.fodder[Math.floor(Math.random() * SWARM.fodder.length)]!;
+      return k;
     });
     this.warps.push({ x, y, t: SWARM.warn, kinds, q });
   }
@@ -3746,6 +3762,7 @@ export class Game {
     }
     if (this.warps.length) this.warps = this.warps.filter((w) => w.t > 0);
     if (this.gateOpen || this.phase !== 'play') return;
+    S.age += dt;
     // Sonden, die das Schiff verloren haben, springen hinterher
     S.leashT -= dt;
     if (S.leashT <= 0) {
@@ -3808,7 +3825,14 @@ export class Game {
       if (this.has(f, 'repair')) {
         // unter Beschuss heilt sie sich nicht, und zwei Selbstheilende heilen einander nicht: sonst kommt im Schwarm kein Feuer mehr dagegen an
         if (f.hitT > 2) f.hp = Math.min(f.max, f.hp + f.max * 0.03 * dt);
-        for (const o of this.foes) if (!o.dead && o !== f && !o.def.loot && !this.has(o, 'repair') && Math.hypot(o.x - f.x, o.y - f.y) < 50) o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
+        // andere: höchstens SWARM.aura beschädigte Sonden zugleich, und keine, die gerade getroffen wird
+        let n = SWARM.aura;
+        for (const o of this.foes) {
+          if (n <= 0) break;
+          if (o.dead || o === f || o.def.loot || o.hp >= o.max || o.hitT < 1 || this.has(o, 'repair') || Math.hypot(o.x - f.x, o.y - f.y) > 50) continue;
+          o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
+          n--;
+        }
       }
       if (this.has(f, 'cloak') && !this.visible(f) && Math.random() < dt * 3) this.parts.push({ x: f.x + rnd(-4, 4), y: f.y, z: rnd(4, f.def.ht), vx: 0, vy: 0, vz: 4, t: 0.4, ch: '.', c: [150, 150, 190], fl: true });
       if (f.def.loot) {

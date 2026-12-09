@@ -77,9 +77,6 @@ await p.evaluate((r) => {
   window.a1x.game.startRun(r);
 }, room);
 await p.waitForTimeout(400);
-// zuerst Slot 2 wählen, dann Slot 7: in der Verwandlung feuern beide
-await p.keyboard.press('Digit2');
-await p.keyboard.press('Digit7');
 await p.waitForTimeout(800);
 await shot(p, 'play');
 

@@ -189,20 +189,15 @@ for (const ev of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gestur
 }
 document.addEventListener('touchmove', (e) => e.touches.length > 1 && block(e), { passive: false });
 
-// ---------- Waffenleiste: 9 Slots in einer Linie ----------
+// ---------- Waffenleiste: Bordgeschütz und drei Systeme ----------
 const wbar = $('wbar');
 const placeBoss = () => (renderer.bossTop = wbar.getBoundingClientRect().bottom);
 addEventListener('resize', placeBoss);
 new ResizeObserver(placeBoss).observe(wbar);
 const wbtn: HTMLButtonElement[] = [];
-for (let i = 0; i < 9; i++) {
+for (let i = 0; i < 4; i++) {
   const b = document.createElement('button');
-  b.innerHTML = `<u>${i + 1}</u><i></i><small></small><em></em><b></b>`;
-  b.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    input.pick(i);
-  });
+  b.innerHTML = `<u></u><i></i><small></small><em></em><b></b>`;
   wbar.appendChild(b);
   wbtn.push(b);
 }
@@ -247,28 +242,25 @@ function hud(): void {
   set('shieldCd', h.shield <= 0 && h.shieldCD > 0 ? String(Math.ceil(h.shieldCD)) : '');
   set('shieldIc', icon('shield'), 'html');
   const id = game.weapon();
-  $('heatWrap').hidden = !game.coupled('gatling');
+  $('heatWrap').hidden = !game.mainIs('gatling');
   set('heat', `${game.heat * 100}%`, 'width');
   $('heat').classList.toggle('over', game.overheat);
   set('cr', `${fmt(save.credits)}${CR}`, 'html');
   set('fr', `${save.frags}${FR}`, 'html');
   set('fireIc', icon(id), 'html');
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 4; i++) {
     const w = game.slots[i]!,
       L = game.lv(w),
       st = game.starOf(w),
       au = wl(w) ? augOf(w) : 0,
       b = wbtn[i]!;
-    const on = game.combo.includes(i);
-    const key = `${w}|${L}|${au}|${game.ammo(w)}|${i === game.cur}|${on}|${st}`;
+    const key = `${w}|${L}|${au}|${st}`;
     if (b.dataset.k === key) continue;
     b.dataset.k = key;
     b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
     b.querySelector('small')!.textContent = L ? String(L) : '';
     b.querySelector('b')!.innerHTML = '<s></s>'.repeat(st);
-    const am = game.ammo(w);
-    b.querySelector('em')!.textContent = L && am !== Infinity ? String(am) : '';
-    b.className = `${i === game.cur ? 'cur' : on ? 'on' : ''} ${L ? '' : 'off'} ${L && am === 0 ? 'empty' : ''} ${isEvo(w) ? 'evo' : ''} ${game.loaned(w) && !isEvo(w) ? 'loan' : ''}`;
+    b.className = `${i === 0 ? 'cur' : 'on'} ${L ? '' : 'off'} ${isEvo(w) ? 'evo' : ''} ${game.loaned(w) && !isEvo(w) ? 'loan' : ''}`;
     b.style.setProperty('--rc', L ? rc(formRare(w, formOf(L, au))) : '');
   }
   const st: string[] = [];
@@ -845,12 +837,12 @@ function evoCard(): string {
   const list = EVOS.filter(mine)
     .map((e) => {
       const got = save.evos.includes(e.id);
-      return `<div class="var evo ${got ? 'own' : ''}" style="--rc:${rc(RARE.length - 1)}">${icon(e.id)}<span><b>${got ? e.name : '???'}</b> ${got ? rtag(RARE.length - 1) : ''}<br><span class="dim">${WEAPONS[e.a].name} (${STAR.max} Sterne) + ${WEAPONS[e.b].name} (${STAR.need} Sterne)</span>${got ? `<br><span class="dim">${e.info}</span>` : ''}</span></div>`;
+      return `<div class="var evo ${got ? 'own' : ''}" style="--rc:${rc(RARE.length - 1)}">${icon(e.id)}<span><b>${got ? e.name : '???'}</b> ${got ? rtag(RARE.length - 1) : ''}<br><span class="dim">${WEAPONS[e.a].name} mit ${STAR.max} Sternen</span>${got ? `<br><span class="dim">${e.info}</span>` : ''}</span></div>`;
     })
     .join('');
   const n = EVOS.filter((e) => save.evos.includes(e.id)).length;
-  return `<div class="card wpn"><h2>${icon('star')} Lauf-Waffen<small>${n} / ${EVOS.length} entdeckt</small></h2>
-    <p class="dim">Im Einsatz bekommt die gewählte Waffe Sterne, wenn du mit ihr Gegner zerstörst (bis ${STAR.max}). Jeder Stern: +${Math.round(STAR.dmg * 100)} % Schaden, +${Math.round(STAR.rate * 100)} % Feuertempo. Waffenfunde aus Kisten, Elite und Bossen tauschst du durch Drüberlaufen gegen die Waffe ihrer Klasse, auch wenn du sie noch nicht hast. Hat eine Waffe ${STAR.max} Sterne und die Zutat ${STAR.need}, verschmelzen sie beim Räumen des Raums zu einer neuen Waffe, nur für diesen Lauf.</p>
+  return `<div class="card wpn"><h2>${icon('star')} Durchbrüche<small>${n} / ${EVOS.length} entdeckt</small></h2>
+    <p class="dim">Im Einsatz sammeln Bordgeschütz und Systeme Sterne, wenn du Sonden zerstörst (bis ${STAR.max}). Jeder Stern: +${Math.round(STAR.dmg * 100)} % Schaden, +${Math.round(STAR.rate * 100)} % Feuertempo. Ein Waffenfund ersetzt für diesen Lauf dein Bordgeschütz, auch wenn du die Waffe noch nicht hast. Hat das Bordgeschütz oder das erste System ${STAR.max} Sterne, wird es beim nächsten geräumten Sektor zum Durchbruch, nur für diesen Lauf.</p>
     <div class="vars">${list}</div></div>`;
 }
 
@@ -1171,7 +1163,7 @@ function loop(now: number): void {
   const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
-  if (!paused) game.update(dt, !menuUp() ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, slot: -1, cycle: 0, mx: 0, my: 0 });
+  if (!paused) game.update(dt, !menuUp() ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
     drawn = true;

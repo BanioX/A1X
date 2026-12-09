@@ -2,7 +2,7 @@
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 // Zwei Sprachen: Deutsch ist der Quelltext, jeder Text läuft über tx(). Englisch schlägt erst in scripts/wiki-en.ts nach
 // (Wiki-Texte), dann in src/lang/en.ts (Spieldaten). Die Datenobjekte bleiben unverändert.
-import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, SYS, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
@@ -880,7 +880,7 @@ function runs(): string {
     `## ${tx('Waffenfunde')}`,
     tx('Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. {info}.', { info: tx(PICK_INFO.gun) }),
     `## ${tx('Verschmelzungen')}`,
-    tx('Hat eine Waffe {max} Sterne und ihre Zutat mindestens {need}, verschmilzt sie beim Räumen des Raums zu einer neuen Waffe. Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe der ersten Waffe. Jede entdeckte Verschmelzung zählt zur Sammlung.', { max: STAR.max, need: STAR.need }),
+    tx('Hat das Bordgeschütz oder das erste System {max} Sterne, wird es beim nächsten geräumten Sektor zu seiner Durchbruch-Waffe. Sie gilt nur in diesem Lauf und wächst mit der Stufe der Ausgangswaffe. Jeder entdeckte Durchbruch zählt zur Sammlung.', { max: STAR.max }),
     table(
       H('', 'Verschmelzung', 'Aus', 'Zutat', 'Wirkung', 'Schaden', 'Nachladen', 'Reichweite'),
       EVOS.map((e) => [wIcon(e.a, 16), `**${tx(e.name)}**`, wLink(e.a), wLink(e.b), tx(e.info), n(e.dmg * PLAYER.dmg, 1), sek(e.cd), fields(e.range)]),
@@ -972,14 +972,14 @@ function combat(): string {
       ],
     ),
     `## ${tx('Feuertempo')}`,
-    tx('Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist {pace}. Die Verwandlung feuert {ult} so schnell, Overdrive {over}. Turbo kürzt die Nachladezeit, das Modul {mod} ebenso ({info} je Stufe). Mit dem {arm} feuern zwei Waffen, beide {slow} langsamer.', {
+    tx('Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist {pace}. Die Verwandlung feuert {ult} so schnell, Overdrive {over}. Turbo kürzt die Nachladezeit, das Modul {mod} ebenso ({info} je Stufe). Systeme feuern von selbst: ihre Nachladezeit ist {scd} so lang, ihr Schaden {sdmg}.', {
       pace: x(FIRE_PACE),
       ult: x(ULT.rate),
       over: x(OVER.rate),
       mod: tx(MODS.rate.name),
       info: tx(MODS.rate.info),
-      arm: tx(UPGRADES.arm.name),
-      slow: pct(TWIN.slow),
+      scd: x(SYS.cd),
+      sdmg: x(SYS.dmg),
     }),
     `## ${tx('Reichweite')}`,
     tx('Reichweite = Grundreichweite × ({base} + {step} × (Stufe − 1) / 9). Auf Stufe 1 also {lvl1}, auf Stufe {max} {lvlMax}. Ein Bodenfeld ist {c} Einheiten breit.', { base: n(rangeK(1), 2), step: n(0.25, 2), lvl1: pct(rangeK(1)), max: MAX_LVL, lvlMax: pct(rangeK(MAX_LVL)), c: C }),

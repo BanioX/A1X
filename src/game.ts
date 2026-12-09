@@ -1,6 +1,6 @@
 // Spielzustand und Regeln: ein Schiff im offenen Raum, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Wächter, Beute, Sektoren ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
-import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
+import { BRACE, BURROW, EVO, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, SYS, ULT, WEAPONS, MAIN_IDS, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
 import { ANOMALY, roomAt, type Leg } from './gen';
 import { BODY, HOME, stageEnd, stageStart } from './cosmos';
@@ -331,10 +331,6 @@ export interface InputState {
   mouse: { x: number; y: number } | null;
   shield: boolean;
   dash: boolean;
-  /** gewählter Slot 0..8 oder -1 */
-  slot: number;
-  /** Waffe vor/zurück */
-  cycle: number;
   /** Verwandlung auslösen */
   ult: boolean;
   /** Fähigkeit des Begleiters auf Platz 1 */
@@ -540,14 +536,11 @@ export class Game {
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
   hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  /** Platz 0: Bordgeschütz auf dem Feuerknopf. Platz 1 bis 3: die Systeme des Schiffs, sie feuern von selbst. */
   slots: WeaponId[] = slotsOf('android');
-  /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
-  cur = 0;
-  /** zuvor gewählte Waffe: feuert in der Verwandlung und mit dem Zweitarm mit (-1 = keine) */
-  prev = -1;
-  /** Slots, die gerade feuern: sonst nur die gewählte */
-  combo: number[] = [0];
-  cds = new Array<number>(9).fill(0);
+  /** Abklingzeit je Platz und ihr letzter voller Wert (Ring in der Anzeige) */
+  cds = [0, 0, 0, 0];
+  cdMax = [1, 1, 1, 1];
   dashCD = 0;
   heat = 0;
   overheat = false;
@@ -617,7 +610,6 @@ export class Game {
   stars = new Map<WeaponId, number>();
   private wkills = new Map<WeaponId, number>();
   private loan = new Map<WeaponId, number>();
-  private runAmmo = new Map<WeaponId, number>();
   /** Härtegrade dieses Laufs (im Tageslauf keine) und ihre Punkte */
   hk: Partial<Record<HeatId, number>> = {};
   /** Faktoren des Chips in diesem Lauf */
@@ -662,7 +654,6 @@ export class Game {
   private thrust = 0;
   private saveT = 0;
   private sawT = 0;
-  private noAmmoT = 0;
   /** Verwandlung: Zeit bis zum nächsten Schlag der Dauerattacke */
   private ultTick = 0;
   /** Schulterwerfer */
@@ -693,7 +684,6 @@ export class Game {
     this.mech = MECHS[this.mechId];
     this.slots = slotsOf(this.mechId);
     this.resetGuns();
-    this.pickStart();
     this.hero.ult = 0;
     this.seed = (Math.random() * 1e9) | 0;
     // Raststätte: der Hangar steht in der Farbwelt des Orts, an dem das Schiff rastet
@@ -727,7 +717,7 @@ export class Game {
     this.still = 0;
     this.lensK = 1;
     this.lensId = -1;
-    // Meisterschaft 15: eigene Waffen starten mit Stern
+    // Meisterschaft 15: die Systeme starten mit Stern
     if (mastLv(this.mechId) >= MAST_PERK.stars.lvl) for (const w of this.mech.uniq) this.stars.set(w, MAST_PERK.stars.n);
     this.hk = daily ? {} : Object.fromEntries(HEAT_IDS.map((id) => [id, heatLv(id)]));
     this.run.chip = daily ? '' : save.chip;
@@ -757,7 +747,6 @@ export class Game {
     this.cds.fill(0);
     this.heat = 0;
     this.overheat = false;
-    this.pickStart();
     this.enterRoom(startIdx);
     this.phase = 'play';
     const cid = this.run.chip;
@@ -921,7 +910,7 @@ export class Game {
     save.credits -= p.price;
     p.sold = true;
     save.stats.events++;
-    if (p.ware === 'star') this.starUp(this.weapon());
+    if (p.ware === 'star') this.starUp(this.starLeast());
     if (p.ware === 'repair') h.hp = Math.min(h.max, h.hp + h.max * 0.5 * this.repK());
     if (p.ware === 'core') this.grantMod(true, WARES.core.name);
     if (p.ware === 'gun') this.gunDrop(p.x, p.y + 10);
@@ -1491,7 +1480,7 @@ export class Game {
     if (D.ai === 'boss') {
       for (let k = 0; k < bossFrags(i); k++) this.dropLoot('frag', f.x, f.y);
       this.dropLoot('repair', f.x - 10, f.y + 10);
-      this.dropLoot('ammo', f.x + 10, f.y + 10);
+      this.dropLoot('repair', f.x + 10, f.y + 10);
       this.gunDrop(f.x, f.y - 10);
       this.drop('star', f.x + 12, f.y - 6, 1);
       // Relikt der Welt, die der Boss bewacht hat
@@ -1526,7 +1515,7 @@ export class Game {
       q = Math.random();
     if (q < t.repair) this.dropLoot('repair', f.x, f.y);
     else if (q < t.repair + t.boost) this.dropLoot('boost', f.x, f.y);
-    else if (q < t.repair + t.boost + t.ammo) this.dropLoot('ammo', f.x, f.y);
+    else if (q < t.repair + t.boost + t.ammo) this.dropLoot('repair', f.x, f.y);
   }
   /** Credits als Chips verstreuen */
   private dropCr(n: number, x: number, y: number): void {
@@ -1538,7 +1527,8 @@ export class Game {
     else this.drop(d, x, y, 1);
   }
   private drop(kind: PickKind, x: number, y: number, v?: number): void {
-    if (kind === 'ammo' && !this.slots.some((w) => WEAPONS[w].pack && this.lv(w) > 0)) return;
+    // Munition gibt es nicht mehr: Reparatur rückt nach
+    if (kind === 'ammo') kind = 'repair';
     const a = Math.random() * Math.PI * 2,
       sp = rnd(20, 55);
     this.pickups.push({ kind, x: x + rnd(-2, 2), y: y + rnd(-2, 2), t: VALUABLE.includes(kind) ? 60 : 18, v, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 });
@@ -1578,7 +1568,7 @@ export class Game {
       sfx.relic();
       store();
     } else if (p.kind === 'star') {
-      this.starUp(this.weapon());
+      this.starUp(this.starLeast());
     } else if (p.kind === 'gun') {
       this.takeGun(p);
     } else if (p.kind === 'core') {
@@ -1741,10 +1731,11 @@ export class Game {
   }
 
   // ---------- Waffen ----------
+  /** Bordgeschütz */
   weapon(): WeaponId {
-    return this.slots[this.cur];
+    return this.slots[0]!;
   }
-  /** Stufe im Lauf: die aus dem Hangar, sonst die geliehene (Fund, Verschmelzung) */
+  /** Stufe im Lauf: die aus dem Hangar, sonst die geliehene (Fund, Durchbruch) */
   lv(id: WeaponId): number {
     return wl(id) || (this.loan.get(id) ?? 0);
   }
@@ -1752,7 +1743,7 @@ export class Game {
   starOf(id: WeaponId): number {
     return this.stars.get(id) ?? 0;
   }
-  /** Geliehen: nur in diesem Lauf (Fund oder Verschmelzung) */
+  /** Geliehen: nur in diesem Lauf (Fund oder Durchbruch) */
   loaned(id: WeaponId): boolean {
     return !wl(id) && this.loan.has(id);
   }
@@ -1763,24 +1754,27 @@ export class Game {
       form = formOf(L, aug);
     return { L, form, A: form === 2 ? aug : 0 };
   }
-  ammo(id: WeaponId): number {
-    return WEAPONS[id].pack ? (save.ammo[id] ?? 0) + (this.runAmmo.get(id) ?? 0) : Infinity;
-  }
   private resetGuns(): void {
     this.stars.clear();
     this.wkills.clear();
     this.loan.clear();
-    this.runAmmo.clear();
   }
-  /** Zerstörung zählt für die gewählten Waffen: Sterne steigen */
+  /** Zerstörung zählt für alle vier Waffen: das Bordgeschütz voll, die Systeme zum Teil */
   private starKill(): void {
-    for (const s of this.combo) {
+    for (let s = 0; s < 4; s++) {
       const w = this.slots[s]!;
-      const n = (this.wkills.get(w) ?? 0) + 1;
+      if (this.lv(w) < 1) continue;
+      const n = (this.wkills.get(w) ?? 0) + (s ? STAR.sys : 1);
       this.wkills.set(w, n);
       const st = this.starOf(w);
       if (st < STAR.max && n >= STAR.kills[st]!) this.starUp(w);
     }
+  }
+  /** Die Waffe mit den wenigsten Sternen: dorthin geht ein geschenkter Stern */
+  private starLeast(): WeaponId | undefined {
+    let best: WeaponId | undefined;
+    for (const w of this.slots) if (this.lv(w) > 0 && !isEvo(w) && this.starOf(w) < STAR.max && (!best || this.starOf(w) < this.starOf(best))) best = w;
+    return best;
   }
   /** +1 Stern, mit Anzeige */
   private starUp(w: WeaponId | undefined, quiet = false): void {
@@ -1792,27 +1786,31 @@ export class Game {
     if (quiet && st < STAR.max) return;
     const h = this.hero;
     this.texts.push({ x: h.x, y: h.y, z: 44, s: `${WEAPONS[w].name.toUpperCase()}: ${st} ${st === 1 ? 'STERN' : 'STERNE'}`, t: 1.6, c: [255, 214, 90], big: st === STAR.max });
-    if (st === STAR.max) {
-      const r = EVOS.find((e) => e.a === w && this.slots.includes(e.b));
-      this.say(r ? `${WEAPONS[w].name} hat 5 Sterne. Mit ${WEAPONS[r.b].name} (${STAR.need} Sterne) verschmilzt sie.` : `${WEAPONS[w].name} hat 5 Sterne.`, 2.6);
-    }
+    if (st === STAR.max) this.say(this.evoOf(w) ? `${WEAPONS[w].name} hat 5 Sterne. Durchbruch, sobald der Sektor geräumt ist.` : `${WEAPONS[w].name} hat 5 Sterne.`, 2.6);
     sfx.chime();
   }
-  /** Beim Räumen: Waffen mit 5 Sternen und bereiter Zutat verschmelzen */
+  /** Durchbruch einer Waffe: nur für das Bordgeschütz und das erste System */
+  private evoOf(w: WeaponId): (typeof EVOS)[number] | undefined {
+    const i = this.slots.indexOf(w);
+    return i === 0 || i === 1 ? EVOS.find((e) => e.a === w) : undefined;
+  }
+  /** Beim Räumen: Bordgeschütz und erstes System mit 5 Sternen werden zu ihrer Durchbruch-Waffe */
   private evolve(): void {
-    for (const e of EVOS) {
-      const i = this.slots.indexOf(e.a);
-      if (i < 0 || this.starOf(e.a) < STAR.max || !this.slots.includes(e.b) || this.starOf(e.b) < STAR.need) continue;
+    for (const i of [0, 1]) {
+      const a = this.slots[i]!,
+        e = this.evoOf(a);
+      if (!e || this.starOf(a) < STAR.max) continue;
       this.slots[i] = e.id;
-      this.loan.set(e.id, this.lv(e.a));
+      this.loan.set(e.id, this.lv(a));
       this.stars.set(e.id, STAR.max);
+      this.cds[i] = 0;
       this.run.evos++;
       const neu = !save.evos.includes(e.id);
       if (neu) save.evos.push(e.id);
       const h = this.hero,
         c: RGB = [255, 95, 180];
-      this.texts.push({ x: h.x, y: h.y, z: 52, s: `VERSCHMOLZEN: ${e.name.toUpperCase()}`, t: 2.6, c, big: true });
-      this.say(`${WEAPONS[e.a].name} + ${WEAPONS[e.b].name} = ${e.name}${neu ? ' (neu entdeckt)' : ''}: ${e.info}`, 4);
+      this.texts.push({ x: h.x, y: h.y, z: 52, s: `DURCHBRUCH: ${e.name.toUpperCase()}`, t: 2.6, c, big: true });
+      this.say(`${WEAPONS[a].name} wird ${e.name}${neu ? ' (neu entdeckt)' : ''}: ${e.info}`, 4);
       this.rings.push({ x: h.x, y: h.y, r: 40, t: 0.6, life: 0.6, c });
       this.flashes.push({ x: h.x, y: h.y, r: 120, i: 1.8, c: [1.6, 0.6, 1.1] });
       for (let k = 0; k < 30; k++) this.part(h.x, h.y, rnd(4, 24), 80, '*', k % 2 ? c : [255, 214, 90]);
@@ -1827,95 +1825,65 @@ export class Game {
     for (const w of this.slots) best = Math.max(best, wl(w));
     return Math.max(1, Math.min(lvlCap(bossesBeaten()), best - 2));
   }
-  /** Slot einer Waffe: Klasse 0-5, eigene Waffen des Mechs 6-8, sonst -1 */
-  private slotFor(w: WeaponId): number {
-    const c = classOf(w);
-    if (c) return CLASSES.findIndex((k) => k.id === c);
-    const u = this.mech.uniq.indexOf(w);
-    return u >= 0 ? 6 + u : -1;
-  }
-  /** Waffenfund würfeln: meist eine Waffe, die gerade nicht im Slot ist */
+  /** Waffenfund würfeln: meist ein anderes Bordgeschütz, sonst das eigene für einen Stern */
   private gunDrop(x: number, y: number): void {
-    const all: WeaponId[] = [...CLASSES.flatMap((c) => c.list), ...this.mech.uniq];
-    const fresh = all.filter((w) => !this.slots.includes(w) && !(isEvo(this.slots[this.slotFor(w)]!) && this.slotFor(w) >= 0));
-    const own = this.slots.filter((w) => !isEvo(w) && this.starOf(w) < STAR.max && this.lv(w) > 0);
-    const pool = fresh.length && (Math.random() < GUN.fresh || !own.length) ? fresh : own;
-    const w = pool[Math.floor(Math.random() * pool.length)];
-    if (!w) return;
+    const main = this.slots[0]!;
+    const fresh = isEvo(main) ? [] : MAIN_IDS.filter((w) => w !== main);
+    const w = fresh.length && (Math.random() < GUN.fresh || this.starOf(main) >= STAR.max) ? fresh[Math.floor(Math.random() * fresh.length)]! : isEvo(main) ? EVO[main].a : main;
     this.pickups.push({ kind: 'gun', x, y, t: GUN.life, w, wait: 0.6, vx: rnd(-25, 25), vy: rnd(10, 30) });
-    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberfliegen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
+    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberfliegen ersetzt dein Bordgeschütz für diesen Lauf, das alte bleibt kurz liegen. Das gleiche Geschütz gibt +1 Stern.', 5);
   }
   /** Was ein Waffenfund bringt, für die Schrift unter dem Namen */
   gunTag(w: WeaponId): string {
-    const i = this.slotFor(w);
-    if (i < 0) return '';
-    const old = this.slots[i]!;
+    const old = this.slots[0]!;
     if (old === w || isEvo(old)) return '+1 Stern';
     return !wl(w) && !this.loan.has(w) ? 'leihen, nur dieser Lauf' : `statt ${WEAPONS[old].name}`;
   }
-  /** Waffenfund aufnehmen: gleiche Waffe = +1 Stern, sonst tauschen; die alte bleibt liegen */
+  /** Waffenfund aufnehmen: gleiches Geschütz = +1 Stern, sonst ersetzt er das Bordgeschütz; das alte bleibt liegen */
   private takeGun(p: Pickup): void {
     const w = p.w!,
-      i = this.slotFor(w),
-      h = this.hero;
-    if (i < 0) return;
-    const old = this.slots[i]!;
-    if (old === w) {
-      this.starUp(w);
+      h = this.hero,
+      old = this.slots[0]!;
+    if (old === w || isEvo(old)) {
+      this.starUp(old === w && this.starOf(w) < STAR.max ? w : this.starLeast());
       return;
     }
-    if (isEvo(old)) {
-      this.starUp(this.weapon());
-      return;
-    }
-    this.slots[i] = w;
-    if (!wl(w) && !this.loan.has(w)) {
-      this.loan.set(w, this.loanLvl());
-      if (WEAPONS[w].pack) this.runAmmo.set(w, (this.runAmmo.get(w) ?? 0) + WEAPONS[w].pack);
-    }
-    // die alte Waffe bleibt liegen, wenn sie benutzbar war
+    this.slots[0] = w;
+    this.cds[0] = 0.2;
+    if (!wl(w) && !this.loan.has(w)) this.loan.set(w, this.loanLvl());
+    // das alte Geschütz bleibt liegen, wenn es benutzbar war
     if (this.lv(old) > 0) {
       const a = Math.random() * Math.PI * 2;
       this.pickups.push({ kind: 'gun', x: h.x, y: h.y, t: GUN.life, w: old, wait: GUN.wait, away: true, vx: Math.cos(a) * 60, vy: Math.sin(a) * 45 });
     }
-    if (this.cur === i || this.lv(this.weapon()) < 1) this.cur = i;
-    this.combo = this.fireSlots();
     this.texts.push({ x: h.x, y: h.y, z: 44, s: `${WEAPONS[w].name.toUpperCase()}${this.loaned(w) ? ' (GELIEHEN)' : ''}`, t: 1.8, c: PICK_C.gun, big: true });
-    const r = EVOS.find((e) => (e.a === w && this.slots.includes(e.b)) || (e.b === w && this.slots.includes(e.a)));
-    this.say(r ? `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Passt zu ${WEAPONS[r.a === w ? r.b : r.a].name}: daraus wird ${r.name}.` : `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberfliegen tauscht zurück.`, 2.6);
+    this.say(`${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberfliegen tauscht zurück.`, 2.6);
     sfx.chime();
   }
-  /** Startwaffe: die zuletzt gewählte, wenn noch frei, sonst der erste freie Slot */
-  private pickStart(): void {
-    if (!(this.lv(this.slots[this.cur]) > 0)) this.cur = Math.max(0, this.slots.findIndex((w) => this.lv(w) > 0));
-    if (this.prev === this.cur || !(this.prev >= 0 && this.lv(this.slots[this.prev]) > 0)) this.prev = -1;
-    this.combo = [this.cur];
+  /** Ab welcher Entfernung zum nächsten Ziel ein System auslöst */
+  private sysReach(w: WeaponId): number {
+    const r = this.rangeOf(w);
+    // Aufgestelltes und Kreisendes soll stehen, bevor die Sonden da sind
+    if (w === 'mirror' || w === 'wall' || w === 'mines') return Math.max(r, 110);
+    if (w === 'blades') return r + 30;
+    return w === 'shock' || w === 'emp' || w === 'hammer' || w === 'drill' || w === 'quake' || w === 'mill' ? r : r * 1.15;
   }
-  /** Antippen wählt die Waffe. Die vorige merkt sich der Mech für das Doppelfeuer. */
-  select(i: number): void {
-    if (i < 0 || i > 8 || this.phase !== 'play') return;
-    const id = this.slots[i];
-    if (this.lv(id) < 1) {
-      this.say(`${WEAPONS[id].name}: im Hangar freischalten`, 1.4);
-      return;
+  /** Ziel eines Systems: die nächste sichtbare Sonde in Reichweite, sonst keins */
+  private sysTarget(reach: number): { x: number; y: number; foe: Foe | null; a: number } | null {
+    const h = this.hero;
+    let best: Foe | null = null,
+      bd = Infinity;
+    for (const f of this.foes) {
+      if (f.dead || f.def.loot || !this.visible(f)) continue;
+      const d = Math.hypot(f.x - h.x, f.y - h.y) - f.def.r;
+      if (d < reach && d < bd) {
+        bd = d;
+        best = f;
+      }
     }
-    if (i !== this.cur) {
-      this.prev = this.cur;
-      this.cur = i;
-    }
-    this.combo = this.fireSlots();
-    sfx.click();
+    return best ? { x: best.x, y: best.y, foe: best, a: Math.atan2(best.y - h.y, best.x - h.x) } : null;
   }
-  /** Zweitarm aus der Werkstatt: die vorige Waffe feuert dauerhaft mit */
-  private twinArm(): boolean {
-    return upl('arm') > 0;
-  }
-  /** Was gerade feuert: die gewählte Waffe; in der Verwandlung oder mit Zweitarm auch die vorige */
-  private fireSlots(): number[] {
-    const p = this.prev;
-    if ((this.hero.ult > 0 || this.twinArm()) && p >= 0 && p !== this.cur && this.lv(this.slots[p]) > 0 && this.ammo(this.slots[p]) > 0) return [p, this.cur];
-    return [this.cur];
-  }
+
   /** Reichweite wächst mit der Stufe */
   rangeOf(id: WeaponId): number {
     return WEAPONS[id].range * rangeK(this.lv(id)) * (1 + 0.03 * relicLvl('grube'));
@@ -1928,13 +1896,11 @@ export class Game {
   shieldDur(): number {
     return this.mech.shield + 0.3 * save.skills.shield + 0.2 * relicLvl('orbit');
   }
-  /** Zielhilfe: weiteste feuernde Waffe */
+  /** Zielhilfe: Reichweite des Bordgeschützes */
   private aimRange(): number {
-    let r = 0;
-    for (const s of this.combo) r = Math.max(r, this.rangeOf(this.slots[s]));
-    return r || 100;
+    return this.rangeOf(this.slots[0]!) || 100;
   }
-  /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten Waffe */
+  /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten der vier Waffen */
   private autoDmg(base: number): number {
     let L = 1;
     for (const w of this.slots) L = Math.max(L, this.lv(w));
@@ -2169,9 +2135,9 @@ export class Game {
     sfx.rocket();
   }
 
-  /** feuert gerade mit */
-  coupled(id: WeaponId): boolean {
-    return this.combo.some((s) => this.slots[s] === id);
+  /** Ist das dein Bordgeschütz? */
+  mainIs(id: WeaponId): boolean {
+    return this.slots[0] === id;
   }
   private dmgOf(id: WeaponId): number {
     const s = this.wstate(id),
@@ -2270,33 +2236,27 @@ export class Game {
     this.projs.push({ kind: 'lob', x: h.x, y: h.y, z: this.hz + 14, vx: 0, vy: 0, t: t0, t0, sx: h.x, sy: h.y, tx: x, ty: y, dmg, c, foe: false, fx, rad, ghost: true });
   }
 
-  private fire(slot: number, inp: InputState): void {
-    const id = this.slots[slot],
+  /** Platz 0 feuert auf Knopfdruck mit Zielhilfe. Platz 1 bis 3 sind Systeme: sie bekommen ihr Ziel (sys) und drehen das Schiff nicht. */
+  private fire(slot: number, inp: InputState, sys?: { x: number; y: number; foe: Foe | null; a: number }): void {
+    const id = this.slots[slot]!,
       W = WEAPONS[id],
       h = this.hero;
     const { form, A } = this.wstate(id);
-    if (this.ammo(id) < 1) {
-      // leer: nur melden, wenn sie die gewählte Waffe ist
-      if (slot !== this.cur) return;
-      if (this.noAmmoT <= 0) {
-        this.say(`${W.name}: keine Munition. Im Hangar kaufen.`, 1.6);
-        sfx.click();
-        this.noAmmoT = 1.5;
-      }
-      return;
-    }
     if (id === 'gatling' && this.overheat) return;
     const ext = form >= 1;
-    // mit Zweitarm feuern beide Waffen langsamer, in der Verwandlung nicht
     const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server')) * (1 + STAR.rate * this.starOf(id)) * (this.buffT > 0 ? 1 + CV.pulse.rate(this.compLv('pulse')) : 1);
-    let cd = (W.cd * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate')) * (this.combo.length > 1 && h.ult <= 0 ? 1 + TWIN.slow : 1)) / rate;
-    const dmg = this.dmgOf(id),
+    let cd = (W.cd * (sys ? SYS.cd : 1) * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate'))) / rate;
+    const dmg = this.dmgOf(id) * (sys ? SYS.dmg : 1),
       RG = this.rangeOf(id);
-    const tg = this.target(RG, inp, id === 'orbital' || id === 'acid' || id === 'swarm' || id === 'rocket' || id === 'carpet' || id === 'gust' || id === 'brood' || id === 'hive' || id === 'minefield' || id === 'cluster' || id === 'tmine' || id === 'mortar' || id === 'cold');
-    this.aimPt = tg;
-    h.a = tg.a;
-    h.firing = 0.25;
+    const tg = sys ?? this.target(RG, inp, id === 'rocket' || id === 'hive');
+    if (!sys) {
+      this.aimPt = tg;
+      h.a = tg.a;
+      h.firing = 0.25;
+    }
     const a = tg.a;
+    // Richtung für Nachschüsse: Systeme bleiben bei ihrem Ziel, das Bordgeschütz folgt dem Bug
+    const aimA = (): number => (sys ? a : this.hero.a);
     switch (id) {
       // ---------- Klassen-Basis ----------
       case 'pistol': {
@@ -2555,7 +2515,7 @@ export class Game {
       case 'needle': {
         const n = ext ? 7 : 5;
         const salvo = () => {
-          const b = this.hero.a;
+          const b = aimA();
           for (let k = 0; k < n; k++) this.shoot('needle', b + (k / (n - 1) - 0.5) * 0.6, 240, dmg, [255, 236, 150], { t: RG / 240, fuse: 0.8, rad: ext ? 16 : 12, split: A === 2, hit: [] });
           sfx.shot(1);
         };
@@ -2641,8 +2601,10 @@ export class Game {
               y = h.y + Math.sin(a) * s;
             this.delayed.push({ t: s / 220, fn: () => this.explode(x, y, 10, dmg * 0.5, [210, 170, 120], { stun: 0.3 }) });
           }
-        h.vx += Math.cos(a) * 25;
-        h.vy += Math.sin(a) * 25;
+        if (!sys) {
+          h.vx += Math.cos(a) * 25;
+          h.vy += Math.sin(a) * 25;
+        }
         break;
       }
       case 'anchor': {
@@ -2768,7 +2730,7 @@ export class Game {
       case 'shard': {
         const n = ext ? 11 : 7;
         const fan = (): void => {
-          const b = this.hero.a;
+          const b = aimA();
           for (let k = 0; k < n; k++) this.shoot('pellet', b + (k / (n - 1) - 0.5) * 0.9, rnd(200, 230), dmg, ICE, { t: RG / 210, chill: A === 2 ? 0.24 : 0.12, bounce: ext ? 1 : 0, hit: [] });
           sfx.shot(1);
         };
@@ -3047,17 +3009,10 @@ export class Game {
         break;
       }
     }
-    // In der Verwandlung kostet nichts Munition
-    if (W.pack && h.ult <= 0 && !(this.mk('ammo') && Math.random() < 0.15 * this.mk('ammo'))) {
-      // Munition aus Funden zuerst
-      const ra = this.runAmmo.get(id) ?? 0;
-      if (ra > 0) this.runAmmo.set(id, ra - 1);
-      else save.ammo[id] = Math.max(0, (save.ammo[id] ?? 0) - 1);
-      if (this.ammo(id) === 0) this.say(`${W.name}: Munition leer`, 1.4);
-    }
     // Zwillingskammer: manchmal sofort wieder bereit
     if (upl('twin') && Math.random() < 0.06 * upl('twin')) cd *= 0.15;
     this.cds[slot] = cd;
+    this.cdMax[slot] = cd;
   }
 
   /** Prisma: Lichtsprung in Richtung a, nie aus dem Feld und nie in einen Brocken */
@@ -5594,7 +5549,7 @@ export class Game {
     if (this.phase === 'play') {
       // Störsender: Waffen laden langsamer nach
       const jr = h.jam > 0 ? DEBUFF.jam.rate : 1;
-      for (let i = 0; i < 9; i++) this.cds[i] -= dt * jr;
+      for (let i = 0; i < 4; i++) this.cds[i]! -= dt * jr;
       h.stun = Math.max(0, h.stun - dt);
       h.stunImm = Math.max(0, h.stunImm - dt);
       h.jam = Math.max(0, h.jam - dt);
@@ -5605,7 +5560,6 @@ export class Game {
         this.parts.push({ x: h.x + Math.cos(a) * 6, y: h.y + Math.sin(a) * 4, z: this.hz + 22, vx: -Math.sin(a) * 20, vy: Math.cos(a) * 14, vz: 0, t: 0.3, ch: '*', c: [255, 220, 90], fl: true });
       }
       if (h.jam > 0 && Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-5, 5), y: h.y + rnd(-3, 3), z: this.hz + rnd(6, 18), vx: rnd(-20, 20), vy: 0, vz: 30, t: 0.25, ch: '/', c: [90, 230, 255], fl: true });
-      this.noAmmoT -= dt;
       h.inv -= dt;
       h.dash -= dt;
       h.firing -= dt;
@@ -5624,19 +5578,6 @@ export class Game {
         }
         if (Math.random() < dt * 10) this.parts.push({ x: h.x + rnd(-3, 3), y: h.y, z: this.hz + 12, vx: 0, vy: 0, vz: 20, t: 0.4, ch: '^', c: [120, 255, 80], fl: true });
         if (h.hp <= 0) this.die();
-      }
-      // Waffe wählen: Antippen, Zifferntasten; Vor/Zurück wechselt
-      if (inp.slot >= 0) this.select(inp.slot);
-      if (inp.cycle) {
-        for (let k = 1; k < 9; k++) {
-          const i = (this.cur + inp.cycle * k + 9) % 9;
-          if (this.lv(this.slots[i]) > 0) {
-            this.prev = this.cur;
-            this.cur = i;
-            sfx.click();
-            break;
-          }
-        }
       }
       // Kill-Kombo läuft ab
       if (h.kc > 0) {
@@ -5662,20 +5603,21 @@ export class Game {
       } else if (inp.shield && h.shieldCD > 0 && h.shield <= 0) this.say(`Schild lädt: ${Math.ceil(h.shieldCD)} s`, 0.8);
       this.move(dt, inp);
       this.updateComps(dt, inp);
-      // Feuern: die gewählte Waffe, in der Verwandlung oder mit Zweitarm auch die vorige, jede mit eigener Nachladezeit
+      // Feuern: das Bordgeschütz auf Knopfdruck, die Systeme von selbst, sobald ein Ziel in Reichweite ist
       this.ownShots = 0;
       for (const p of this.projs) if (!p.foe) this.ownShots++;
-      this.combo = this.fireSlots();
-      if (inp.fire && h.stun <= 0)
-        for (const s of this.combo) {
-          if (this.cds[s] > 0) continue;
-          const w = this.slots[s];
-          if (w === 'blades' && this.blades) continue;
-          // Flächenwaffen nur, wenn jemand in Reichweite ist (sonst verpufft die Munition)
-          if (this.combo.length > 1 && (w === 'shock' || w === 'emp' || w === 'hammer') && !this.nearFoes(h.x, h.y, this.rangeOf(w) * 1.15).length) continue;
-          this.fire(s, inp);
+      if (h.stun <= 0) {
+        if (inp.fire && this.cds[0]! <= 0 && this.lv(this.slots[0]!) > 0) this.fire(0, inp);
+        for (let s = 1; s < 4; s++) {
+          const w = this.slots[s]!;
+          if (this.cds[s]! > 0 || this.lv(w) < 1 || (w === 'blades' && this.blades)) continue;
+          const tg = this.sysTarget(this.sysReach(w));
+          // kein Ziel: kurz warten, dann wieder suchen
+          if (tg) this.fire(s, inp, tg);
+          else this.cds[s] = 0.12;
         }
-      if (!(inp.fire && this.coupled('gatling'))) this.heat = Math.max(0, this.heat - dt * 0.45);
+      }
+      if (!(inp.fire && this.mainIs('gatling'))) this.heat = Math.max(0, this.heat - dt * 0.45);
       if (this.overheat && this.heat < 0.35) this.overheat = false;
       this.updatePod(dt);
       this.updateGadgets(dt);
@@ -5908,7 +5850,7 @@ export class Game {
     }
     const ml = Math.min(1, Math.hypot(inp.mx, inp.my));
     const moveA = Math.atan2(inp.my, inp.mx);
-    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.coupled('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1);
+    const sp = M.speed * (1 + MECH_LVL.speed * (mechLvl(this.mechId) - 1)) * (1 + 0.04 * save.skills.speed) * (1 + 0.08 * this.mk('speed')) * (h.slow > 0 ? 0.55 : 1) * (this.mainIs('saw') && h.firing > 0 ? 0.8 : 1) * (h.ult > 0 ? ULT.speed : 1);
     if (inp.dash && this.dashCD <= 0) {
       h.da = this.mechId === 'rover' ? h.b : ml > 0.12 ? moveA : h.a + Math.PI;
       if (this.mechId === 'falcon') for (let k = 0; k < 8; k++) this.part(h.x, h.y, this.hz + 8, 40, '.', [255, 220, 140]);

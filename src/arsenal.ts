@@ -81,7 +81,7 @@ export interface WeaponDef {
   pack: number;
   /** Freischalten in Credits, 0 = von Anfang an */
   price: number;
-  /** Verschmelzung: entsteht im Lauf aus Waffe a (5 Sterne) und Zutat b */
+  /** Durchbruch: entsteht im Lauf aus Waffe a (5 Sterne) */
   evo?: { a: WeaponId; b: WeaponId };
 }
 
@@ -185,14 +185,14 @@ export const FROST = { freeze: 1.6, brittle: 1.25, boss: 0.35, bossFreeze: 0.8, 
 export const PRISM = { blink: 64, orbit: 22, spin: 2.2, life: 10, max: 2, maxExt: 3, redirect: 0.55, redirectExt: 0.75, heat: 0.15, heatExt: 0.25, heatMax: 3 };
 
 /**
- * Lauf-Sterne: Waffen werden im Lauf stärker, je mehr Gegner du mit ihnen zerstörst (gezählt wird die gewählte Waffe).
- * kills = nötige Zerstörungen bis Stern 1 bis 5, je Stern +dmg Schaden und +rate Feuertempo. need = Sterne der Zutat für eine Verschmelzung.
+ * Lauf-Sterne: Bordgeschütz und Systeme werden im Lauf stärker, je mehr Sonden du zerstörst. Jede Zerstörung zählt für das Bordgeschütz voll, für die Systeme zu sys.
+ * kills = nötige Zerstörungen bis Stern 1 bis 5, je Stern +dmg Schaden und +rate Feuertempo.
  */
-export const STAR = { max: 5, kills: [6, 14, 26, 42, 62], dmg: 0.08, rate: 0.04, need: 2 };
+export const STAR = { max: 5, kills: [6, 14, 26, 42, 62], dmg: 0.08, rate: 0.04, sys: 0.6 };
 
 /**
- * Verschmelzungen: Hat Waffe a 5 Sterne und die Zutat b mindestens STAR.need Sterne, verschmilzt a beim Räumen des Raums zu einer neuen Waffe.
- * Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe von a. Zutaten sind immer Klassen-Basiswaffen: so bleiben alte Waffen wichtig.
+ * Durchbrüche: Hat Waffe a 5 Sterne, wird sie beim nächsten geräumten Sektor für diesen Lauf zu ihrer Durchbruch-Waffe.
+ * Das gilt für das Bordgeschütz und das erste System. Sie wächst mit der Stufe von a. Die frühere Zutat b bleibt im Typ, geprüft wird sie nicht mehr.
  */
 export type EvoId = 'hail' | 'thunder' | 'storm' | 'eagle' | 'lance' | 'shredder' | 'dragon' | 'sun' | 'inferno' | 'hive' | 'rift' | 'front' | 'cluster' | 'minefield' | 'tempest' | 'snare' | 'quake' | 'mill' | 'battery' | 'glacier' | 'spectrum';
 export interface EvoDef {
@@ -237,7 +237,9 @@ export const isEvo = (id: WeaponId): id is EvoId => id in EVO;
 export const famOf = (id: WeaponId): FamId => FAM_OF[(isEvo(id) ? EVO[id].a : id) as BaseWeaponId];
 const evoW = (e: EvoDef): WeaponDef => ({ id: e.id, name: e.name, info: e.info, ext: '', aug: [{ name: '', info: '' }, { name: '', info: '' }], range: e.range, cd: e.cd, dmg: e.dmg, pack: 0, price: 0, evo: { a: e.a, b: e.b } });
 export const WEAPONS: Record<WeaponId, WeaponDef> = { ...BASE_W, ...(Object.fromEntries(EVOS.map((e) => [e.id, evoW(e)])) as Record<EvoId, WeaponDef>) };
-/** Waffen ohne Verschmelzungen (Hangar, Sammlung, Wiki) */
+/** Bordgeschütze: die Waffen für alle Schiffe, in der Reihenfolge der Freischaltung */
+export const MAIN_IDS: BaseWeaponId[] = ['pistol', 'slug', 'lmg', 'rifle', 'sniper', 'saw', 'gatling', 'shotgun', 'plasma', 'rocket', 'rail'];
+/** Waffen ohne Durchbrüche (Hangar, Sammlung, Wiki) */
 export const BASE_IDS = Object.keys(BASE_W) as BaseWeaponId[];
 
 export interface MechDef {
@@ -345,8 +347,8 @@ export const BP = { duel: 1, first: 1, boss: 1, core: 3 };
 
 /** Dein Mech: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
 export const PLAYER = { dmg: 0.5, hp: 0.5 };
-/** Zweitarm (Werkstatt, spät): die zuletzt gewählte Waffe feuert mit, beide langsamer */
-export const TWIN = { slow: 0.3 };
+/** Systeme: die drei eigenen Waffen des Schiffs feuern von selbst. Abklingzeit = cd der Waffe mal cd, Schaden mal dmg. */
+export const SYS = { cd: 2, dmg: 0.75 };
 /** Reichweite wächst mit der Waffenstufe: Stufe 1 75 %, Stufe 10 100 % */
 export const rangeK = (L: number): number => 0.75 + (0.25 * (Math.max(1, L) - 1)) / 9;
 /** Kill-Kombo: Zeitfenster zwischen zwei Abschüssen, Bonus je 10er-Stufe */

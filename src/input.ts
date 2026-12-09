@@ -13,8 +13,7 @@ export class Input {
   private fy0 = 0;
   private fdx = 0;
   private fdy = 0;
-  private edge = { shield: false, dash: false, ult: false, comp: false, cycle: 0 };
-  private slot = -1;
+  private edge = { shield: false, dash: false, ult: false, comp: false };
   private keys = new Set<string>();
   /** Maus über der Spielfläche (CSS-Pixel), null = keine Maus */
   private mouse: { x: number; y: number } | null = null;
@@ -130,13 +129,6 @@ export class Input {
     addEventListener('pointerup', (e) => {
       if (e.pointerType === 'mouse') this.mouseDown = false;
     });
-    addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) > 4) this.edge.cycle = e.deltaY > 0 ? 1 : -1;
-      },
-      { passive: true },
-    );
 
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
@@ -148,10 +140,6 @@ export class Input {
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') this.edge.dash = true;
       if (e.code === 'KeyR' || e.code === 'KeyL' || e.code === 'Digit0') this.edge.ult = true;
       if (e.code === 'KeyF' || e.code === 'KeyC') this.edge.comp = true;
-      if (e.code === 'KeyQ') this.edge.cycle = -1;
-      if (e.code === 'KeyE') this.edge.cycle = 1;
-      const n = /^Digit([1-9])$/.exec(e.code);
-      if (n) this.slot = Number(n[1]) - 1;
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => {
@@ -187,10 +175,6 @@ export class Input {
     this.jy = (dy * k) / R;
   }
 
-  /** Waffenleiste antippen */
-  pick(i: number): void {
-    this.slot = i;
-  }
 
   /** Gamepad lesen (Standard-Belegung, z. B. Xbox, PlayStation, Steam Deck) */
   private pad(): { mx: number; my: number; ax: number; ay: number; fire: boolean } | null {
@@ -204,8 +188,6 @@ export class Input {
     if (edge(1)) this.edge.shield = true;
     if (edge(2)) this.edge.comp = true;
     if (edge(3)) this.edge.ult = true;
-    if (edge(4) || edge(14)) this.edge.cycle = -1;
-    if (edge(5) || edge(15)) this.edge.cycle = 1;
     this.padPrev = g.buttons.map((b) => b.pressed);
     return { mx: dz(g.axes[0] ?? 0), my: dz(g.axes[1] ?? 0), ax: dz(g.axes[2] ?? 0), ay: dz(g.axes[3] ?? 0), fire: btn(7) || btn(6) };
   }
@@ -237,13 +219,10 @@ export class Input {
       mouse: this.mouse && !touchFire ? toWorld(this.mouse.x, this.mouse.y) : null,
       shield: this.edge.shield,
       dash: this.edge.dash,
-      slot: this.slot,
-      cycle: this.edge.cycle,
       ult: this.edge.ult,
       comp: this.edge.comp,
     };
-    this.edge = { shield: false, dash: false, ult: false, comp: false, cycle: 0 };
-    this.slot = -1;
+    this.edge = { shield: false, dash: false, ult: false, comp: false };
     return s;
   }
 

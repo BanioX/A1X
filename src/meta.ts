@@ -456,7 +456,10 @@ export function equipped(c: ClassId): WeaponId {
   return e && C.list.includes(e) && wl(e) > 0 ? e : (C.list.find((w) => wl(w) > 0) ?? C.list[0]!);
 }
 /** Die 9 Slots eines Mechs: 6 Klassen, dann seine 3 eigenen Waffen */
-export const slotsOf = (m: MechId): WeaponId[] => [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq];
+/** Bordgeschütz: vorerst die stärkste ausgerüstete Waffe */
+export const mainOf = (): WeaponId => CLASSES.map((c) => equipped(c.id)).reduce((a, b) => (wl(b) > wl(a) ? b : a), 'pistol' as WeaponId);
+/** Plätze im Lauf: Bordgeschütz und die drei Systeme des Schiffs */
+export const slotsOf = (m: MechId): WeaponId[] => [mainOf(), ...MECHS[m].uniq];
 /** Waffe in ihrer Klasse ausrüsten */
 export function equip(id: WeaponId): boolean {
   const c = classOf(id);

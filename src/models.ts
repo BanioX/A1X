@@ -592,63 +592,70 @@ const pylonVox: Voxel = (x, y, z) => {
 };
 
 // ---------- Wächter ----------
-/** Wächter Rammbock: schwerer Läufer mit Rammschild vorn, Schulterplatten, rotes Visier. Ausholen: Schild vor, Visier glüht. */
+/** Wächter Rammbock: Rammschiff. Breiter Keilschild mit Warnwinkeln, Rumpf zum Heck hin schmal, zwei Triebwerksgondeln, Brücke mit Visier.
+ *  Ausholen: der Schild fährt vor, das Visier glüht. */
 const ramVox =
-  (step: number, up: boolean): Voxel =>
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
-    const f = up ? 1 : 0;
-    // Beine
-    for (const [y0, s] of [[3, step], [12, -step]] as const) {
-      const lx = 8 + s * 2;
-      if (z <= 11 && y >= y0 && y <= y0 + 3 && x >= lx && x <= lx + 4) return z <= 1 ? M.DARK : z === 6 ? M.HAZARD : M.GUN;
+    const ay = Math.abs(y - 11),
+      f = up ? 1 : 0,
+      px = x - f;
+    // Triebwerksgondeln, der Strahl flackert
+    if (ay >= 6 && ay <= 8 && z >= 3 && z <= 5) {
+      if (x <= 2) return x >= 1 - s ? (ay === 7 && z === 4 ? M.FLAME : M.ORANGE) : 0;
+      if (x <= 11) return x <= 3 ? M.DARK : z === 5 ? M.STEEL : x % 4 === 0 ? M.DARK : M.GUN;
     }
-    // Rammschild: Platte vorn mit Warnstreifen
-    if (x >= 16 + f && x <= 18 + f && y >= 2 && y <= 16 && z >= 9 && z <= 24) return x === 18 + f && (y + z) % 6 < 3 ? M.HAZARD : x === 18 + f ? M.DARK : M.GUN;
-    // Rumpf
-    if (box(x, y, z, 4, 15, 2, 16, 12, 24)) {
-      if (z === 18 && x >= 6) return M.HAZARD;
-      if (x === 15 && z >= 14 && z <= 16 && y >= 6 && y <= 12) return M.DARK;
-      return y === 2 || y === 16 ? M.GUN : M.REDPAINT;
+    // Keilschild mit Warnwinkeln
+    if (px >= 20 && px <= 27 && z >= 1 && z <= 9 && ay <= 2 + (27 - px) * 1.3) return (px + ay) % 5 < 2 ? M.HAZARD : px === 27 || z === 9 ? M.GUN : M.DARK;
+    // Rumpf: am Heck schmal und flach, zum Schild hin breit
+    const half = Math.min(7, 2.5 + (x - 4) * 0.45);
+    if (x >= 4 && x <= 19 + f && ay <= half && z >= 2 && z <= (x >= 9 ? 8 : 6)) {
+      if (ay > half - 1) return z === 5 ? M.HAZARD : M.GUN;
+      return (z === 8 || (z === 6 && x < 9)) && x % 5 === 0 ? M.DARK : M.REDPAINT;
     }
-    // Schulterplatten
-    if (z >= 21 && z <= 26 && x >= 5 && x <= 14 && (y <= 2 || y >= 16)) return z === 26 || x === 5 ? M.DARK : M.REDPAINT;
-    // Auspuffrohre hinten
-    if ((y === 5 || y === 13) && x >= 2 && x <= 3 && z >= 18 && z <= 28) return z >= 27 ? M.DARK : M.STEEL;
-    // Kopf mit Visier
-    if (box(x, y, z, 8, 13, 6, 12, 24, 28)) return x === 13 && z === 26 ? (up ? M.FLAME : M.RED) : M.GUN;
+    // Brücke mit Visier
+    if (x >= 11 && x <= 16 && ay <= 3 && z >= 9 && z <= 10) return x === 16 && ay <= 2 ? (up ? M.FLAME : M.RED) : M.GUN;
+    // Träger der Gondeln
+    if ((x === 6 || x === 9) && ay >= 4 && ay <= 6 && z === 4) return M.DARK;
     return 0;
   };
 
-/** Wächter Haubitze: Kettenfahrzeug mit steilem Mörserrohr und zwei Raketenkästen */
+/** Wächter Geschützplattform: achteckige Plattform mit Drehturm, langem Rohr und zwei Raketenkästen. Ausholen: das Rohr zieht zurück und glüht. */
 const howitzerVox =
-  (step: number, up: boolean): Voxel =>
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
-    const cx = 10,
-      cy = 8.5;
-    // Ketten
-    if ((y <= 3 || y >= 14) && x >= 0 && x <= 21 && z <= 4) return (x + step * 2) % 3 === 0 ? M.DARK : M.RUBBER;
-    // Wanne
-    if (box(x, y, z, 1, 20, 3, 14, 4, 8)) return z === 8 && (x + y) % 4 === 0 ? M.HAZARD : x === 20 ? M.GUN : M.OLIVE;
-    // Turm
-    const r = Math.hypot(x - cx, y - cy);
-    if (z >= 9 && z <= 13 && r <= 5.2) return z === 13 && r > 3.8 ? M.GUN : M.OLIVE;
-    // Mörserrohr, beim Ausholen steiler
-    const k = up ? 1.6 : 0.9;
-    for (let t = 0; t <= 8; t++) {
-      const bx = 13 + t,
-        bz = 12 + t * k;
-      if (Math.abs(x - bx) <= 0.6 && Math.abs(y - cy) <= 1.6 && Math.abs(z - bz) <= 1.2) return t >= 7 ? M.DARK : M.GUN;
+    const ay = Math.abs(y - 12),
+      end = up ? 27 : 30;
+    // drei Triebwerke
+    if ((ay === 0 || ay === 6) && z >= 3 && z <= 4 && x <= 2) return jet(x, 2, s) ? M.FLAME : 0;
+    // Rohr mit Mündungsbremse
+    if (x >= 15 && x <= end && z >= 7 && z <= 8) {
+      if (x >= end - 3 && x <= end - 2 && ay <= 2) return M.DARK;
+      if (ay <= 1) return x >= end - 1 ? (up ? M.FLAME : M.DARK) : up && x % 3 === 0 ? M.ORANGE : M.GUN;
     }
-    // Raketenkästen an den Seiten
-    if (x >= 5 && x <= 11 && ((y >= 1 && y <= 3) || (y >= 14 && y <= 16)) && z >= 9 && z <= 12) return x === 11 && z >= 10 && z <= 11 && y % 2 === 0 ? M.RED : M.GUN;
+    // Turm
+    const r = Math.hypot(x - 12, y - 12);
+    if (z >= 6 && z <= 9 && r <= 5.2) return z === 9 && r > 3.8 ? M.GUN : z === 9 && x >= 13 && ay <= 1 ? M.RED : M.OLIVE;
+    // Raketenkästen an Trägern
+    if (x >= 7 && x <= 14 && ay >= 10 && ay <= 12 && z >= 4 && z <= 8) {
+      if (z === 8) return x >= 13 ? (up ? M.FLAME : M.RED) : x % 2 ? M.DARK : M.GUN;
+      return x === 14 && z >= 5 && ay !== 11 ? M.RED : M.GUN;
+    }
+    if (x >= 9 && x <= 12 && ay === 9 && z >= 4 && z <= 5) return M.GUN;
+    // Wanne: Achteck
+    if (x >= 3 && x <= 22 && z >= 2 && z <= 5 && ay <= Math.min(9, 4 + (x - 3), 4 + (22 - x))) {
+      if (x === 3) return M.DARK;
+      if (z === 5) return (x + y) % 4 === 0 ? M.HAZARD : x % 6 === 0 ? M.GUN : M.OLIVE;
+      return x === 22 || ay === 9 ? M.GUN : M.OLIVE;
+    }
     // Antenne
-    if (x === 7 && y === 6 && z >= 14 && z <= 18) return z === 18 ? M.RED : M.STEEL;
+    if (x === 6 && y === 8 && z >= 6 && z <= 10) return z === 10 ? M.RED : M.STEEL;
     return 0;
   };
 
-/** Wächter Schaltknoten: schwebende Kugel mit Ring, vier Knoten und Antennen; Kern violett, beim Ausholen hell */
+/** Wächter Relaisknoten: schwebende Kugel mit Ring, vier Knoten und Antennen; die Knoten wandern, Kern violett, beim Ausholen hell */
 const nexusVox =
-  (up: boolean): Voxel =>
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
     const c = 9.5,
       dx = x - c,
@@ -659,11 +666,11 @@ const nexusVox =
     if (core <= 3) return up ? M.CYAN : M.VIOLET;
     if (core <= 5) return Math.abs(dz) < 0.8 || Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6 ? M.DARK : M.CHROME;
     if (Math.abs(dz) <= 0.8 && Math.abs(r - 8) < 1) {
-      const a = Math.atan2(dy, dx) / (Math.PI / 2);
+      const a = Math.atan2(dy, dx) / (Math.PI / 2) + s * 0.25;
       return Math.abs(a - Math.round(a)) < 0.12 ? (up ? M.CYAN : M.VIOLET) : M.STEEL;
     }
     if (dz >= 4 && dz <= 6 && ((Math.abs(dx) < 0.6 && Math.abs(Math.abs(dy) - 2) < 0.6) || (Math.abs(dy) < 0.6 && Math.abs(Math.abs(dx) - 2) < 0.6))) return dz === 6 ? M.VIOLET : M.STEEL;
-    if (dz === -5 && r < 1.2) return M.GUN;
+    if (dz === -5 && r < 1.2) return up ? M.CYAN : M.VIOLET;
     return 0;
   };
 
@@ -1218,9 +1225,9 @@ export function buildModels(): Models {
       carrier: fly(set(17, 16, 9, broodVox)),
       mite: fly(set(7, 7, 2, miteVox)),
       warden: set(13, 13, 6, (s) => wardVox(s)),
-      ram: set(21, 19, 29, (s, up) => ramVox(s, up)),
-      howitzer: set(22, 18, 21, (s, up) => howitzerVox(s, up)),
-      nexus: set(20, 20, 15, (_, up) => nexusVox(up)),
+      ram: fly(set(29, 23, 11, ramVox)),
+      howitzer: fly(set(31, 25, 11, howitzerVox)),
+      nexus: set(20, 20, 15, nexusVox),
       // Platzhalter: der Rivale wird mit dem Modell seines Schiffs gezeichnet (rival oben)
       rival: still(none),
       pylon: still(afloat(mk(9, 9, 20, pylonVox))),

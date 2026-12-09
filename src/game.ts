@@ -4657,7 +4657,7 @@ export class Game {
     // Schaltknoten
     const z = (f.def.float ?? 0) + 6;
     if (pick < 0.25 && adds < 3) {
-      this.say('Der Schaltknoten ruft Drohnen!', 1.4);
+      this.say('Der Relaisknoten ruft Drohnen!', 1.4);
       for (const s of [-1, 1]) {
         const k = this.spawn(this.roomIndex > 10 && Math.random() < 0.5 ? 'mite' : 'drone', Math.max(20, Math.min(W - 20, f.x + s * 24)), Math.max(20, Math.min(H - 12, f.y + 10)));
         k.st = 'lurk';
@@ -4672,7 +4672,7 @@ export class Game {
         if (o !== f) this.bolts.push(this.makeBolt([f.x, f.y, this.gz(f.x, f.y) + z], [o.x, o.y, this.gz(o.x, o.y) + o.def.ht * 0.6], [110, 220, 255], 0.3));
       }
       this.rings.push({ x: f.x, y: f.y, r: 130, t: 0.5, life: 0.5, c: [110, 220, 255] });
-      this.say('Der Schaltknoten schirmt ab!', 1.2);
+      this.say('Der Relaisknoten schirmt ab!', 1.2);
       sfx.zap(1);
     } else {
       const n = rage ? 5 : 3,

@@ -76,10 +76,10 @@ From room 3, every normal room has a 35% chance of an event. Standing in its rin
 
 | Event | Effect | Share |
 |---|---|---:|
-| **Power Shrine** | step in briefly: a blessing for this run | 35% |
-| **Curse Altar** | summons an elite troop, in return an epic find after the room | 25% |
-| **Trader Drone** | step onto a pad and buy, with credits | 25% |
-| **Time Lock** | extra crates that self-destruct after a short time | 15% |
+| **Power Shrine** | stay in the ring briefly: a blessing for this run | 35% |
+| **Curse Altar** | calls an elite squad, in return an epic find after the sector | 25% |
+| **Trader Drone** | fly over a pad and buy, with credits | 25% |
+| **Time Lock** | rich asteroids and geodes that crumble after a short time | 15% |
 
 ### Power Shrine blessings
 

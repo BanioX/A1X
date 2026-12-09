@@ -268,6 +268,14 @@ export const EN: Record<string, string> = {
 
   // ---------- Entdeckungsreise: Sternenkarte, Logbuch, Ankunft ----------
   Karte: 'Map',
+  'Sektor {n}': 'Sector {n}',
+  'SEKTOR {n}': 'SECTOR {n}',
+  'Wächter der Etappe': 'Guardian of the leg',
+  'WURMLOCH OFFEN': 'WORMHOLE OPEN',
+  '1 SONDE': '1 PROBE',
+  '{n} SONDEN': '{n} PROBES',
+  Wurmloch: 'Wormhole',
+  Sonde: 'Probe',
   'AUFBRECHEN: {name}': 'SET OUT: {name}',
   Sprungadresse: 'Jump address',
   'Etappe {n}': 'Leg {n}',

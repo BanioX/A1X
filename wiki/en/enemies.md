@@ -103,7 +103,7 @@ Every 5th room is a boss room. The bosses come in a fixed order, then the cycle 
 
 ### Colossus
 
-The Colossus rises from the core. Dodge the laser, avoid the slam.
+The Colossus holds the centre of the field. Dodge the laser, avoid the slam.
 
 ### Spider Queen
 
@@ -115,11 +115,11 @@ The Besieger fires rocket volleys. Watch the red circles.
 
 ### Abyss Titan
 
-The Abyss Titan rises from the mist. Dodge lightning and claws. After the claw strike its core lies open.
+The Abyss Titan waits in the dark. Dodge lightning and claws. After the claw strike its core lies open.
 
 ### Cruiser
 
-The Cruiser drops carpet bombs and fans out lasers. When it lands, its engines are exposed: double damage.
+The Cruiser drops bomb carpets and fans lasers. When it heaves to, its engines are exposed: double damage.
 
 ### Crystal Heart
 
@@ -141,7 +141,7 @@ Warden Battering Ram: dodge its charge to the side, keep your distance when it s
 
 ### Howitzer
 
-Warden Howitzer: rockets fall in circles. With a ring, stay in the middle or jump out.
+Warden Howitzer: rockets land in circles. In a ring, stay in the middle or fly out.
 
 ### Switch Node
 
@@ -160,7 +160,7 @@ In rooms 8, 18, 28, … a rival challenges you: another mech with a full arsenal
 
 ### Control Core (final boss)
 
-Every 50 rooms, the Control Core takes the place of the normal boss. In room 50: health 25,715, damage 99, 3,540 credits. The Control Core commands all bosses. Four phases, a jamming pulse at every change: shield up or dodge. Phase 1 fights like the Colossus, phase 2 adds the Besieger, phase 3 fights like the Besieger, Spider Queen and Abyss Titan, and phase 4 uses all of them. At every phase change (75, 50 and 25% health) it sends out a jamming pulse with radius 110 and calls in 4 or more drones. After the claw strike its core lies open. Then the deployment goes on endlessly.
+Every 50 rooms, the Control Core takes the place of the normal boss. In room 50: health 25,715, damage 99, 3,540 credits. The Control Core steers all wardens. Four phases, a jamming pulse at every change: shield up or dodge. Phase 1 fights like the Colossus, phase 2 adds the Besieger, phase 3 fights like the Besieger, Spider Queen and Abyss Titan, and phase 4 uses all of them. At every phase change (75, 50 and 25% health) it sends out a jamming pulse with radius 110 and calls in 4 or more drones. After the claw strike its core lies open. Then the deployment goes on endlessly.
 
 ## Room conditions
 
@@ -168,9 +168,9 @@ From room 3, every room has a 50% chance of a special rule. In a Swarm room, ene
 
 | Condition | Effect |
 |---|---|
-| **Blackout** | barely any light, +30% credits |
+| **Umbra** | barely any light, +30% credits |
 | **Elite Troop** | many elite enemies, more fragments |
 | **Swarm** | many weak enemies |
-| **Depot** | many crates |
+| **Ore Field** | many ore asteroids |
 | **Overload** | enemies faster, +40% credits |
-| **Reinforcements** | a second wave comes through the gate |
+| **Reinforcements** | a second wave comes through the wormhole |

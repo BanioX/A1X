@@ -772,4 +772,18 @@ export const EN_DATA: Record<string, string> = {
   Chromjäger: 'Chrome Hunter',
   'Unterstützer-Paket': 'Supporter Pack',
   Wüstentarn: 'Desert Camo',
+  // ---------- Raumflug: offene Sektoren, Wurmloch, Asteroiden ----------
+  'Der Koloss hält die Mitte des Felds. Weich dem Laser aus, meide den Schlag.': 'The Colossus holds the centre of the field. Dodge the laser, avoid the slam.',
+  'Der Abgrund-Titan wartet im Dunkel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.': 'The Abyss Titan waits in the dark. Dodge lightning and claws. After the claw strike its core lies open.',
+  'Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er beidreht, sind seine Triebwerke offen: doppelter Schaden.': 'The Cruiser drops bomb carpets and fans lasers. When it heaves to, its engines are exposed: double damage.',
+  'Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder flieg raus.': 'Warden Howitzer: rockets land in circles. In a ring, stay in the middle or fly out.',
+  'Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.': 'The Control Core steers all wardens. Four phases, a jamming pulse at every change: shield up or dodge.',
+  'Kernschatten': 'Umbra',
+  'Erzfeld': 'Ore Field',
+  'viele Erzasteroiden': 'many ore asteroids',
+  'eine zweite Welle kommt durch das Wurmloch': 'a second wave comes through the wormhole',
+  'kurz im Ring bleiben: ein Segen für diesen Lauf': 'stay in the ring briefly: a blessing for this run',
+  'ruft eine Elite-Truppe, dafür nach dem Sektor ein epischer Fund': 'calls an elite squad, in return an epic find after the sector',
+  'über ein Feld fliegen und kaufen, mit Credits': 'fly over a pad and buy, with credits',
+  'reiche Asteroiden und Geoden, die nach kurzer Zeit zerfallen': 'rich asteroids and geodes that crumble after a short time',
 };

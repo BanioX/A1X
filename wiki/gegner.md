@@ -103,7 +103,7 @@ Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach 
 
 ### Koloss
 
-Der Koloss steigt aus dem Kern. Weich dem Laser aus, meide den Schlag.
+Der Koloss hält die Mitte des Felds. Weich dem Laser aus, meide den Schlag.
 
 ### Spinnenkönigin
 
@@ -115,11 +115,11 @@ Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.
 
 ### Abgrund-Titan
 
-Der Abgrund-Titan steigt aus dem Nebel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
+Der Abgrund-Titan wartet im Dunkel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
 
 ### Kreuzer
 
-Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er landet, sind seine Triebwerke offen: doppelter Schaden.
+Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er beidreht, sind seine Triebwerke offen: doppelter Schaden.
 
 ### Kristallherz
 
@@ -141,7 +141,7 @@ Wächter Rammbock: weich seinem Ansturm seitlich aus, halte Abstand, wenn er sta
 
 ### Haubitze
 
-Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder spring raus.
+Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder flieg raus.
 
 ### Schaltknoten
 
@@ -160,7 +160,7 @@ In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit voll
 
 ### Leitkern (End-Boss)
 
-Jeder 50. Raum ist statt des normalen Bosses der Leitkern. In Raum 50: Leben 25 715, Schaden 99, 3 540 Credits. Der Leitkern steuert alle Bosse. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen. Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius 110 und 4 oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.
+Jeder 50. Raum ist statt des normalen Bosses der Leitkern. In Raum 50: Leben 25 715, Schaden 99, 3 540 Credits. Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen. Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius 110 und 4 oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.
 
 ## Raum-Lagen
 
@@ -168,9 +168,9 @@ Ab Raum 3 hat jeder Raum mit 50 % Chance eine Sonderregel. Im Schwarm haben die
 
 | Lage | Wirkung |
 |---|---|
-| **Stromausfall** | kaum Licht, +30 % Credits |
+| **Kernschatten** | kaum Licht, +30 % Credits |
 | **Elite-Trupp** | viele Elite-Gegner, mehr Fragmente |
 | **Schwarm** | viele schwache Gegner |
-| **Lager** | viele Kisten |
+| **Erzfeld** | viele Erzasteroiden |
 | **Überladung** | Gegner schneller, +40 % Credits |
-| **Nachschub** | eine zweite Welle kommt durch die Schleuse |
+| **Nachschub** | eine zweite Welle kommt durch das Wurmloch |

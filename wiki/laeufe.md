@@ -76,10 +76,10 @@ Ab Raum 3 hat jeder normale Raum mit 35 % Chance ein Ereignis. Kurz in den Ring
 
 | Ereignis | Wirkung | Anteil |
 |---|---|---:|
-| **Kraftschrein** | kurz hineinstellen: ein Segen für diesen Lauf | 35 % |
-| **Fluch-Altar** | ruft eine Elite-Truppe, dafür nach dem Raum ein epischer Fund | 25 % |
-| **Händler-Drohne** | auf ein Feld stellen und kaufen, mit Credits | 25 % |
-| **Zeitschloss** | zusätzliche Kisten, die sich nach kurzer Zeit selbst zerstören | 15 % |
+| **Kraftschrein** | kurz im Ring bleiben: ein Segen für diesen Lauf | 35 % |
+| **Fluch-Altar** | ruft eine Elite-Truppe, dafür nach dem Sektor ein epischer Fund | 25 % |
+| **Händler-Drohne** | über ein Feld fliegen und kaufen, mit Credits | 25 % |
+| **Zeitschloss** | reiche Asteroiden und Geoden, die nach kurzer Zeit zerfallen | 15 % |
 
 ### Segen des Kraftschreins
 

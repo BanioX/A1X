@@ -22,7 +22,7 @@ Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English](en/README.md)
 | [Pilot](pilot.md) | Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge |
 | [Gegner](gegner.md) | Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Sektor-Lagen, Härte mit der Tiefe |
 | [Beute](beute.md) | Asteroiden, Beutetabellen, Fundstücke |
-| [Welten](welten.md) | Themenwelten und Relikte |
+| [Welten](welten.md) | Farbwelten der Reiseziele, Relikte, Felder |
 | [Läufe](laeufe.md) | Sterne, Durchbrüche, Härtegrade, Chips, Ereignisse, Schiffs-Meisterschaft |
 | [Erfolge](erfolge.md) | Erfolge, Freischaltungen, Sammlung und Lackierungen |
 | [Kampfregeln](kampf.md) | Formeln für Schaden, Feuertempo, Reichweite, Leben |

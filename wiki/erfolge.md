@@ -41,7 +41,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Tiefe 10** | Erreiche Sektor 10 | 2 Fragmente |
 | **Tiefe 25** | Erreiche Sektor 25 | Lackierung Tiefsee |
 | **Tiefbohrung** | Erreiche Sektor 30 | **Schiff Bohrer baubar**, 3 000 Cr |
-| **Tiefe 40** | Erreiche Sektor 40 | **Welt Kühlwerk** |
+| **Tiefe 40** | Erreiche Sektor 40 | 6 Fragmente |
 | **Tiefe 50** | Erreiche Sektor 50 | 10 Fragmente |
 | **Tiefe 75** | Erreiche Sektor 75 | Titel „Tiefgänger“ |
 | **Tiefe 100** | Erreiche Sektor 100 | Lackierung Abgrund |
@@ -65,7 +65,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Bossjäger** | Besiege 50 Bosse | Titel „Bossjäger“ |
 | **Übertaktet** | Besiege einen Boss auf Übertaktung 3 | Lackierung Neon |
 | **Volllast** | Besiege einen Boss auf Übertaktung 6 | Titel „Volllast“, 5 Fragmente |
-| **Ohne Deckung** | Besiege einen Boss, ohne den Schild einzuschalten | **Welt Giesserei** |
+| **Ohne Deckung** | Besiege einen Boss, ohne den Schild einzuschalten | 3 Fragmente |
 | **Unantastbar** | Besiege einen Boss, ohne Leben zu verlieren | Lackierung Spiegel |
 | **Kernschmelze** | Zerstöre den Leitkern in Sektor 50 | Titel „Kernbrecher“, 20 Fragmente |
 | **Dreifache Schmelze** | Zerstöre den Leitkern 3-mal | Lackierung Kernglut |
@@ -82,7 +82,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Lichtblick** | Besitze 5 Schiffe | **Schiff Prisma baubar**, 3 000 Cr |
 | **Ganze Halle** | Besitze 6 Schiffe | Titel „Hallenchef“ |
 | **Vollpanzer** | Bring ein Schiff auf Stufe 10 | Titel „Panzermeister“ |
-| **Meisterhand** | Bring ein Schiff auf Meisterschaft 10 | **Welt Kristallgrube**, 6 Fragmente |
+| **Meisterhand** | Bring ein Schiff auf Meisterschaft 10 | 6 Fragmente |
 | **Grossmeister** | Bring ein Schiff auf Meisterschaft 20 | Titel „Grossmeister“, 15 Fragmente |
 | **Vielseitig** | Bring 6 Schiffe auf Meisterschaft 5 | Titel „Allrounder“, 10 000 Cr |
 | **Jungfernflug** | Erreiche Sektor 15 mit der Schwinge | 1 500 Cr |
@@ -107,7 +107,7 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Geodenmeister** | Knacke 50 Geoden | Titel „Geodenmeister“ |
 | **Reliktsammler** | Sammle 10 Relikt-Stufen | 3 000 Cr |
 | **Reliktmeister** | Sammle 40 Relikt-Stufen | Lackierung Reliktgold |
-| **Weltenbummler** | Hol in 8 Welten ein Relikt | Titel „Weltenbummler“ |
+| **Weltenbummler** | Sammle 8 verschiedene Relikte | Titel „Weltenbummler“ |
 | **Feinschliff** | Bring 3 Waffen auf volle Stufe | 5 Fragmente |
 | **Arsenal** | Bring 12 Waffen auf volle Stufe | Titel „Waffenmeister“ |
 | **Tüftler** | Schalte 5 Augmente frei | 3 000 Cr |

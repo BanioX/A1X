@@ -35,14 +35,13 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Sammlung** | Alles Freischaltbare in Prozent, das grosse Ziel | `collection()` |
 | **Titel** | Name neben der Pilot-Stufe, aus Erfolgen | `TITLES`, `save.title` |
 | **Leitkern** | End-Boss in Sektor 50, vier Phasen | `core`, `CORE` |
-| **Kühlwerk**, **Giesserei** | Welten aus Erfolgen | `themes.ts` |
 | **Kühlmantel**, **Sprungfeder**, **Reflexpanzer** | Lauf-Module aus Erfolgen | `mods.ts` |
 | **Lackierung** | Farbschema für alle Schiffe, reine Optik | `paints.ts` |
 | **Kill-Kombo** | Abschüsse kurz hintereinander, je 10 +3 % Schaden, höchstens +15 % | `hero.kc`, `KILL_*` |
 | **Verwandlung** | Kurze Überladung mit eigenem Modell und eigenem Namen je Schiff (Klingenform, Belagerung …). Bordgeschütz und Systeme feuern schneller, dazu eine eigene Dauerattacke. | `ult`, `ULT` |
 | **Overdrive** | Boost aus der Beute: 6 s doppelter Schaden, schnelleres Feuer | `hero.over`, `OVER` |
-| **Themenwelt** | Farben und Licht einer Etappe. Jedes Reiseziel hat seine eigene Farbwelt. | `themes.ts`, `Leg` |
-| **Relikt** | Dauerhafte Stufe aus einer Themenwelt, fällt vom Boss | `relicLvl` |
+| **Farbwelt** | Farben, Licht und Treibgut einer Etappe. Jedes Reiseziel hat seine Farbwelt. | `themes.ts`, `Leg` |
+| **Relikt** | Dauerhafter Bonus bis Stufe 10, fällt beim Wächter der Etappe. Welches fällt, bestimmt die Farbwelt des Reiseziels. | `relicLvl`, `Theme.rel` |
 | **Pause**, **Runde beenden** | Spiel anhalten; zurück in den Hangar, Beute bleibt | `pause`, `endRun` |
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |
@@ -88,7 +87,6 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Lichtsprung**, **Spiegeldrohne** | Prisma: Ausweichen ist ein Sprung, Spiegel kreisen und lenken Strahlen um | `lightJump`, `mirrors` |
 | **Trägersonde**, **Splitterling** | Sonde, die beim Tod in drei kleine, schnelle Splitterlinge zerfällt | `carrier`, `mite` |
 | **Schirmdrohne** | Gegner, der anderen eine Barriere gibt | `warden`, `FoeDef.ward` |
-| **Kristallgrube** | Welt aus dem Erfolg Meisterhand, Relikt Fokuskristall (+3 % Reichweite je Stufe) | `grube` |
 | **Kältespule**, **Gnadenstoss** | Lauf-Module: Treffer kühlen ab; mehr Schaden gegen angeschlagene Gegner | `frost`, `exec` |
 | **Sonde** | Gegner. Alle Gegner fliegen: Sonden, Drohnen, Satelliten, Fregatten. | `FOES`, `foes.ts` |
 | **Reiseziel**, **Sternenkarte**, **Logbuch** | Echte Orte im All als Ziele der Etappen. Die Karte im Hangar zeigt Route und Abstecher, das Logbuch die entdeckten Orte mit Daten, Fakten und einem Grundsatz. | `cosmos.ts` (`BODIES`), `nav.ts`, `save.found` |

@@ -705,7 +705,6 @@ export const featOpen = (): Feat[] => FEATS.filter((f) => featDone(f) && !featGo
 /** Freigeschaltet über einen Erfolg (erreicht reicht, Abholen nicht nötig). Ohne Erfolg: immer frei. */
 const open = (f: Feat | undefined): boolean => save.admin || !f || featDone(f);
 export const mechOpen = (id: MechId): boolean => save.mechs.includes(id) || open(featFor('mech', id));
-export const worldOpen = (id: string): boolean => open(featFor('world', id));
 export const modOpen = (id: string): boolean => open(featFor('mod', id));
 export const heatOpen = (id: HeatId): boolean => open(featFor('heat', id));
 /** Härtegrade: gewählte Stufe (nur wenn frei), Summe der Punkte */

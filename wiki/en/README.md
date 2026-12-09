@@ -20,7 +20,7 @@ A1X is an endless space shooter. You clear sector after sector, collect credits 
 | [Pilot](pilot.md) | pilot levels, skills, companions, unlock order |
 | [Enemies](enemies.md) | enemies, elites, bosses, wardens, rival duels, sector conditions, scaling with depth |
 | [Loot](loot.md) | asteroids, loot tables, pickups |
-| [Worlds](worlds.md) | themed worlds and relics |
+| [Worlds](worlds.md) | colour worlds of the destinations, relics, fields |
 | [Runs](runs.md) | stars, breakthroughs, Heat, chips, events, ship mastery |
 | [Feats](feats.md) | feats, unlocks, collection and paints |
 | [Combat rules](combat.md) | formulas for damage, fire rate, range, health |

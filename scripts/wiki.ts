@@ -4,7 +4,7 @@
 // (Wiki-Texte), dann in src/lang/en.ts (Spieldaten). Die Datenobjekte bleiben unverändert.
 import { AUG_COST, BASE_IDS, BP, CAL, EVOS, FAMS, MAIN_IDS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, SYS, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, famOf, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
-import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
+import { ANOM, ANOMALY, BOSSES, BOSS_TIP, FIELDS, MINIS, MINI_TIP, type Field } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
 import { CHIPS, CHIP_IDS } from '../src/chips';
@@ -108,7 +108,7 @@ const PAGES: [string, string, string][] = [
   ['pilot', 'Pilot', 'Pilot-Stufen, Skills, Begleiter, Freischalt-Reihenfolge'],
   ['gegner', 'Gegner', 'Gegner, Elite, Bosse, Wächter, Rivalen-Duelle, Sektor-Lagen, Härte mit der Tiefe'],
   ['beute', 'Beute', 'Asteroiden, Beutetabellen, Fundstücke'],
-  ['welten', 'Welten', 'Themenwelten und Relikte'],
+  ['welten', 'Welten', 'Farbwelten der Reiseziele, Relikte, Felder'],
   ['laeufe', 'Läufe', 'Sterne, Durchbrüche, Härtegrade, Chips, Ereignisse, Schiffs-Meisterschaft'],
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
@@ -803,15 +803,12 @@ function loot(): string {
 }
 
 // ---------- Welten ----------
-const PLAN_INFO: Record<keyof typeof PLANS, string> = {
-  halle: 'offen, mit Plateaus, Senken und Schächten',
-  saeulen: 'Raster aus Säulen, Deckung zum Umrunden',
-  zwei: 'zwei Hallen, getrennt durch eine Mauer mit 2 bis 3 Durchgängen',
-  schlucht: 'ein Graben quer durch die Halle, 1 bis 2 Brücken',
-  schacht: 'ein grosser Schacht in der Mitte, gekämpft wird rundherum',
-  lang: 'schmal und tief, das Wurmloch weit oben',
-  breit: 'breit und flach, Gegner auf ganzer Breite',
-  winkel: 'eine obere Ecke ist zu, der Weg führt ums Eck',
+const FIELD_INFO: Record<Field, string> = {
+  frei: 'nur loses Treibgut, viel Platz zum Fliegen',
+  guertel: 'ein Band aus Felsbrocken quer durch den Sektor',
+  truemmer: 'Wracks und Felsen um die Mitte',
+  kristall: 'zwei Haufen leuchtender Kristalle',
+  passage: 'zwei Felsriegel von den Seiten, in der Mitte bleibt eine Lücke',
 };
 /** Eintrag des Sternenkatalogs in der Wiki-Sprache */
 const bx = (b: Body): Body => (LANG === 'en' ? { ...b, ...EN_COSMOS[b.id] } : b);
@@ -863,29 +860,32 @@ function starmap(): string {
 }
 
 function worlds(): string {
+  const sum = Object.values(FIELDS).reduce((a, q) => a + q.p, 0);
   const body = [
     table(
-      H('Welt', 'Orte', 'Relikt', 'Wirkung', 'Freischalten'),
-      THEMES.filter((t) => !t.rel).map((t) => {
-        const f = featFor('world', t.id);
-        return [`**${tx(t.world)}**`, t.places.map((p) => tx(p)).join(', '), t.relic ? tx(t.relic.name) : '–', t.relic ? tx(t.relic.info) : tx('Boss-Arenen'), f ? tx('Erfolg {feat}: {info}', { feat: featLink(f.name), info: tx(f.info) }) : '–'];
-      },
-      ),
-    ),
-    tx('Jeder Abschnitt aus 5 Sektoren spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe {max}.', { max: RELIC_MAX }),
-    `## ${tx('Grundrisse')}`,
-    tx('Jeder normale Sektor bekommt einen Grundriss. Sektor 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Das Wurmloch liegt oben in der Mitte.'),
-    table(
-      H('Grundriss', 'Grösse (Zellen)', 'Häufigkeit', 'Form'),
-      (Object.keys(PLANS) as (keyof typeof PLANS)[]).map((k) => {
-        const P = PLANS[k],
-          sum = Object.values(PLANS).reduce((a, q) => a + q.p, 0);
-        return [`**${tx(P.name)}**`, `${P.w[0]}–${P.w[1]} × ${P.h[0]}–${P.h[1]}`, pct(P.p / sum), tx(PLAN_INFO[k])];
+      H('Farbwelt', 'Reiseziele', 'Relikt', 'Wirkung'),
+      THEMES.filter((t) => t.rel).map((t) => {
+        const r = theme(t.rel).relic;
+        return [
+          `**${tx(t.world)}**`,
+          BODIES.filter((b) => b.theme === t.id)
+            .map((b) => `[${bx(b).name}](${to('karte', bx(b).name)})`)
+            .join(', ') || '–',
+          r ? tx(r.name) : '–',
+          r ? tx(r.info) : '–',
+        ];
       }),
-      [2],
+    ),
+    tx('Jede Etappe aus 5 Sektoren spielt in der Farbwelt ihres Reiseziels. Der Wächter am Ende lässt das Relikt dieser Farbwelt fallen. Relikte sind dauerhaft und steigen bis Stufe {max}. Manche Relikte fallen in mehreren Farbwelten.', { max: RELIC_MAX }),
+    `## ${tx('Felder')}`,
+    tx('Jeder normale Sektor ist ein offenes Feld im All. Du startest unten, das Wurmloch liegt oben. Loses Treibgut der Farbwelt kommt immer dazu.'),
+    table(
+      H('Feld', 'Häufigkeit', 'Aufbau'),
+      (Object.keys(FIELDS) as Field[]).map((k) => [`**${tx(FIELDS[k].name)}**`, pct(FIELDS[k].p / sum), tx(FIELD_INFO[k])]),
+      [1],
     ),
   ];
-  return page('welten', tx('Welten'), tx('Die Welten wechseln alle 5 Sektoren. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.'), body);
+  return page('welten', tx('Welten'), tx('Jedes Reiseziel hat seine Farbwelt: eigene Farben, eigenes Licht, eigenes Treibgut und ein Relikt.'), body);
 }
 
 // ---------- Läufe: was jeden Einsatz anders macht ----------
@@ -934,12 +934,10 @@ function runs(): string {
 // ---------- Erfolge und Lackierungen ----------
 function feats(): string {
   const reward = (r: Reward): string => {
-    const world = r.world ? THEMES.find((t) => t.id === r.world) : undefined;
     const mod = r.mod ? MODS[r.mod as keyof typeof MODS] : undefined;
     const paint = r.paint ? PAINTS.find((p) => p.id === r.paint) : undefined;
     return [
       r.mech ? `**${tx('Schiff {name} baubar', { name: tx(MECHS[r.mech].name) })}**` : '',
-      r.world ? `**${tx('Welt {name}', { name: world ? tx(world.world) : r.world })}**` : '',
       r.mod ? `**${tx('Modul {name}', { name: mod ? tx(mod.name) : r.mod })}**` : '',
       r.paint ? tx('Lackierung {name}', { name: paint ? tx(paint.name) : r.paint }) : '',
       r.title ? tx('Titel „{name}“', { name: tx(r.title) }) : '',

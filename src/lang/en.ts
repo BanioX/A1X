@@ -33,6 +33,8 @@ export const EN: Record<string, string> = {
   Kalibrierung: 'Calibration',
   'ohne Ende': 'endless',
   Relikte: 'Relics',
+  Stufe: 'Level',
+  'Relikte fallen beim Wächter am Ende einer Etappe und wirken dauerhaft. Welches fällt, hängt vom Reiseziel ab.': 'Relics drop from the guardian at the end of a stage and last forever. Which one drops depends on the destination.',
   Einsetzen: 'Equip',
   'im Platz': 'equipped',
   Bauen: 'Build',

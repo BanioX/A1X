@@ -1,4 +1,4 @@
-// Erfolge: Ziele über viele Läufe. Sie schalten Inhalte frei: Schiffe, Welten, Lauf-Module, Lackierungen, Titel.
+// Erfolge: Ziele über viele Läufe. Sie schalten Inhalte frei: Schiffe, Lauf-Module, Härtegrade, Lackierungen, Titel.
 // Dazu Credits und Fragmente. Nichts läuft ab, nichts kostet Geld. Die Sammlung in Prozent ist das grosse Ziel.
 // Die IDs der früheren Aufträge sind geblieben, damit Abgeholtes abgeholt bleibt.
 import type { MechId } from './arsenal';
@@ -34,7 +34,7 @@ export type StatId =
   /** berechnet: höchste Meisterschaft, Schiffe mit Meisterschaft 5 */
   | 'mast'
   | 'mast5'
-  /** berechnet: Relikt-Stufen, Waffen auf voller Stufe, Augmente, höchste Schiffsstufe, Welten mit Relikt, Sammlung in Prozent */
+  /** berechnet: Relikt-Stufen, Waffen auf voller Stufe, Augmente, höchste Schiffsstufe, verschiedene Relikte, Sammlung in Prozent */
   | 'relics'
   | 'wmax'
   | 'augs'
@@ -56,8 +56,7 @@ export interface Reward {
   frags?: number;
   paint?: string;
   title?: string;
-  /** Welt (Theme-ID), Lauf-Modul, Schiff, Härtegrad: werden erst mit dem Erfolg verfügbar */
-  world?: string;
+  /** Lauf-Modul, Schiff, Härtegrad: werden erst mit dem Erfolg verfügbar */
   mod?: string;
   mech?: MechId;
   heat?: string;
@@ -101,7 +100,7 @@ export const FEATS: Feat[] = [
   F('r10', 'tiefe', 'Tiefe 10', 'Erreiche Sektor 10', 'best', 10, { frags: 2, heat: 'harsh' }),
   F('r25', 'tiefe', 'Tiefe 25', 'Erreiche Sektor 25', 'best', 25, { paint: 'tiefsee', heat: 'scarce' }),
   F('r30', 'tiefe', 'Tiefbohrung', 'Erreiche Sektor 30', 'best', 30, { cr: 3000, mech: 'driller' }),
-  F('r40', 'tiefe', 'Tiefe 40', 'Erreiche Sektor 40', 'best', 40, { world: 'eis' }),
+  F('r40', 'tiefe', 'Tiefe 40', 'Erreiche Sektor 40', 'best', 40, { frags: 6 }),
   F('r50', 'tiefe', 'Tiefe 50', 'Erreiche Sektor 50', 'best', 50, { frags: 10 }),
   F('r75', 'tiefe', 'Tiefe 75', 'Erreiche Sektor 75', 'best', 75, { title: 'Tiefgänger' }),
   F('r100', 'tiefe', 'Tiefe 100', 'Erreiche Sektor 100', 'best', 100, { paint: 'abgrund' }),
@@ -121,7 +120,7 @@ export const FEATS: Feat[] = [
   F('b50', 'bosse', 'Bossjäger', 'Besiege 50 Bosse', 'bosses', 50, { title: 'Bossjäger' }),
   F('oc3', 'bosse', 'Übertaktet', 'Besiege einen Boss auf Übertaktung 3', 'ocBoss', 3, { paint: 'neon' }),
   F('oc6', 'bosse', 'Volllast', 'Besiege einen Boss auf Übertaktung 6', 'ocBoss', 6, { frags: 5, title: 'Volllast' }),
-  F('noshield', 'bosse', 'Ohne Deckung', 'Besiege einen Boss, ohne den Schild einzuschalten', 'noShield', 1, { world: 'giesserei', heat: 'noshield' }),
+  F('noshield', 'bosse', 'Ohne Deckung', 'Besiege einen Boss, ohne den Schild einzuschalten', 'noShield', 1, { frags: 3, heat: 'noshield' }),
   F('nohit', 'bosse', 'Unantastbar', 'Besiege einen Boss, ohne Leben zu verlieren', 'noHit', 1, { paint: 'spiegel' }),
   F('core1', 'bosse', 'Kernschmelze', 'Zerstöre den Leitkern in Sektor 50', 'core', 1, { frags: 20, title: 'Kernbrecher' }),
   F('core3', 'bosse', 'Dreifache Schmelze', 'Zerstöre den Leitkern 3-mal', 'core', 3, { paint: 'kernglut' }),
@@ -134,7 +133,7 @@ export const FEATS: Feat[] = [
   F('m5', 'mechs', 'Lichtblick', 'Besitze 5 Schiffe', 'mechs', 5, { cr: 3000, mech: 'prism' }),
   F('m6', 'mechs', 'Ganze Halle', 'Besitze 6 Schiffe', 'mechs', 6, { title: 'Hallenchef' }),
   F('mlvl10', 'mechs', 'Vollpanzer', 'Bring ein Schiff auf Stufe 10', 'mlvl', 10, { title: 'Panzermeister' }),
-  F('mast10', 'mechs', 'Meisterhand', 'Bring ein Schiff auf Meisterschaft 10', 'mast', 10, { frags: 6, world: 'grube' }),
+  F('mast10', 'mechs', 'Meisterhand', 'Bring ein Schiff auf Meisterschaft 10', 'mast', 10, { frags: 6 }),
   F('mast20', 'mechs', 'Grossmeister', 'Bring ein Schiff auf Meisterschaft 20', 'mast', 20, { frags: 15, title: 'Grossmeister' }),
   F('mast5x6', 'mechs', 'Vielseitig', 'Bring 6 Schiffe auf Meisterschaft 5', 'mast5', 6, { cr: 10000, title: 'Allrounder' }),
   MF('android15', 'android', 'Jungfernflug', 'Erreiche Sektor 15 mit der Schwinge', 15, { cr: 1500 }),
@@ -155,7 +154,7 @@ export const FEATS: Feat[] = [
   F('v50', 'sammeln', 'Geodenmeister', 'Knacke 50 Geoden', 'vaults', 50, { title: 'Geodenmeister' }),
   F('relic10', 'sammeln', 'Reliktsammler', 'Sammle 10 Relikt-Stufen', 'relics', 10, { cr: 3000 }),
   F('relic40', 'sammeln', 'Reliktmeister', 'Sammle 40 Relikt-Stufen', 'relics', 40, { paint: 'relikt' }),
-  F('worlds8', 'sammeln', 'Weltenbummler', 'Hol in 8 Welten ein Relikt', 'worlds', 8, { title: 'Weltenbummler' }),
+  F('worlds8', 'sammeln', 'Weltenbummler', 'Sammle 8 verschiedene Relikte', 'worlds', 8, { title: 'Weltenbummler' }),
   F('wmax3', 'sammeln', 'Feinschliff', 'Bring 3 Waffen auf volle Stufe', 'wmax', 3, { frags: 5 }),
   F('wmax12', 'sammeln', 'Arsenal', 'Bring 12 Waffen auf volle Stufe', 'wmax', 12, { title: 'Waffenmeister' }),
   F('aug5', 'sammeln', 'Tüftler', 'Schalte 5 Augmente frei', 'augs', 5, { cr: 3000 }),
@@ -167,7 +166,7 @@ export const FEATS: Feat[] = [
   F('col100', 'sammeln', 'Vollständig', 'Erreiche 100 % der Sammlung', 'collect', 100, { title: 'Legende' }),
 ];
 
-/** Erfolg, der etwas freischaltet: Schiff, Welt, Modul */
-export const featFor = (kind: 'mech' | 'world' | 'mod' | 'heat', id: string): Feat | undefined => FEATS.find((f) => f.reward[kind] === id);
+/** Erfolg, der etwas freischaltet: Schiff, Modul, Härtegrad */
+export const featFor = (kind: 'mech' | 'mod' | 'heat', id: string): Feat | undefined => FEATS.find((f) => f.reward[kind] === id);
 /** Titel in der Reihenfolge der Erfolge */
 export const TITLES = FEATS.filter((f) => f.reward.title).map((f) => ({ feat: f.id, name: f.reward.title! }));

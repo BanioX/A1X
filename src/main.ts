@@ -85,10 +85,10 @@ import { PAINTS, applyPaint } from './paints';
 import { icon, type IconId } from './icons';
 import { initAudio, sfx } from './sfx';
 import { initPlatform } from './platform';
-import { RELIC_MAX, THEMES } from './themes';
+import { RELIC_MAX, THEMES, theme } from './themes';
 import { MODS, type ModId } from './mods';
 import { HEAT, HEAT_IDS, HEAT_K, HEAT_MAX, type HeatId } from './heat';
-import { BODY, stageStart } from './cosmos';
+import { BODIES, BODY, stageStart } from './cosmos';
 import { arrivalShow, arrivalUp, navDest, navPick, navReset, navTab } from './nav';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -888,13 +888,13 @@ function skillTab(): string {
     h += `<div class="card skill"><h2>${s.name} <small>${v} / ${s.max}</small></h2><p class="dim">${s.info}</p><button data-skill="${id}" ${spFree() < 1 || v >= s.max ? 'disabled' : ''}>+1</button></div>`;
   }
   h += calCards();
-  const rel = THEMES.filter((t) => t.relic)
-    .map((t) => {
-      const lv = relicLvl(t.id);
-      return `<div class="relic ${lv ? 'on' : ''}">${icon('relic')}<span><b>${t.relic!.name}</b> <small>${t.world} · Stufe ${lv} / ${RELIC_MAX}</small><br>${t.relic!.info}</span></div>`;
+  const rel = THEMES.filter((w) => w.relic)
+    .map((w) => {
+      const lv = relicLvl(w.id);
+      return `<div class="relic ${lv ? 'on' : ''}">${icon('relic')}<span><b>${w.relic!.name}</b> <small>${t('Stufe')} ${lv} / ${RELIC_MAX} · ${relicSites(w.id)}</small><br>${w.relic!.info}</span></div>`;
     })
     .join('');
-  h += card(`${icon('relic')} ${t('Relikte')}`, `<p class="dim">Jede Welt hat ein Relikt. Es fällt beim Boss am Ende ihres Abschnitts und wirkt dauerhaft.</p><div class="relics">${rel}</div>`);
+  h += card(`${icon('relic')} ${t('Relikte')}`, `<p class="dim">${t('Relikte fallen beim Wächter am Ende einer Etappe und wirken dauerhaft. Welches fällt, hängt vom Reiseziel ab.')}</p><div class="relics">${rel}</div>`);
   return h;
 }
 
@@ -955,12 +955,20 @@ function compCards(): string {
   return h;
 }
 
+/** Fundorte eines Relikts: Reiseziele, deren Farbwelt es fallen lässt (Hauptroute zuerst, höchstens drei) */
+function relicSites(id: string): string {
+  const at = BODIES.filter((b) => theme(b.theme).rel === id).sort((a, b) => Number(!!b.main) - Number(!!a.main));
+  return at
+    .slice(0, 3)
+    .map((b) => b.name)
+    .join(', ') + (at.length > 3 ? ' …' : '');
+}
+
 /** Belohnung eines Erfolgs in Worten */
 function rewardText(f: Feat): string {
   const r = f.reward;
   return [
     r.mech ? `Schiff ${MECHS[r.mech].name} baubar` : '',
-    r.world ? `Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}` : '',
     r.mod ? `Modul ${MODS[r.mod as ModId]?.name ?? r.mod}` : '',
     r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? ''}` : '',
     r.title ? `Titel „${r.title}“` : '',
@@ -974,7 +982,7 @@ function rewardText(f: Feat): string {
 function questTab(): string {
   const C = collection();
   const bars = C.parts.map((p) => `<div class="cpart"><span>${p.name}</span><div class="bar xp"><i style="width:${Math.min(100, (p.have / p.all) * 100)}%"></i></div><b>${p.have} / ${p.all}</b></div>`).join('');
-  let h = card(`${icon('star')} Sammlung <small>${Math.floor(C.pct * 100)} %</small>`, `<p class="dim">Das grosse Ziel: alles freischalten. Erfolge schalten Schiffe, Welten, Lauf-Module, Lackierungen und Titel frei.</p>${bars}`, 'collect');
+  let h = card(`${icon('star')} Sammlung <small>${Math.floor(C.pct * 100)} %</small>`, `<p class="dim">Das grosse Ziel: alles freischalten. Erfolge schalten Schiffe, Lauf-Module, Härtegrade, Lackierungen und Titel frei.</p>${bars}`, 'collect');
   const open = featOpen().length;
   if (open) h += `<div class="card claim"><p><b>${open}</b> ${open === 1 ? 'Erfolg ist' : 'Erfolge sind'} erreicht.</p><button class="buy" data-claimall="1">Alle abholen</button></div>`;
   const T = titlesOwned();
@@ -988,7 +996,7 @@ function questTab(): string {
       const got = featGot(q.id),
         done = featDone(q),
         v = Math.min(q.need, featProgress(q));
-      const unlock = q.reward.mech || q.reward.world || q.reward.mod;
+      const unlock = q.reward.mech || q.reward.mod;
       h += `<div class="card quest ${got ? 'got' : done ? 'done' : ''} ${unlock ? 'unl' : ''}"><h2>${q.name}<small>${got ? 'erledigt' : `${fmt(v)} / ${fmt(q.need)}`}</small></h2><p class="dim">${q.info}</p>
       <div class="bar xp"><i style="width:${(v / q.need) * 100}%"></i></div>
       <div class="row"><span class="rw">${rewardText(q)}</span>${done && !got ? `<button class="buy" data-claim="${q.id}">Abholen</button>` : ''}</div></div>`;

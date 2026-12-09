@@ -24,7 +24,7 @@ Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu
 | `src/loot.ts` | Stufen der Asteroiden, Beutetabellen, Pity |
 | `src/mods.ts` | Lauf-Module (nach jedem Sektor sofort eins, ohne Wahl) |
 | `src/workshop.ts` | Werkstatt, Übertaktung |
-| `src/feats.ts`, `src/paints.ts` | Erfolge (schalten Schiffe, Welten, Module, Härtegrade, Lackierungen, Titel frei), Lackierungen (auch Meisterlack je Schiff) |
+| `src/feats.ts`, `src/paints.ts` | Erfolge (schalten Schiffe, Module, Härtegrade, Lackierungen, Titel frei), Lackierungen (auch Meisterlack je Schiff) |
 | `src/heat.ts` | Härtegrade vor dem Lauf, Härte-Punkte |
 | `src/events.ts` | Ereignisse im Lauf: Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss |
 | `src/mastery.ts` | Meisterschaft je Schiff: Erfahrung, Stufen 1 bis 20, Belohnungen, Meisterlack |

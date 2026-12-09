@@ -41,7 +41,7 @@ The big goal: 100%. The collection is the average of seven areas: feats, ships, 
 | **Depth 10** | Reach sector 10 | 2 fragments |
 | **Depth 25** | Reach sector 25 | Deep Sea paint |
 | **Deep Bore** | Reach sector 30 | **Driller ship can be built**, 3,000 Cr |
-| **Depth 40** | Reach sector 40 | **Cooling Plant world** |
+| **Depth 40** | Reach sector 40 | 6 fragments |
 | **Depth 50** | Reach sector 50 | 10 fragments |
 | **Depth 75** | Reach sector 75 | Title “Deep Diver” |
 | **Depth 100** | Reach sector 100 | Abyss paint |
@@ -65,7 +65,7 @@ The big goal: 100%. The collection is the average of seven areas: feats, ships, 
 | **Boss Hunter** | Defeat 50 bosses | Title “Boss Hunter” |
 | **Overclocked** | Defeat a boss on Overclock 3 | Neon paint |
 | **Full Load** | Defeat a boss on Overclock 6 | Title “Full Load”, 5 fragments |
-| **No Cover** | Defeat a boss without turning on the shield | **Foundry world** |
+| **No Cover** | Defeat a boss without turning on the shield | 3 fragments |
 | **Unscathed** | Defeat a boss without losing health | Mirror paint |
 | **Meltdown** | Destroy the Control Core in sector 50 | Title “Core Breaker”, 20 fragments |
 | **Triple Meltdown** | Destroy the Control Core 3 times | Core Glow paint |
@@ -82,7 +82,7 @@ The big goal: 100%. The collection is the average of seven areas: feats, ships, 
 | **Bright Spot** | Own 5 ships | **Prism ship can be built**, 3,000 Cr |
 | **Busy Hangar** | Own 6 ships | Title “Hangar Chief” |
 | **Full Armor** | Get a ship to tier 10 | Title “Armor Master” |
-| **Deft Hand** | Get a ship to mastery 10 | **Crystal Pit world**, 6 fragments |
+| **Deft Hand** | Get a ship to mastery 10 | 6 fragments |
 | **Grandmaster** | Get a ship to mastery 20 | Title “Grandmaster”, 15 fragments |
 | **Versatile** | Get 6 ships to mastery 5 | Title “All-Rounder”, 10,000 Cr |
 | **Maiden Flight** | Reach sector 15 with the Pinion | 1,500 Cr |
@@ -107,7 +107,7 @@ The big goal: 100%. The collection is the average of seven areas: feats, ships, 
 | **Geode Master** | Crack 50 geodes | Title “Geode Master” |
 | **Relic Collector** | Collect 10 relic levels | 3,000 Cr |
 | **Relic Master** | Collect 40 relic levels | Relic Gold paint |
-| **World Wanderer** | Get a relic in 8 worlds | Title “World Wanderer” |
+| **World Wanderer** | Collect 8 different relics | Title “World Wanderer” |
 | **Fine Polish** | Get 3 weapons to max level | 5 fragments |
 | **Arsenal** | Get 12 weapons to max level | Title “Weapon Master” |
 | **Tinkerer** | Unlock 5 augments | 3,000 Cr |

@@ -4,36 +4,38 @@
 
 [Home](README.md) · [Star map](starmap.md) · [Ships](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · **Worlds** · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../welten.md)
 
-The worlds change every 5 sectors. Each has its own colors, its own light and its own relic.
+Every destination has its colour world: its own colours, its own light, its own debris and a relic.
 
-| World | Places | Relic | Effect | Unlock |
-|---|---|---|---|---|
-| **Factory** | Assembly Hall, Press Shop, Assembly Line, Warehouse | Press Piston | +10 health per level | – |
-| **Reactor** | Reactor Chamber, Coolant Circuit, Fuel Rod Store, Cooling Pond | Fuel Rod | Transform +0.25 s per level | – |
-| **Scrapyard** | Scrapyard, Press, Scrap Heap, Strip Yard | Rust Magnet | +5% credits per level | – |
-| **Lab** | Lab, Test Bench, Clone Hall, Test Chamber | Nano Culture | repairs 0.1% health per second per level | – |
-| **Server Hall** | Server Hall, Data Center, Data Core, Cooling Aisle | Clock Chip | +3% fire rate per level | – |
-| **Neon District** | Courtyard, Railway Arch, Market Hall, Parking Deck | Glow Shard | +2% chance of double damage per level | – |
-| **Orbital Station** | Docking Ring, Hangar Bay, Airlock Deck, Solar Sail | Star Compass | Shield +0.2 s per level | – |
-| **Brood Nest** | Brood Chamber, Egg Hall, Slime Tunnel, Nest | Venom Gland | +8% damage from acid, fire and poison per level | – |
-| **Cooling Plant** | Cold Hall, Frost Chamber, Compressor, Ice Channel | Cooling Fin | Dodge charges 3% faster per level | Feat [Depth 40](feats.md): Reach sector 40 |
-| **Foundry** | Casting Hall, Smelting Furnace, Molding Shop, Tapping Channel | Casting Mold | +2% damage per level | Feat [No Cover](feats.md): Defeat a boss without turning on the shield |
-| **Crystal Pit** | Crystal Gallery, Mining Chamber, Pit Hall, Ore Shaft | Focus Crystal | +3% range per level | Feat [Deft Hand](feats.md): Get a ship to mastery 10 |
-| **Core Shaft** | Core Shaft | – | boss arenas | – |
+| Colour world | Destinations | Relic | Effect |
+|---|---|---|---|
+| **Regolith** | [Moon](starmap.md#moon), [Mercury](starmap.md#mercury) | Press Piston | +10 health per level |
+| **Rust dust** | [Mars](starmap.md#mars) | Rust Magnet | +5% credits per level |
+| **Sulfur clouds** | [Venus](starmap.md#venus) | Casting Mold | +2% damage per level |
+| **Carbon rock** | [Phobos](starmap.md#phobos), [Deimos](starmap.md#deimos), [Ceres](starmap.md#ceres), [Vesta](starmap.md#vesta), [Callisto](starmap.md#callisto), [Arrokoth](starmap.md#arrokoth) | Focus Crystal | +3% range per level |
+| **Cloud deck** | [Jupiter](starmap.md#jupiter), [Saturn](starmap.md#saturn) | Fuel Rod | Transform +0.25 s per level |
+| **Sulfur field** | [Io](starmap.md#io) | Venom Gland | +8% damage from acid, fire and poison per level |
+| **Ice crust** | [Europa](starmap.md#europa), [Ganymede](starmap.md#ganymede), [Enceladus](starmap.md#enceladus), [Mimas](starmap.md#mimas), [Iapetus](starmap.md#iapetus), [Miranda](starmap.md#miranda), [Titania](starmap.md#titania) | Cooling Fin | Dodge charges 3% faster per level |
+| **Methane haze** | [Titan](starmap.md#titan) | Nano Culture | repairs 0.1% health per second per level |
+| **Ice giant** | [Uranus](starmap.md#uranus) | Star Compass | Shield +0.2 s per level |
+| **Storm blue** | [Neptune](starmap.md#neptune) | Clock Chip | +3% fire rate per level |
+| **Nitrogen frost** | [Triton](starmap.md#triton), [Pluto](starmap.md#pluto), [Charon](starmap.md#charon), [Eris](starmap.md#eris), [Haumea](starmap.md#haumea), [Makemake](starmap.md#makemake), [Sedna](starmap.md#sedna) | Cooling Fin | Dodge charges 3% faster per level |
+| **Deep space** | [Voyager 1](starmap.md#voyager-1), [Voyager 2](starmap.md#voyager-2), [Oort Cloud](starmap.md#oort-cloud) | Star Compass | Shield +0.2 s per level |
+| **Red light** | [Proxima Centauri](starmap.md#proxima-centauri), [Barnard's Star](starmap.md#barnards-star), [TRAPPIST-1](starmap.md#trappist-1), [Kepler-186f](starmap.md#kepler-186f), [Betelgeuse](starmap.md#betelgeuse) | Glow Shard | +2% chance of double damage per level |
+| **Yellow light** | [Alpha Centauri](starmap.md#alpha-centauri), [Epsilon Eridani](starmap.md#epsilon-eridani), [Tau Ceti](starmap.md#tau-ceti), [51 Pegasi b](starmap.md#51-pegasi-b), [Kepler-452b](starmap.md#kepler-452b) | Casting Mold | +2% damage per level |
+| **Blue light** | [Sirius](starmap.md#sirius), [Vega](starmap.md#vega), [Pleiades](starmap.md#pleiades) | Glow Shard | +2% chance of double damage per level |
+| **Star nebula** | [Orion Nebula](starmap.md#orion-nebula), [Crab Nebula](starmap.md#crab-nebula) | Venom Gland | +8% damage from acid, fire and poison per level |
+| **Event horizon** | [Sagittarius A*](starmap.md#sagittarius-a) | Fuel Rod | Transform +0.25 s per level |
 
-Each stretch of 5 sectors takes place in one world. Every deployment shuffles the order of the worlds; the daily run has the same order for everyone. The boss at the end drops the relic of that world. Relics are permanent and go up to level 10.
+Every stage of 5 sectors plays in the colour world of its destination. The guardian at the end drops the relic of that colour world. Relics are permanent and rise to level 10. Some relics drop in several colour worlds.
 
-## Layouts
+## Fields
 
-Every normal sector gets a layout. Sector 1 is always an open hall. The start is at the bottom, sometimes in the middle, sometimes on the left, sometimes on the right. The wormhole is at the top center.
+Every normal sector is an open field in space. You start at the bottom, the wormhole lies at the top. Loose debris of the colour world is always added.
 
-| Layout | Size (cells) | Frequency | Shape |
-|---|---|---:|---|
-| **Hall** | 30–40 × 26–34 | 22% | open, with plateaus, dips and shafts |
-| **Pillar Hall** | 32–42 × 28–34 | 11% | grid of pillars, cover to circle around |
-| **Twin Hall** | 30–40 × 34–40 | 11% | two halls, split by a wall with 2 to 3 openings |
-| **Gorge** | 32–42 × 30–38 | 11% | a trench across the hall, 1 to 2 bridges |
-| **Shaft** | 34–42 × 30–36 | 11% | a big shaft in the middle, the fight goes on around it |
-| **Corridor** | 22–28 × 42–50 | 11% | narrow and deep, the wormhole far up |
-| **Front** | 46–54 × 20–24 | 11% | wide and shallow, enemies across the full width |
-| **Corner** | 36–44 × 32–38 | 11% | one top corner is closed off, the path leads around it |
+| Field | Frequency | Makeup |
+|---|---:|---|
+| **Open Sector** | 29% | loose debris only, lots of room to fly |
+| **Asteroid Belt** | 29% | a band of rocks across the sector |
+| **Debris Field** | 14% | wrecks and rocks around the centre |
+| **Crystal Field** | 14% | two clusters of glowing crystals |
+| **Passage** | 14% | two bars of rock from the sides, a gap stays open in the middle |

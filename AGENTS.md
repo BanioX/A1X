@@ -1,6 +1,6 @@
-# A1X: Regeln für Antigravity
+# Space Explorer X: Regeln für Antigravity
 
-A1X ist ein mobiler Weltraum-Shooter (Vite, TypeScript strict, Canvas 2D). Gebaut wird er vor allem mit Claude Code, dessen Regeln in `CLAUDE.md` stehen. Du arbeitest nur an einem klar begrenzten Teil: **neue Upgrades**. Alles Visuelle ist tabu.
+Space Explorer X (Arbeitstitel A1X) ist ein mobiler Weltraum-Shooter (Vite, TypeScript strict, Canvas 2D). Gebaut wird er vor allem mit Claude Code, dessen Regeln in `CLAUDE.md` stehen. Du arbeitest nur an einem klar begrenzten Teil: **neue Upgrades**. Alles Visuelle ist tabu.
 
 ## Was du darfst: neue Upgrades
 

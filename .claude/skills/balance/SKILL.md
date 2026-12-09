@@ -1,11 +1,11 @@
 ---
 name: balance
-description: Wirtschaft, Kampfwerte und Beute von A1X prüfen. Nutzen nach Änderungen an src/arsenal.ts, src/foes.ts, src/loot.ts, src/workshop.ts, src/mods.ts oder src/meta.ts, oder wenn der Nutzer fragt, ob etwas zu stark, zu billig oder zu zäh ist.
+description: Wirtschaft, Kampfwerte und Beute von Space Explorer X (A1X) prüfen. Nutzen nach Änderungen an src/arsenal.ts, src/foes.ts, src/loot.ts, src/workshop.ts, src/mods.ts oder src/meta.ts, oder wenn der Nutzer fragt, ob etwas zu stark, zu billig oder zu zäh ist.
 ---
 
 # Balance prüfen
 
-Nach `/balance-check` und dem Agenten `economy-designer` aus Claude Code Game Studios (MIT), angepasst an A1X.
+Nach `/balance-check` und dem Agenten `economy-designer` aus Claude Code Game Studios (MIT), angepasst an dieses Repo.
 
 Wähle eine oder mehrere Domänen und rechne mit den echten Werten aus den Dateien:
 

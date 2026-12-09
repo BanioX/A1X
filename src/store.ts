@@ -19,7 +19,7 @@ export interface Product {
 }
 
 export const PRODUCTS: Product[] = [
-  { id: 'a1x.game', kind: 'game', name: 'A1X', info: 'Das ganze Spiel. Auf dem Handy: Demo bis Sektor 15, dann einmal freischalten.', usd: 4.99, grants: ['game'], live: false },
+  { id: 'a1x.game', kind: 'game', name: 'Space Explorer X', info: 'Das ganze Spiel. Auf dem Handy: Demo bis Sektor 15, dann einmal freischalten.', usd: 4.99, grants: ['game'], live: false },
   { id: 'a1x.supporter', kind: 'supporter', name: 'Unterstützer-Paket', info: '2 Lackierungen und der Soundtrack. Reine Optik, kein Vorteil.', usd: 1.99, grants: ['paint:chrom', 'paint:tarn', 'ost'], live: false },
   { id: 'a1x.dlc.mechs1', kind: 'dlc', name: 'Erweiterung: Prototypen', info: '2 neue Schiffe mit eigenen Waffen, 1 neues Thema, 1 neuer Boss.', usd: 2.99, grants: ['mech:dlc1a', 'mech:dlc1b', 'theme:dlc1'], live: false },
 ];

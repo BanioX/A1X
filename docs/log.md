@@ -319,3 +319,22 @@ Wunsch vom Nutzer: „ONESTRAND mit der Teilchenbeschleuniger-Grafik, darunter S
 - **Spielstand:** Version 4 baut Silver aus, Version 5 legt ein Bordgeschütz fest, Version 6 merkt es je Schiff (`mains`, `mainOf()`). Wer ein Schiff schon besitzt, bekommt dessen Geschütz ab Werft dazu.
 - **Begriffe:** In Anzeige, Wiki und Doku Schiff, Sektor, Etappe, Asteroid, Geode, Wurmloch, Sonde. Im Code bleiben `mech`, `room`, `crate`, `vault`, `gate`, `foe`.
 - **Offen:** Der Name (Arbeitstitel „Milkyway Untold“, A1X bleibt bis zur Entscheidung im Code). Der Trailer in `media/` zeigt noch das alte Spiel. Was vom alten Überbau bleibt (Tageslauf, Chips, Übertaktung, zwei Leitern je Schiff, Rivalen), steht als F37 bis F42 in `OFFENE-FRAGEN.md`.
+
+## [2026-12-09] umsetzung | Schwarm mit Quote
+
+- **Ziel:** Volle Bildschirme und ein schneller Anfang, ohne Sofort-Tod. Vorher standen wenige Sonden in Verbänden im Feld, und man suchte die letzten.
+- **Quote:** Jeder Sektor schickt eine feste Zahl Sonden (40 im ersten Sektor, 52 in Sektor 11, 90 in Sektor 31, 120 ab Sektor 61). 7 bis 12 sind beim Einflug da, der Rest springt in Wellen herein. Ein Aufblitzen zeigt 0,55 s vorher, wo. Ist die Quote zerstört, reisst das Wurmloch auf. Der Rest steht oben links.
+- **Grenze:** Zugleich leben 10 bis 30 Sonden. Gemessen mit vierfach gedrosseltem Prozessor: Bis 30 kostet es keine Bilder, bei 42 fehlt ein Fünftel.
+- **Härte:** Eine Sonde im Schwarm ist einzeln schwach (Leben ×0,5 und Schaden ×0,34 im ersten Sektor) und gibt weniger Credits und EXP. Für Verwandlung, Kill-Kombo und Reparatur zählt sie 30 % eines Abschusses, für Sterne 20 %. Elite und Wächter zählen voll.
+- **Wächter:** In ihrem Sektor zählt nur der Wächter, dazu kommt etwas Geleit.
+- **Gemessen:** Sektor 1, 12 und 30 mit drei Schiffen: 60, 55 und 53 Bilder pro Sekunde, keine Fehler.
+- **Offen:** Die Wächter wurden mit dem neuen Schwarm nicht zu Ende gespielt, und Asteroiden zerbrechen noch nicht in Stücke. Der Auftrag brach am Nutzungslimit ab.
+- **Code:** `src/swarm.ts` (alle Werte als Daten), `src/game.ts` (Wellen, Sprung, `quotaLeft()`), `src/gen.ts` (Sonden beim Einflug).
+
+## [2026-12-09] entscheidung | Name: Space Explorer X
+
+- **Entschieden:** Das Spiel heisst „Space Explorer X“. A1X war der Arbeitstitel.
+- **Umgesetzt:** Titel („Space Explorer“ über einem grossen X, darunter „Reise zu echten Orten im All“), Logo im Hangar, Seitentitel, Manifest, Über-Seite, Wiki, Doku. Neues App-Icon aus dem Spiel selbst: die Schwinge über einem X (`scripts/icon.mjs`). Das alte zeigte einen Mech-Kopf mit „A1X“.
+- **Kurzform:** „Explorer X“ unter dem App-Icon. Die Anfangsbuchstaben werden nie als Abkürzung benutzt.
+- **Bleibt:** Im Code das Kürzel `a1x`: Spielstand (`a1x-save-v1`), `window.a1x`, Cache des Service Workers, Kennung exportierter Spielstände, Produkt-IDs, Name des Repos. So bricht kein Spielstand und kein Skript.
+- **Offen:** Prüfung auf Marke, Domain und Steam-Suche vor der Steam-Seite (F1). Der Trailer in `media/` zeigt noch den alten Namen und das alte Spiel.

@@ -51,7 +51,7 @@ Das Logo muss auf der kleinen Capsule lesbar sein. Keine Wertungen und keine Rab
 - Kein Launcher, keine Warnmeldungen.
 - Spielstand als Datei (`save.json` im userData-Ordner), damit Steam Auto-Cloud ihn findet. Im Browser bleibt localStorage.
 
-## Steam-Regeln, die A1X betreffen
+## Steam-Regeln, die das Spiel betreffen
 
 - Keine Werbung im Spiel.
 - Käufe im Steam-Build nur über die Steam Wallet. Darum gibt es dort zuerst DLCs (ohne Server), keine Mikrotransaktionen.

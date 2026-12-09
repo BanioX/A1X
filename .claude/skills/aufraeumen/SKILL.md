@@ -5,7 +5,7 @@ description: Den aktuellen Diff von typischem KI-Ballast befreien, in Code und i
 
 # Aufräumen
 
-Nach cursor `deslop`, stop-slop und humanizer, angepasst an A1X. Verhalten nicht ändern, ausser bei einem klaren Fehler.
+Nach cursor `deslop`, stop-slop und humanizer, angepasst an dieses Repo. Verhalten nicht ändern, ausser bei einem klaren Fehler.
 
 ## Code (`git diff`)
 

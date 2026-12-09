@@ -1,14 +1,14 @@
 <!-- Erzeugt von scripts/wiki.ts aus den Spieldaten. Nicht von Hand ändern, sondern: npm run wiki -->
 
-# A1X Wiki
+# Space Explorer X Wiki
 
 [Start](README.md) · [Sternenkarte](karte.md) · [Schiffe](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/README.md)
 
 ![Spielszene](img/spiel.png)
 
-A1X ist ein Weltraum-Shooter ohne Ende. Du räumst Sektor um Sektor, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.
+Space Explorer X ist ein Weltraum-Shooter ohne Ende. Du fliegst Sektor um Sektor zu echten Zielen im All, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.
 
-Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English](en/README.md)
+Dieses Wiki gibt es auch auf Englisch: [Space Explorer X Wiki in English](en/README.md)
 
 ## Nach Bereich
 
@@ -30,7 +30,7 @@ Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English](en/README.md)
 ## So läuft ein Einsatz
 
 1. Im Hangar wählst du dein Schiff. Das erste bekommst du geschenkt. Jedes Schiff bringt sein Bordgeschütz und sein erstes System mit.
-2. Im Sektor zerstörst du alle Gegner. Dann öffnet sich das Wurmloch zum nächsten Sektor.
+2. Jeder Sektor schickt eine feste Zahl Sonden, die [Quote](gegner.md#schwarm). Ist sie zerstört, reisst das Wurmloch zum nächsten Sektor auf.
 3. Nach jedem gesäuberten Sektor bekommst du sofort ein [Modul](module.md), nur für diesen Einsatz.
 4. Jeder 5. Sektor ist ein [Boss](gegner.md#bosse). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt](welten.md) fallen.
 5. Wird dein Schiff zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.

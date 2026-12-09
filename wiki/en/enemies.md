@@ -8,44 +8,68 @@ All enemies, elite traits, bosses and sector conditions.
 
 ## Enemies
 
-Values in the first sector. Health ×1.3 and damage ×1.2 are already included.
+Values in the first sector, as a probe in the swarm: health ×0.65, damage ×0.41, credits ×0.9 and EXP ×0.8 relative to the base values are already included.
 
 | Enemy | Behavior | Health | Damage | Speed | Credits | EXP | Special |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Hunter Probe** | keeps its distance, shoots plasma | 59 | 11 | 34 | 4 | 6 | Plasma red, fast |
-| **Shield Probe** | keeps its distance, shoots plasma | 91 | 9.6 | 28 | 6 | 9 | Plasma blue, slows, energy shield in front, projectiles bounce off |
-| **Ram Probe** | circles you, attacks one at a time | 208 | 24 | 30 | 10 | 15 |  |
-| **Dive Drone** | hovers, dives at you | 34 | 9.6 | 64 | 3 | 4 | hovers |
-| **Plasma Drone** | keeps its distance, fires homing orbs, jumps away | 52 | 14 | 32 | 5 | 7 | Plasma violet, seeks you, hovers |
-| **Pincer Probe** | circles you, attacks one at a time | 52 | 11 | 52 | 3 | 5 |  |
-| **Missile Frigate** | keeps its distance, fires rocket volleys with warning circles | 156 | 17 | 22 | 9 | 13 |  |
-| **Seeker Mine** | flies at you and explodes | 29 | 29 | 62 | 3 | 4 |  |
-| **Picket Satellite** | does not move | 117 | 9.6 | – | 6 | 8 | Plasma green, leaves an acid cloud |
-| **Lance Probe** | far away, laser sight, then a hard beam | 52 | 26 | 30 | 7 | 9 |  |
-| **Jammer Probe** | keeps its distance, charges a jamming pulse: your weapons briefly fire at half speed | 62 | 4.8 | 30 | 7 | 8 | hovers |
-| **Repair Drone** | repairs allies or gives them a barrier, flees from you | 44 | – | 40 | 6 | 7 | hovers |
-| **Carrier Probe** | circles you, attacks one at a time | 143 | 17 | 24 | 8 | 11 | splits into 3 Shardlings on death |
-| **Shardling** | circles you, attacks one at a time | 12 | 4.8 | 72 | 1 | 1 |  |
-| **Screen Drone** | repairs allies or gives them a barrier, flees from you | 52 | – | 38 | 7 | 8 | gives allies a barrier (30% of their health, bosses a tenth), hovers |
-| **Shield Crystal** | does not move | 59 | – | – | 10 | 12 | grows only at the Crystal Heart and shields it |
+| **Hunter Probe** | keeps its distance, shoots plasma | 29 | 3.7 | 34 | 3.6 | 4.8 | Plasma red, fast |
+| **Shield Probe** | keeps its distance, shoots plasma | 46 | 3.3 | 28 | 5.4 | 7.2 | Plasma blue, slows, energy shield in front, projectiles bounce off |
+| **Ram Probe** | circles you, attacks one at a time | 104 | 8.2 | 30 | 9 | 12 |  |
+| **Dive Drone** | hovers, dives at you | 17 | 3.3 | 64 | 2.7 | 3.2 | hovers |
+| **Plasma Drone** | keeps its distance, fires homing orbs, jumps away | 26 | 4.9 | 32 | 4.5 | 5.6 | Plasma violet, seeks you, hovers |
+| **Pincer Probe** | circles you, attacks one at a time | 26 | 3.7 | 52 | 2.7 | 4 |  |
+| **Missile Frigate** | keeps its distance, fires rocket volleys with warning circles | 78 | 5.7 | 22 | 8.1 | 10 |  |
+| **Seeker Mine** | flies at you and explodes | 14 | 9.8 | 62 | 2.7 | 3.2 |  |
+| **Picket Satellite** | does not move | 59 | 3.3 | – | 5.4 | 6.4 | Plasma green, leaves an acid cloud |
+| **Lance Probe** | far away, laser sight, then a hard beam | 26 | 9 | 30 | 6.3 | 7.2 |  |
+| **Jammer Probe** | keeps its distance, charges a jamming pulse: your weapons briefly fire at half speed | 31 | 1.6 | 30 | 6.3 | 6.4 | hovers |
+| **Repair Drone** | repairs allies or gives them a barrier, flees from you | 22 | – | 40 | 5.4 | 5.6 | hovers |
+| **Carrier Probe** | circles you, attacks one at a time | 72 | 5.7 | 24 | 7.2 | 8.8 | splits into 3 Shardlings on death |
+| **Shardling** | circles you, attacks one at a time | 5.9 | 1.6 | 72 | 0.9 | 0.8 |  |
+| **Screen Drone** | repairs allies or gives them a barrier, flees from you | 26 | – | 38 | 6.3 | 6.4 | gives allies a barrier (30% of their health, bosses a tenth), hovers |
+| **Shield Crystal** | does not move | 29 | – | – | 9 | 9.6 | grows only at the Crystal Heart and shields it |
+
+## Swarm
+
+Every sector has a quota: that is how many probes the swarm sends. Some are already there when you fly in, the rest jump in as waves. A flash shows 0.55 s ahead where a wave will appear. Only a limited number is alive at once. Once the quota is destroyed, the wormhole tears open. How many probes are left is shown top left, under the name of the sector.
+
+| Sector | Quota | At once | On arrival | Wave | Pause |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 40 | 10 | 7 | 5 | 3 s |
+| 5 | 43 | 12 | 8 | 5 | 2.92 s |
+| 10 | 50 | 17 | 9 | 6 | 2.82 s |
+| 15 | 60 | 20 | 9 | 6 | 2.72 s |
+| 20 | 69 | 22 | 10 | 7 | 2.62 s |
+| 30 | 88 | 26 | 12 | 8 | 2.42 s |
+| 50 | 109 | 29 | 12 | 9 | 2.15 s |
+
+- If fewer than 45% of the allowed number are alive, the next wave comes at once.
+- A wave is 60% small fry, the rest comes from the pool of that depth. Ranged probes make up at most 35% of those alive.
+- If a sector takes longer than 80 s, the swarm only sends small fry.
+- If a probe loses you for more than 3 s, it jumps after you.
+- In the sector of a guardian or warden only that one counts. An escort comes on top: with the guardian of the stage 2 probes every 11 s, at most 3 at once; with the warden in sector 3, 13, 23, … 2 probes every 5 s, at most 5 at once.
+- A probe in the swarm counts as 30% of a kill for the transform, the kill combo and the chance of a repair, and as 20% for stars. Elites, guardians and wardens count in full.
+- The swarm grows during a run: 8% more health per cleared sector, at most 60%.
 
 ## Scaling with depth
 
-The deeper the sector, the tougher the enemies. Credits rise along with them.
+The deeper the sector, the tougher the probes. The values apply to probes in the swarm, relative to the base values in `src/foes.ts`.
 
-| Sector | Health | Damage | Credits | EXP | Elite chance |
+| Sector | Health | Damage | Credits | EXP | Elite chance per probe |
 |---:|---:|---:|---:|---:|---:|
-| 1 | ×1.3 | ×1.2 | ×1 | ×1 | 4% |
-| 5 | ×2.01 | ×1.44 | ×1.4 | ×1.32 | 7% |
-| 10 | ×3.13 | ×1.74 | ×1.9 | ×1.72 | 11% |
-| 15 | ×4.5 | ×2.04 | ×2.4 | ×2.12 | 15% |
-| 20 | ×6.14 | ×2.34 | ×2.9 | ×2.52 | 19% |
-| 30 | ×10.2 | ×2.94 | ×3.9 | ×3.32 | 27% |
-| 50 | ×21.43 | ×4.14 | ×5.9 | ×4.92 | 35% |
+| 1 | ×0.65 | ×0.41 | ×0.9 | ×0.8 | 1% |
+| 5 | ×0.94 | ×0.52 | ×1.15 | ×0.96 | 1.8% |
+| 10 | ×1.34 | ×0.69 | ×1.38 | ×1.1 | 2.8% |
+| 15 | ×1.94 | ×0.82 | ×1.51 | ×1.17 | 3.8% |
+| 20 | ×2.73 | ×0.94 | ×1.55 | ×1.17 | 4.8% |
+| 30 | ×5.62 | ×1.24 | ×1.81 | ×1.29 | 6.8% |
+| 50 | ×22.93 | ×2.22 | ×4.02 | ×2.58 | 8.8% |
 
 ## Elite
 
 Any enemy can be an elite. The chance starts at 4% and rises by 0.8% per sector up to 35%; [Overclock](workshop.md#overclock) adds to it. In an Elite Troop sector it is , at most 70%. Elites give credits ×3 and EXP ×2.5, drop loot more often and have a 35% chance of a fragment (50% in an Elite Troop sector). After 5 elites without a fragment, one is guaranteed.
+
+In the swarm each probe has 25% of that chance, and at most 3 elites are alive at once. Their health ignores the swarm toughness: an elite takes as much as before.
 
 | Trait | Effect |
 |---|---|

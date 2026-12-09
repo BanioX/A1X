@@ -1,4 +1,4 @@
-# A1X
+# Space Explorer X
 
 Weltraum-Shooter ohne Ende, fürs Handy und später für PC. Du fliegst ein Schiff durch offene Sektoren voller Sonden, schiesst Asteroiden auf und nimmst das Wurmloch zum nächsten Sektor. Jede Etappe führt zu einem echten Ort im All, vom Mond bis zum Rand des Sonnensystems und weiter. Wird dein Schiff zerstört, steht es wieder an der letzten Raststätte. Im Hangar rüstest du auf und brichst wieder auf. Was du gesammelt hast, bleibt.
 

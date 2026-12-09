@@ -2,11 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
-/** Demo-Build: Titel „A1X Demo“, eigener Name im Manifest, eigener Cache im Service Worker */
+/** Demo-Build: Titel „Space Explorer X Demo“, eigener Name im Manifest, eigener Cache im Service Worker */
 function demoFiles(outDir: string): Plugin {
   return {
     name: 'a1x-demo',
-    transformIndexHtml: (html) => html.replace('<title>A1X</title>', '<title>A1X Demo</title>').replace('name="apple-mobile-web-app-title" content="A1X"', 'name="apple-mobile-web-app-title" content="A1X Demo"'),
+    transformIndexHtml: (html) => html.replace('<title>Space Explorer X</title>', '<title>Space Explorer X Demo</title>').replace('name="apple-mobile-web-app-title" content="Explorer X"', 'name="apple-mobile-web-app-title" content="Explorer X Demo"'),
     closeBundle() {
       const sw = join(outDir, 'sw.js');
       const src = readFileSync(sw, 'utf8');
@@ -16,7 +16,7 @@ function demoFiles(outDir: string): Plugin {
       writeFileSync(sw, out);
       const mf = join(outDir, 'manifest.webmanifest');
       const m = JSON.parse(readFileSync(mf, 'utf8')) as Record<string, unknown>;
-      writeFileSync(mf, JSON.stringify({ ...m, name: 'A1X Demo', short_name: 'A1X Demo' }, null, 2) + '\n');
+      writeFileSync(mf, JSON.stringify({ ...m, name: 'Space Explorer X Demo', short_name: 'Explorer X Demo' }, null, 2) + '\n');
     },
   };
 }

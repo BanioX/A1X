@@ -5,7 +5,7 @@ description: Offene Entscheidungen mit dem Nutzer klären, in Runden mit Empfehl
 
 # Befragen
 
-Nach dem Grilling-Muster von Matt Pocock (MIT), angepasst an A1X.
+Nach dem Grilling-Muster von Matt Pocock (MIT), angepasst an dieses Repo.
 
 1. Fakten suchst du selbst: im Repo, in `docs/`, im Web. Den Nutzer fragst du nur nach Entscheidungen.
 2. Ordne die Entscheidungen als Baum: Welche hängt von welcher ab?

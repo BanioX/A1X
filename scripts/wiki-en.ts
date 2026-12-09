@@ -4,7 +4,7 @@
 export const WIKI_EN: Record<string, string> = {
   // ---------- Startseite ----------
   Spielszene: 'Game scene',
-  'A1X ist ein Weltraum-Shooter ohne Ende. Du räumst Sektor um Sektor, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.': 'A1X is an endless space shooter. You clear sector after sector, collect credits and fragments and upgrade in the hangar. This wiki shows how everything works, with the real values from the game.',
+  'Space Explorer X ist ein Weltraum-Shooter ohne Ende. Du fliegst Sektor um Sektor zu echten Zielen im All, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.': 'Space Explorer X is an endless space shooter. You fly sector by sector to real destinations in space, collect credits and fragments and upgrade in the hangar. This wiki shows how everything works, with the real values from the game.',
   'Nach Bereich': 'By section',
   Bereich: 'Section',
   Inhalt: 'Contents',
@@ -320,6 +320,26 @@ export const WIKI_EN: Record<string, string> = {
   Overdrive: 'Overdrive',
   Relikt: 'Relic',
   'Asteroiden, was in ihnen steckt und was Gegner fallen lassen.': 'Asteroids, what is inside them and what enemies drop.',
+
+  // ---------- Schwarm ----------
+  'Jeder Sektor schickt eine feste Zahl Sonden, die [Quote]({url}). Ist sie zerstört, reisst das Wurmloch zum nächsten Sektor auf.': 'Every sector sends a fixed number of probes, the [quota]({url}). Once it is destroyed, the wormhole to the next sector tears open.',
+  'Werte im ersten Sektor, als Sonde im Schwarm: Leben {hp}, Schaden {dmg}, Credits {cr} und EXP {xp} gegenüber den Grundwerten sind schon eingerechnet.': 'Values in the first sector, as a probe in the swarm: health {hp}, damage {dmg}, credits {cr} and EXP {xp} relative to the base values are already included.',
+  'Jeder Sektor hat eine Quote: So viele Sonden schickt der Schwarm. Ein Teil ist beim Einflug schon da, der Rest springt in Wellen herein. Ein Aufblitzen zeigt {warn} s vorher, wo eine Welle auftaucht. Zugleich lebt nur eine begrenzte Zahl. Ist die Quote zerstört, reisst das Wurmloch auf. Wie viele Sonden noch fehlen, steht oben links unter dem Namen des Sektors.': 'Every sector has a quota: that is how many probes the swarm sends. Some are already there when you fly in, the rest jump in as waves. A flash shows {warn} s ahead where a wave will appear. Only a limited number is alive at once. Once the quota is destroyed, the wormhole tears open. How many probes are left is shown top left, under the name of the sector.',
+  Quote: 'Quota',
+  Zugleich: 'At once',
+  'Beim Einflug': 'On arrival',
+  Welle: 'Wave',
+  Pause: 'Pause',
+  'Leben weniger als {p} der erlaubten Zahl, kommt die nächste Welle sofort.': 'If fewer than {p} of the allowed number are alive, the next wave comes at once.',
+  'Eine Welle ist zu {p} Kleinzeug, der Rest kommt aus dem Vorrat der Tiefe. Fernkämpfer stellen höchstens {far} der Lebenden.': 'A wave is {p} small fry, the rest comes from the pool of that depth. Ranged probes make up at most {far} of those alive.',
+  'Dauert ein Sektor länger als {t} s, schickt der Schwarm nur noch Kleinzeug.': 'If a sector takes longer than {t} s, the swarm only sends small fry.',
+  'Verliert dich eine Sonde länger als {t} s, springt sie hinterher.': 'If a probe loses you for more than {t} s, it jumps after you.',
+  'Im Sektor eines Wächters zählt nur der Wächter. Dazu kommt Geleit: beim Wächter der Etappe {bn} Sonden alle {bg} s, höchstens {bl} zugleich; beim Wächter in Sektor 3, 13, 23, … {mn} Sonden alle {mg} s, höchstens {ml} zugleich.': 'In the sector of a guardian or warden only that one counts. An escort comes on top: with the guardian of the stage {bn} probes every {bg} s, at most {bl} at once; with the warden in sector 3, 13, 23, … {mn} probes every {mg} s, at most {ml} at once.',
+  'Eine Sonde im Schwarm zählt für Verwandlung, Kill-Kombo und die Chance auf Reparatur {tick} eines Abschusses, für Sterne {star}. Elite und Wächter zählen voll.': 'A probe in the swarm counts as {tick} of a kill for the transform, the kill combo and the chance of a repair, and as {star} for stars. Elites, guardians and wardens count in full.',
+  'Im Lauf wächst der Schwarm: je geräumtem Sektor {p} mehr Leben, höchstens {max}.': 'The swarm grows during a run: {p} more health per cleared sector, at most {max}.',
+  'Je tiefer der Sektor, desto zäher die Sonden. Die Werte gelten für Sonden im Schwarm, gegenüber den Grundwerten in `src/foes.ts`.': 'The deeper the sector, the tougher the probes. The values apply to probes in the swarm, relative to the base values in `src/foes.ts`.',
+  'Elite-Chance je Sonde': 'Elite chance per probe',
+  'Im Schwarm gilt je Sonde {k} dieser Chance, und höchstens {live} Elite leben zugleich. Ihr Leben rechnet ohne die Schwarm-Härte: Eine Elite hält so viel aus wie früher.': 'In the swarm each probe has {k} of that chance, and at most {live} elites are alive at once. Their health ignores the swarm toughness: an elite takes as much as before.',
 
   // ---------- Welten ----------
   Reiseziele: 'Destinations',

@@ -1,6 +1,6 @@
 ---
 name: veroeffentlichen
-description: Die PWA von A1X als neue Version des Artifacts veröffentlichen. Nutzen, wenn der Nutzer eine neue Testversion spielen will oder „veröffentlichen“ oder „hochladen“ sagt.
+description: Die PWA von Space Explorer X (A1X) als neue Version des Artifacts veröffentlichen. Nutzen, wenn der Nutzer eine neue Testversion spielen will oder „veröffentlichen“ oder „hochladen“ sagt.
 ---
 
 # Veröffentlichen

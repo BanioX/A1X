@@ -1,8 +1,8 @@
-# Handoff: A1X (Arbeitstitel)
+# Handoff: Space Explorer X
 
 Mobiler Weltraum-Shooter ohne Ende: Du fliegst ein Schiff durch offene Sektoren voller Sonden zu echten Zielen im All. Man spielt, um zu entdecken, zu farmen und stärker zu werden. Technik und Pixel-Look stammen aus DBX.
 
-Die Wurzeln liegen bei XBlaster (Bigpoint, 2006 bis 2014): ein Fahrzeug wählen, Beute aufschiessen, aufrüsten. Übernommen sind Mechaniken, nicht Namen, Grafik oder Texte (`docs/VORBILD-XBLASTER.md`). Seit der Generalrevision im Dezember 2026 ist A1X ein Raumflug: Schiffe statt Mechs, Sektoren statt Räume, ein Bordgeschütz und drei Systeme statt einer Waffenleiste, Asteroiden statt Kisten, ein Wurmloch statt einer Schleuse. Im Code heissen die Dinge weiter `mech`, `room`, `crate`, `gate` (siehe `GLOSSARY.md`).
+Die Wurzeln liegen bei XBlaster (Bigpoint, 2006 bis 2014): ein Fahrzeug wählen, Beute aufschiessen, aufrüsten. Übernommen sind Mechaniken, nicht Namen, Grafik oder Texte (`docs/VORBILD-XBLASTER.md`). Seit der Generalrevision im Dezember 2026 ist das Spiel ein Raumflug und heisst Space Explorer X (Arbeitstitel war A1X, das Kürzel bleibt im Code): Schiffe statt Mechs, Sektoren statt Räume, ein Bordgeschütz und drei Systeme statt einer Waffenleiste, Asteroiden statt Kisten, ein Wurmloch statt einer Schleuse. Im Code heissen die Dinge weiter `mech`, `room`, `crate`, `gate` (siehe `GLOSSARY.md`).
 
 ## 1. Technik: von DBX übernehmen
 
@@ -32,7 +32,7 @@ Regeln:
 ## 2. Spielablauf (Reise und Farm-Schleife)
 
 1. **Hangar:** Schiff wählen, auf der Sternenkarte das nächste Reiseziel ansehen, aufbrechen.
-2. **Etappe:** Fünf Sektoren bis zum Ziel. In jedem Sektor Sonden zerstören und Asteroiden aufschiessen, dann durch das Wurmloch oben in der Mitte. Der Zielkörper wächst im Hintergrund mit jedem Sektor. Nach jedem Sektor kommt sofort ein Modul, nur für diesen Lauf.
+2. **Etappe:** Fünf Sektoren bis zum Ziel. Jeder Sektor hat eine Quote an Sonden (40 im ersten, 52 in Sektor 11, 90 in Sektor 31). Sie springen in Wellen herein. Ist die Quote zerstört, reisst das Wurmloch oben in der Mitte auf. Nebenbei Asteroiden aufschiessen. Der Zielkörper wächst im Hintergrund mit jedem Sektor. Nach jedem Sektor kommt sofort ein Modul, nur für diesen Lauf.
 3. **Wächter der Etappe:** Im fünften Sektor wartet ein Boss. Sein Sieg hebt die höchste Waffenstufe um 2.
 4. **Ankunft:** Der Ort steht jetzt im Logbuch, mit Datenblatt, Fakten und einem Grundsatz aus Physik oder Mathematik. Dann die Wahl: weiterreisen (Module, Sterne und Leben bleiben) oder rasten (Hangar, volle Reparatur, die Module enden).
 5. **Zerstört:** Das Schiff steht wieder an der letzten Raststätte. Credits, Fragmente und EXP bleiben, verloren geht nichts.
@@ -126,6 +126,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `SYS`, `FIRE_PAC
 ## 6. Gegner und Abwechslung
 
 - **Alle Gegner fliegen.** Es sind Sonden, Drohnen, Satelliten und Fregatten eines Maschinenschwarms: Jägersonde, Schildsonde, Rammsonde, Sturzdrohne, Plasmadrohne, Zangensonde, Raketenfregatte, Suchmine, Sperrsatellit, Lanzensonde, Störsonde, Wartungsdrohne, Trägersonde, Splitterling, Schirmdrohne, Kreuzer, Kristallherz, Schmelzwerk, Muttersonde, Leerengreifer, Belagerer. Daten in `src/foes.ts`, Modelle in `src/models.ts`.
+- **Schwarm** (`src/swarm.ts`): Quote je Sektor, Wellen mit einem Aufblitzen 0,55 s vor dem Sprung, höchstens 10 bis 30 Sonden zugleich (für 60 FPS gemessen). Eine Sonde im Schwarm ist einzeln schwach (im ersten Sektor halbes Leben, ein Drittel Schaden) und gibt weniger Credits und EXP, dafür kommen viele. Elite ist je Sonde seltener, höchstens 3 zugleich, und so zäh wie früher. Im Sektor eines Wächters zählt nur er, dazu kommt etwas Geleit. Dauert ein Sektor länger als 80 s, kommt nur noch Kleinzeug.
 - **Störungen** (`DEBUFF` in `foes.ts`), jede mit Vorwarnung, Ausweichen oder Schild verhindert sie: Betäubung, Gestört (Waffen laden halb so schnell), Fangnetz (bremst), Giftwolke.
 - **Klügere Gegner** (`SMART`): Fernkämpfer weichen zur Seite, wenn du auf sie zielst; Nahkämpfer kommen von der Seite; Schützen halten vor.
 - **Spielleiter** (`DIRECTOR`): Der Druck steigt nach Sektoren fast ohne Schaden und je Sektor über dem Rekord, er sinkt nach knappen Sektoren. Mehr Druck heisst mehr Elite, häufigere Angriffe, genaueres Vorhalten und Rudel. Die Stufe steht neben dem Sektornamen.
@@ -225,7 +226,7 @@ Siehe `docs/MONETARISIERUNG.md`. Kurz: Produktkatalog in `src/store.ts`, Plattfo
 ## 13c. Start, Titel, Demo, Trailer
 
 - **Intro** (`src/brand/`): das lebende Zeichen von ONESTRAND in voller Länge, gut 16 s (Band, Beschleuniger, Name, Strich, STUDIO). Beim ersten Start ohne Überspringen, danach antippbar. Lädt das Spiel selbst neu, steht nur kurz das stille Zeichen.
-- **Titel** (`src/title.ts`): A1X, „Artificial 1ntelligence X“, Weiter oder Neues Spiel, Einstellungen, Über. Tastatur und Gamepad. Die Seite „Über A1X“ ist ein Entwurf; ein Abschnitt über den Entwickler kommt erst mit eigenen Worten.
+- **Titel** (`src/title.ts`): „Space Explorer“ über einem grossen X, darunter „Reise zu echten Orten im All“, Weiter oder Neues Spiel, Einstellungen, Über. Tastatur und Gamepad. Die Seite „Über das Spiel“ ist ein Entwurf; ein Abschnitt über den Entwickler kommt erst mit eigenen Worten.
 - **Demo** (`npm run build:demo`, `src/demo.ts`): die Schwinge voll ausgebaut, bis Sektor 10, eigener Spielstand, eigener Cloudflare-Worker `a1x-demo`.
 - **Trailer** (`scripts/trailer/`, Ergebnis in `media/trailer/`): 45 s in 16:9 und 9:16, Szenen aus dem echten Spiel, Musik im Code erzeugt. Das fertige Video zeigt noch das alte Spiel mit Mechs in Hallen; ein neuer Trailer vom Raumflug steht aus.
 

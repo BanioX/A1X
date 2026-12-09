@@ -7,7 +7,11 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Einsatz**, **Lauf** | Vom Start im Hangar bis zum Tod. „Einsatz“ in der UI, „Lauf“ in Regeln und Doku. | `startRun`, `RunStats` |
 | **Sektor** | Ein offenes Feld im All mit Sonden, Asteroiden und einem Wurmloch. Endlos durchnummeriert. | `roomAt(i, seed, leg?)` |
 | **Etappe** | 5 Sektoren bis zu einem echten Reiseziel, im fünften wartet der Wächter der Etappe | `idx % 5`, `tier` in `cosmos.ts` |
-| **Wurmloch** | Der Ausgang eines Sektors, oben in der Mitte. Öffnet, wenn alle Sonden zerstört sind. | `gateX`, `gateOpen`, `backdrop.ts` |
+| **Wurmloch** | Der Ausgang eines Sektors, oben in der Mitte. Reisst auf, wenn die Quote zerstört ist, im Sektor eines Wächters nach dessen Ende. | `gateX`, `gateOpen`, `backdrop.ts` |
+| **Schwarm** | Die Sonden eines Sektors als Ganzes. Sie springen in Wellen herein, ein Aufblitzen kündigt jede Welle an. | `src/swarm.ts`, `SWARM` |
+| **Quote** | So viele Sonden schickt der Schwarm in einen Sektor (40 im ersten). Der Rest steht oben links. | `SWARM.quota`, `quotaLeft()` |
+| **Welle** | Ein Verband, der zusammen hereinspringt. Zugleich lebt nur eine begrenzte Zahl Sonden. | `SWARM.wave`, `SWARM.cap` |
+| **Geleit** | Die wenigen Sonden, die einen Wächter begleiten. Sie zählen nicht für das Wurmloch. | `SWARM.escort` |
 | **Sektor-Lage** | Sonderregel eines Sektors, z. B. Stromausfall, Schwarm, Lager | `gen.ts` |
 | **Wegweiser** | Pfeile im Feld und am Bildrand: blau zum offenen Wurmloch, rot zur nächsten Sonde, wenn länger keine zu sehen war | `exitPath`, `huntPath` |
 | **Kaufbar-Punkt** | Gelber Punkt am Hangar-Tab und gelber Knopf: das geht gerade zu kaufen oder abzuholen | `buyable()` in `meta.ts` |

@@ -8,44 +8,68 @@ Alle Gegner, Elite-Eigenschaften, Bosse und Sektor-Lagen.
 
 ## Gegner
 
-Werte im ersten Sektor. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
+Werte im ersten Sektor, als Sonde im Schwarm: Leben ×0,65, Schaden ×0,41, Credits ×0,9 und EXP ×0,8 gegenüber den Grundwerten sind schon eingerechnet.
 
 | Gegner | Verhalten | Leben | Schaden | Tempo | Credits | EXP | Besonderes |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Jägersonde** | hält Abstand, schiesst Plasma | 59 | 11 | 34 | 4 | 6 | Plasma rot, schnell |
-| **Schildsonde** | hält Abstand, schiesst Plasma | 91 | 9,6 | 28 | 6 | 9 | Plasma blau, verlangsamt, Energieschild vorne, Geschosse prallen ab |
-| **Rammsonde** | umkreist dich, greift einzeln an | 208 | 24 | 30 | 10 | 15 |  |
-| **Sturzdrohne** | schwebt, stürzt sich auf dich | 34 | 9,6 | 64 | 3 | 4 | schwebt |
-| **Plasmadrohne** | hält Abstand, feuert suchende Kugeln, springt weg | 52 | 14 | 32 | 5 | 7 | Plasma violett, sucht dich, schwebt |
-| **Zangensonde** | umkreist dich, greift einzeln an | 52 | 11 | 52 | 3 | 5 |  |
-| **Raketenfregatte** | hält Abstand, feuert Raketensalven mit Warnkreisen | 156 | 17 | 22 | 9 | 13 |  |
-| **Suchmine** | fliegt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
-| **Sperrsatellit** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, hinterlässt eine Säurewolke |
-| **Lanzensonde** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
-| **Störsonde** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
-| **Wartungsdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
-| **Trägersonde** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
-| **Splitterling** | umkreist dich, greift einzeln an | 12 | 4,8 | 72 | 1 | 1 |  |
-| **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 52 | – | 38 | 7 | 8 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
-| **Schildkristall** | bewegt sich nicht | 59 | – | – | 10 | 12 | wächst nur beim Kristallherz und schirmt es ab |
+| **Jägersonde** | hält Abstand, schiesst Plasma | 29 | 3,7 | 34 | 3,6 | 4,8 | Plasma rot, schnell |
+| **Schildsonde** | hält Abstand, schiesst Plasma | 46 | 3,3 | 28 | 5,4 | 7,2 | Plasma blau, verlangsamt, Energieschild vorne, Geschosse prallen ab |
+| **Rammsonde** | umkreist dich, greift einzeln an | 104 | 8,2 | 30 | 9 | 12 |  |
+| **Sturzdrohne** | schwebt, stürzt sich auf dich | 17 | 3,3 | 64 | 2,7 | 3,2 | schwebt |
+| **Plasmadrohne** | hält Abstand, feuert suchende Kugeln, springt weg | 26 | 4,9 | 32 | 4,5 | 5,6 | Plasma violett, sucht dich, schwebt |
+| **Zangensonde** | umkreist dich, greift einzeln an | 26 | 3,7 | 52 | 2,7 | 4 |  |
+| **Raketenfregatte** | hält Abstand, feuert Raketensalven mit Warnkreisen | 78 | 5,7 | 22 | 8,1 | 10 |  |
+| **Suchmine** | fliegt auf dich zu und explodiert | 14 | 9,8 | 62 | 2,7 | 3,2 |  |
+| **Sperrsatellit** | bewegt sich nicht | 59 | 3,3 | – | 5,4 | 6,4 | Plasma grün, hinterlässt eine Säurewolke |
+| **Lanzensonde** | weit weg, Laservisier, dann ein harter Strahl | 26 | 9 | 30 | 6,3 | 7,2 |  |
+| **Störsonde** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 31 | 1,6 | 30 | 6,3 | 6,4 | schwebt |
+| **Wartungsdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 22 | – | 40 | 5,4 | 5,6 | schwebt |
+| **Trägersonde** | umkreist dich, greift einzeln an | 72 | 5,7 | 24 | 7,2 | 8,8 | zerfällt beim Tod in 3 Splitterlinge |
+| **Splitterling** | umkreist dich, greift einzeln an | 5,9 | 1,6 | 72 | 0,9 | 0,8 |  |
+| **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 26 | – | 38 | 6,3 | 6,4 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
+| **Schildkristall** | bewegt sich nicht | 29 | – | – | 9 | 9,6 | wächst nur beim Kristallherz und schirmt es ab |
+
+## Schwarm
+
+Jeder Sektor hat eine Quote: So viele Sonden schickt der Schwarm. Ein Teil ist beim Einflug schon da, der Rest springt in Wellen herein. Ein Aufblitzen zeigt 0,55 s vorher, wo eine Welle auftaucht. Zugleich lebt nur eine begrenzte Zahl. Ist die Quote zerstört, reisst das Wurmloch auf. Wie viele Sonden noch fehlen, steht oben links unter dem Namen des Sektors.
+
+| Sektor | Quote | Zugleich | Beim Einflug | Welle | Pause |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 40 | 10 | 7 | 5 | 3 s |
+| 5 | 43 | 12 | 8 | 5 | 2,92 s |
+| 10 | 50 | 17 | 9 | 6 | 2,82 s |
+| 15 | 60 | 20 | 9 | 6 | 2,72 s |
+| 20 | 69 | 22 | 10 | 7 | 2,62 s |
+| 30 | 88 | 26 | 12 | 8 | 2,42 s |
+| 50 | 109 | 29 | 12 | 9 | 2,15 s |
+
+- Leben weniger als 45 % der erlaubten Zahl, kommt die nächste Welle sofort.
+- Eine Welle ist zu 60 % Kleinzeug, der Rest kommt aus dem Vorrat der Tiefe. Fernkämpfer stellen höchstens 35 % der Lebenden.
+- Dauert ein Sektor länger als 80 s, schickt der Schwarm nur noch Kleinzeug.
+- Verliert dich eine Sonde länger als 3 s, springt sie hinterher.
+- Im Sektor eines Wächters zählt nur der Wächter. Dazu kommt Geleit: beim Wächter der Etappe 2 Sonden alle 11 s, höchstens 3 zugleich; beim Wächter in Sektor 3, 13, 23, … 2 Sonden alle 5 s, höchstens 5 zugleich.
+- Eine Sonde im Schwarm zählt für Verwandlung, Kill-Kombo und die Chance auf Reparatur 30 % eines Abschusses, für Sterne 20 %. Elite und Wächter zählen voll.
+- Im Lauf wächst der Schwarm: je geräumtem Sektor 8 % mehr Leben, höchstens 60 %.
 
 ## Härte mit der Tiefe
 
-Je tiefer der Sektor, desto zäher die Gegner. Credits steigen mit.
+Je tiefer der Sektor, desto zäher die Sonden. Die Werte gelten für Sonden im Schwarm, gegenüber den Grundwerten in `src/foes.ts`.
 
-| Sektor | Leben | Schaden | Credits | EXP | Elite-Chance |
+| Sektor | Leben | Schaden | Credits | EXP | Elite-Chance je Sonde |
 |---:|---:|---:|---:|---:|---:|
-| 1 | ×1,3 | ×1,2 | ×1 | ×1 | 4 % |
-| 5 | ×2,01 | ×1,44 | ×1,4 | ×1,32 | 7 % |
-| 10 | ×3,13 | ×1,74 | ×1,9 | ×1,72 | 11 % |
-| 15 | ×4,5 | ×2,04 | ×2,4 | ×2,12 | 15 % |
-| 20 | ×6,14 | ×2,34 | ×2,9 | ×2,52 | 19 % |
-| 30 | ×10,2 | ×2,94 | ×3,9 | ×3,32 | 27 % |
-| 50 | ×21,43 | ×4,14 | ×5,9 | ×4,92 | 35 % |
+| 1 | ×0,65 | ×0,41 | ×0,9 | ×0,8 | 1 % |
+| 5 | ×0,94 | ×0,52 | ×1,15 | ×0,96 | 1,8 % |
+| 10 | ×1,34 | ×0,69 | ×1,38 | ×1,1 | 2,8 % |
+| 15 | ×1,94 | ×0,82 | ×1,51 | ×1,17 | 3,8 % |
+| 20 | ×2,73 | ×0,94 | ×1,55 | ×1,17 | 4,8 % |
+| 30 | ×5,62 | ×1,24 | ×1,81 | ×1,29 | 6,8 % |
+| 50 | ×22,93 | ×2,22 | ×4,02 | ×2,58 | 8,8 % |
 
 ## Elite
 
 Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Sektor um 0,8 % bis 35 %, die [Übertaktung](werkstatt.md#übertaktung) kommt dazu. Im Elite-Trupp ist sie ×3, höchstens 70 %. Elite geben Credits ×3 und EXP ×2,5, öfter Beute und mit 35 % ein Fragment (im Elite-Trupp 50 %). Spätestens nach 5 Elite ohne Fragment kommt sicher eins.
+
+Im Schwarm gilt je Sonde 25 % dieser Chance, und höchstens 3 Elite leben zugleich. Ihr Leben rechnet ohne die Schwarm-Härte: Eine Elite hält so viel aus wie früher.
 
 | Eigenschaft | Wirkung |
 |---|---|

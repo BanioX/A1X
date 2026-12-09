@@ -11,7 +11,7 @@ Vorbild ist Vampire Survivors: ein billiges Grundspiel, kleine DLCs mit mehr Spi
 5. DLCs kosten weniger als das Grundspiel und richten sich nach ihrem Umfang. Gratis-Updates gibt es weiter.
 6. Keine Season-Pässe auf Inhalte, die es noch nicht gibt.
 
-Damit ist A1X auch für den Entwurf des EU Digital Fairness Act (11.11.2026) sicher. Der Entwurf zielt auf bezahlte Lootboxen, Pay-to-win für Minderjährige und bezahlte Spielwährung.
+Damit ist das Spiel auch für den Entwurf des EU Digital Fairness Act (11.11.2026) sicher. Der Entwurf zielt auf bezahlte Lootboxen, Pay-to-win für Minderjährige und bezahlte Spielwährung.
 
 ## Produkte (`src/store.ts`)
 

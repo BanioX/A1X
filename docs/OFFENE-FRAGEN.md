@@ -6,8 +6,8 @@ Antworte zum Beispiel so: „1 ja, 2 ja, 3 nein: 4,99 $ …“
 
 ## Runde 1
 
-**F1 Name.** „A1X“ ist ein Arbeitstitel. Vor der Steam-Seite braucht es einen Namen, der frei ist (Marke, Domain, Steam-Suche).
-Empfehlung: Ich mache 10 Vorschläge mit Markenprüfung, du wählst bis Ende Dezember.
+**F1 Name.** Entschieden am 9.12.2026: Das Spiel heisst „Space Explorer X“. „A1X“ war der Arbeitstitel. Offen bleibt die Prüfung vor der Steam-Seite, ob der Name frei ist (Marke, Domain, Steam-Suche).
+Empfehlung: Ich prüfe den Namen vor der Steam-Seite auf Marke, Domain und Steam-Suche.
 
 **F2 Preis.** 5,99 $ mit 15 % Launch-Rabatt (nicht 4,99 $).
 Empfehlung: ja.
@@ -146,10 +146,9 @@ Offen.
 
 ## Runde 1g: Nach der Generalrevision
 
-Seit dem 9.12.2026 ist A1X ein Raumflug zu echten Zielen (siehe `log.md`). Der alte Überbau stammt aus dem Mech-Shooter. Was davon bleibt, entscheidest du.
+Seit dem 9.12.2026 ist das Spiel ein Raumflug zu echten Zielen (siehe `log.md`). Der alte Überbau stammt aus dem Mech-Shooter. Was davon bleibt, entscheidest du.
 
-**F37 Name.** Ergänzt F1. Der Arbeitstitel seit der Revision ist „Milkyway Untold“. Im Code, im Titel und im Manifest steht weiter A1X.
-Empfehlung: Ich prüfe „Milkyway Untold“ und fünf Alternativen auf Marke, Domain und Steam-Suche, du wählst. Erst danach benenne ich um.
+**F37 Name.** Entschieden am 9.12.2026: „Space Explorer X“. Umgesetzt in Titel, Hangar, Manifest, App-Icon, Wiki und Doku. Im Code bleibt das Kürzel `a1x` (Spielstand, Skripte).
 
 **F38 Tageslauf.** Er fliegt ohne Reiseziel, ohne Ankunft und ohne Raststätte, also ohne das, worum es jetzt geht.
 Empfehlung: raus. Der Erfolg „Tagesform“ bekommt ein Ziel aus der Reise (10 Reiseziele erreicht), sein Lack bleibt erreichbar.

@@ -5,6 +5,7 @@
 import { AUG_COST, BASE_IDS, BP, CAL, EVOS, FAMS, MAIN_IDS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, SYS, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, famOf, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, FIELDS, MINIS, MINI_TIP, type Field } from '../src/gen';
+import { SWARM, at, firstOf, swarmOf } from '../src/swarm';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
 import { CHIPS, CHIP_IDS } from '../src/chips';
@@ -187,8 +188,8 @@ const featLink = (name: string): string => `[${tx(name)}](${to('erfolge')})`;
 function start(): string {
   const body = [
     `![${tx('Spielszene')}](${img('spiel.png')})`,
-    tx('A1X ist ein Weltraum-Shooter ohne Ende. Du räumst Sektor um Sektor, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.'),
-    ...(LANG === 'de' ? [tx('Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English]({url})', { url: `en/${file('', 'en')}` })] : []),
+    tx('Space Explorer X ist ein Weltraum-Shooter ohne Ende. Du fliegst Sektor um Sektor zu echten Zielen im All, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.'),
+    ...(LANG === 'de' ? [tx('Dieses Wiki gibt es auch auf Englisch: [Space Explorer X Wiki in English]({url})', { url: `en/${file('', 'en')}` })] : []),
     `## ${tx('Nach Bereich')}`,
     table(
       H('Bereich', 'Inhalt'),
@@ -197,7 +198,7 @@ function start(): string {
     `## ${tx('So läuft ein Einsatz')}`,
     [
       tx('Im Hangar wählst du dein Schiff. Das erste bekommst du geschenkt. Jedes Schiff bringt sein Bordgeschütz und sein erstes System mit.'),
-      tx('Im Sektor zerstörst du alle Gegner. Dann öffnet sich das Wurmloch zum nächsten Sektor.'),
+      tx('Jeder Sektor schickt eine feste Zahl Sonden, die [Quote]({url}). Ist sie zerstört, reisst das Wurmloch zum nächsten Sektor auf.', { url: to('gegner', tx('Schwarm')) }),
       tx('Nach jedem gesäuberten Sektor bekommst du sofort ein [Modul]({url}), nur für diesen Einsatz.', { url: to('module') }),
       tx('Jeder 5. Sektor ist ein [Boss]({boss}). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt]({relic}) fallen.', { boss: to('gegner', tx('Bosse')), relic: to('welten') }),
       tx('Wird dein Schiff zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.'),
@@ -227,7 +228,7 @@ function start(): string {
     `## ${tx('Wie dieses Wiki entsteht')}`,
     tx('Die Seiten erzeugt `scripts/wiki.ts` direkt aus den Daten in `src/`. Nach einer Änderung an Waffen, Schiffen, Upgrades oder Gegnern: `npm run wiki`. Die CI prüft, dass das Wiki zum Code passt. Die Bilder der Schiffe und die Spielszene macht `npm run wiki:img` (braucht `npm run build` und `npx vite preview --port 4173`).'),
   ];
-  return [head(), '# A1X Wiki', nav(''), ...body].join('\n\n') + '\n';
+  return [head(), '# Space Explorer X Wiki', nav(''), ...body].join('\n\n') + '\n';
 }
 
 // ---------- Schiffe ----------
@@ -578,20 +579,41 @@ function foes(): string {
   };
   const body = [
     `## ${tx('Gegner')}`,
-    tx('Werte im ersten Sektor. Leben {hp} und Schaden {dmg} sind schon eingerechnet.', { hp: x(FOE_HP), dmg: x(FOE_DMG) }),
+    tx('Werte im ersten Sektor, als Sonde im Schwarm: Leben {hp}, Schaden {dmg}, Credits {cr} und EXP {xp} gegenüber den Grundwerten sind schon eingerechnet.', { hp: x(FOE_HP * at(SWARM.hp, 0)), dmg: x(FOE_DMG * at(SWARM.dmg, 0)), cr: x(at(SWARM.worth.cr, 0)), xp: x(at(SWARM.worth.xp, 0)) }),
     table(
       H('Spalte|Gegner', 'Verhalten', 'Leben', 'Schaden', 'Tempo', 'Credits', 'EXP', 'Besonderes'),
       normal.map((k) => {
         const f = FOES[k];
-        return [`**${name(k)}**`, tx(AI_INFO[f.ai]), r1(f.hp * FOE_HP), f.dmg ? r1(f.dmg * FOE_DMG) : '–', f.speed || '–', f.cr, f.xp, extra(k)];
+        return [`**${name(k)}**`, tx(AI_INFO[f.ai]), r1(f.hp * FOE_HP * at(SWARM.hp, 0)), f.dmg ? r1(f.dmg * FOE_DMG * at(SWARM.dmg, 0)) : '–', f.speed || '–', r1(f.cr * at(SWARM.worth.cr, 0)), r1(f.xp * at(SWARM.worth.xp, 0)), extra(k)];
       }),
       [2, 3, 4, 5, 6],
     ),
-    `## ${tx('Härte mit der Tiefe')}`,
-    tx('Je tiefer der Sektor, desto zäher die Gegner. Credits steigen mit.'),
+    `## ${tx('Schwarm')}`,
+    tx('Jeder Sektor hat eine Quote: So viele Sonden schickt der Schwarm. Ein Teil ist beim Einflug schon da, der Rest springt in Wellen herein. Ein Aufblitzen zeigt {warn} s vorher, wo eine Welle auftaucht. Zugleich lebt nur eine begrenzte Zahl. Ist die Quote zerstört, reisst das Wurmloch auf. Wie viele Sonden noch fehlen, steht oben links unter dem Namen des Sektors.', { warn: trim(n(SWARM.warn, 2)) }),
     table(
-      H('Sektor', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance'),
-      ROOMS.map((r) => [r, x(hpMul(r - 1) * FOE_HP), x(dmgMul(r - 1) * FOE_DMG), x(crMul(r - 1)), x(xpMul(r - 1)), pct(eliteChance(r - 1, 0, false))]),
+      H('Sektor', 'Quote', 'Zugleich', 'Beim Einflug', 'Welle', 'Pause'),
+      ROOMS.map((r) => {
+        const s = swarmOf(r - 1, 'none');
+        return [r, s.quota, s.cap, firstOf(r - 1, 'none'), Math.round(s.wave), sek(s.gap)];
+      }),
+      [0, 1, 2, 3, 4, 5],
+    ),
+    [
+      tx('Leben weniger als {p} der erlaubten Zahl, kommt die nächste Welle sofort.', { p: pct(SWARM.refill) }),
+      tx('Eine Welle ist zu {p} Kleinzeug, der Rest kommt aus dem Vorrat der Tiefe. Fernkämpfer stellen höchstens {far} der Lebenden.', { p: pct(SWARM.mix), far: pct(SWARM.far.share) }),
+      tx('Dauert ein Sektor länger als {t} s, schickt der Schwarm nur noch Kleinzeug.', { t: SWARM.tire }),
+      tx('Verliert dich eine Sonde länger als {t} s, springt sie hinterher.', { t: SWARM.leash.lost }),
+      tx('Im Sektor eines Wächters zählt nur der Wächter. Dazu kommt Geleit: beim Wächter der Etappe {bn} Sonden alle {bg} s, höchstens {bl} zugleich; beim Wächter in Sektor 3, 13, 23, … {mn} Sonden alle {mg} s, höchstens {ml} zugleich.', { bn: SWARM.escort.boss.n, bg: SWARM.escort.boss.gap, bl: SWARM.escort.boss.live, mn: SWARM.escort.mini.n, mg: SWARM.escort.mini.gap, ml: SWARM.escort.mini.live }),
+      tx('Eine Sonde im Schwarm zählt für Verwandlung, Kill-Kombo und die Chance auf Reparatur {tick} eines Abschusses, für Sterne {star}. Elite und Wächter zählen voll.', { tick: pct(SWARM.tick), star: pct(SWARM.star) }),
+      tx('Im Lauf wächst der Schwarm: je geräumtem Sektor {p} mehr Leben, höchstens {max}.', { p: pct(SWARM.grow.hp), max: pct(SWARM.grow.max) }),
+    ]
+      .map((s) => `- ${s}`)
+      .join('\n'),
+    `## ${tx('Härte mit der Tiefe')}`,
+    tx('Je tiefer der Sektor, desto zäher die Sonden. Die Werte gelten für Sonden im Schwarm, gegenüber den Grundwerten in `src/foes.ts`.'),
+    table(
+      H('Sektor', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance je Sonde'),
+      ROOMS.map((r) => [r, x(hpMul(r - 1) * FOE_HP * at(SWARM.hp, r - 1)), x(dmgMul(r - 1) * FOE_DMG * at(SWARM.dmg, r - 1)), x(crMul(r - 1) * at(SWARM.worth.cr, r - 1)), x(xpMul(r - 1) * at(SWARM.worth.xp, r - 1)), pct(eliteChance(r - 1, 0, false) * SWARM.elite.k, 1)]),
       [0, 1, 2, 3, 4, 5],
     ),
     `## ${tx('Elite')}`,
@@ -608,6 +630,7 @@ function foes(): string {
       fragAnom: pct(FOE_LOOT.eliteFragAnom),
       pity: FOE_LOOT.fragPity,
     }),
+    tx('Im Schwarm gilt je Sonde {k} dieser Chance, und höchstens {live} Elite leben zugleich. Ihr Leben rechnet ohne die Schwarm-Härte: Eine Elite hält so viel aus wie früher.', { k: pct(SWARM.elite.k), live: SWARM.elite.live }),
     table(
       H('Eigenschaft', 'Wirkung'),
       Object.values(AFFIXES).map((a) => [`**${tx(a.name)}**`, tx(a.info)]),

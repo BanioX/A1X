@@ -1,6 +1,6 @@
-# A1X: Regeln für die Arbeit an diesem Repo
+# Space Explorer X: Regeln für die Arbeit an diesem Repo
 
-Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu echten Zielen im All. Gleiche Technik wie DBX: Vite, TypeScript strict, Canvas 2D, Sprite Stacking, PWA.
+Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu echten Zielen im All. Der Arbeitstitel war A1X: So heisst das Repo, und das Kürzel `a1x` bleibt im Code (Spielstand, `window.a1x`, Cache des Service Workers). Gleiche Technik wie DBX: Vite, TypeScript strict, Canvas 2D, Sprite Stacking, PWA.
 
 ## Immer
 
@@ -11,6 +11,7 @@ Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu
 - Antworten an den Nutzer auf Deutsch, mit „du“.
 - Keine fremden Assets, Namen oder Figuren aus Spielen oder Filmen. Stil darf an Weltraum- und Science-Fiction-Filme erinnern, kopiert wird nichts.
 - Datengetrieben: Waffen, Schiffe, Gegner, Sektoren und Themen stehen als Daten in eigenen Dateien.
+- Name: Das Spiel heisst „Space Explorer X“, immer ausgeschrieben. Kurzform nur „Explorer X“ (Name unter dem App-Icon), nie die Anfangsbuchstaben.
 - Begriffe: In Anzeige, Wiki und Doku heisst es Schiff, Sektor, Asteroid, Geode, Wurmloch, Sonde (`GLOSSARY.md`). Im Code bleiben die alten Bezeichner (`mech`, `room`, `crate`, `vault`, `gate`, `foe`).
 - Ziel: 60 FPS auf dem Handy.
 
@@ -21,6 +22,7 @@ Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu
 | `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente) in vier Familien (`FAMS`): elf Bordgeschütze (`MAIN_IDS`) und die Systeme der Schiffe (`SYS`), Sterne und Durchbrüche (`STAR`, `EVOS`), Seltenheiten (`RARE`), Freischaltung (`UNLOCK`, `UNIQ_UNLOCK`), Schiffe (`MECHS`) mit Bordgeschütz ab Werft (`main`), 3 eigenen Systemen (`uniq`) und Preis in Bauplänen, Baupläne je Sieg (`BP`), Schiffsstufen, Preise, Skills, Kalibrierung (`CAL`), Kampf-Konstanten (`PLAYER`, Kill-Kombo, Overdrive) |
 | `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, Baupläne, EXP, Kalibrierung, Schiffe, Bordgeschütz je Schiff (`mains`, `mainOf()`), Stufen, Werkstatt, Chips, Erfolge, Sammlung, Freischaltungen, Logbuch der Reise (`found`, `at`, `arriveAt()`), Admin |
 | `src/foes.ts` | Gegnerarten (alle fliegen: Sonden, Drohnen, Satelliten, Fregatten), Asteroiden mit Beute, Plasma-Farben, Elite-Eigenschaften |
+| `src/swarm.ts` | Schwarm (`SWARM`): Quote an Sonden je Sektor, Grenze der zugleich Lebenden, Wellen mit Sprung-Ankündigung, Härte und Wert der Schwarm-Sonden je Tiefe, Geleit der Wächter, `swarmOf()` |
 | `src/loot.ts` | Stufen der Asteroiden, Beutetabellen, Pity |
 | `src/mods.ts` | Lauf-Module (nach jedem Sektor sofort eins, ohne Wahl) |
 | `src/workshop.ts` | Werkstatt, Übertaktung |
@@ -47,13 +49,14 @@ Mobiler Weltraum-Shooter ohne Ende (Farm-Spiel): Raumflug in offenen Sektoren zu
 | `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte. Farbwelten der Reiseziele tragen `rel` (Relikt welcher alten Welt dort fällt) |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
-| `src/title.ts` | Titelmenü vor dem Hangar (Weiter/Neues Spiel, Einstellungen, Über), Seite „Über A1X“ (Entwurf, Stellen mit `ENTWURF` markiert), Schluss-Seite der Demo; Tastatur und Gamepad |
+| `src/title.ts` | Titelmenü vor dem Hangar (Weiter/Neues Spiel, Einstellungen, Über), Seite „Über das Spiel“ (Entwurf, Stellen mit `ENTWURF` markiert), Schluss-Seite der Demo; Tastatur und Gamepad |
 | `src/demo.ts` | Demo-Schalter (`DEMO` aus `VITE_DEMO`), `demoSave()` mit der Schwinge (`android`) voll ausgebaut aus den Spieldaten, Ende nach `DEMO_ROOMS` |
 | `src/brand/` | Intro beim Start: Zeichen von ONESTRAND (`strand-core.js`, `strand-gl.js`, `collider.js` unverändert aus dem Marken-Repo), Ablauf in `intro.ts`. `start.ts` ist der Einstieg der Seite: erst das erste Bild des Intros, dann das Spiel (`main.ts`), beide per dynamischem Import und gleich mit der Seite vorgeladen (`vite.config.ts`). Steuerung und Text-Ersatz in `index.html` (`#splash`, macht `#game` träge, solange es steht), Merker `a1x-intro-seen`. Skripte warten auf `window.a1x` |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Deutsch in `wiki/`, Englisch in `wiki/en/` (Texte über `tx()`, englische Wiki-Sätze in `scripts/wiki-en.ts`), `--strict` für den Release, Bilder mit `npm run wiki:img` |
 | `scripts/i18n.mjs` | Stand der Übersetzung, `--strict` für den Release |
+| `scripts/icon.mjs` | App-Icon aus dem Spiel selbst: die Schwinge über einem X (`public/icon-*.png`, `apple-touch-icon.png`), braucht die Vorschau auf Port 4173 |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
 | `GLOSSARY.md` | Feste Begriffe |
 | `docs/index.md` | Katalog: Release-Plan, Monetarisierung, Roadmap, offene Fragen, Updates, Recherche, Log |

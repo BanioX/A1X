@@ -1,6 +1,6 @@
 ---
 name: playtest
-description: A1X im Browser starten, Screenshots von Hangar und Spiel machen, FPS messen und einen Playtest-Bericht schreiben. Nutzen nach sichtbaren Änderungen an HUD, Hangar, Renderer, Sektoren oder Schiffen, und vor jeder Veröffentlichung.
+description: Space Explorer X (A1X) im Browser starten, Screenshots von Hangar und Spiel machen, FPS messen und einen Playtest-Bericht schreiben. Nutzen nach sichtbaren Änderungen an HUD, Hangar, Renderer, Sektoren oder Schiffen, und vor jeder Veröffentlichung.
 ---
 
 # Playtest

@@ -21,7 +21,7 @@ Details und Termine in `RELEASE.md`.
 
 - **Capacitor 8** für Android und iOS aus demselben Build. Ein TWA ginge nur für Android.
 - Käufe mit RevenueCat. Modell: gratis bis Sektor 15, dann ein Einmalkauf (`MONETARISIERUNG.md`).
-- iOS-Regel 4.2 (Mindestfunktion): offline spielbar, Game-Center-Achievements, Haptik, Controller. Dann ist A1X kein reiner Web-Wrapper.
+- iOS-Regel 4.2 (Mindestfunktion): offline spielbar, Game-Center-Achievements, Haptik, Controller. Dann ist das Spiel kein reiner Web-Wrapper.
 - Google Play mit neuem Privatkonto: vorher 12 Tester für 14 Tage im geschlossenen Test.
 - Spielstand: Android Auto-Backup oder Play Games, iOS iCloud.
 

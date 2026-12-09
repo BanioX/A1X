@@ -1,6 +1,6 @@
 {
-  "name": "A1X",
-  "short_name": "A1X",
+  "name": "Space Explorer X",
+  "short_name": "Explorer X",
   "description": "Weltraum-Shooter ohne Ende: fliegen, entdecken, aufrüsten.",
   "start_url": "./",
   "scope": "./",

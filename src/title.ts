@@ -1,4 +1,4 @@
-// Titel vor dem Hangar: A1X, Weiter oder Neues Spiel (Demo: Demo starten), Einstellungen, Über.
+// Titel vor dem Hangar: Name des Spiels, Weiter oder Neues Spiel (Demo: Demo starten), Einstellungen, Über.
 // Dazu die Über-Seite und in der Demo der Schluss nach Sektor 10. Hintergrund: langsam treibende Pixel,
 // höchstens 30 Bilder je Sekunde und nur, solange der Titel sichtbar ist.
 // Bedienung: Tippen, Tastatur (Pfeile, Enter, Leertaste, Escape) und Gamepad (Stick oder Steuerkreuz, A, B),
@@ -23,17 +23,17 @@ export interface TitleHooks {
 // Je Abschnitt eine Überschrift und Absätze. Geänderte Texte auch in src/lang/en.ts anpassen (Schlüssel = deutscher Text).
 const ABOUT: { h: string; p: string[] }[] = [
   {
-    // ENTWURF: Bedeutung des Namens
-    h: 'Der Name',
-    p: ['A1X steht für Artificial 1ntelligence X. Die Eins an der Stelle des I ist kein Tippfehler, sondern Absicht.'],
+    // ENTWURF: worum es geht
+    h: 'Die Reise',
+    p: ['Du fliegst von der Erde aus zu echten Orten im All: zum Mond, zum Mars, zum Jupiter, weiter zu fernen Sternen und bis ins Zentrum der Milchstrasse. Die Zahlen im Logbuch sind echt.'],
   },
   {
     // ENTWURF: wie das Spiel entstand
-    h: 'Wie A1X entstand',
+    h: 'Wie das Spiel entstand',
     p: [
       'Am Anfang stand die Technik: Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.',
       'Daraus wuchs Sektor für Sektor ein Weltraum-Shooter ohne Ende: Schiffe mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.',
-      'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.',
+      'Gebaut wird Space Explorer X mit KI als Arbeitspartner. Der Arbeitstitel war A1X. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.',
     ],
   },
 ];

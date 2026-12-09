@@ -1,12 +1,12 @@
-// Spielzustand und Regeln: Mech, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Bosse, Beute, Räume ohne Ende.
+// Spielzustand und Regeln: ein Schiff im offenen Raum, 9 Waffen (eine feuert, in der Verwandlung zwei), Verwandlung, Schild, Gegner mit Elite-Eigenschaften, Wächter, Beute, Sektoren ohne Ende.
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { BRACE, BURROW, CLASSES, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, TWIN, ULT, WEAPONS, classOf, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
-import { ANOMALY, roomAt, setWorlds, type Leg } from './gen';
+import { ANOMALY, roomAt, type Leg } from './gen';
 import { BODY, HOME, stageEnd, stageStart } from './cosmos';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { addMxp, arriveAt, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { addMxp, arriveAt, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -288,8 +288,12 @@ export interface Puff {
 }
 /** Obergrenze für Rauch und Feuer; Spuren weichen zuerst */
 const PUFF_MAX = 260;
-/** Gegner-Wegweiser: so viele Sekunden ohne Gegner auf dem Bild, dann zeigt ein roter Weg zum nächsten */
-const HUNT = { delay: 4, steps: 400 };
+/** Gegner-Wegweiser: so viele Sekunden ohne Gegner auf dem Bild, dann zeigt eine rote Linie zum nächsten (höchstens steps Punkte) */
+const HUNT = { delay: 4, steps: 60 };
+/** Rudel des Spielleiters: so weit vom Schiff taucht es höchstens auf */
+const PACK_R = 180;
+/** Wächter der Etappen, die sich bewegen: so viel Abstand halten sie zu dir */
+const BOSS_WANT = { queen: 55, siege: 120, cruiser: 95 };
 export interface Text {
   x: number;
   y: number;
@@ -354,7 +358,6 @@ export interface Foe {
   st: FoeState;
   t: number;
   cd: number;
-  walk: number;
   dead: boolean;
   done: boolean;
   tp: number;
@@ -386,7 +389,7 @@ export interface Foe {
   n: number;
   sk: number;
   dodge: number;
-  /** Kiste: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
+  /** Asteroid mit Beute: Inhalt schon ausgewürfelt, Leuchtfarbe danach */
   drops?: Drop[];
   sig?: Sig | null;
   /** Zeitschloss: Sekunden bis zur Selbstzerstörung */
@@ -500,9 +503,31 @@ const RARITY_C: RGB[] = [[200, 214, 230], [110, 190, 255], [200, 140, 255]];
 /** Tempo beim Ausweichen */
 const DASH_V: Record<MechId, number> = { android: 185, rover: 160, hover: 210, falcon: 240, weaver: 200, breaker: 150, driller: 135, bastion: 170, cryo: 215, prism: 0 };
 const ULT_C: Record<MechId, RGB> = { android: [120, 220, 255], rover: [255, 170, 70], hover: [140, 200, 255], falcon: [255, 236, 150], weaver: [190, 120, 255], breaker: [255, 120, 50], driller: [255, 200, 110], bastion: [150, 255, 130], cryo: [170, 235, 255], prism: [255, 150, 240] };
+/**
+ * Flug: Schub mit Trägheit. accel mal grip = wie schnell das Schiff den gewünschten Kurs annimmt (je Sekunde),
+ * coast: ohne Schub gleitet es so viel länger aus. jet/boost: Funken je Sekunde aus dem Triebwerk bei vollem Schub und im Ausweich-Schub.
+ * lift/bob: Flughöhe und sanftes Wiegen im Bild. flick: Bilder je Sekunde, mit denen das Triebwerk des Schiffs flackert, spin: Takt der Sonden-Bilder.
+ */
+const FLIGHT = { accel: 14.5, coast: 0.6, jet: 34, boost: 110, lift: 6, bob: 1.5, flick: 12, spin: 9 };
+/**
+ * Kamera: folgt dem Schiff auf beiden Achsen. look: Sekunden Vorausblick in Flugrichtung (höchstens lead Einheiten), rate: Nachziehen je Sekunde.
+ * Am Feldrand gibt sie weich nach: ab edge Einheiten vor dem Rand folgt sie nur noch mit dem Anteil give, das Schiff klebt so nie am Bildrand.
+ * boss: so weit rückt das Bild höchstens zum Wächter.
+ */
+const CAM = { look: 0.22, lead: 18, rate: 5, edge: 48, give: 0.35, boss: 26, up: 10, view: [150, 300, 240] };
+/** Wurmloch: Umkreis und Stärke des Sogs, sobald es offen ist (das Schiff kommt jederzeit dagegen an) */
+const WORM = { r: 46, pull: 420 };
+/** Raster über dem Treibgut: Zellgrösse, und so viel Radius darf ein Suchender haben */
+const GRID = { cell: 32, reach: 30 };
+interface Solid {
+  x: number;
+  y: number;
+  r: number;
+}
 /** Farben: Eis, Fels, Licht */
 const ICE: RGB = [170, 230, 255];
 const ROCK: RGB = [200, 165, 115];
+const STONE: RGB[] = [[158, 156, 168], [104, 100, 112]];
 const LIGHT: RGB = [255, 240, 200];
 
 export class Game {
@@ -512,7 +537,7 @@ export class Game {
   room!: RoomDef;
   mechId: MechId = 'android';
   mech: MechDef = MECHS.android;
-  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, walk: 0, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
+  hero = { x: 0, y: 0, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, hp: 100, max: 100, inv: 0, dash: 0, da: 0, shield: 0, shieldCD: 0, parry: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0, reflex: 0, over: 0, turbo: 0, firing: 0, gz: 0, ult: 0, ultMax: 8, ultCD: 0, ultCDMax: 26, kc: 0, kcT: 0 };
   slots: WeaponId[] = slotsOf('android');
   /** gewählte Waffe: Feuerknopf-Icon, Hitze-Anzeige */
   cur = 0;
@@ -567,13 +592,13 @@ export class Game {
   slashes: Slash[] = [];
   parts: Part[] = [];
   puffs: Puff[] = [];
-  /** Brandflecken, die der Renderer einmal in den Boden stempelt */
+  /** Brandflecken gibt es im Raum nicht mehr: bleibt leer, bis der Renderer die Liste nicht mehr liest */
   scorchQ: { x: number; y: number; r: number }[] = [];
   texts: Text[] = [];
   flashes: Light[] = [];
   gateOpen = false;
   gateAnim = 0;
-  /** Demo: durch die Schleuse des letzten Demo-Raums gegangen, der Lauf ist zu Ende */
+  /** Demo: durch das Wurmloch des letzten Demo-Sektors geflogen, der Lauf ist zu Ende */
   demoDone = false;
   wave = 0;
   cam = { x: 0, y: 0 };
@@ -615,20 +640,24 @@ export class Game {
   terr: Terrain | null = null;
   hz = 0;
   th: Theme = theme();
-  /** Weg vom Mech zur offenen Schleuse (Wegweiser und Minimap) */
+  /** Linie vom Schiff zum offenen Wurmloch (Wegweiser und Minimap) */
   exitPath: [number, number][] = [];
-  private exitFrom = -1;
-  /** Weg zum nächsten Gegner, wenn länger keiner zu sehen war */
+  /** Linie zum nächsten Gegner, wenn länger keiner zu sehen war */
   huntPath: [number, number][] = [];
   huntFoe: Foe | null = null;
   /** Spielzeit, zu der zuletzt ein Gegner auf dem Bild war (setzt der Renderer) */
   foeSeen = 0;
-  private huntFrom = -1;
   private huntT = 0;
   /** Zielpunkt der aktuellen Waffe (für die Zielhilfe) */
   aimPt: { x: number; y: number; foe: Foe | null } | null = null;
-  private pitLights: Light[] = [];
-  private last = new WeakMap<object, [number, number]>();
+  /** Treibgut mit Kollision im aktuellen Sektor und ein grobes Raster darüber (schnelle Suche bei vielen Gegnern und Schüssen) */
+  private solidList: Solid[] = [];
+  private solidGrid: Solid[][] = [];
+  private solidCols = 1;
+  /** Triebwerk: Zeit bis zum nächsten Funken */
+  private jetT = 0;
+  /** Schub gerade (0 bis 1, im Schubstoss mehr): Triebwerkslicht */
+  private thrust = 0;
   private saveT = 0;
   private sawT = 0;
   private noAmmoT = 0;
@@ -655,7 +684,7 @@ export class Game {
   }
 
   // ---------- Lauf ----------
-  /** Hintergrund im Hangar: ein ruhiger Raum mit dem gewählten Mech */
+  /** Hintergrund im Hangar: ein ruhiger Sektor mit dem gewählten Schiff */
   preview(): void {
     this.spikes = [];
     this.mechId = save.mech;
@@ -665,7 +694,7 @@ export class Game {
     this.pickStart();
     this.hero.ult = 0;
     this.seed = (Math.random() * 1e9) | 0;
-    // Raststätte: der Hangar steht in der Farbwelt des Orts, an dem der Mech rastet
+    // Raststätte: der Hangar steht in der Farbwelt des Orts, an dem das Schiff rastet
     this.leg = { world: BODY[save.at]?.theme ?? HOME.theme };
     this.arrival = null;
     this.enterRoom(0);
@@ -673,7 +702,7 @@ export class Game {
     this.phase = 'hangar';
   }
 
-  /** Lauf starten. Mit dest geht er zu diesem Reiseziel: seine fünf Räume, am Ende der Wächter. Tageslauf: fester Startwert des Tages, immer ab Raum 1 */
+  /** Lauf starten. Mit dest geht er zu diesem Reiseziel: seine fünf Sektoren, am Ende der Wächter. Tageslauf: fester Startwert des Tages, immer ab Sektor 1 */
   startRun(startIdx: number, daily = false, dest = ''): void {
     const goal = daily ? undefined : BODY[dest];
     if (goal) startIdx = stageStart(goal);
@@ -703,8 +732,6 @@ export class Game {
     this.ck = chipK(this.run.chip);
     this.heatP = daily ? 0 : heatNow();
     if (daily) save.stats.daily++;
-    // Welten aus Erfolgen kommen in die Reihenfolge
-    setWorlds(daily ? () => false : worldOpen);
     this.featSeen = new Set(featOpen().map((f) => f.id));
     this.mods = this.run.mods;
     this.revives = upl('revive');
@@ -737,12 +764,11 @@ export class Game {
   }
 
   // ---------- Ereignisse ----------
-  /** Ein Ereignis je Raum, mit Glück: Ort auf freiem, erreichbarem Boden, weg vom Start */
+  /** Ein Ereignis je Sektor, mit Glück: Ort im freien Raum, weg vom Start und vom Wurmloch */
   private placeEvent(i: number): void {
     this.events = [];
-    const r = this.room,
-      T = this.terr;
-    if (r.boss || r.duel || i < EVENT.from || !T) return;
+    const r = this.room;
+    if (r.boss || r.duel || i < EVENT.from) return;
     const R = rngOf(this.seed ^ Math.imul(i + 1, 2654435761));
     if (R() > EVENT.chance) return;
     let q = R() * EVENT_IDS.reduce((a, k) => a + EVENTS[k].w, 0),
@@ -751,17 +777,12 @@ export class Game {
       kind = k;
       break;
     }
-    const d = T.bfs(T.cell(r.start.x, r.start.y));
-    const free = (x: number, y: number) => {
-      if (x < 12 || y < 24 || x > r.w - 12 || y > r.h - 12) return false;
-      const n = T.cell(x, y);
-      return d[n]! < Infinity && !T.isPit(n) && !T.isWall(n);
-    };
+    const free = (x: number, y: number) => x > 16 && y > 28 && x < r.w - 16 && y < r.h - 16 && !this.solidList.some((s) => Math.hypot(s.x - x, s.y - y) < s.r + 10);
     for (let t = 0; t < 80; t++) {
-      const n = Math.floor(R() * T.lv.length);
-      const x = (n % T.cols) * C + C / 2,
-        y = Math.floor(n / T.cols) * C + C / 2;
-      if (!free(x, y) || d[n]! < 6 || Math.hypot(x - r.gateX, y) < 50 || this.foes.some((f) => Math.hypot(f.x - x, f.y - y) < 20)) continue;
+      // nicht am äussersten Rand: das Ereignis soll auf dem Weg durchs Feld zu finden sein
+      const x = r.w * (0.15 + R() * 0.7),
+        y = r.h * (0.12 + R() * 0.7);
+      if (!free(x, y) || Math.hypot(x - r.start.x, y - r.start.y) < 60 || Math.hypot(x - r.gateX, y) < 50 || this.foes.some((f) => Math.hypot(f.x - x, f.y - y) < 20)) continue;
       if (kind === 'trader') {
         const px = [-20, 0, 20].map((o) => [x + o, y + 20] as const);
         if (!px.every(([a, b]) => free(a, b))) continue;
@@ -782,7 +803,7 @@ export class Game {
             break;
           }
         this.events.push({ kind, x, y, q: 0, done: true });
-        this.delayed.push({ t: 3.8, fn: () => this.say(`Zeitschloss: Kisten zerstören sich in ${EVENT.cache.t} s`, 2.5) });
+        this.delayed.push({ t: 3.8, fn: () => this.say(`Zeitschloss: Die Geoden zerfallen in ${EVENT.cache.t} s`, 2.5) });
       } else this.events.push({ kind, x, y, q: 0, done: false });
       return;
     }
@@ -813,7 +834,7 @@ export class Game {
         if (e.q >= EVENT.hold) this.trigger(e);
       } else e.q = Math.max(0, e.q - dt * 2);
     }
-    // Zeitschloss-Kisten laufen ab
+    // Geoden des Zeitschlosses zerfallen
     for (const f of this.foes) {
       if (f.dead || f.lock === undefined) continue;
       f.lock -= dt;
@@ -858,18 +879,17 @@ export class Game {
         const f = this.spawn(PACK[Math.floor(Math.random() * PACK.length)]!, e.x + Math.cos(b) * 24, e.y + Math.sin(b) * 18);
         this.makeElite(f);
         f.st = 'lurk';
-        this.last.set(f, [h.x, h.y]);
       }
       e.armed = true;
       this.texts.push({ x: h.x, y: h.y, z: 50, s: 'FLUCH', t: 2, c, big: true });
-      this.say(`${EVENTS.altar.name}: Elite-Truppe! Räum den Raum für einen epischen Fund.`, 3);
+      this.say(`${EVENTS.altar.name}: Elite-Truppe! Räum den Sektor für einen epischen Fund.`, 3);
       this.shake = Math.max(this.shake, 0.25);
       this.run.events++;
       save.stats.events++;
       sfx.alarm();
     }
   }
-  /** Raum geräumt: Belohnung des Altars */
+  /** Sektor geräumt: Belohnung des Altars */
   private eventClear(): void {
     for (const e of this.events)
       if (e.kind === 'altar' && e.armed) {
@@ -917,7 +937,7 @@ export class Game {
   ht(id: HeatId): number {
     return this.hk[id] ?? 0;
   }
-  /** Ab welchem Raum eine Störung kommt: mit Frühe Störungen ab Raum 1 */
+  /** Ab welchem Sektor eine Störung kommt: mit Frühe Störungen ab Sektor 1 */
   private from(n: number): number {
     return this.ht('early') ? 0 : n;
   }
@@ -1005,17 +1025,10 @@ export class Game {
     const src = roomAt(i, this.seed, this.leg);
     this.terr = new Terrain(src.hmap);
     this.room = { ...src, w: this.terr.w, h: this.terr.h };
-    this.last = new WeakMap();
     this.th = theme(src.theme);
     const rw = this.th.rel ?? (this.th.relic ? this.th.id : '');
     if (rw) this.world = rw;
-    this.pitLights = [];
-    const gl = this.th.glow;
-    if (gl) {
-      const T = this.terr;
-      for (let n = 0; n < T.lv.length && this.pitLights.length < 8; n++)
-        if (T.isPit(n) && (n % T.cols) % 3 === 0 && Math.floor(n / T.cols) % 2 === 0) this.pitLights.push({ x: (n % T.cols) * C + C / 2, y: Math.floor(n / T.cols) * C + C / 2, r: 48, i: 0.9, c: [gl[0] / 200, gl[1] / 200, gl[2] / 200] });
-    }
+    this.indexSolids();
     const r = this.room,
       h = this.hero;
     Object.assign(h, { x: r.start.x, y: r.start.y, a: -Math.PI / 2, b: -Math.PI / 2, vx: 0, vy: 0, mvx: 0, mvy: 0, inv: 1, dash: 0, slow: 0, burn: 0, stun: 0, stunImm: 0, jam: 0, web: 0 });
@@ -1045,22 +1058,18 @@ export class Game {
     this.foes = [];
     this.tele = [];
     const eliteP = Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') * this.ck.elite + DIRECTOR.elite * this.pressure()) + HEAT_K.elite * this.ht('elite');
-    // Bergung: zusätzliche Kisten auf freiem Boden
+    // Bergung: zusätzliche Erzasteroiden im freien Raum
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
-    if (!r.boss && this.terr) {
-      const T = this.terr,
-        d = T.bfs(T.cell(r.start.x, r.start.y));
+    if (!r.boss)
       for (let k = 0; k < upl('salvage'); k++)
         for (let t = 0; t < 40; t++) {
-          const n = Math.floor(Math.random() * T.lv.length);
-          const x = (n % T.cols) * C + C / 2,
-            y = Math.floor(n / T.cols) * C + C / 2;
-          if (d[n]! < Infinity && d[n]! > 6 && !r.guards.some((g) => Math.hypot(g.x - x, g.y - y) < 14)) {
+          const x = rnd(24, r.w - 24),
+            y = rnd(32, r.h - 24);
+          if (Math.hypot(x - r.start.x, y - r.start.y) > 50 && !this.solidList.some((s) => Math.hypot(s.x - x, s.y - y) < s.r + 8) && !r.guards.some((g) => Math.hypot(g.x - x, g.y - y) < 14)) {
             extra.push({ kind: 'crate', x, y });
             break;
           }
         }
-    }
     for (const g0 of [...r.guards, ...extra]) {
       const g = g0.kind === 'crate' && !r.boss ? { ...g0, kind: crateTier(i, upl('luck'), r.anomaly === 'loot', Math.random) as FoeKind } : g0;
       const f = this.spawn(g.kind, g.x, g.y);
@@ -1076,17 +1085,15 @@ export class Game {
     }
     this.placeEvent(i);
     this.wave = r.wave ? 1 : 0;
-    this.terr.exitField(r.gateX, 2);
     this.exitPath = [];
-    this.exitFrom = -1;
     this.huntPath = [];
     this.huntFoe = null;
     this.foeSeen = this.time;
     this.gateOpen = false;
     this.gateAnim = 0;
-    this.cam.x = r.start.x;
-    this.hz = this.gz(r.start.x, r.start.y);
-    this.cam.y = r.start.y - 30 - (this.hz * Z) / Q;
+    this.hz = h.gz;
+    this.cam.x = this.camAt(h.x, r.w);
+    this.cam.y = this.camAt(h.y, r.h) - CAM.up;
     this.bolts = [];
     this.slashes = [];
     this.parts = [];
@@ -1108,7 +1115,7 @@ export class Game {
     if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     else hp *= (1 + HEAT_K.hp * this.ht('tough')) * this.ck.foeHp;
     const over = this.room.anomaly === 'overload';
-    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, walk: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
+    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
     this.foes.push(f);
     return f;
   }
@@ -1138,44 +1145,33 @@ export class Game {
   }
 
   // ---------- Kollision ----------
-  private solids(): { x: number; y: number; r: number }[] {
-    return this.room.props.filter((p) => p.r).map((p) => ({ x: p.x, y: p.y, r: p.r ?? 0 }));
-  }
-  /** Gelände: zurück auf die letzte gültige Stelle, wenn Mauer, Kante oder Abgrund im Weg. true = in den Abgrund gestürzt */
-  private terrain(o: { x: number; y: number }, canFall: boolean, hover = false): boolean {
-    const T = this.terr;
-    if (!T) return false;
-    const L = this.last.get(o);
-    let fell = false;
-    const ok = (a: number, b: number) => {
-      if (!hover) return T.pass(a, b);
-      if (T.isWall(b)) return false;
-      if (T.isPit(b)) return true;
-      // Schwebe-Mech: über dem Abgrund zählt die Ebene, auf der er zuletzt stand
-      return Math.abs(T.at(b) * 6 - this.hero.gz) <= 6;
-    };
-    if (L) {
-      const a = T.cell(L[0], L[1]),
-        b = T.cell(o.x, o.y);
-      if (b !== a) {
-        const far = Math.hypot(o.x - L[0], o.y - L[1]) > 12;
-        if (T.isPit(b) && canFall) fell = true;
-        else if (far ? T.isWall(b) || (T.isPit(b) && !hover) : !ok(a, b)) {
-          if (ok(a, T.cell(o.x, L[1]))) o.y = L[1];
-          else if (ok(a, T.cell(L[0], o.y))) o.x = L[0];
-          else {
-            o.x = L[0];
-            o.y = L[1];
-          }
-        }
-      }
+  /** Treibgut mit Kollision: Liste und Raster einmal je Sektor */
+  private indexSolids(): void {
+    const r = this.room,
+      g = GRID.cell;
+    this.solidList = r.props.filter((p) => p.r).map((p) => ({ x: p.x, y: p.y, r: p.r ?? 0 }));
+    this.solidCols = Math.ceil(r.w / g) + 1;
+    this.solidGrid = Array.from({ length: this.solidCols * (Math.ceil(r.h / g) + 1) }, () => []);
+    for (const s of this.solidList) {
+      const q = s.r + GRID.reach;
+      for (let cy = Math.max(0, Math.floor((s.y - q) / g)); cy <= (s.y + q) / g; cy++)
+        for (let cx = Math.max(0, Math.floor((s.x - q) / g)); cx <= Math.min(this.solidCols - 1, (s.x + q) / g); cx++) this.solidGrid[cy * this.solidCols + cx]?.push(s);
     }
-    this.last.set(o, [o.x, o.y]);
-    return fell;
+  }
+  /** Treibgut nahe einem Punkt: alles, was ein Körper bis GRID.reach Radius dort berühren kann */
+  private solidsAt(x: number, y: number): Solid[] {
+    const g = GRID.cell;
+    return this.solidGrid[Math.max(0, Math.floor(y / g)) * this.solidCols + Math.max(0, Math.min(this.solidCols - 1, Math.floor(x / g)))] ?? [];
+  }
+  /** Steckt der Punkt in einem Stück Treibgut? */
+  private inSolid(x: number, y: number): boolean {
+    for (const s of this.solidsAt(x, y)) if (Math.hypot(s.x - x, s.y - y) < s.r) return true;
+    return false;
   }
 
-  private collide(o: { x: number; y: number }, rad: number, gateGap: boolean, canFall = false, hover = false): boolean {
-    for (const s of this.solids()) {
+  /** Körper aus dem Treibgut schieben und im Feld halten; ist das Wurmloch offen, bleibt oben die Lücke */
+  private collide(o: { x: number; y: number }, rad: number, gateGap: boolean): void {
+    for (const s of this.solidsAt(o.x, o.y)) {
       const dx = o.x - s.x,
         dy = o.y - s.y,
         d = Math.hypot(dx, dy),
@@ -1189,35 +1185,28 @@ export class Game {
     o.x = Math.max(8, Math.min(r.w - 8, o.x));
     const top = gateGap && Math.abs(o.x - r.gateX) < 10 ? -6 : 9;
     o.y = Math.max(top, Math.min(r.h - 5, o.y));
-    return this.terrain(o, canFall, hover);
   }
 
-  /** Gelände blockt Schüsse in dieser Höhe (Mauer oder höhere Kante) */
-  private tblock(x: number, y: number, z: number): boolean {
-    const T = this.terr;
-    if (!T) return false;
-    const n = T.cell(x, y);
-    return T.isWall(n) || T.top(n) > z;
+  /** Hält einen Schuss auf: Feldrand oder Treibgut */
+  private stops(x: number, y: number): boolean {
+    const r = this.room,
+      T = this.terr;
+    return y < 4 || x < 3 || x > r.w - 3 || y > r.h || (!!T && T.isWall(T.cell(x, y))) || this.inSolid(x, y);
   }
-  /** freie Schusslinie von einem Punkt in Höhe z zu einem anderen */
-  private losFrom(x0: number, y0: number, z: number, x: number, y: number): boolean {
-    const d = Math.hypot(x - x0, y - y0);
-    for (let s = 6; s < d - 4; s += 5) {
-      const t = s / d;
-      if (this.tblock(x0 + (x - x0) * t, y0 + (y - y0) * t, z)) return false;
+  /** freie Schusslinie zwischen zwei Punkten: kein Treibgut dazwischen */
+  private losFrom(x0: number, y0: number, x: number, y: number): boolean {
+    const dx = x - x0,
+      dy = y - y0,
+      L2 = dx * dx + dy * dy || 1;
+    for (const s of this.solidList) {
+      const t = Math.max(0, Math.min(1, ((s.x - x0) * dx + (s.y - y0) * dy) / L2));
+      if (Math.hypot(x0 + dx * t - s.x, y0 + dy * t - s.y) < s.r) return false;
     }
     return true;
   }
-  /** freie Schusslinie vom Helden zu einem Punkt */
+  /** freie Schusslinie vom Schiff zu einem Punkt */
   private los(x: number, y: number): boolean {
-    const h = this.hero,
-      d = Math.hypot(x - h.x, y - h.y),
-      z = this.hz + 12;
-    for (let s = 6; s < d - 4; s += 4) {
-      const t = s / d;
-      if (this.tblock(h.x + (x - h.x) * t, h.y + (y - h.y) * t, z)) return false;
-    }
-    return true;
+    return this.losFrom(this.hero.x, this.hero.y, x, y);
   }
 
   // ---------- Treffer ----------
@@ -1339,10 +1328,10 @@ export class Game {
     if ((f.frz ?? 0) > 0 && !f.def.loot) this.shatter(f);
     if (!f.def.loot && !f.def.blast) this.killCombo();
     const big = f.def.ai === 'boss';
-    for (let k = 0; k < (big ? 80 : 20); k++) this.part(f.x + rnd(-f.def.r, f.def.r) * 0.6, f.y, rnd(2, f.def.ht), big ? 90 : 55, '*.'[k % 2], k % 3 ? [255, 170, 70] : [200, 200, 210]);
+    if (f.def.loot) this.crumble(f);
+    else for (let k = 0; k < (big ? 80 : 20); k++) this.part(f.x + rnd(-f.def.r, f.def.r) * 0.6, f.y, rnd(2, f.def.ht), big ? 90 : 55, '*.'[k % 2], k % 3 ? [255, 170, 70] : [200, 200, 210]);
     this.flashes.push({ x: f.x, y: f.y, r: big ? 140 : 40, i: big ? 2 : 1, c: f.def.loot ? [1.2, 0.9, 0.3] : [1.2, 0.6, 0.25] });
     if (!f.def.loot) this.blast(f.x, f.y, big ? 44 : f.def.r * 1.8);
-    else for (let k = 0; k < 4; k++) this.puff(f.x, f.y, this.gz(f.x, f.y) + 4, 2.5, 7, 0.8, 1, 10, 12);
     if (big) this.shake = 0.6;
     sfx.boom(big ? 2 : f.def.loot ? 0 : 1);
     this.reward(f);
@@ -1355,12 +1344,26 @@ export class Game {
         const c = this.spawn('spider', f.x + s * 7, f.y + s * 3);
         c.st = 'lurk';
         c.vx = s * 80;
-        this.last.set(c, [f.x, f.y]);
       }
     // Säure mit Kettenreaktion: Sterbende explodieren
     if (f.chain && !f.def.loot) this.explode(f.x, f.y, 20, f.max * 0.25 + 20, [120, 255, 90], {});
     else if (!f.def.loot && !big && this.mk('boom') && Math.random() < 0.12 * this.mk('boom')) this.explode(f.x, f.y, 22, f.max * 0.3 + 15, [255, 150, 60], {});
     this.checkClear();
+  }
+
+  /** Asteroid bricht auf: Gesteinssplitter treiben auseinander, dazwischen glüht das Erz in der Farbe der Beute, Staub bleibt kurz stehen */
+  private crumble(f: Foe): void {
+    const glow: RGB = f.def.blast ? [255, 150, 60] : f.sig ? SIG_C[f.sig] : isCrate(f.kind) ? CRATE_C[f.kind] : ROCK,
+      n = f.kind === 'vault' ? 30 : 18,
+      z0 = this.gz(f.x, f.y);
+    for (let k = 0; k < n; k++) {
+      const a = rnd(0, 6.28),
+        v = rnd(14, 62),
+        o = rnd(0, f.def.r * 0.7);
+      this.parts.push({ x: f.x + Math.cos(a) * o, y: f.y + Math.sin(a) * o, z: z0 + rnd(2, f.def.ht + 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(-12, 16), t: rnd(0.6, 1.3), ch: k % 3 ? '*' : '.', c: k % 4 === 0 ? glow : STONE[k % 2]! });
+    }
+    for (let k = 0; k < 4; k++) this.puff(f.x, f.y, z0 + 4, 2.5, 7, 0.8, 1, 2, 12);
+    this.rings.push({ x: f.x, y: f.y, r: f.def.r + 8, t: 0.3, life: 0.3, c: glow });
   }
 
   /** Splitterträger platzt: Splitterlinge laufen in alle Richtungen los */
@@ -1372,7 +1375,6 @@ export class Game {
       c.cd = 0.5;
       c.vx = Math.cos(b) * 90;
       c.vy = Math.sin(b) * 90;
-      this.last.set(c, [f.x, f.y]);
     }
     for (let k = 0; k < 12; k++) this.part(f.x, f.y, 5, 50, k % 2 ? '*' : '.', [150, 230, 70]);
   }
@@ -1394,7 +1396,7 @@ export class Game {
     }
   }
 
-  /** Sprengfass: trifft Gegner, Kisten, andere Fässer (Kettenreaktion) und dich */
+  /** Gasbrocken: die Gastasche zündet und trifft Sonden, Asteroiden, andere Gasbrocken (Kettenreaktion) und dich */
   private barrel(f: Foe): void {
     const R = f.def.blast ?? 30,
       h = this.hero;
@@ -1405,7 +1407,7 @@ export class Game {
   }
 
   /** Credits, EXP, Fragmente und Beute. Wertsachen fallen als Chips und fliegen per Magnet zum Mech. */
-  /** Kisteninhalt beim Betreten würfeln, damit die Kiste zeigen kann, was drin ist */
+  /** Inhalt eines Asteroiden beim Einflug würfeln, damit seine Adern zeigen können, was drin ist */
   private fillCrate(f: Foe): void {
     if (!isCrate(f.kind)) return;
     const L = CRATE_LOOT[f.kind];
@@ -1439,7 +1441,7 @@ export class Game {
         save.stats.vaults++;
         this.hitStop = Math.max(this.hitStop, 0.06);
         this.rings.push({ x: f.x, y: f.y, r: 34, t: 0.5, life: 0.5, c: CRATE_C.vault });
-        this.say('Tresor geknackt!', 1.4);
+        this.say('Geode aufgebrochen!', 1.4);
       }
       return;
     }
@@ -1700,7 +1702,7 @@ export class Game {
   private part(x: number, y: number, z: number, sp: number, ch: string, c: RGB): void {
     const a = Math.random() * Math.PI * 2,
       s = sp * (0.4 + Math.random() * 0.6);
-    this.parts.push({ x, y, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 20 + Math.random() * 40, t: 0.5 + Math.random() * 0.4, ch, c });
+    this.parts.push({ x, y, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: rnd(-18, 30), t: 0.5 + Math.random() * 0.4, ch, c });
   }
 
   private puff(x: number, y: number, z: number, r: number, gr: number, life: number, k: 0 | 1 | 2, vz: number, sp = 0): void {
@@ -1708,16 +1710,15 @@ export class Game {
     const a = Math.random() * Math.PI * 2;
     this.puffs.push({ x, y, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz, r, gr, t: 0, life, k });
   }
-  /** Explosion sichtbar machen: Feuerball, Rauchsäule, Funken, Brandfleck */
+  /** Explosion sichtbar machen: Feuerball, Trümmerwolke und Funken breiten sich nach allen Seiten aus, nichts steigt auf, nichts brennt sich in einen Boden */
   blast(x: number, y: number, r: number, fire = true): void {
     const z0 = this.gz(x, y),
       n0 = Math.min(9, 3 + Math.floor(r / 8)),
       n = this.puffs.length > 140 ? Math.ceil(n0 / 2) : n0;
     if (this.puffs.length > PUFF_MAX - 30) this.puffs.splice(0, 30);
-    if (fire) for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.25, y + rnd(-r, r) * 0.25, z0 + rnd(2, 6), r * rnd(0.16, 0.28), r * 0.7, rnd(0.22, 0.38), 2, rnd(10, 30), r * 0.6);
-    for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.3, y + rnd(-r, r) * 0.3, z0 + rnd(3, 8), r * rnd(0.12, 0.2), r * 0.35, rnd(1, 1.8), k % 3 ? 0 : 1, rnd(8, 18), r * 0.25);
+    if (fire) for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.25, y + rnd(-r, r) * 0.25, z0 + rnd(2, 6), r * rnd(0.16, 0.28), r * 0.7, rnd(0.22, 0.38), 2, rnd(-3, 8), r * 0.8);
+    for (let k = 0; k < n; k++) this.puff(x + rnd(-r, r) * 0.3, y + rnd(-r, r) * 0.3, z0 + rnd(3, 8), r * rnd(0.12, 0.2), r * 0.35, rnd(1, 1.8), k % 3 ? 0 : 1, rnd(-2, 6), r * 0.45);
     for (let k = 0; k < 6 + r / 4; k++) this.part(x, y, z0 + 4, r * 4, '*', k % 2 ? [255, 230, 150] : [255, 150, 60]);
-    if (fire && r >= 10) this.scorchQ.push({ x, y, r: r * 0.65 });
   }
 
   private explode(x: number, y: number, r: number, dmg: number, c: RGB, o: { stun?: number; burn?: number }): void {
@@ -1840,7 +1841,7 @@ export class Game {
     const w = pool[Math.floor(Math.random() * pool.length)];
     if (!w) return;
     this.pickups.push({ kind: 'gun', x, y, t: GUN.life, w, wait: 0.6, vx: rnd(-25, 25), vy: rnd(10, 30) });
-    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberlaufen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
+    if (this.phase === 'play' && tipOnce('gun')) this.say('Waffenfund: drüberfliegen. Die gleiche Waffe gibt +1 Stern, eine neue leihst du dir für diesen Lauf. Kaufen und Aufrüsten bleibt im Hangar.', 5);
   }
   /** Was ein Waffenfund bringt, für die Schrift unter dem Namen */
   gunTag(w: WeaponId): string {
@@ -1879,7 +1880,7 @@ export class Game {
     this.combo = this.fireSlots();
     this.texts.push({ x: h.x, y: h.y, z: 44, s: `${WEAPONS[w].name.toUpperCase()}${this.loaned(w) ? ' (GELIEHEN)' : ''}`, t: 1.8, c: PICK_C.gun, big: true });
     const r = EVOS.find((e) => (e.a === w && this.slots.includes(e.b)) || (e.b === w && this.slots.includes(e.a)));
-    this.say(r ? `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Passt zu ${WEAPONS[r.a === w ? r.b : r.a].name}: daraus wird ${r.name}.` : `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberlaufen tauscht zurück.`, 2.6);
+    this.say(r ? `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Passt zu ${WEAPONS[r.a === w ? r.b : r.a].name}: daraus wird ${r.name}.` : `${WEAPONS[w].name} statt ${WEAPONS[old].name}. Drüberfliegen tauscht zurück.`, 2.6);
     sfx.chime();
   }
   /** Startwaffe: die zuletzt gewählte, wenn noch frei, sonst der erste freie Slot */
@@ -2225,7 +2226,7 @@ export class Game {
       if (f.dead || !this.visible(f)) continue;
       const d = Math.hypot(f.x - h.x, f.y - h.y);
       if (d > range * 1.15) continue;
-      // Kisten nur, wenn sonst nichts da ist; frei sichtbare zuerst
+      // Asteroiden nur, wenn sonst nichts da ist; frei sichtbare zuerst
       const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150);
       if (sc < bs) {
         bs = sc;
@@ -3057,11 +3058,9 @@ export class Game {
     this.cds[slot] = cd;
   }
 
-  /** Prisma: Lichtsprung in Richtung a, nie in eine Wand, nie über einem Abgrund landen */
+  /** Prisma: Lichtsprung in Richtung a, nie aus dem Feld und nie in einen Brocken */
   private lightJump(a: number): void {
-    const h = this.hero,
-      T = this.terr,
-      sol = this.solids();
+    const h = this.hero;
     const x0 = h.x,
       y0 = h.y;
     let bx = h.x,
@@ -3069,10 +3068,8 @@ export class Game {
     for (let s = 4; s <= PRISM.blink; s += 4) {
       const x = x0 + Math.cos(a) * s,
         y = y0 + Math.sin(a) * s;
-      if (x < 6 || y < 8 || x > this.room.w - 6 || y > this.room.h - 6) break;
-      if (T && T.isWall(T.cell(x, y))) break;
-      if (sol.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 4)) break;
-      if (T && T.isPit(T.cell(x, y))) continue;
+      if (x < 8 || y < 10 || x > this.room.w - 8 || y > this.room.h - 6) break;
+      if (this.solidsAt(x, y).some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 4)) break;
       bx = x;
       by = y;
     }
@@ -3097,7 +3094,7 @@ export class Game {
     const L = this.compLv('pulse');
     return L ? CV.pulse.dmg(L) + (this.buffT > 0 ? CV.pulse.bdmg(L) : 0) : 0;
   }
-  /** nächster sichtbarer Gegner (keine Kiste) */
+  /** nächster sichtbarer Gegner (kein Asteroid) */
   private nearFoe(x: number, y: number, r: number): Foe | null {
     let best: Foe | null = null,
       bd = r;
@@ -3235,10 +3232,9 @@ export class Game {
         break;
       }
       case 'decoy': {
-        const T = this.terr;
         let x = h.x + Math.cos(h.a) * 34,
           y = h.y + Math.sin(h.a) * 34;
-        if (x < 10 || y < 12 || x > this.room.w - 10 || y > this.room.h - 8 || (T && (T.isWall(T.cell(x, y)) || T.isPit(T.cell(x, y))))) {
+        if (x < 10 || y < 12 || x > this.room.w - 10 || y > this.room.h - 8 || this.inSolid(x, y)) {
           x = h.x;
           y = h.y;
         }
@@ -3312,19 +3308,16 @@ export class Game {
     return true;
   }
 
-  /** Greifhaken: weitester freier Halt in Richtung a, auch hinter Abgrund, Kante oder Mauer */
+  /** Greifhaken: weitester freier Halt in Richtung a, auch hinter Brocken */
   private hookPull(c: Comp, a: number): boolean {
-    const h = this.hero,
-      T = this.terr,
-      sol = this.solids();
+    const h = this.hero;
     let bx = NaN,
       by = NaN;
     for (let s = CV.hook.range(c.lv); s >= 16; s -= 4) {
       const x = h.x + Math.cos(a) * s,
         y = h.y + Math.sin(a) * s;
       if (x < 8 || y < 10 || x > this.room.w - 8 || y > this.room.h - 6) continue;
-      if (T && (T.isWall(T.cell(x, y)) || T.isPit(T.cell(x, y)))) continue;
-      if (sol.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 6)) continue;
+      if (this.solidsAt(x, y).some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 6)) continue;
       bx = x;
       by = y;
       break;
@@ -3350,7 +3343,6 @@ export class Game {
     h.x = P.x0 + (P.x1 - P.x0) * e;
     h.y = P.y0 + (P.y1 - P.y0) * e;
     h.vx = h.vy = h.mvx = h.mvy = 0;
-    this.last.set(h, [h.x, h.y]);
     this.dashCD -= dt;
     this.bolts.push({ pts: [[h.x, h.y, this.hz + 12], [P.x1, P.y1, this.gz(P.x1, P.y1) + 2]], t: 0.04, life: 0.04, c: COMPS.hook.c, w: 1 });
     if (Math.random() < 0.6) this.part(h.x, h.y, this.hz + 6, 20, '.', COMPS.hook.c);
@@ -3563,35 +3555,38 @@ export class Game {
     return { pts, t: life, life, c };
   }
 
-  /** Gegner-Wegweiser: nach HUNT.delay Sekunden ohne Gegner auf dem Bild ein Weg zum nächsten (nach Wegstrecke) */
+  /** Gerade Linie als Punkte im Abstand einer Zelle (für die Pfeile des Wegweisers und die Minimap) */
+  private line(x0: number, y0: number, x1: number, y1: number, max: number): [number, number][] {
+    const L = Math.hypot(x1 - x0, y1 - y0),
+      n = Math.min(max, Math.floor(L / C)),
+      out: [number, number][] = [];
+    for (let k = 1; k <= n; k++) out.push([x0 + ((x1 - x0) * k * C) / L, y0 + ((y1 - y0) * k * C) / L]);
+    return out;
+  }
+  /** Gegner-Wegweiser: nach HUNT.delay Sekunden ohne Gegner auf dem Bild zeigt eine Linie zum nächsten */
   private hunt(dt: number): void {
-    const T = this.terr;
-    if (this.gateOpen || !T || this.time - this.foeSeen < HUNT.delay) {
+    if (this.gateOpen || this.time - this.foeSeen < HUNT.delay) {
       this.huntPath = [];
       this.huntFoe = null;
-      this.huntFrom = -1;
       return;
     }
     this.huntT -= dt;
-    const c = T.cell(this.hero.x, this.hero.y);
-    if (c === this.huntFrom && this.huntT > 0 && this.huntFoe && !this.huntFoe.dead) return;
-    this.huntFrom = c;
-    this.huntT = 0.5;
-    // Weg-Feld zum Helden: der Gegner mit den wenigsten Schritten; ohne Weg zählt die Luftlinie
-    const d = T.dist,
-      h = this.hero;
-    let best: Foe | null = null,
-      bd = Infinity;
-    for (const f of this.live()) {
-      const v = d[T.cell(f.x, f.y)] ?? Infinity,
-        s = v < Infinity ? v : 1e5 + Math.hypot(f.x - h.x, f.y - h.y);
-      if (s < bd) {
-        bd = s;
-        best = f;
+    const h = this.hero;
+    if (this.huntT <= 0 || !this.huntFoe || this.huntFoe.dead) {
+      this.huntT = 0.5;
+      let best: Foe | null = null,
+        bd = Infinity;
+      for (const f of this.live()) {
+        const d = Math.hypot(f.x - h.x, f.y - h.y);
+        if (d < bd) {
+          bd = d;
+          best = f;
+        }
       }
+      this.huntFoe = best;
     }
-    this.huntFoe = best;
-    this.huntPath = best && bd < 1e5 ? T.path(best.x, best.y, d, HUNT.steps).reverse() : [];
+    const f = this.huntFoe;
+    this.huntPath = f ? this.line(h.x, h.y, f.x, f.y, HUNT.steps) : [];
   }
 
   /** Lebende Gegner, die zum Räumen zählen */
@@ -3607,10 +3602,9 @@ export class Game {
       const n = 3 + Math.floor(this.roomIndex / 8);
       for (let k = 0; k < n; k++) {
         const f = this.spawn(P[Math.floor(Math.random() * P.length)], this.room.gateX + rnd(-10, 10), 14 + k * 3);
-        f.st = 'lurk';
-        this.last.set(f, [this.room.gateX, 12]);
+        f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
       }
-      this.say('Nachschub durch die Schleuse!', 2);
+      this.say('Nachschub durch das Wurmloch!', 2);
       sfx.alarm();
       return;
     }
@@ -3620,7 +3614,7 @@ export class Game {
       this.eventClear();
       const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
       const goal = this.atGoal() ? this.goal : undefined;
-      this.say(goal ? `Wächter zerstört. Sprungtor offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', goal || core ? 4 : 2.4);
+      this.say(goal ? `Wächter zerstört. Wurmloch offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Wächter zerstört. Wurmloch offen.' : 'Sektor frei. Wurmloch offen.', goal || core ? 4 : 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
@@ -3628,9 +3622,9 @@ export class Game {
         this.hero.hp = Math.min(this.hero.max, this.hero.hp + this.hero.max * 0.4 * this.repK());
         save.stats.heat = Math.max(save.stats.heat, this.heatP);
       }
-      // Beute am Boden fliegt zum Mech
+      // treibende Beute fliegt zum Schiff
       for (const p of this.pickups) if (VALUABLE.includes(p.kind)) p.vac = true;
-      this.delayed.push({ t: 0.6, fn: () => this.grantMod(!!this.room.boss || !!this.room.mini, this.room.boss ? 'Boss besiegt' : this.room.duel ? 'Rivale besiegt' : this.room.mini ? 'Wächter besiegt' : 'Raum gesäubert') });
+      this.delayed.push({ t: 0.6, fn: () => this.grantMod(!!this.room.boss || !!this.room.mini, this.room.boss ? 'Wächter der Etappe besiegt' : this.room.duel ? 'Rivale besiegt' : this.room.mini ? 'Wächter besiegt' : 'Sektor frei') });
       this.delayed.push({ t: 1.4, fn: () => this.evolve() });
       this.mxpPend += MASTERY.room;
       this.mastFlush(2.4);
@@ -3642,7 +3636,6 @@ export class Game {
   // ---------- Gegner ----------
   private updateFoes(dt: number): void {
     const h = this.hero;
-    this.terr?.field(h.x, h.y);
     for (const f of this.foes) {
       if (f.dead) continue;
       f.hitT += dt;
@@ -3668,7 +3661,11 @@ export class Game {
         for (const o of this.foes) if (!o.dead && o !== f && !o.def.loot && Math.hypot(o.x - f.x, o.y - f.y) < 50) o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
       }
       if (this.has(f, 'cloak') && !this.visible(f) && Math.random() < dt * 3) this.parts.push({ x: f.x + rnd(-4, 4), y: f.y, z: rnd(4, f.def.ht), vx: 0, vy: 0, vz: 4, t: 0.4, ch: '.', c: [150, 150, 190], fl: true });
-      if (f.def.loot) continue;
+      if (f.def.loot) {
+        // Asteroiden taumeln langsam um sich selbst
+        f.a += (f.id % 2 ? 1 : -1) * (0.3 + (f.id % 5) * 0.09) * dt;
+        continue;
+      }
       // Trugbild in der Nähe: Gegner (ausser Bossen) greifen es statt dich an
       const lu = this.lure && f.def.ai !== 'boss' && Math.hypot(this.lure.x - f.x, this.lure.y - f.y) < this.lure.r ? this.lure : null;
       f.lure = !!lu;
@@ -3802,25 +3799,18 @@ export class Game {
       }
       // Nahkämpfer greifen an, wenn sie nah sind
       if (D.ai === 'melee' && f.st === 'lurk' && f.cd <= 0 && d < 70) f.st = 'approach';
-      // Sicht prüfen: Fernkämpfer ohne Schusslinie suchen sich einen Weg
+      // Sicht prüfen: Treibgut zwischen euch nimmt die Schusslinie
       f.losT -= dt;
       if (f.losT <= 0) {
         f.losT = 0.3;
-        f.sees = this.losFrom(f.x, f.y, this.gz(f.x, f.y) + 12, tg.x, tg.y);
+        f.sees = this.losFrom(f.x, f.y, tg.x, tg.y);
       }
       const ranged = D.ai === 'ranged' || D.ai === 'caster' || D.ai === 'sniper' || D.ai === 'rocket';
-      // Gelände: über Treppen zum Helden statt gegen die Kante
-      if (this.terr && !D.float && sp > 0 && (f.st === 'approach' || (f.st === 'lurk' && (D.ai === 'melee' || (ranged && !f.sees && d > 30))))) {
-        const wp = this.terr.next(f.x, f.y);
-        if (wp) {
-          const wx = wp[0] - f.x,
-            wy = wp[1] - f.y,
-            wl2 = Math.hypot(wx, wy) || 1;
-          mx = wx / wl2;
-          my = wy / wl2;
-          sp = Math.max(sp, D.speed * 0.8);
-          f.a = Math.atan2(my, mx);
-        }
+      // Offenes Feld: Nahkämpfer und Schützen ohne Schusslinie fliegen direkt auf dich zu (um Treibgut lenkt moveFoe)
+      if (!D.float && sp > 0 && d > C && f.st === 'lurk' && (D.ai === 'melee' || (ranged && !f.sees && d > 30))) {
+        mx = dx / d;
+        my = dy / d;
+        sp = Math.max(sp, D.speed * 0.8);
       }
       // Nahkämpfer mit freier Sicht kommen von der Seite statt in einer Reihe
       if (D.ai === 'melee' && f.st === 'approach' && f.sees && d > 34 && d < 140) {
@@ -3874,14 +3864,18 @@ export class Game {
       h = this.hero,
       P = DIRECTOR.pack;
     const n = Math.round(P[0] + (P[1] - P[0]) * Math.min(1, this.pressure() / DIRECTOR.max)) + Math.floor(this.roomIndex / 15);
+    // aus Richtung Wurmloch (bist du schon dort: aus Richtung Start), höchstens PACK_R entfernt
     const atGate = Math.hypot(h.x - r.gateX, h.y - 14) > 90;
-    const x0 = atGate ? r.gateX : r.start.x,
-      y0 = atGate ? 14 : r.start.y;
+    const gx = atGate ? r.gateX : r.start.x,
+      gy = atGate ? 14 : r.start.y,
+      gd = Math.hypot(gx - h.x, gy - h.y) || 1,
+      L = Math.min(PACK_R, gd);
+    const x0 = h.x + ((gx - h.x) / gd) * L,
+      y0 = h.y + ((gy - h.y) / gd) * L;
     for (let k = 0; k < n; k++) {
-      const f = this.spawn(PACK[Math.floor(Math.random() * PACK.length)]!, x0 + rnd(-12, 12), y0 + (atGate ? k * 3 : -k * 3));
+      const f = this.spawn(PACK[Math.floor(Math.random() * PACK.length)]!, Math.max(12, Math.min(r.w - 12, x0 + rnd(-14, 14))), Math.max(14, Math.min(r.h - 10, y0 + rnd(-14, 14))));
       f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
       f.spd *= 1.1;
-      this.last.set(f, [x0, y0]);
     }
     this.say('Ein Rudel kommt!', 2);
     sfx.alarm();
@@ -3922,6 +3916,32 @@ export class Game {
     else if (lv(this.press) < lv(before)) this.delayed.push({ t: 2.6, fn: () => this.say('Druck lässt nach', 2) });
   }
 
+  /** Kurs um Treibgut herum: liegt ein Stück knapp voraus, lenkt der Gegner seitlich daran vorbei */
+  private steer(f: Foe, mx: number, my: number): [number, number] {
+    const look = 30,
+      rf = f.def.r;
+    let ax = 0,
+      ay = 0;
+    for (const s of this.solidsAt(f.x + mx * 14, f.y + my * 14)) {
+      const vx = s.x - f.x,
+        vy = s.y - f.y,
+        fwd = vx * mx + vy * my;
+      if (fwd < -2 || fwd > look + s.r) continue;
+      // seitlicher Abstand der Flugbahn zur Mitte des Stücks
+      const lat = mx * vy - my * vx,
+        need = s.r + rf + 2;
+      if (Math.abs(lat) >= need) continue;
+      // liegt es genau voraus, entscheidet die Nummer des Gegners die Seite
+      const side = Math.abs(lat) < 0.5 ? (f.id % 2 ? 1 : -1) : lat > 0 ? -1 : 1,
+        w = (1 - Math.abs(lat) / need) * (1 - Math.max(0, fwd) / (look + s.r)) * 2.4;
+      ax += -my * side * w;
+      ay += mx * side * w;
+    }
+    if (!ax && !ay) return [mx, my];
+    const L = Math.hypot(mx + ax, my + ay) || 1;
+    return [(mx + ax) / L, (my + ay) / L];
+  }
+
   private moveFoe(f: Foe, mx: number, my: number, sp: number, dt: number, d: number, dx: number, dy: number): void {
     const ml = Math.hypot(mx, my);
     if (ml > 1) {
@@ -3929,9 +3949,10 @@ export class Game {
       my /= ml;
     }
     if (f.def.ai === 'static') sp = 0;
+    // Schwebende fliegen über das Treibgut hinweg, alle anderen lenken darum herum
+    if (!f.def.float && sp > 0 && ml > 0.3) [mx, my] = this.steer(f, mx, my);
     f.x += (mx * sp + f.vx) * dt;
     f.y += (my * sp + f.vy) * dt;
-    f.walk += Math.hypot(mx * sp, my * sp) * dt;
     const k = Math.exp(-8 * dt);
     f.vx *= k;
     f.vy *= k;
@@ -3952,17 +3973,8 @@ export class Game {
       f.x -= (dx / d) * (mnH - d);
       f.y -= (dy / d) * (mnH - d);
     }
-    if (!f.def.float) {
-      if (this.collide(f, f.def.r - 2, false, f.st === 'stagger' || f.stun > 0)) {
-        this.texts.push({ x: f.x, y: f.y, z: 14, s: 'ABSTURZ', t: 1.2, c: [255, 220, 120], big: true });
-        // Bonus beim Helden abwerfen, damit er nicht im Schacht landet
-        const h = this.hero;
-        if (f.def.cr) this.dropCr(Math.round(f.def.cr * crMul(this.roomIndex) * this.crK() * SHOVE.fallCr), h.x, h.y);
-        save.stats.falls++;
-        f.hp = 0;
-        this.kill(f);
-      }
-    } else {
+    if (!f.def.float) this.collide(f, f.def.r - 2, false);
+    else {
       f.x = Math.max(6, Math.min(this.room.w - 6, f.x));
       f.y = Math.max(8, Math.min(this.room.h - 4, f.y));
     }
@@ -4126,41 +4138,38 @@ export class Game {
       this.rivalAI(f, dt, d, toHero, adds);
       return;
     }
-    if (f.kind === 'titan' || f.kind === 'abyss' || f.kind === 'core' || f.kind === 'quartz') f.a = Math.PI / 2;
+    const fixed = f.kind === 'titan' || f.kind === 'abyss' || f.kind === 'core';
     if (f.kind === 'cruiser') {
       if (this.coreOpen > 0) this.coreOpen -= dt;
       f.lift = (f.lift ?? D.float ?? 30) + ((this.coreOpen > 0 ? 5 : (D.float ?? 30)) - (f.lift ?? D.float ?? 30)) * Math.min(1, dt * 4);
-      if (this.coreOpen <= 0) {
-        const W = this.room.w,
-          tx = W / 2 + Math.sin(this.time * 0.3) * (W / 2 - 50),
-          // im freien Streifen zwischen den Podesten, sonst prallen Schüsse an der Podestkante ab
-          ty = 86 + Math.sin(this.time * 0.7) * 10;
-        const dx = tx - f.x,
-          dy = ty - f.y,
-          L = Math.hypot(dx, dy),
-          v = Math.min(L, D.speed * f.spd * dt);
-        if (L > 0.5) {
-          f.x += (dx / L) * v;
-          f.y += (dy / L) * v;
-        }
-      } else if (Math.random() < dt * 20) this.part(f.x + rnd(-30, 30), f.y + rnd(-8, 12), 1, 20, '.', [200, 190, 170]);
+      // kreist um dich; dreht er bei, steht er still
+      if (this.coreOpen <= 0) this.orbit(f, dt, d, toHero, BOSS_WANT.cruiser);
+      else if (Math.random() < dt * 20) this.part(f.x + rnd(-30, 30), f.y + rnd(-8, 12), 1, 20, '.', [200, 190, 170]);
     }
-    if (f.kind === 'quartz') this.quartzShield(f, dt);
-    else if (f.st !== 'charge') f.a = toHero;
+    if (f.kind === 'quartz') {
+      f.a = Math.PI / 2;
+      this.quartzShield(f, dt);
+    } else if (fixed) {
+      // die Schweren stehen im Feld und drehen sich langsam mit
+      let dA = toHero - f.a;
+      while (dA > Math.PI) dA -= Math.PI * 2;
+      while (dA < -Math.PI) dA += Math.PI * 2;
+      f.a += Math.max(-1.2 * dt, Math.min(1.2 * dt, dA));
+    } else if (f.st !== 'charge') f.a = toHero;
     if (f.kind === 'core') this.corePhase(f);
     if (f.kind === 'abyss' || f.kind === 'core') {
       if (this.coreOpen > 0) this.coreOpen -= dt;
       if (Math.random() < dt * 26) this.part(f.x + rnd(-34, 34), f.y + rnd(-6, 8), 2, 5, '~', [140, 200, 235]);
     }
-    // Bewegung: Königin kreist, Belagerer fährt quer
+    // Bewegung: Königin kreist eng um dich (aus der Ferne holt sie schnell auf), Belagerer hält Abstand
     if (f.kind === 'queen' && f.st !== 'charge') {
-      const want = 55,
-        side = Math.sin(this.time * 0.6) > 0 ? 1 : -1;
-      const mx = (-Math.cos(toHero) * (want - d) * 0.05 - Math.sin(toHero) * side * 0.6) * D.speed * f.spd,
-        my = (-Math.sin(toHero) * (want - d) * 0.05 + Math.cos(toHero) * side * 0.6) * D.speed * f.spd;
+      const want = BOSS_WANT.queen,
+        side = Math.sin(this.time * 0.6) > 0 ? 1 : -1,
+        pull = Math.max(-2.5, Math.min(2.5, (want - d) * 0.05));
+      const mx = (-Math.cos(toHero) * pull - Math.sin(toHero) * side * 0.6) * D.speed * f.spd,
+        my = (-Math.sin(toHero) * pull + Math.cos(toHero) * side * 0.6) * D.speed * f.spd;
       f.x += mx * dt;
       f.y += my * dt;
-      f.walk += Math.hypot(mx, my) * dt;
       this.collide(f, D.r - 4, false);
     }
     // Wächter: wacht auf, wenn du nah kommst oder triffst; dann Abstand halten und seitlich kreisen
@@ -4172,20 +4181,14 @@ export class Game {
         this.say(`Wächter: ${D.name}!`, 1.6);
         sfx.alarm();
       }
-      if (f.st !== 'charge') this.miniMove(f, dt, d, toHero);
+      if (f.st !== 'charge' && !(f.st === 'windup' && f.kind === 'ram')) this.orbit(f, dt, d, toHero, D.want);
     }
-    if (f.kind === 'siege') {
-      const tx = this.room.w / 2 + Math.sin(this.time * 0.35) * (this.room.w / 2 - 50);
-      f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), D.speed * f.spd * dt);
-      f.walk += D.speed * dt;
-      this.collide(f, D.r - 4, false);
-    }
+    if (f.kind === 'siege') this.orbit(f, dt, d, toHero, BOSS_WANT.siege);
     if (f.st === 'charge') {
       f.t -= dt;
       const a = Math.atan2(f.cy - f.y, f.cx - f.x);
       f.x += Math.cos(a) * 230 * dt;
       f.y += Math.sin(a) * 230 * dt;
-      f.walk += 230 * dt;
       this.collide(f, D.r - 4, false);
       if (!f.done && d < D.r + 6) {
         f.done = true;
@@ -4212,7 +4215,7 @@ export class Game {
     f.st = 'windup';
     f.t = D.windup;
     const n = rage ? 2 : 1;
-    // Leitkern: Angriffe der vier Bosse je nach Phase. Er schwebt über dem Abgrund, daher ohne Brut, Selbstzerstörer und Ansturm.
+    // Leitkern: Angriffe der vier Wächter je nach Phase. Er steht fest im Feld, daher ohne Brut, Selbstzerstörer und Ansturm.
     const K = f.kind === 'core' ? this.coreKind(f) : f.kind;
     if (f.kind === 'core' && K === 'queen') pick = 0.2 + Math.random() * 0.4;
     if (f.kind === 'core' && K === 'siege') pick = 0.2 + Math.random() * 0.8;
@@ -4224,7 +4227,7 @@ export class Game {
       if (pick < 0.15 && adds < 3) {
         this.say('Der Koloss ruft Verstärkung!', 1.5);
         for (const s of [-1, 1]) {
-          const k = this.spawn(Math.random() < 0.5 ? 'soldier' : 'drone', Math.max(30, Math.min(this.room.w - 30, h.x + s * 40)), Math.max(112, h.y - 10));
+          const k = this.spawn(Math.random() < 0.5 ? 'soldier' : 'drone', Math.max(30, Math.min(this.room.w - 30, h.x + s * 40)), Math.max(20, h.y - 10));
           k.st = 'lurk';
         }
         sfx.alarm();
@@ -4242,7 +4245,6 @@ export class Game {
         for (let k = 0; k < 3; k++) {
           const s = this.spawn('spider', f.x + rnd(-20, 20), f.y + rnd(5, 15));
           s.st = 'approach';
-          this.last.set(s, [f.x, f.y]);
         }
         sfx.alarm();
       } else if (pick < 0.6) {
@@ -4266,7 +4268,6 @@ export class Game {
         for (const s of [-1, 1]) {
           const k = this.spawn('sapper', f.x + s * 22, f.y + 14);
           k.st = 'approach';
-          this.last.set(k, [f.x, f.y + 10]);
         }
       } else if (pick < 0.65) {
         const cnt = rage ? 10 : 6;
@@ -4360,7 +4361,6 @@ export class Game {
       const a = Math.atan2(f.cy - f.y, f.cx - f.x);
       f.x += Math.cos(a) * 230 * dt;
       f.y += Math.sin(a) * 230 * dt;
-      f.walk += 230 * dt;
       this.collide(f, f.def.r - 2, false);
       if (!f.done && d < f.def.r + 8) {
         f.done = true;
@@ -4397,7 +4397,6 @@ export class Game {
       }
       f.x += vx * dt;
       f.y += vy * dt;
-      f.walk += Math.hypot(vx, vy) * dt;
       this.collide(f, f.def.r - 2, false);
     }
     if (R.shield > 0 && Math.random() < dt * 8) this.rings.push({ x: f.x, y: f.y, r: 14, t: 0.25, life: 0.25, c: [255, 120, 150] });
@@ -4544,7 +4543,6 @@ export class Game {
           const o = this.spawn(kind, f.x + s * 18, f.y + 10);
           o.hp = o.max = o.max * 0.6;
           o.st = 'approach';
-          this.last.set(o, [f.x, f.y]);
         }
         this.say(`${MECHS[R.mech].name} ruft Helfer!`, 1.4);
         sfx.alarm();
@@ -4576,21 +4574,20 @@ export class Game {
     return f.rv ? f.rv.wpn.map((w) => `${WEAPONS[w].name} (${ATK_TIP[RIVAL_ATK[w] ?? 'bolt']})`).join(', ') : '';
   }
 
-  /** Wächter laufen oder schweben auf Abstand und kreisen; Rammbock steht beim Ausholen still */
-  private miniMove(f: Foe, dt: number, d: number, toHero: number): void {
+  /** Wächter halten den Abstand want zu dir und kreisen dabei; aus der Ferne kommen sie heran */
+  private orbit(f: Foe, dt: number, d: number, toHero: number, want: number): void {
     const D = f.def;
     f.slow = Math.max(0, f.slow - dt);
-    if ((f.frz ?? 0) > 0 || (f.st === 'windup' && f.kind === 'ram')) return;
+    if ((f.frz ?? 0) > 0) return;
     const side = Math.sin(this.time * 0.5 + f.id) > 0 ? 1 : -1,
       c = Math.cos(toHero),
       s = Math.sin(toHero),
-      k = Math.max(-1, Math.min(1, (d - D.want) / 40));
+      k = Math.max(-1, Math.min(1, (d - want) / 40));
     const mx = c * k - s * side * 0.5,
       my = s * k + c * side * 0.5,
       sp = D.speed * f.spd * (f.slow > 0 ? 0.6 : 1);
     f.x += mx * sp * dt;
     f.y += my * sp * dt;
-    f.walk += Math.hypot(mx, my) * sp * dt;
     if (D.float) {
       f.x = Math.max(12, Math.min(this.room.w - 12, f.x));
       f.y = Math.max(14, Math.min(this.room.h - 8, f.y));
@@ -4664,7 +4661,6 @@ export class Game {
       for (const s of [-1, 1]) {
         const k = this.spawn(this.roomIndex > 10 && Math.random() < 0.5 ? 'mite' : 'drone', Math.max(20, Math.min(W - 20, f.x + s * 24)), Math.max(20, Math.min(H - 12, f.y + 10)));
         k.st = 'lurk';
-        this.last.set(k, [f.x, f.y]);
       }
       sfx.alarm();
     } else if (pick < 0.5 && adds > 0) {
@@ -4685,7 +4681,7 @@ export class Game {
     }
   }
 
-  /** Kreuzer: Bombenteppich, Laserfächer, Plasmasalve, Drohnen; jeder vierte Angriff eine Landung mit offenen Triebwerken */
+  /** Kreuzer: Bombenteppich, Laserfächer, Plasmasalve, Drohnen; bei jedem vierten Angriff dreht er bei, die Triebwerke liegen offen */
   private cruiserAttack(f: Foe, pick: number, rage: boolean, adds: number): void {
     const h = this.hero,
       M = f.mul,
@@ -4695,7 +4691,7 @@ export class Game {
     if (f.n % 4 === 0) {
       this.coreOpen = 3.5;
       f.t = 3.5;
-      this.say('Der Kreuzer landet: Triebwerke offen, doppelter Schaden!', 1.6);
+      this.say('Der Kreuzer dreht bei: Triebwerke offen, doppelter Schaden!', 1.6);
       this.shake = Math.max(this.shake, 0.25);
       this.delayed.push({ t: 0.5, fn: () => (f.dead ? undefined : this.rings.push({ x: f.x, y: f.y, r: 40, t: 0.4, life: 0.4, c: [255, 200, 120] })) });
       sfx.thump();
@@ -4726,7 +4722,7 @@ export class Game {
       }
       sfx.rocket();
     } else if (pick < 0.85) {
-      // Laserfächer: Strahlen schwenken nacheinander über die Halle
+      // Laserfächer: Strahlen schwenken nacheinander durchs Feld
       const n = rage ? 7 : 5,
         a0 = Math.atan2(h.y - f.y, h.x - f.x),
         sg = Math.random() < 0.5 ? 1 : -1;
@@ -4761,13 +4757,8 @@ export class Game {
     }
     if (grow) {
       f.tp = 0;
-      const spots: [number, number][] = [
-        [34, 84],
-        [174, 84],
-        [104, 104],
-        [62, 120],
-        [146, 120],
-      ];
+      // fünf Plätze im Ring um das Herz
+      const spots = [0, 1, 2, 3, 4].map((k): [number, number] => [f.x + Math.cos(Math.PI / 2 + k * 1.2566) * 64, f.y + Math.sin(Math.PI / 2 + k * 1.2566) * 54]);
       const free = spots.filter(([x, y]) => !py.some((o) => Math.hypot(o.x - x, o.y - y) < 10));
       for (const [x, y] of free.sort(() => Math.random() - 0.5).slice(0, Math.max(0, Math.min(grow, 4 - py.length)))) {
         const o = this.spawn('pylon', x, y);
@@ -4842,7 +4833,7 @@ export class Game {
     const L = P[Math.min(3, f.n)]!;
     return L[Math.floor(Math.random() * L.length)]!;
   }
-  /** Leitkern: Phasenwechsel bei 75, 50 und 25 % Leben. Störimpuls über die halbe Halle, dazu Drohnen. */
+  /** Leitkern: Phasenwechsel bei 75, 50 und 25 % Leben. Störimpuls weit ins Feld, dazu Drohnen. */
   private corePhase(f: Foe): void {
     const q = f.hp / f.max,
       ph = q > 0.75 ? 0 : q > 0.5 ? 1 : q > 0.25 ? 2 : 3;
@@ -4853,9 +4844,10 @@ export class Game {
     sfx.charge();
     sfx.alarm();
     const W = this.room.w,
+      H = this.room.h,
       h = this.hero;
     for (let k = 0; k < CORE.adds + ph; k++) {
-      const d = this.spawn(k % 2 ? 'sdrone' : 'drone', Math.max(24, Math.min(W - 24, h.x + (k % 2 ? -1 : 1) * (40 + k * 8))), 100 + (k % 3) * 8);
+      const d = this.spawn(k % 2 ? 'sdrone' : 'drone', Math.max(24, Math.min(W - 24, h.x + (k % 2 ? -1 : 1) * (40 + k * 8))), Math.max(20, Math.min(H - 16, h.y + ((k % 3) - 1) * 14)));
       d.st = 'lurk';
     }
   }
@@ -4864,12 +4856,13 @@ export class Game {
   private abyssAttack(f: Foe, pick: number, rage: boolean, adds: number): void {
     const h = this.hero,
       M = f.mul,
-      W = this.room.w;
+      W = this.room.w,
+      H = this.room.h;
     const cyan: RGB = [110, 220, 255];
     if (pick < 0.12 && adds < 3) {
       this.say('Der Titan ruft Schattendrohnen!', 1.5);
       for (const s of [-1, 1]) {
-        const k = this.spawn('sdrone', Math.max(30, Math.min(W - 30, h.x + s * 45)), Math.max(100, h.y - 20));
+        const k = this.spawn('sdrone', Math.max(30, Math.min(W - 30, h.x + s * 45)), Math.max(20, h.y - 20));
         k.st = 'lurk';
       }
       sfx.alarm();
@@ -4886,7 +4879,7 @@ export class Game {
         oy = y;
         const a = Math.random() * Math.PI * 2;
         x = Math.max(16, Math.min(W - 16, x + Math.cos(a) * 30));
-        y = Math.max(100, Math.min(this.room.h - 16, y + Math.sin(a) * 24));
+        y = Math.max(16, Math.min(H - 16, y + Math.sin(a) * 24));
       }
       sfx.zap(2);
     } else if (pick < 0.7) {
@@ -4895,13 +4888,18 @@ export class Game {
         this.tele.push({ kind: 'beam', x: f.x, y: f.y, tx: h.x + off, ty: h.y, t: 1.1 + k * 0.4, max: 1.1 + k * 0.4, r: 10, dmg: 28 * M, c: [90, 220, 255] });
       }
     } else {
-      // Klauenschlag: ein Band quer durch die Halle, von einer Seite zur anderen
-      const rows = rage ? [h.y, h.y + (h.y > 140 ? -34 : 34)] : [h.y],
+      // Klauenschlag: ein Band quer zur Linie zwischen ihm und dir, von einer Seite zur anderen. In Wut ein zweites dahinter.
+      const a = Math.atan2(h.y - f.y, h.x - f.x),
+        ux = Math.cos(a),
+        uy = Math.sin(a),
         left = Math.random() < 0.5;
-      for (const ry of rows)
+      for (const back of rage ? [0, 34] : [0])
         for (let k = 0; k < 9; k++) {
-          const t = 1.2 + (left ? k : 8 - k) * 0.07;
-          this.tele.push({ kind: 'slam', x: 16 + (k * (W - 32)) / 8, y: ry, tx: 0, ty: 0, t, max: t, r: 15, dmg: 24 * M, c: [120, 200, 255] });
+          const t = 1.2 + (left ? k : 8 - k) * 0.07,
+            x = h.x + ux * back - uy * (k - 4) * 22,
+            y = h.y + uy * back + ux * (k - 4) * 22;
+          if (x < 10 || x > W - 10 || y < 14 || y > H - 8) continue;
+          this.tele.push({ kind: 'slam', x, y, tx: 0, ty: 0, t, max: t, r: 15, dmg: 24 * M, c: [120, 200, 255] });
         }
       this.delayed.push({
         t: 1.9,
@@ -5024,9 +5022,7 @@ export class Game {
 
   // ---------- Geschosse, Flächen, Minen ----------
   private updateShots(dt: number): void {
-    const h = this.hero,
-      solids = this.solids(),
-      T = this.terr;
+    const h = this.hero;
     for (const p of this.projs) {
       p.t -= dt;
       if (p.kind === 'lob' || p.kind === 'erocket') {
@@ -5069,7 +5065,7 @@ export class Game {
         oy = p.y;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      const wallHit = !p.ghost && ((p.kind === 'rocket' ? !!T && T.isWall(T.cell(p.x, p.y)) : this.tblock(p.x, p.y, p.z)) || solids.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < o.r) || p.y < 4 || p.x < 3 || p.x > this.room.w - 3 || p.y > this.room.h);
+      const wallHit = !p.ghost && this.stops(p.x, p.y);
       if (p.foe) {
         // Schutzwall hält Schüsse auf oder wirft sie zurück
         const wl = this.walls.length ? this.wallAt(p.x, p.y, 3) : null;
@@ -5173,7 +5169,7 @@ export class Game {
           p.t = 0;
           continue;
         }
-        // Glutkugel rollt weiter, nur Bosse und Kisten halten sie auf
+        // Glutkugel fliegt weiter, nur Wächter und Asteroiden halten sie auf
         if (p.kind === 'meteor') {
           this.hitFoe(f, p.dmg * 0.6, Math.cos(a) * 120, Math.sin(a) * 120, { burn: p.burn, pierce: true, stun: 0.3 });
           (p.hit ??= []).push(f.id);
@@ -5234,7 +5230,7 @@ export class Game {
         if ((p.bounce ?? 0) > 0) {
           p.bounce!--;
           // abprallen: Achse finden, die frei ist
-          if (!this.tblock(ox, p.y, p.z)) p.vx = -p.vx;
+          if (!this.stops(ox, p.y)) p.vx = -p.vx;
           else p.vy = -p.vy;
           p.x = ox;
           p.y = oy;
@@ -5260,8 +5256,8 @@ export class Game {
           if (h.hp <= 0) this.die();
         }
       } else if (z.kind === 'eweb') {
-        // Gegner-Netz: bremst, solange du drin stehst. Ausweichen reisst durch, Schwebende merken nichts.
-        if (!this.mech.hover && h.dash <= 0 && Math.hypot(h.x - z.x, h.y - z.y) < z.r) {
+        // Gegner-Netz: bremst, solange du drin bist. Ausweichen reisst durch.
+        if (h.dash <= 0 && Math.hypot(h.x - z.x, h.y - z.y) < z.r) {
           h.slow = Math.max(h.slow, 0.15);
           h.web = 0.15;
         }
@@ -5711,16 +5707,11 @@ export class Game {
             oy = p.y;
           p.x += (p.vx ?? 0) * dt;
           p.y += (p.vy ?? 0) * dt;
-          // nicht in Mauern, Abgründe oder auf unerreichbare Kanten rollen
-          const T = this.terr;
-          if (T) {
-            const a = T.cell(ox, oy),
-              b = T.cell(p.x, p.y);
-            if (b !== a && (T.isWall(b) || T.isPit(b) || !T.pass(a, b))) {
-              p.x = ox;
-              p.y = oy;
-              p.vx = p.vy = 0;
-            }
+          // nicht aus dem Feld und nicht in Brocken treiben
+          if (this.stops(p.x, p.y)) {
+            p.x = ox;
+            p.y = oy;
+            p.vx = p.vy = 0;
           }
           const k = Math.exp(-6 * dt);
           p.vx = (p.vx ?? 0) * k;
@@ -5769,16 +5760,10 @@ export class Game {
           this.regenAcc %= 1;
         }
       }
-      // Wegweiser zur offenen Schleuse
-      if (this.gateOpen && this.terr) {
-        const c = this.terr.cell(h.x, h.y);
-        if (c !== this.exitFrom) {
-          this.exitFrom = c;
-          this.exitPath = this.terr.path(h.x, h.y, this.terr.exit, 90);
-        }
-      }
+      // Wegweiser zum offenen Wurmloch
+      this.exitPath = this.gateOpen ? this.line(h.x, h.y, this.room.gateX, 0, 90) : [];
       this.hunt(dt);
-      // Schleuse
+      // Wurmloch: wer hindurchfliegt, kommt im nächsten Sektor an
       if (this.gateOpen && h.y < -2 && Math.abs(h.x - this.room.gateX) < 10) {
         // liegengebliebene Wertsachen gehen mit
         for (const p of this.pickups) if (VALUABLE.includes(p.kind)) this.collect(p);
@@ -5838,12 +5823,12 @@ export class Game {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
-      if (!p.fl) p.vz -= 110 * dt;
-      if (p.z < 0) {
-        p.z = 0;
-        p.vz *= -0.3;
-        p.vx *= 0.6;
-        p.vy *= 0.6;
+      // im Raum fällt nichts: Teilchen treiben aus und werden dabei langsamer
+      if (!p.fl) {
+        const k = 1 - dt * 1.8;
+        p.vx *= k;
+        p.vy *= k;
+        p.vz *= k;
       }
     }
     this.parts = this.parts.filter((p) => p.t > 0);
@@ -5865,18 +5850,51 @@ export class Game {
     this.texts = this.texts.filter((t) => t.t > 0);
     this.shake = Math.max(0, this.shake - dt);
     if (!this.room) return;
-    const cx = Math.max(40, Math.min(this.room.w - 40, h.x));
-    const T = this.terr;
-    const overPit = !!T && T.isPit(T.cell(h.x, h.y));
-    if (!overPit) h.gz = this.gz(h.x, h.y);
+    h.gz = this.gz(h.x, h.y);
     this.hz += (h.gz - this.hz) * Math.min(1, dt * 14);
-    this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 4);
-    const bo = this.boss();
-    const up = bo && this.room.boss ? (bo.kind === 'titan' || bo.kind === 'abyss' || bo.kind === 'core' ? 60 : bo.kind === 'quartz' ? 50 : bo.kind === 'cruiser' ? 40 : 25) : 0;
-    this.cam.y += (h.y - 20 - up - (this.hz * Z) / Q - this.cam.y) * Math.min(1, dt * 4);
+    // Kamera: folgt dem Schiff auf beiden Achsen, schaut ein Stück in Flugrichtung und zum Wächter der Etappe
+    let lx = h.mvx * CAM.look,
+      ly = h.mvy * CAM.look;
+    const ll = Math.hypot(lx, ly);
+    if (ll > CAM.lead) {
+      lx *= CAM.lead / ll;
+      ly *= CAM.lead / ll;
+    }
+    const bo = this.room.boss ? this.boss() : null;
+    if (bo) {
+      const bx = bo.x - h.x,
+        by = bo.y - h.y,
+        bl = Math.hypot(bx, by) || 1,
+        k = Math.min(CAM.boss, bl * 0.25) / bl;
+      lx += bx * k;
+      ly += by * k;
+    }
+    const ck = 1 - Math.exp(-dt * CAM.rate);
+    this.cam.x += (this.camAt(h.x + lx, this.room.w) - this.cam.x) * ck;
+    this.cam.y += (this.camAt(h.y + ly, this.room.h) - CAM.up - (this.hz * Z) / Q - this.cam.y) * ck;
   }
 
-  /** Bewegung je Mech: Android und Weber direkt, Radpanzer und Brecher mit Lenkung, Schwebe-Mech und Falke mit Trägheit */
+  /** Kamera an den Feldrändern: nah am Rand folgt sie nur noch mit CAM.give. Das Schiff rückt aus der Bildmitte, klebt aber nie am Bildrand. */
+  private camAt(v: number, size: number): number {
+    const e = CAM.edge;
+    if (v < e) return e - (e - v) * CAM.give;
+    if (v > size - e) return size - e + (v - size + e) * CAM.give;
+    return v;
+  }
+
+  /** Abgasstrahl: Teilchen gegen die Flugrichtung, n Stück */
+  private jet(n: number, a: number, v: number): void {
+    const h = this.hero,
+      c = ULT_C[this.mechId],
+      z = this.hz + FLIGHT.lift + 3;
+    for (let k = 0; k < n; k++) {
+      const b = a + Math.PI + rnd(-0.35, 0.35),
+        s = v * rnd(0.6, 1);
+      this.parts.push({ x: h.x - Math.cos(a) * 5 + rnd(-1.5, 1.5), y: h.y - Math.sin(a) * 5 + rnd(-1.5, 1.5), z: z + rnd(-1.5, 1.5), vx: Math.cos(b) * s + h.mvx * 0.3, vy: Math.sin(b) * s + h.mvy * 0.3, vz: 0, t: rnd(0.22, 0.4), ch: '.', c: k % 3 ? c : [255, 255, 255], fl: true });
+    }
+  }
+
+  /** Flug: Schub mit Trägheit. Tempo, Wenderate und Griff aus MECHS geben jedem Schiff seinen Charakter, Ausweichen ist ein Schubstoss. */
   private move(dt: number, inp0: InputState): void {
     const h = this.hero,
       M = this.mech;
@@ -5908,9 +5926,8 @@ export class Game {
     this.dashCD -= dt;
     let tvx = 0,
       tvy = 0;
-    const T = this.terr;
-    // Weber: Sprung endet nie über dem Abgrund, er springt weiter bis zum Rand
-    if (this.mechId === 'weaver' && h.dash <= 0 && this.wasDash && T && T.isPit(T.cell(h.x, h.y))) h.dash = 0.03;
+    // Schiffe mit Wenderate drehen erst den Bug zum Kurs, der Schub wirkt nach vorn
+    const nose = Number.isFinite(M.turn);
     // Brecher: Stampfer am Ende des Ausweichens
     if (this.mechId === 'breaker' && h.dash <= 0 && this.wasDash) {
       this.wave2(h.x, h.y, 34, this.autoDmg(16), 0.5, false);
@@ -5919,7 +5936,7 @@ export class Game {
       this.shake = Math.max(this.shake, 0.2);
       sfx.thump();
     }
-    // Bohrer: bricht mit einem Beben aus der Erde
+    // Bohrer: taucht mit einem Beben wieder auf
     if (this.mechId === 'driller' && h.dash <= 0 && this.wasDash) {
       this.wave2(h.x, h.y, BURROW.r, this.autoDmg(BURROW.dmg), BURROW.stun, false);
       this.rockSpikes(h.x, h.y, BURROW.r * 0.7, 8);
@@ -5942,8 +5959,9 @@ export class Game {
       const ds = DASH_V[this.mechId];
       tvx = Math.cos(h.da) * ds;
       tvy = Math.sin(h.da) * ds;
-      if (Math.random() < 0.7) this.parts.push({ x: h.x, y: h.y, z: this.hz + 2 + Math.random() * 10, vx: 0, vy: 0, vz: 0, t: 0.25, ch: ':', c: [120, 200, 255], fl: true });
-      // Rammstoss: wer im Weg steht, wird weggestossen und taumelt; am Schacht fällt er hinein
+      // Schubstoss: dichter Abgasstrahl
+      this.jetT += dt * FLIGHT.boost;
+      // Rammstoss: wer im Weg steht, wird weggestossen und taumelt
       for (const f of this.foes) {
         if (f.dead || f.def.loot || f.def.ai === 'boss' || f.shoved === this.dashN) continue;
         if (Math.hypot(f.x - h.x, f.y - h.y) > SHOVE.r + f.def.r) continue;
@@ -5965,39 +5983,37 @@ export class Game {
           if (f.hitT > 0.4) this.hitFoe(f, 25 * this.pw() * lvlMul(mechLvl('rover')), Math.cos(h.da) * 200, Math.sin(h.da) * 200, { stun: 0.6 });
       h.mvx = tvx;
       h.mvy = tvy;
-    } else if (this.mechId === 'rover' || this.mechId === 'breaker') {
-      if (ml > 0.12) {
-        let dA = moveA - h.b;
-        while (dA > Math.PI) dA -= Math.PI * 2;
-        while (dA < -Math.PI) dA += Math.PI * 2;
-        h.b += Math.max(-M.turn * dt, Math.min(M.turn * dt, dA));
-        const fwd = Math.max(0, Math.cos(dA)) * ml * sp;
+    } else {
+      const on = ml > 0.12;
+      if (on) {
+        let fwd = ml * sp;
+        if (nose) {
+          let dA = moveA - h.b;
+          while (dA > Math.PI) dA -= Math.PI * 2;
+          while (dA < -Math.PI) dA += Math.PI * 2;
+          h.b += Math.max(-M.turn * dt, Math.min(M.turn * dt, dA));
+          fwd *= Math.max(0, Math.cos(dA));
+        } else h.b = moveA;
         tvx = Math.cos(h.b) * fwd;
         tvy = Math.sin(h.b) * fwd;
+        this.jetT += dt * FLIGHT.jet * ml;
       }
-      const k = Math.min(1, dt * 6);
+      // Trägheit: hoher Griff packt sofort zu, niedriger gleitet lang. Ohne Schub trägt das Schiff weiter.
+      const k = 1 - Math.exp(-dt * FLIGHT.accel * M.grip * (on ? 1 : FLIGHT.coast));
       h.mvx += (tvx - h.mvx) * k;
       h.mvy += (tvy - h.mvy) * k;
-    } else {
-      if (ml > 0.12) {
-        tvx = Math.cos(moveA) * ml * sp;
-        tvy = Math.sin(moveA) * ml * sp;
-        h.b = moveA;
-      }
-      if (M.grip < 1) {
-        // Trägheit: Schwebe-Mech gleitet lang, Falke kürzer
-        const k = Math.min(1, dt * 14.5 * M.grip);
-        h.mvx += (tvx - h.mvx) * k;
-        h.mvy += (tvy - h.mvy) * k;
-      } else {
-        h.mvx = tvx;
-        h.mvy = tvy;
-      }
     }
-    if (h.firing <= 0 && !inp.drag && !inp.mouse && Math.hypot(h.mvx, h.mvy) > 5) h.a = this.mechId === 'rover' || this.mechId === 'breaker' ? h.b : Math.atan2(h.mvy, h.mvx);
+    // Triebwerkslicht folgt dem Schub
+    this.thrust += ((h.dash > 0 ? 1.6 : ml > 0.12 ? ml : 0) - this.thrust) * Math.min(1, dt * 10);
+    // Abgasstrahl, nicht während der Bohrer abgetaucht ist
+    if (this.jetT >= 1) {
+      const n = Math.floor(this.jetT);
+      this.jetT -= n;
+      if (!this.burrowed()) this.jet(Math.min(n, 6), h.dash > 0 ? h.da : h.b, h.dash > 0 ? 70 : 40);
+    }
+    if (h.firing <= 0 && !inp.drag && !inp.mouse && Math.hypot(h.mvx, h.mvy) > 5) h.a = nose ? h.b : Math.atan2(h.mvy, h.mvx);
     h.x += (h.mvx + h.vx) * dt;
     h.y += (h.mvy + h.vy) * dt;
-    h.walk += Math.hypot(h.mvx, h.mvy) * dt;
     // Bastion: Stillstand zählt, das Verankern zeigt sich mit Staub
     if (this.mechId === 'bastion') {
       const was = this.braced();
@@ -6011,7 +6027,7 @@ export class Game {
     const k = Math.exp(-9 * dt);
     h.vx *= k;
     h.vy *= k;
-    // grosse Gegner und Kisten schieben den Mech weg
+    // grosse Gegner und Asteroiden schieben das Schiff weg
     for (const f of this.foes) {
       if (f.dead || f.def.float) continue;
       const dx = h.x - f.x,
@@ -6023,7 +6039,18 @@ export class Game {
         h.y = f.y + (dy / d) * mn;
       }
     }
-    this.collide(h, this.mechId === 'breaker' ? 6 : 5, this.gateOpen, false, M.hover || (this.mechId === 'weaver' && h.dash > 0));
+    // Sog des offenen Wurmlochs: nah davor zieht es das Schiff sanft hinein
+    if (this.gateOpen && this.gateAnim >= 1) {
+      const dx = this.room.gateX - h.x,
+        dy = -8 - h.y,
+        d = Math.hypot(dx, dy) || 1;
+      if (d < WORM.r) {
+        const k = ((1 - d / WORM.r) * WORM.pull * dt) / d;
+        h.vx += dx * k;
+        h.vy += dy * k;
+      }
+    }
+    this.collide(h, this.mechId === 'breaker' ? 6 : 5, this.gateOpen);
   }
 
   // ---------- Für den Renderer ----------
@@ -6031,14 +6058,14 @@ export class Game {
     const md = this.md,
       r = this.room,
       out: Sprite[] = [];
-    const gZ = this.gz(r.gateX, 1);
-    out.push({ m: md.gate, x: r.gateX, y: -4, z: gZ, sh: 0 });
-    out.push({ m: md.bars, x: r.gateX, y: -3.5, z: gZ - this.gateAnim * 26, sh: 0 });
+    // Das Wurmloch zeichnet der Renderer aus room.gateX, gateOpen und gateAnim: kein Modell
     for (const p of r.props) {
       const pm = md[p.m] as Model | Model[];
       const m = Array.isArray(pm) ? dir(pm, p.a ?? 0) : pm;
       const g0 = this.gz(p.x, p.y);
-      out.push({ m, x: p.x, y: p.y, z: (p.z ?? 0) + g0, g: g0, sh: p.r ? p.r + 2 : 0 });
+      // Bojen wiegen sich leicht
+      const bob = p.m === 'buoy' ? Math.round(Math.sin(this.time * 1.6 + p.x) * 1.5) : 0;
+      out.push({ m, x: p.x, y: p.y, z: (p.z ?? 0) + g0 + bob, g: g0, sh: p.r ? p.r + 2 : 0 });
     }
     for (const e of this.events) {
       const g0 = this.gz(e.x, e.y);
@@ -6049,22 +6076,23 @@ export class Game {
     for (const p of this.pickups) if (p.kind === 'repair') out.push({ m: md.potion, x: p.x, y: p.y, z: this.gz(p.x, p.y) + Math.round(1 + Math.sin(this.time * 3)), g: this.gz(p.x, p.y), sh: 3 });
     for (const f of this.foes) {
       if (f.dead || !this.visible(f)) continue;
-      const step = f.walk > 0 ? Math.round(Math.sin(f.walk / 3)) : 0;
+      // Bilder der Maschinen: drehende oder pulsierende Teile im festen Takt, nie Schritte; Asteroiden haben nur eins
+      const step = f.def.loot ? 0 : (Math.floor(this.time * FLIGHT.spin + f.id * 0.37) % 3) - 1;
       const up = f.st === 'windup' || (f.def.ai === 'flyer' && f.st === 'recover');
       if (f.rv) {
-        // Rivale: sein Mech im Rivalen-Lack, verwandelt ab halbem Leben; Flieger schweben
+        // Rivale: sein Schiff im Rivalen-Lack, verwandelt ab halbem Leben
         const R = f.rv,
           id = R.mech,
-          fly = id === 'hover' || id === 'falcon' || id === 'prism',
           set = md.rival(id, R.ult > 0, this.roomIndex >= 20 ? 2 : 1),
           g0 = this.gz(f.x, f.y),
-          lift = id === 'hover' ? 3 + Math.round(Math.sin(this.time * 3)) : id === 'falcon' ? 7 + Math.round(Math.sin(this.time * 4) * 1.5) : id === 'prism' ? 2 + Math.round(Math.sin(this.time * 3.5)) : 0;
-        if (R.dash <= 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[fly ? 1 : step + 1]!, f.a), x: f.x, y: f.y, z: g0 + lift, g: g0, sh: 7 });
+          lift = FLIGHT.lift + Math.round(Math.sin(this.time * 2.4 + 1) * FLIGHT.bob);
+        if (R.dash <= 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[step + 1]!, f.a), x: f.x, y: f.y, z: g0 + lift, g: g0, sh: 7 });
         continue;
       }
       const fm = md.foe[f.kind];
       const fl = f.lift ?? f.def.float;
-      const z = fl ? Math.round(fl + Math.sin(this.time * 4 + f.id) * 2) : 0;
+      // alles im Feld schwebt: Flieger hoch, der Rest wiegt sich knapp über der Ebene
+      const z = fl ? Math.round(fl + Math.sin(this.time * 4 + f.id) * 2) : f.def.ai === 'boss' ? 0 : Math.round(1 + Math.sin(this.time * 2.2 + f.id));
       const g0 = this.gz(f.x, f.y);
       out.push({ m: dir(up ? fm.up : fm.walk[step + 1], f.a), x: f.x, y: f.y, z: z + g0, g: g0, sh: f.def.sh });
     }
@@ -6100,15 +6128,14 @@ export class Game {
       const id = this.mechId,
         ult = h.ult > 0 && this.phase === 'play';
       const set = md.hero(id, ult, tierOf(mechLvl(id)));
-      const fly = id === 'hover' || id === 'falcon' || id === 'prism';
-      const step = fly ? 0 : Math.round(Math.sin(h.walk / (id === 'rover' ? 2 : id === 'weaver' ? 2.2 : 3)));
-      const a = h.firing > 0 || this.aimPt ? h.a : id === 'rover' || id === 'breaker' ? h.b : h.a;
-      // schweben, fliegen, springen
-      let lift = id === 'hover' ? 3 + Math.round(Math.sin(this.time * 3)) : id === 'falcon' ? 7 + Math.round(Math.sin(this.time * 4) * 1.5) : id === 'prism' ? 2 + Math.round(Math.sin(this.time * 3.5)) : 0;
-      // Bohrer unter der Erde: nur ein Hügel aus Erde (Teilchen), kein Mech
+      const a = h.firing > 0 || this.aimPt ? h.a : Number.isFinite(this.mech.turn) ? h.b : h.a;
+      // jedes Schiff fliegt: das Bild folgt dem Schub (Triebwerk flackert), ohne Schub ruht es auf dem mittleren; dazu ein leichtes Wiegen
+      const fr = this.thrust > 0.15 && this.phase === 'play' ? Math.floor(this.time * (FLIGHT.flick + this.thrust * 8)) % 3 : 1;
+      let lift = FLIGHT.lift + Math.round(Math.sin(this.time * 2.4) * FLIGHT.bob);
+      // Bohrer abgetaucht: nur Trümmer (Teilchen), kein Schiff
       if (this.burrowed() && this.phase === 'play') return out;
       if (id === 'weaver' && h.dash > 0) lift += Math.round(Math.sin(Math.PI * Math.min(1, 1 - h.dash / this.mech.dash)) * 12);
-      if (h.inv <= 0 || h.dash > 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[step + 1]!, a), x: h.x, y: h.y, z: this.hz + lift, g: this.hz, sh: id === 'rover' || id === 'breaker' ? 9 : 7, hero: true });
+      if (h.inv <= 0 || h.dash > 0 || Math.sin(this.time * 40) > 0) out.push({ m: dir(set[fr]!, a), x: h.x, y: h.y, z: this.hz + lift, g: this.hz, sh: id === 'rover' || id === 'breaker' ? 9 : 7, hero: true });
     }
     return out;
   }
@@ -6116,7 +6143,13 @@ export class Game {
   lights(): Light[] {
     const out: Light[] = [];
     const h = this.hero;
-    out.push({ x: h.x, y: h.y, r: this.dark ? 95 : 75, i: this.dark ? 1 : 0.7, c: [0.85, 0.92, 1.1] });
+    // das Schiff trägt sein eigenes Licht, das Triebwerk glüht mit dem Schub
+    out.push({ x: h.x, y: h.y, r: this.dark ? 95 : 80, i: this.dark ? 1 : 0.8, c: [0.85, 0.92, 1.1] });
+    if (this.thrust > 0.05 && !this.burrowed()) {
+      const c = ULT_C[this.mechId],
+        a = h.dash > 0 ? h.da : h.b;
+      out.push({ x: h.x - Math.cos(a) * 7, y: h.y - Math.sin(a) * 7, r: 20 + this.thrust * 16, i: 0.5 * this.thrust, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
+    }
     if (h.ult > 0) {
       const c = this.ultC();
       out.push({ x: h.x, y: h.y, r: 56, i: 1 + Math.sin(this.time * 8) * 0.2, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
@@ -6135,13 +6168,18 @@ export class Game {
     if (this.buffT > 0) out.push({ x: h.x, y: h.y, r: 40, i: 0.6 + Math.sin(this.time * 10) * 0.15, c: [0.5, 1.3, 0.6] });
     // höchstens die 14 neuesten Blitze: Licht wird je Bildpunkt gerechnet, viele grosse Blitze kosten viel
     out.push(...(this.flashes.length > 14 ? this.flashes.slice(-14) : this.flashes));
-    if (!this.dark)
-      for (const p of this.room.props)
-        if (p.light) {
-          const fl = 0.9 + Math.sin(this.time * 3 + p.x) * 0.06;
-          out.push({ x: p.x, y: p.y + (p.z ? 6 : 0), r: p.m === 'generator' ? 60 : p.m === 'lamp' ? 52 : 32, i: fl, c: p.m === 'lamp' ? this.th.light : p.m === 'generator' ? [1.2, 0.6, 0.2] : p.m === 'crystal' ? [1.0, 0.45, 1.4] : [0.4, 0.9, 1.1] });
-        }
-    if (this.gateOpen) out.push({ x: this.room.gateX, y: 4, r: 40, i: this.gateAnim * 0.8, c: [0.4, 1.1, 0.6] });
+    // Bojen und Kristalle leuchten, im Kernschatten nur schwach
+    const dim = this.dark ? 0.5 : 1;
+    for (const p of this.room.props)
+      if (p.light) {
+        const fl = (0.9 + Math.sin(this.time * 3 + p.x) * 0.06) * dim;
+        if (p.m === 'buoy') out.push({ x: p.x, y: p.y, r: 54 * (this.dark ? 0.7 : 1), i: fl, c: this.th.light });
+        else if (!this.dark) out.push({ x: p.x, y: p.y, r: 32, i: fl, c: p.m === 'crystal' ? [1.0, 0.45, 1.4] : [0.4, 0.9, 1.1] });
+      }
+    // Wurmloch: als Riss flackert es schwach und unruhig, aufgerissen strahlt es weit ins Feld
+    const gt = this.gateAnim,
+      rift = 0.24 + 0.16 * Math.sin(this.time * 9 + Math.sin(this.time * 2.3) * 3);
+    out.push({ x: this.room.gateX, y: 6, r: 26 + gt * 64, i: rift * (1 - gt) + gt * (1.2 + Math.sin(this.time * 4) * 0.12), c: [0.6 + gt * 0.15, 0.5 + gt * 0.55, 1.25 + gt * 0.1] });
     for (const e of this.events) {
       if (e.done && !e.armed) continue;
       const c = EVENTS[e.kind].c;
@@ -6172,20 +6210,24 @@ export class Game {
     }
     for (const w of this.tele) out.push({ x: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.tx : w.x, y: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.ty : w.y, r: 30, i: (1 - w.t / w.max) * 0.8, c: [w.c[0] / 200, w.c[1] / 200, w.c[2] / 200] });
     for (const p of this.pickups) if (p.kind !== 'cr') out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
-    // Kisten leuchten nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
+    // Asteroiden glühen nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
     for (const f of this.foes)
       if (!f.dead && f.sig) {
         const c = SIG_C[f.sig];
         out.push({ x: f.x, y: f.y, r: f.kind === 'vault' ? 38 : 28, i: 1 + Math.sin(this.time * 3 + f.id) * 0.25, c: [c[0] / 200, c[1] / 200, c[2] / 200] });
       }
-    for (const l of this.pitLights) out.push({ ...l, i: l.i * (0.85 + Math.sin(this.time * 2 + l.x) * 0.15) });
+    // das Feld ist viel grösser als das Bild: nur Lichter in Bildnähe zählen
+    const [vx, vu, vd] = CAM.view,
+      cx = this.cam.x,
+      cy = this.cam.y;
+    const near = out.filter((l, k) => k === 0 || (Math.abs(l.x - cx) < vx + l.r && cy - l.y < vu + l.r && l.y - cy < vd + l.r));
     // Licht kostet je Pixel: nur die stärksten
-    if (out.length > 26) {
-      const keep = out.slice(0, 1);
-      const rest = out.slice(1).sort((a, b) => b.i * b.r - a.i * a.r);
+    if (near.length > 26) {
+      const keep = near.slice(0, 1);
+      const rest = near.slice(1).sort((a, b) => b.i * b.r - a.i * a.r);
       return keep.concat(rest.slice(0, 25));
     }
-    return out;
+    return near;
   }
 
   windups(): { x: number; y: number; z: number }[] {

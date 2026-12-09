@@ -1,5 +1,5 @@
 // Demo: derselbe Code, ein eigener Build (npm run build:demo, VITE_DEMO=1, Ordner dist-demo/).
-// Ein Mech voll ausgebaut, eigener Spielstand (a1x-demo-v1), Kaufen aus, Schluss nach Raum 10.
+// Ein Schiff voll ausgebaut, eigener Spielstand (a1x-demo-v1), Kaufen aus, Schluss nach Sektor 10.
 // Im normalen Build ist DEMO fest false, aller Demo-Code fällt beim Bauen weg.
 import { CAL, CLASSES, MAX_LVL, MECHS, MECH_LVL, PILOT, SKILLS, WEAPONS, lvlCap, rareOf, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
 import { COMP_MAX, COMP_SLOT2, compSum, type CompId } from './companions';
@@ -9,9 +9,9 @@ import { UPGRADES, UP_IDS } from './workshop';
 
 /** Demo-Build: Vite setzt den Wert beim Bauen fest ein (vite.config.ts) */
 export const DEMO = import.meta.env.VITE_DEMO === '1';
-/** Die Demo endet, wenn du durch die Schleuse dieses Raums gehst (Raum 10 = zweiter Boss) */
+/** Die Demo endet, wenn du durch das Wurmloch dieses Sektors fliegst (Sektor 10 = Wächter der zweiten Etappe) */
 export const DEMO_ROOMS = 10;
-/** Der eine Mech der Demo */
+/** Das eine Schiff der Demo */
 export const DEMO_MECH: MechId = 'android';
 /** Begleiter: Platz 1 mit Knopf, Platz 2 löst von selbst aus */
 const DEMO_COMPS: [CompId, CompId] = ['pulse', 'collector'];

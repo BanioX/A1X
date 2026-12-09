@@ -158,7 +158,7 @@ function pause(on: boolean): void {
   if (on && (game.phase !== 'play' || !hangar.hidden || titleUp())) return;
   paused = on;
   menu.hidden = !on;
-  if (on) menu.querySelector<HTMLElement>('#menuInfo')!.textContent = `Raum ${game.roomIndex + 1} · ${game.room?.name ?? ''}`;
+  if (on) menu.querySelector<HTMLElement>('#menuInfo')!.textContent = `${t('Sektor {n}', { n: game.roomIndex + 1 })} · ${game.room?.name ?? ''}`;
 }
 $('bMenu').addEventListener('click', () => pause(true));
 $('mGo').addEventListener('click', () => pause(false));
@@ -229,12 +229,12 @@ function hud(): void {
     r = game.room;
   if (!r) return;
   const goal = game.goal;
-  set('roomName', goal ? `${goal.name.toUpperCase()} ${game.roomIndex - stageStart(goal) + 1}/5` : r.boss ? r.name.toUpperCase() : `RAUM ${game.roomIndex + 1}`);
+  set('roomName', goal ? `${goal.name.toUpperCase()} ${game.roomIndex - stageStart(goal) + 1}/5` : r.boss ? r.name.toUpperCase() : t('SEKTOR {n}', { n: game.roomIndex + 1 }));
   const an = ANOMALY[r.anomaly];
-  // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Raumnamen
+  // Druck vom Spielleiter: Stufe 1 bis 3 neben dem Namen des Sektors
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
   const rv = r.duel ? game.rival() : null;
-  set('path', `${r.boss ? 'Boss' : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
+  set('path', `${r.boss ? t('Wächter der Etappe') : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
   wbar.classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
@@ -308,7 +308,7 @@ function hud(): void {
   }
   // Restliche Gegner: hilft, die letzten zu finden
   const left = game.foes.filter((f) => !f.dead && !f.def.loot).length;
-  set('left', game.gateOpen ? 'SCHLEUSE OFFEN' : left ? `${left} FEIND${left === 1 ? '' : 'E'}` : '');
+  set('left', game.gateOpen ? t('WURMLOCH OFFEN') : left === 1 ? t('1 SONDE') : left ? t('{n} SONDEN', { n: left }) : '');
   $('left').classList.toggle('open', game.gateOpen);
   set('msg', game.msg.text);
   $('msg').classList.toggle('on', game.msg.t > 0);

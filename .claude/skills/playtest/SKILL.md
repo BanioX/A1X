@@ -8,7 +8,7 @@ description: A1X im Browser starten, Screenshots von Hangar und Spiel machen, FP
 1. `npm run build`, dann `npx vite preview --port 4173` im Hintergrund.
 2. `node scripts/playtest.mjs <name> <raum> <mech> [land]`
    - `raum`: Startraum, jeder 5. ist ein Boss
-   - `mech`: `android`, `rover`, `hover` oder `liquid` (Silver, das Geschenk: wird für den Test direkt ausgepackt)
+   - `mech`: eine Mech-ID aus `src/arsenal.ts`, z. B. `android`, `rover`, `hover`
    - `land`: Querformat 915×412 statt Pixel 7
    - Screenshots landen in `playtest/` (nicht im Repo), Ausgabe: FPS und Fehler aus der Konsole.
 3. Jeden Screenshot ansehen. Achte auf überlappende Texte, abgeschnittene Knöpfe, unlesbare Schrift unter 12 px, fehlende Icons.

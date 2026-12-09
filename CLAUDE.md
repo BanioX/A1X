@@ -18,7 +18,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | Datei | Inhalt |
 |---|---|
 | `src/arsenal.ts` | Waffen (Basis, Erweitert, 2 Augmente), Sterne und Verschmelzungen (`STAR`, `EVOS`), Seltenheiten (`RARE`), Waffenklassen und Freischaltung (`CLASSES`, `UNLOCK`), Mechs mit 3 eigenen Waffen und Preis in Bauplänen, Baupläne je Sieg (`BP`), Mech-Stufen, Preise, Skills, Kalibrierung (`CAL`), Kampf-Konstanten (`PLAYER`, Zweitarm, Kill-Kombo, Overdrive) |
-| `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, Baupläne, EXP, Kalibrierung, Mechs, Stufen, Werkstatt, Chips, Erfolge, Sammlung, Freischaltungen, Geschenk (Silver), Admin |
+| `src/meta.ts` | Spielstand (versioniert, `migrate()`): Credits, Fragmente, Baupläne, EXP, Kalibrierung, Mechs, Stufen, Werkstatt, Chips, Erfolge, Sammlung, Freischaltungen, Logbuch der Reise (`found`, `at`, `arriveAt()`), Admin |
 | `src/foes.ts` | Gegnerarten, Kisten, Plasma-Farben, Elite-Eigenschaften |
 | `src/loot.ts` | Kistenstufen, Beutetabellen, Pity |
 | `src/mods.ts` | Lauf-Module (nach jedem Raum sofort eins, ohne Wahl) |
@@ -29,21 +29,20 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/mastery.ts` | Mech-Meisterschaft: Erfahrung, Stufen 1 bis 20, Belohnungen, Meisterlack |
 | `src/companions.ts` | Begleiter: 6 Helfer-Bots, Werte je Stufe (`CV`), Skillpunkt-Kosten, zweiter Platz, Skillpunkt je Boss und Wächter |
 | `src/store.ts`, `src/platform.ts` | Produkte und Berechtigungen, Plattform-Schicht (alles noch aus) |
-| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, Bosse (`BOSSES`), Wächter (`MINIS`), Duell-Arena, `roomAt(i, seed)` |
+| `src/gen.ts` | Raum-Generator, Raum-Lagen, Boss-Arenen, Bosse (`BOSSES`), Wächter (`MINIS`), Duell-Arena, `roomAt(i, seed, leg?)` (`Leg`: Farbwelt und Ortsnamen eines Reiseziels) |
 | `src/rivals.ts` | Rivalen-Duelle: Angriffe je Waffe (`RIVAL_ATK`), Werte (`RIVAL`), Arsenal und Wahl des Rivalen |
 | `src/chips.ts` | Chips: Regeln für einen Lauf, Vorteil mit Haken, Preis in Bauplänen |
-| `src/orbs.ts` | Silver: 8 Zauberkugeln mit je 3 Wirkweisen und Stufen-Wendungen, Mana, Werte je Stufe (`SPELL`), Reaktionen (`REACTS`, `RV`), Opus mit Grossem Werk (`OPUS`), Fundreihenfolge |
-| `src/selfbar.ts` | Silver: Zauberbuch (Selbst-Knöpfe über Schild und Ausweichen) und Wirkstufe neben dem Ring-Knopf |
-| `src/orbart.ts` | Zeichen der Zauberkugeln: eigene SVG-Zeichnungen je Kugel, CSS für `<i data-o>`, vorgerenderte Sprites fürs Spiel |
-| `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text), Texte nur für die Demo in `EN_DEMO` |
+| `src/cosmos.ts` | Sternenkatalog: echte Reiseziele (`BODIES`, Hauptroute und Abstecher, `tier` = Etappe mit 5 Räumen), Daten, Fakten, Grundsätze (`law`), Elemente (`ELEMS`, `PSE`), Lohn der Entdeckung (`DISCOVER`), Sprungadressen (`address()`) |
+| `src/nav.ts`, `src/nav.css` | Sternenkarte im Hangar (Route, Logbuch, Elemententafel, Grundsätze) und Ankunft mit „Weiterreisen“ oder „Rasten“ |
+| `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text), Texte nur für die Demo in `EN_DEMO`. Der Sternenkatalog auf Englisch liegt in `src/lang/en-cosmos.ts` und wird nur bei Englisch nachgeladen (`localizeCosmos()`) |
 | `src/lang/en-data.ts` | Englisch für Spieldaten, die nur das Wiki zeigt (Beschreibungen, Erfolge, Module …), nicht im Spiel-Bundle. Zeigt die Anzeige einen Text über `t()`, wandert er nach `en.ts` |
-| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, Zauber von Silver, KI, Bosse, Beute, Module |
+| `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, KI, Bosse, Beute, Module, Etappen der Reise (`startRun(…, dest)`, `travel()`, Phase `arrived`) |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
 | `src/minimap.ts` | Minimap mit Kisten, Gegnern, Pfad zum Ausgang |
 | `src/models.ts` | Voxel-Modelle (Gegner, Kisten, Deko), Modell-Cache, Verschlanken der Mechs und Panzerteile je Mech-Stufe |
 | `src/heroes.ts` | Voxel-Modelle der Mechs, normal und verwandelt |
-| `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
+| `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte. Farbwelten der Reiseziele tragen `rel` (Relikt welcher alten Welt dort fällt) |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
 | `src/title.ts` | Titelmenü vor dem Hangar (Weiter/Neues Spiel, Einstellungen, Über), Seite „Über A1X“ (Entwurf, Stellen mit `ENTWURF` markiert), Schluss-Seite der Demo; Tastatur und Gamepad |
@@ -80,7 +79,7 @@ Nichts Kaufbares macht stärker, keine Spielwährung für Geld, keine bezahlten 
 ## Demo
 
 - `npm run build:demo` baut nach `dist-demo/` (Modus `demo`, `VITE_DEMO=1`). Ansehen: `npx vite preview --outDir dist-demo`, entwickeln: `npm run dev -- --mode demo`.
-- Inhalt: nur Android, voll ausgebaut (`demoSave()` in `src/demo.ts`), bis Raum 10, danach die Schluss-Seite. Kein Silver, kein Geheimcode, Kaufen aus („Im vollen Spiel“), kein Test-Start.
+- Inhalt: nur Android, voll ausgebaut (`demoSave()` in `src/demo.ts`), bis Raum 10, danach die Schluss-Seite. Kein Geheimcode, Kaufen aus („Im vollen Spiel“), kein Test-Start.
 - Spielstand unter `a1x-demo-v1`, bei jedem Aufruf und bei „Nochmal“ frisch. Der Spielstand des vollen Spiels (`a1x-save-v1`) bleibt unberührt.
 - Seitentitel, Manifest und Cache-Name des Service Workers (`a1x-demo-vN`) setzt der Build selbst. Im normalen Build bleibt vom Demo-Code nichts übrig.
 

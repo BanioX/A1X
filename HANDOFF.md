@@ -280,6 +280,13 @@ Siehe `docs/MONETARISIERUNG.md`. Kurz: Produktkatalog in `src/store.ts`, Plattfo
 - Deutsch und Englisch in den Einstellungen (`src/i18n.ts`). Englisch ist zum Release vollständig, bis dahin startet das Spiel auf Deutsch.
 - Wie neue Versionen entstehen und den Spielstand erhalten: `docs/UPDATES.md`.
 
+## 14c. Start, Titel, Demo, Trailer
+
+- **Intro** (`src/brand/`): das lebende Zeichen von ONESTRAND in voller Länge, gut 16 s (Band, Beschleuniger, Name, Strich, STUDIO). Beim ersten Start ohne Überspringen, danach antippbar. Lädt das Spiel selbst neu, steht nur kurz das stille Zeichen.
+- **Titel** (`src/title.ts`): A1X, „Artificial 1ntelligence X“, Weiter oder Neues Spiel, Einstellungen, Über. Tastatur und Gamepad. Die Seite „Über A1X“ ist ein Entwurf; ein Abschnitt über den Entwickler kommt erst mit eigenen Worten.
+- **Demo** (`npm run build:demo`, `src/demo.ts`): Android voll ausgebaut, bis Raum 10, eigener Spielstand, eigener Cloudflare-Worker `a1x-demo`.
+- **Trailer** (`scripts/trailer/`, Ergebnis in `media/trailer/`): 45 s in 16:9 und 9:16, Szenen aus dem echten Spiel, Musik im Code erzeugt.
+
 ## 15. Nächste Schritte
 
 1. Entscheidungen aus `docs/OFFENE-FRAGEN.md`.

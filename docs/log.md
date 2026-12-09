@@ -267,3 +267,21 @@ Wunsch vom Nutzer: „Silver hat keine anderen Waffen, nur die 8 Kugeln. Er hat 
 - **Start-Zeichen wegtippen:** Derselbe Tipp (oder ein schneller zweiter) landete auf „Weiter“ darunter und übersprang den Titel. Jetzt lösen die Knöpfe erst 0,5 s nach dem Zeichen aus, und solange der Titel einblendet, gehen Tipps nicht durch. Der Hangar nimmt 0,3 s nach dem Öffnen keine Klicks an, damit ein Doppeltipp keinen Tab wechselt.
 - **Einstellungen vom Titel aus:** Gamepad und Tastatur bedienen sie wie den Titel: Steuerkreuz oder Pfeile wählen, A oder Enter löst aus, B, Escape und Rücktaste führen zurück. Mit Tasten geöffnet liegt die Wahl auf „Zurück“, der gewählte Knopf leuchtet cyan.
 - **Demo ohne Silver:** Die drei Silver-Erfolge (Alchemist, Elementlehre, Grosses Werk) sind in `src/feats.ts` als `admin` markiert. Die Demo zeigt sie nicht und zählt sie nicht in der Sammlung.
+
+## [2026-12-09] umsetzung | Intro mit dem lebenden Zeichen von ONESTRAND
+
+Wunsch vom Nutzer: „ONESTRAND mit der Teilchenbeschleuniger-Grafik, darunter Strich, Studio.“ und „Das Intro ist ein Muss! Das ganze.“
+
+- **Ablauf (16,4 s):** Auf Schwarz liegen die zwei Stränge übereinander und schliessen sich zum Möbius-Band, wie oben auf onestrand.ch. Dann läuft der Beschleuniger von Anfang an: zwei Lichter, sieben Runden, ein Knall bei 13,1 s, aus dem Knall fliegt der Name. Darunter wächst der Strich, darunter erscheint STUDIO (gleiche Schrift, 0,7 so gross, Blau #5aa2ff). Alles steht 1,2 s, dann blendet der Startschirm aus.
+- **Zeichen:** `strand-core.js`, `strand-gl.js` und `collider.js` sind unverändert aus dem Repo von ONESTRAND übernommen (`src/brand/`). Neu ist nur der Ablauf in `intro.ts`. Damit unten Platz für Name und STUDIO bleibt, rückt das Band beim Schliessen etwas nach oben.
+- **Überspringen:** Beim allerersten Start läuft das Intro ganz, Tippen und Tasten bewirken nichts. Ist es einmal ganz gelaufen (Merker `a1x-intro-seen`, nicht im Spielstand), überspringt Antippen oder eine Taste. Lädt das Spiel selbst neu (Sprachwahl, neue Version), steht nur kurz das stille Zeichen.
+- **Sonderfälle:** Bei „Bewegung reduzieren“ steht ein Standbild. Ohne WebGL stehen Name, Strich und STUDIO als Text.
+- **Technik:** Eigenes Paket per dynamischem Import, das Spiel startet nach dem ersten Bild des Intros. Solange der Startschirm steht, ist alles darunter träge (kein Durchklicken, keine Tasten). Danach laufen keine Schleife und kein WebGL-Kontext mehr. `public/onestrand.svg` ist weg.
+
+## [2026-12-09] umsetzung | Trailer
+
+- **Format:** 45 s, 16:9 (1920x1080) und 9:16 (1080x1920), H.264 mit AAC, in `media/trailer/`.
+- **Werkzeuge:** `scripts/trailer/shoot.mjs` nimmt Szenen aus dem echten Spiel Bild für Bild auf (gefälschte Uhr, fester Seed, 30 Bilder je Sekunde). `music.mjs` erzeugt die Musik ganz im Code (120 BPM, a-Moll, keine Samples). `cards.mjs` zeichnet Titel- und Schlusstafel und die Untertitel, `cut.mjs` schneidet alles zusammen. Die Schnitte liegen auf den Takten der Musik.
+- **Aufbau:** Intro mit dem Knall auf dem ersten Schlag, Titel A1X, dann Android, Waffen im Hangar, weitere Mechs, Begleiter, Boss, Duell gegen einen Rivalen, Wächter, Silver und Opus als Höhepunkt, Schlusstafel „Demo jetzt spielen“.
+- **Untertitel:** „Ein Mech. Endlose Räume.“, „Waffen finden, ausbauen, verschmelzen.“, „Zehn Mechs, jeder mit eigenen Waffen.“, „Begleiter an deiner Seite.“, „Bosse, Wächter und Rivalen.“, „Und ein Geheimnis.“
+- **Entscheidungen:** Silver kommt als Geheimnis vor, ohne seinen Namen, weil er im Spiel nur mit Code zu haben ist. Die Schlusstafel nennt keine Adresse, damit derselbe Trailer überall passt. Boss und Wächter halten in der Aufnahme mehr aus (sonst fällt der Boss vor dem voll ausgebauten Mech in gut einer Sekunde); im Opus-Raum rücken Gegner nach. Spielhinweise sind in der Aufnahme ausgeblendet, der Trailer hat eigene Untertitel.

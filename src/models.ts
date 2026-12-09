@@ -872,6 +872,9 @@ export interface Models {
   tire: Model;
   column: Model;
   crystal: Model;
+  /** Raumflug: treibende Gesteinsbrocken (mehrere Formen) und leuchtende Navigationsboje */
+  rock: Model[];
+  buoy: Model;
   crate: Model[];
   /** Begleiter je Art, in allen Richtungen */
   comp: Record<CompId, Model[]>;
@@ -1104,6 +1107,9 @@ export function buildModels(): Models {
     tire: mk(9, 9, 4, tireVox),
     column: mk(8, 8, 31, columnVox),
     crystal: mk(11, 11, 16, crystalVox),
+    // Platzhalter, bis die Weltraum-Modelle stehen
+    rock: rot(12, 10, 6, scrapVox),
+    buoy: mk(3, 3, 18, lampVox),
     crate: rot(10, 8, 8, crateVox),
     comp: Object.fromEntries(COMP_IDS.map((id) => [id, rot(9, 9, 8, compVox(id), HERO_TAG)])) as Record<CompId, Model[]>,
     shrine: mk(10, 10, 27, shrineVox),

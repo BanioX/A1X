@@ -95,16 +95,15 @@ New weapons need a predecessor weapon at a minimum level, a pilot level and boss
 
 | Pilot | Boss wins | Unlock | Needs | Price |
 |---:|---:|---|---|---:|
-| 0 | 0 | signature weapon (slot 7, per mech) |  | 4,000 Cr |
 | 1 | 0 | <img src="../img/w-slug.svg" width="16" height="16" alt=""> [Mass Driver](weapons.md#mass-driver) | – | 400 Cr |
 | 2 | 0 | <img src="../img/w-lmg.svg" width="16" height="16" alt=""> [Ion Repeater](weapons.md#ion-repeater) | Pulse Laser 3 | 1,000 Cr |
 | 3 | 0 | <img src="../img/w-rifle.svg" width="16" height="16" alt=""> [Coil Cannon](weapons.md#coil-cannon) | Pulse Laser 4 | 1,500 Cr |
 | 6 | 1 | <img src="../img/w-sniper.svg" width="16" height="16" alt=""> [Particle Cannon](weapons.md#particle-cannon) | Coil Cannon 4 | 3,000 Cr |
 | 7 | 1 | <img src="../img/w-saw.svg" width="16" height="16" alt=""> [Plasma Cutter](weapons.md#plasma-cutter) | Mass Driver 5 | 3,500 Cr |
 | 8 | 1 | <img src="../img/w-gatling.svg" width="16" height="16" alt=""> [Rotary Laser](weapons.md#rotary-laser) | Ion Repeater 5 | 5,000 Cr |
-| 10 | 2 | signature weapon (slot 8, per mech) | signature weapon (slot 7) 4 | 6,500 Cr |
+| 10 | 2 | system 2 (per ship) | System 1 4 | 6,500 Cr |
 | 11 | 2 | <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> [Shrapnel Launcher](weapons.md#shrapnel-launcher) | Mass Driver 7 | 5,000 Cr |
 | 12 | 2 | <img src="../img/w-plasma.svg" width="16" height="16" alt=""> [Plasma Launcher](weapons.md#plasma-launcher) | Pulse Laser 7 | 6,000 Cr |
-| 14 | 3 | signature weapon (slot 9, per mech) | signature weapon (slot 8) 4 | 9,000 Cr |
+| 14 | 3 | system 3 (per ship) | System 2 4 | 9,000 Cr |
 | 16 | 3 | <img src="../img/w-rocket.svg" width="16" height="16" alt=""> [Torpedo Launcher](weapons.md#torpedo-launcher) | Rotary Laser 5 | 9,000 Cr |
 | 20 | 4 | <img src="../img/w-rail.svg" width="16" height="16" alt=""> [Railgun](weapons.md#railgun) | Particle Cannon 7 | 12,000 Cr |

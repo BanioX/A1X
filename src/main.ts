@@ -571,7 +571,7 @@ function runTab(): string {
       <span>Credits<b>+${fmt(r.cr)}</b></span><span>Fragmente<b>+${r.frags}</b></span><span>EXP<b>+${fmt(r.xp)}</b></span></div>
       ${r.bp || r.duels || r.chip ? `<p class="dim">${r.chip ? `Chip: ${CHIPS[r.chip].name}. ` : ''}${r.duels ? `Duelle gewonnen: ${r.duels}. ` : ''}${r.bp ? `Baupläne: +${r.bp}` : ''}</p>` : ''}
       ${r.found.length ? `<p class="found">${t('Neu im Logbuch')}: ${r.found.map((id) => BODY[id]?.name ?? id).join(', ')}</p>` : ''}
-      ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Verschmelzungen: ${r.evos}</p>` : ''}
+      ${mods ? `<p class="dim">Module: ${mods}</p>` : ''}${r.evos ? `<p class="dim">Durchbrüche: ${r.evos}</p>` : ''}
       ${r.mxp ? `<p class="dim">Meisterschaft: +${fmt(r.mxp)} EP${r.mup.length ? `, Stufe ${r.mup.join(', ')} erreicht` : ''}</p>` : ''}
       <p class="dim">Alles Gesammelte bleibt. Module gelten nur für einen Lauf.</p>`,
       'debrief',
@@ -710,10 +710,10 @@ function setTab(): string {
     );
   h += card(
     'Steuerung',
-    `<p>Handy: Joystick unten links = fahren (in den Einstellungen unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen. Schild-Knopf: 3 s Schild. Leiste oben: Waffe 1–9.</p>
-    <p>Rechner: WASD, Maus zielt und feuert, 1–9 Waffe, Q/E wechseln, Leertaste Schild, Shift ausweichen.</p>
-    <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, LB/RB wechseln, A ausweichen, B Schild.</p>
-    <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#4696ff">blau</b> Munition, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
+    `<p>Handy: Joystick unten links = fahren (in den Einstellungen unter „Anzeige“ auch unter dem Daumen). Feuerknopf halten = das Bordgeschütz feuert (zielt selbst), halten und ziehen = zielen. Die drei Systeme feuern von selbst. Schild-Knopf: 3 s Schild.</p>
+    <p>Rechner: WASD, Maus zielt und feuert, Leertaste Schild, Shift ausweichen.</p>
+    <p>Gamepad: linker Stick fahren, rechter Stick zielen, RT feuern, A ausweichen, B Schild.</p>
+    <p>Kisten leuchten nach Inhalt: <b style="color:#50ff78">grün</b> Reparatur, <b style="color:#ff4637">rot</b> Boost, <b style="color:#be6eff">violett</b> Fragmente. Ohne Leuchten nur Credits.</p>
     <p class="dim">Karte oben rechts antippen: gross. Lange Karten zeigen einen Ausschnitt, der mit dir mitläuft. Im Bosskampf ist sie eingeklappt. Nach dem Säubern zeigen blaue Pfeile den Weg zur Schleuse. Ist länger kein Gegner zu sehen, zeigen rote Pfeile zum nächsten.</p>`,
     'help',
   );

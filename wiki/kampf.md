@@ -37,7 +37,7 @@ Das Schild hält je nach Mech einige Sekunden und blockt jeden Treffer. Ab dem E
 
 ## Verwandlung
 
-Slot 10: eine kurze Überladung mit eigenem Modell. Feuertempo ×2, Schaden ×1,5, erlittener Schaden ×0,6, Tempo ×1,2. Dazu feuert die zuvor gewählte Waffe mit, und jede Verwandlung hat eine eigene Dauerattacke (siehe [Mechs](mechs.md)).
+Eine kurze Überladung mit eigenem Modell. Feuertempo von Bordgeschütz und Systemen ×2, Schaden ×1,5, erlittener Schaden ×0,6, Tempo ×1,2. Jede Verwandlung hat dazu eine eigene Dauerattacke (siehe [Mechs](mechs.md)).
 
 ## Overdrive
 

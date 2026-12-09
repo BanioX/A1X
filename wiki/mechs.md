@@ -4,7 +4,7 @@
 
 [Start](README.md) · [Sternenkarte](karte.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/mechs.md)
 
-Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.
+Jeder Mech bewegt sich anders, hat 3 eigene Systeme, die von selbst feuern, und eine eigene Verwandlung. Das Bordgeschütz wählst du für alle Mechs gemeinsam.
 
 ## Vergleich
 
@@ -58,9 +58,9 @@ Läuft, wendig, schnelle Ausweichschritte.
 | Ausweichen | 0,22 s lang, alle 0,5 s |
 | Preis | 3 Baupläne |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Lichtbogen](waffen.md#lichtbogen) · Slot 8 <img src="img/w-blades.svg" width="16" height="16" alt=""> [Hartlicht-Klingen](waffen.md#hartlicht-klingen) · Slot 9 <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Satellitenschlag](waffen.md#satellitenschlag)
+**Systeme:** <img src="img/w-tesla.svg" width="16" height="16" alt=""> [Lichtbogen](waffen.md#lichtbogen) · <img src="img/w-blades.svg" width="16" height="16" alt=""> [Hartlicht-Klingen](waffen.md#hartlicht-klingen) · <img src="img/w-orbital.svg" width="16" height="16" alt=""> [Satellitenschlag](waffen.md#satellitenschlag)
 
-**Verwandlung Klingenform:** Lichtklingen am Rücken, Blitze springen von selbst auf Gegner. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,45 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Klingenform:** Lichtklingen am Rücken, Blitze springen von selbst auf Gegner. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,45 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Radpanzer
 
@@ -80,9 +80,9 @@ Rollt, viel Panzerung, rammt beim Ausweichen.
 | Ausweichen | 0,4 s lang, alle 1,1 s |
 | Preis | 3 Baupläne |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Sprengkapsel](waffen.md#sprengkapsel) · Slot 8 <img src="img/w-shock.svg" width="16" height="16" alt=""> [Druckwelle](waffen.md#druckwelle) · Slot 9 <img src="img/w-acid.svg" width="16" height="16" alt=""> [Ätzbombe](waffen.md#ätzbombe)
+**Systeme:** <img src="img/w-grenade.svg" width="16" height="16" alt=""> [Sprengkapsel](waffen.md#sprengkapsel) · <img src="img/w-shock.svg" width="16" height="16" alt=""> [Druckwelle](waffen.md#druckwelle) · <img src="img/w-acid.svg" width="16" height="16" alt=""> [Ätzbombe](waffen.md#ätzbombe)
 
-**Verwandlung Belagerung:** fährt Werfer aus, Sprengkapseln hageln auf alles in Reichweite. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Belagerung:** fährt Werfer aus, Sprengkapseln hageln auf alles in Reichweite. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Schwebe-Mech
 
@@ -102,9 +102,9 @@ Gleitet, schwebt über Abgründe. Besonderheiten: schwebt über Abgründe.
 | Ausweichen | 0,26 s lang, alle 0,75 s |
 | Preis | 4 Baupläne |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-mines.svg" width="16" height="16" alt=""> [Magnetminen](waffen.md#magnetminen) · Slot 8 <img src="img/w-emp.svg" width="16" height="16" alt=""> [EMP-Puls](waffen.md#emp-puls) · Slot 9 <img src="img/w-swarm.svg" width="16" height="16" alt=""> [Drohnenschwarm](waffen.md#drohnenschwarm)
+**Systeme:** <img src="img/w-mines.svg" width="16" height="16" alt=""> [Magnetminen](waffen.md#magnetminen) · <img src="img/w-emp.svg" width="16" height="16" alt=""> [EMP-Puls](waffen.md#emp-puls) · <img src="img/w-swarm.svg" width="16" height="16" alt=""> [Drohnenschwarm](waffen.md#drohnenschwarm)
 
-**Verwandlung Schwarmträger:** Ring aus Drohnenbuchten, laufend neue Jagddrohnen. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,55 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Schwarmträger:** Ring aus Drohnenbuchten, laufend neue Jagddrohnen. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,55 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Falke
 
@@ -125,9 +125,9 @@ Fliegt, sehr schnell, wenig Panzerung, Düsenstoss als Ausweichen. Besonderheite
 | Preis | 4 Baupläne |
 | Freischalten | Erfolg [Bosskenner](erfolge.md): Besiege 3 Bosse |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · Slot 8 <img src="img/w-gust.svg" width="16" height="16" alt=""> [Schwerkraftsenke](waffen.md#schwerkraftsenke) · Slot 9 <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Sprengkette](waffen.md#sprengkette)
+**Systeme:** <img src="img/w-needle.svg" width="16" height="16" alt=""> [Nadelwerfer](waffen.md#nadelwerfer) · <img src="img/w-gust.svg" width="16" height="16" alt=""> [Schwerkraftsenke](waffen.md#schwerkraftsenke) · <img src="img/w-carpet.svg" width="16" height="16" alt=""> [Sprengkette](waffen.md#sprengkette)
 
-**Verwandlung Überschall:** Schwingen klappen aus, Nadelsalven auf alles in der Nähe. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,4 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Überschall:** Schwingen klappen aus, Nadelsalven auf alles in der Nähe. Dauer 5 s, danach 34 s Abklingzeit, Dauerattacke alle 0,4 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Weber
 
@@ -148,9 +148,9 @@ Krabbelt, säurefest, springt beim Ausweichen über Abgründe. Besonderheiten: S
 | Preis | 4 Baupläne |
 | Freischalten | Erfolg [Spurensucher](erfolge.md): Zerstöre 50 Elite-Gegner |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · Slot 8 <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · Slot 9 <img src="img/w-venom.svg" width="16" height="16" alt=""> [Ätzstachel](waffen.md#ätzstachel)
+**Systeme:** <img src="img/w-net.svg" width="16" height="16" alt=""> [Fangnetz](waffen.md#fangnetz) · <img src="img/w-brood.svg" width="16" height="16" alt=""> [Brutkapseln](waffen.md#brutkapseln) · <img src="img/w-venom.svg" width="16" height="16" alt=""> [Ätzstachel](waffen.md#ätzstachel)
 
-**Verwandlung Brutmutter:** Brutsack auf dem Rücken, laufend neue Schwärmer. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Brutmutter:** Brutsack auf dem Rücken, laufend neue Schwärmer. Dauer 5 s, danach 36 s Abklingzeit, Dauerattacke alle 0,5 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Brecher
 
@@ -171,9 +171,9 @@ Stampft, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Stampfer. B
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Fuhrpark](erfolge.md): Besitze 3 Mechs |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammsporn](waffen.md#rammsporn) · Slot 8 <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Fangharpune](waffen.md#fangharpune) · Slot 9 <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
+**Systeme:** <img src="img/w-hammer.svg" width="16" height="16" alt=""> [Rammsporn](waffen.md#rammsporn) · <img src="img/w-anchor.svg" width="16" height="16" alt=""> [Fangharpune](waffen.md#fangharpune) · <img src="img/w-meteor.svg" width="16" height="16" alt=""> [Glutkugel](waffen.md#glutkugel)
 
-**Verwandlung Bollwerk:** Panzerplatten und Glutofen, jeder Schritt bebt. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,7 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Bollwerk:** Panzerplatten und Glutofen, jeder Schritt bebt. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,7 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Bohrer
 
@@ -194,9 +194,9 @@ Gräbt sich beim Ausweichen ein, unverwundbar unter der Erde, bricht mit einem B
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Tiefbohrung](erfolge.md): Erreiche Raum 30 |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · Slot 8 <img src="img/w-spike.svg" width="16" height="16" alt=""> [Kristalldorn](waffen.md#kristalldorn) · Slot 9 <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Subraum-Mine](waffen.md#subraum-mine)
+**Systeme:** <img src="img/w-drill.svg" width="16" height="16" alt=""> [Bohrkopf](waffen.md#bohrkopf) · <img src="img/w-spike.svg" width="16" height="16" alt=""> [Kristalldorn](waffen.md#kristalldorn) · <img src="img/w-tmine.svg" width="16" height="16" alt=""> [Subraum-Mine](waffen.md#subraum-mine)
 
-**Verwandlung Beben:** Kristalldornen brechen laufend bei Sonden in der Nähe aus. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Beben:** Kristalldornen brechen laufend bei Sonden in der Nähe aus. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Bastion
 
@@ -217,9 +217,9 @@ Langsam und schwer, setzt Wachsatelliten aus. Steht er kurz still, verankert er 
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Stellung halten](erfolge.md): Besiege 5 Bosse |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachsatellit](waffen.md#wachsatellit) · Slot 8 <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Belagerungsgeschütz](waffen.md#belagerungsgeschütz) · Slot 9 <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schildwand](waffen.md#schildwand)
+**Systeme:** <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachsatellit](waffen.md#wachsatellit) · <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Belagerungsgeschütz](waffen.md#belagerungsgeschütz) · <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schildwand](waffen.md#schildwand)
 
-**Verwandlung Festung:** Geschütze feuern von selbst auf die nächsten Sonden, Wachsatelliten schiessen doppelt so schnell. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,6 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Festung:** Geschütze feuern von selbst auf die nächsten Sonden, Wachsatelliten schiessen doppelt so schnell. Dauer 5,5 s, danach 37 s Abklingzeit, Dauerattacke alle 0,6 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Kryo
 
@@ -240,9 +240,9 @@ Schlittert, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zersprin
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Kaltblütig](erfolge.md): Zerstöre 100 Elite-Gegner |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) · Slot 8 <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) · Slot 9 <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld)
+**Systeme:** <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) · <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) · <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld)
 
-**Verwandlung Eiszeit:** Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Eiszeit:** Kältewellen kühlen alles in der Nähe, Eissplitter fliegen rundum. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,5 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).
 
 ## Prisma
 
@@ -263,6 +263,6 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 | Preis | 5 Baupläne |
 | Freischalten | Erfolg [Lichtblick](erfolge.md): Besitze 5 Mechs |
 
-**Eigene Waffen:** Slot 7 <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) · Slot 8 <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) · Slot 9 <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas)
+**Systeme:** <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) · <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) · <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas)
 
-**Verwandlung Lichtkrone:** Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,35 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
+**Verwandlung Lichtkrone:** Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,35 s. Bordgeschütz und Systeme feuern dabei schneller, siehe [Kampfregeln](kampf.md#verwandlung).

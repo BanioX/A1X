@@ -37,7 +37,7 @@ Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [Glücksmodul](we
 
 | Modul | Wirkung je Stufe | Höchststufe | Hinweis |
 |---|---|---:|---|
-| **Recycler** | 15 % Chance: Schuss kostet keine Munition | 4 |  |
+| **Systemkopplung** | −8 % Nachladezeit der Systeme | 4 |  |
 | **Nanosauger** | 1,5 % des Schadens repariert dich | 4 |  |
 | **Zielrechner** | +7 % Chance auf doppelten Schaden | 5 |  |
 | **Zündkapseln** | 12 % Chance: Gegner explodiert beim Tod | 4 |  |

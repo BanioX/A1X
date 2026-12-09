@@ -55,16 +55,10 @@ export const EN: Record<string, string> = {
   Kryo: 'Cryo',
   Prisma: 'Prism',
 
-  // ---------- Waffenklassen und Waffen ----------
+  // ---------- Waffenfamilien und Waffen ----------
   Impulslaser: 'Pulse Laser',
-  Impuls: 'Pulse',
-  Nahbereich: 'Close Range',
-  Dauerfeuer: 'Sustained Fire',
-  Spule: 'Coil',
-  Fernbereich: 'Long Range',
   Spulenkanone: 'Coil Cannon',
   Scharfschütze: 'Sniper',
-  Schwer: 'Heavy',
   Licht: 'Light',
   Plasma: 'Plasma',
   Masse: 'Mass',
@@ -109,7 +103,7 @@ export const EN: Record<string, string> = {
   Lichtstrahl: 'Light Beam',
   Spiegelscheibe: 'Mirror Disc',
   Brennglas: 'Burning Lens',
-  // Verschmelzungen
+  // Durchbrüche
   Impulssturm: 'Pulse Storm',
   Donnerkern: 'Thunder Core',
   Ionensturm: 'Ion Storm',
@@ -225,7 +219,7 @@ export const EN: Record<string, string> = {
   Servos: 'Servos',
   Magnetfeld: 'Magnet Field',
   Kreditverstärker: 'Credit Booster',
-  Recycler: 'Recycler',
+  Systemkopplung: 'System Link',
   Nanosauger: 'Nano Leech',
   Zielrechner: 'Targeting Computer',
   Zündkapseln: 'Igniters',

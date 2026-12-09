@@ -1,4 +1,4 @@
-// Rivalen-Duelle: Ein anderer Mech tritt dir 1 gegen 1 entgegen, mit seinen drei eigenen Waffen, einer Klassenwaffe,
+// Rivalen-Duelle: Ein anderer Mech tritt dir 1 gegen 1 entgegen, mit seinen drei Systemen, einem Bordgeschütz,
 // Schild, Ausweichen und Verwandlung. Duelle wechseln sich mit den Wächtern ab (Raum 3 Wächter, Raum 8 Duell, ...).
 import { MECHS, type MechId, type WeaponId } from './arsenal';
 
@@ -6,7 +6,7 @@ import { MECHS, type MechId, type WeaponId } from './arsenal';
 export type RivalAtk = 'bolt' | 'burst' | 'spread' | 'snipe' | 'lob' | 'strike' | 'carpet' | 'beam' | 'charge' | 'stomp' | 'spit' | 'emp' | 'web' | 'zap' | 'summon' | 'mines' | 'seek' | 'guard';
 
 export const RIVAL_ATK: Partial<Record<WeaponId, RivalAtk>> = {
-  // Klassenwaffen
+  // Bordgeschütze
   pistol: 'bolt',
   plasma: 'bolt',
   slug: 'spread',
@@ -18,7 +18,7 @@ export const RIVAL_ATK: Partial<Record<WeaponId, RivalAtk>> = {
   sniper: 'snipe',
   rail: 'snipe',
   rocket: 'lob',
-  // eigene Waffen der Mechs
+  // Systeme der Schiffe
   tesla: 'zap',
   blades: 'charge',
   orbital: 'strike',
@@ -56,19 +56,19 @@ export const ATK_TIP: Record<RivalAtk, string> = {
   burst: 'schnelle Salven',
   spread: 'Fächer',
   snipe: 'Zielstrahl, dann ein harter Schuss',
-  lob: 'Granaten in roten Kreisen',
+  lob: 'Sprengkapseln in roten Kreisen',
   strike: 'Einschläge von oben',
   carpet: 'Bombenreihe',
   beam: 'Strahl',
   charge: 'Ansturm',
-  stomp: 'Bodenwelle in der Nähe',
-  spit: 'Säurepfützen',
+  stomp: 'Druckwelle in der Nähe',
+  spit: 'Plasmalachen',
   emp: 'Störimpuls',
-  web: 'Netze',
+  web: 'Fangnetze',
   zap: 'Blitzschlag',
   summon: 'Helfer',
   mines: 'Minen mit langer Zündung',
-  seek: 'suchende Kugeln',
+  seek: 'suchende Schwärmer',
   guard: 'kurzer Schutzwall',
 };
 
@@ -97,10 +97,10 @@ export const RIVAL = {
   bp: 1,
 };
 
-/** Klassenwaffe des Rivalen: mit der Tiefe stärker */
-const CLASS_BY_DEPTH: WeaponId[] = ['rifle', 'lmg', 'slug', 'sniper', 'gatling', 'shotgun', 'rocket', 'rail'];
+/** Bordgeschütz des Rivalen: mit der Tiefe stärker */
+const MAIN_BY_DEPTH: WeaponId[] = ['rifle', 'lmg', 'slug', 'sniper', 'gatling', 'shotgun', 'rocket', 'rail'];
 export function rivalLoadout(m: MechId, idx: number): WeaponId[] {
-  const c = CLASS_BY_DEPTH[Math.min(CLASS_BY_DEPTH.length - 1, Math.floor(idx / 10))]!;
+  const c = MAIN_BY_DEPTH[Math.min(MAIN_BY_DEPTH.length - 1, Math.floor(idx / 10))]!;
   return [...MECHS[m].uniq, c];
 }
 

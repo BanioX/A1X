@@ -4,7 +4,7 @@
 
 [Home](README.md) · [Star map](starmap.md) · **Mechs** · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../mechs.md)
 
-Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6.
+Every mech moves differently and has 3 systems of its own that fire by themselves, plus its own Transform. You pick one ship gun for all mechs.
 
 ## Comparison
 
@@ -58,9 +58,9 @@ Walks, agile, quick dodge steps.
 | Dodge | lasts 0.22 s, every 0.5 s |
 | Price | 3 blueprints |
 
-**Signature weapons:** Slot 7 <img src="../img/w-tesla.svg" width="16" height="16" alt=""> [Electric Arc](weapons.md#electric-arc) · Slot 8 <img src="../img/w-blades.svg" width="16" height="16" alt=""> [Hard-Light Blades](weapons.md#hard-light-blades) · Slot 9 <img src="../img/w-orbital.svg" width="16" height="16" alt=""> [Satellite Strike](weapons.md#satellite-strike)
+**Systems:** <img src="../img/w-tesla.svg" width="16" height="16" alt=""> [Electric Arc](weapons.md#electric-arc) · <img src="../img/w-blades.svg" width="16" height="16" alt=""> [Hard-Light Blades](weapons.md#hard-light-blades) · <img src="../img/w-orbital.svg" width="16" height="16" alt=""> [Satellite Strike](weapons.md#satellite-strike)
 
-**Blade Form (Transform):** Light blades on its back, lightning jumps to enemies on its own. Lasts 5 s, then 34 s cooldown, continuous attack every 0.45 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Blade Form (Transform):** Light blades on its back, lightning jumps to enemies on its own. Lasts 5 s, then 34 s cooldown, continuous attack every 0.45 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Rover
 
@@ -80,9 +80,9 @@ Rolls, heavy armor, rams when dodging.
 | Dodge | lasts 0.4 s, every 1.1 s |
 | Price | 3 blueprints |
 
-**Signature weapons:** Slot 7 <img src="../img/w-grenade.svg" width="16" height="16" alt=""> [Blast Capsule](weapons.md#blast-capsule) · Slot 8 <img src="../img/w-shock.svg" width="16" height="16" alt=""> [Pressure Wave](weapons.md#pressure-wave) · Slot 9 <img src="../img/w-acid.svg" width="16" height="16" alt=""> [Caustic Bomb](weapons.md#caustic-bomb)
+**Systems:** <img src="../img/w-grenade.svg" width="16" height="16" alt=""> [Blast Capsule](weapons.md#blast-capsule) · <img src="../img/w-shock.svg" width="16" height="16" alt=""> [Pressure Wave](weapons.md#pressure-wave) · <img src="../img/w-acid.svg" width="16" height="16" alt=""> [Caustic Bomb](weapons.md#caustic-bomb)
 
-**Siege (Transform):** extends launchers, blast capsules rain down on everything in range. Lasts 5 s, then 36 s cooldown, continuous attack every 0.5 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Siege (Transform):** extends launchers, blast capsules rain down on everything in range. Lasts 5 s, then 36 s cooldown, continuous attack every 0.5 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Hover Mech
 
@@ -102,9 +102,9 @@ Glides, hovers over chasms. Traits: hovers over chasms.
 | Dodge | lasts 0.26 s, every 0.75 s |
 | Price | 4 blueprints |
 
-**Signature weapons:** Slot 7 <img src="../img/w-mines.svg" width="16" height="16" alt=""> [Magnet Mines](weapons.md#magnet-mines) · Slot 8 <img src="../img/w-emp.svg" width="16" height="16" alt=""> [EMP Pulse](weapons.md#emp-pulse) · Slot 9 <img src="../img/w-swarm.svg" width="16" height="16" alt=""> [Drone Swarm](weapons.md#drone-swarm)
+**Systems:** <img src="../img/w-mines.svg" width="16" height="16" alt=""> [Magnet Mines](weapons.md#magnet-mines) · <img src="../img/w-emp.svg" width="16" height="16" alt=""> [EMP Pulse](weapons.md#emp-pulse) · <img src="../img/w-swarm.svg" width="16" height="16" alt=""> [Drone Swarm](weapons.md#drone-swarm)
 
-**Swarm Carrier (Transform):** Ring of drone bays, a steady stream of new hunter drones. Lasts 5 s, then 35 s cooldown, continuous attack every 0.55 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Swarm Carrier (Transform):** Ring of drone bays, a steady stream of new hunter drones. Lasts 5 s, then 35 s cooldown, continuous attack every 0.55 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Falcon
 
@@ -125,9 +125,9 @@ Flies, very fast, light armor, jet burst as dodge. Traits: hovers over chasms.
 | Price | 4 blueprints |
 | Unlock | Feat [Boss Expert](feats.md): Defeat 3 bosses |
 
-**Signature weapons:** Slot 7 <img src="../img/w-needle.svg" width="16" height="16" alt=""> [Needle Launcher](weapons.md#needle-launcher) · Slot 8 <img src="../img/w-gust.svg" width="16" height="16" alt=""> [Gravity Well](weapons.md#gravity-well) · Slot 9 <img src="../img/w-carpet.svg" width="16" height="16" alt=""> [Blast Chain](weapons.md#blast-chain)
+**Systems:** <img src="../img/w-needle.svg" width="16" height="16" alt=""> [Needle Launcher](weapons.md#needle-launcher) · <img src="../img/w-gust.svg" width="16" height="16" alt=""> [Gravity Well](weapons.md#gravity-well) · <img src="../img/w-carpet.svg" width="16" height="16" alt=""> [Blast Chain](weapons.md#blast-chain)
 
-**Supersonic (Transform):** Wings fold out, needle volleys at everything nearby. Lasts 5 s, then 34 s cooldown, continuous attack every 0.4 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Supersonic (Transform):** Wings fold out, needle volleys at everything nearby. Lasts 5 s, then 34 s cooldown, continuous attack every 0.4 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Weaver
 
@@ -148,9 +148,9 @@ Crawls, acid-proof, leaps over chasms when dodging. Traits: acid and fire on the
 | Price | 4 blueprints |
 | Unlock | Feat [Tracker](feats.md): Destroy 50 elite enemies |
 
-**Signature weapons:** Slot 7 <img src="../img/w-net.svg" width="16" height="16" alt=""> [Snare Net](weapons.md#snare-net) · Slot 8 <img src="../img/w-brood.svg" width="16" height="16" alt=""> [Brood Pods](weapons.md#brood-pods) · Slot 9 <img src="../img/w-venom.svg" width="16" height="16" alt=""> [Caustic Sting](weapons.md#caustic-sting)
+**Systems:** <img src="../img/w-net.svg" width="16" height="16" alt=""> [Snare Net](weapons.md#snare-net) · <img src="../img/w-brood.svg" width="16" height="16" alt=""> [Brood Pods](weapons.md#brood-pods) · <img src="../img/w-venom.svg" width="16" height="16" alt=""> [Caustic Sting](weapons.md#caustic-sting)
 
-**Brood Matron (Transform):** Brood sac on its back, a steady stream of new swarmers. Lasts 5 s, then 36 s cooldown, continuous attack every 0.5 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Brood Matron (Transform):** Brood sac on its back, a steady stream of new swarmers. Lasts 5 s, then 36 s cooldown, continuous attack every 0.5 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Breaker
 
@@ -171,9 +171,9 @@ Stomps, very heavy, takes 15% less damage, dodge is a stomp. Traits: takes 15% l
 | Price | 5 blueprints |
 | Unlock | Feat [Motor Pool](feats.md): Own 3 mechs |
 
-**Signature weapons:** Slot 7 <img src="../img/w-hammer.svg" width="16" height="16" alt=""> [Ram Spur](weapons.md#ram-spur) · Slot 8 <img src="../img/w-anchor.svg" width="16" height="16" alt=""> [Grapple Harpoon](weapons.md#grapple-harpoon) · Slot 9 <img src="../img/w-meteor.svg" width="16" height="16" alt=""> [Ember Ball](weapons.md#ember-ball)
+**Systems:** <img src="../img/w-hammer.svg" width="16" height="16" alt=""> [Ram Spur](weapons.md#ram-spur) · <img src="../img/w-anchor.svg" width="16" height="16" alt=""> [Grapple Harpoon](weapons.md#grapple-harpoon) · <img src="../img/w-meteor.svg" width="16" height="16" alt=""> [Ember Ball](weapons.md#ember-ball)
 
-**Iron Wall (Transform):** Armor plates and an ember furnace, every step shakes the ground. Lasts 5.5 s, then 37 s cooldown, continuous attack every 0.7 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Iron Wall (Transform):** Armor plates and an ember furnace, every step shakes the ground. Lasts 5.5 s, then 37 s cooldown, continuous attack every 0.7 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Driller
 
@@ -194,9 +194,9 @@ Burrows when dodging, invulnerable underground, bursts back out with a quake.
 | Price | 5 blueprints |
 | Unlock | Feat [Deep Bore](feats.md): Reach room 30 |
 
-**Signature weapons:** Slot 7 <img src="../img/w-drill.svg" width="16" height="16" alt=""> [Drill Head](weapons.md#drill-head) · Slot 8 <img src="../img/w-spike.svg" width="16" height="16" alt=""> [Crystal Thorn](weapons.md#crystal-thorn) · Slot 9 <img src="../img/w-tmine.svg" width="16" height="16" alt=""> [Subspace Mine](weapons.md#subspace-mine)
+**Systems:** <img src="../img/w-drill.svg" width="16" height="16" alt=""> [Drill Head](weapons.md#drill-head) · <img src="../img/w-spike.svg" width="16" height="16" alt=""> [Crystal Thorn](weapons.md#crystal-thorn) · <img src="../img/w-tmine.svg" width="16" height="16" alt=""> [Subspace Mine](weapons.md#subspace-mine)
 
-**Tremor (Transform):** Crystal thorns keep bursting out at nearby probes. Lasts 5 s, then 35 s cooldown, continuous attack every 0.5 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Tremor (Transform):** Crystal thorns keep bursting out at nearby probes. Lasts 5 s, then 35 s cooldown, continuous attack every 0.5 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Bastion
 
@@ -217,9 +217,9 @@ Slow and heavy, deploys sentry satellites. Standing still briefly anchors it: +3
 | Price | 5 blueprints |
 | Unlock | Feat [Hold Position](feats.md): Defeat 5 bosses |
 
-**Signature weapons:** Slot 7 <img src="../img/w-turret.svg" width="16" height="16" alt=""> [Sentry Satellite](weapons.md#sentry-satellite) · Slot 8 <img src="../img/w-mortar.svg" width="16" height="16" alt=""> [Siege Gun](weapons.md#siege-gun) · Slot 9 <img src="../img/w-wall.svg" width="16" height="16" alt=""> [Shield Wall](weapons.md#shield-wall)
+**Systems:** <img src="../img/w-turret.svg" width="16" height="16" alt=""> [Sentry Satellite](weapons.md#sentry-satellite) · <img src="../img/w-mortar.svg" width="16" height="16" alt=""> [Siege Gun](weapons.md#siege-gun) · <img src="../img/w-wall.svg" width="16" height="16" alt=""> [Shield Wall](weapons.md#shield-wall)
 
-**Fortress (Transform):** Guns fire on their own at the nearest probes, sentry satellites shoot twice as fast. Lasts 5.5 s, then 37 s cooldown, continuous attack every 0.6 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Fortress (Transform):** Guns fire on their own at the nearest probes, sentry satellites shoot twice as fast. Lasts 5.5 s, then 37 s cooldown, continuous attack every 0.6 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Cryo
 
@@ -240,9 +240,9 @@ Slides, chills with every hit. Frozen enemies take more damage and shatter. Dodg
 | Price | 5 blueprints |
 | Unlock | Feat [Cold-Blooded](feats.md): Destroy 100 elite enemies |
 
-**Signature weapons:** Slot 7 <img src="../img/w-frost.svg" width="16" height="16" alt=""> [Frost Lance](weapons.md#frost-lance) · Slot 8 <img src="../img/w-shard.svg" width="16" height="16" alt=""> [Ice Shards](weapons.md#ice-shards) · Slot 9 <img src="../img/w-cold.svg" width="16" height="16" alt=""> [Cold Field](weapons.md#cold-field)
+**Systems:** <img src="../img/w-frost.svg" width="16" height="16" alt=""> [Frost Lance](weapons.md#frost-lance) · <img src="../img/w-shard.svg" width="16" height="16" alt=""> [Ice Shards](weapons.md#ice-shards) · <img src="../img/w-cold.svg" width="16" height="16" alt=""> [Cold Field](weapons.md#cold-field)
 
-**Deep Freeze (Transform):** Cold waves chill everything nearby, ice shards fly all around. Lasts 5 s, then 35 s cooldown, continuous attack every 0.5 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Deep Freeze (Transform):** Cold waves chill everything nearby, ice shards fly all around. Lasts 5 s, then 35 s cooldown, continuous attack every 0.5 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).
 
 ## Prism
 
@@ -263,6 +263,6 @@ Floats just above the ground, light jump instead of dodge, mirror drones redirec
 | Price | 5 blueprints |
 | Unlock | Feat [Bright Spot](feats.md): Own 5 mechs |
 
-**Signature weapons:** Slot 7 <img src="../img/w-beam.svg" width="16" height="16" alt=""> [Light Beam](weapons.md#light-beam) · Slot 8 <img src="../img/w-mirror.svg" width="16" height="16" alt=""> [Mirror Disc](weapons.md#mirror-disc) · Slot 9 <img src="../img/w-lens.svg" width="16" height="16" alt=""> [Burning Lens](weapons.md#burning-lens)
+**Systems:** <img src="../img/w-beam.svg" width="16" height="16" alt=""> [Light Beam](weapons.md#light-beam) · <img src="../img/w-mirror.svg" width="16" height="16" alt=""> [Mirror Disc](weapons.md#mirror-disc) · <img src="../img/w-lens.svg" width="16" height="16" alt=""> [Burning Lens](weapons.md#burning-lens)
 
-**Light Crown (Transform):** Beams fire on their own at the nearest 3 enemies, mirrors redirect them too. Lasts 5 s, then 35 s cooldown, continuous attack every 0.35 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
+**Light Crown (Transform):** Beams fire on their own at the nearest 3 enemies, mirrors redirect them too. Lasts 5 s, then 35 s cooldown, continuous attack every 0.35 s. Ship gun and systems fire faster meanwhile, see [Combat rules](combat.md#transform).

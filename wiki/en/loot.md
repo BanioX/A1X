@@ -8,13 +8,13 @@ Crates, what is inside them and what enemies drop.
 
 ## Crates
 
-Crates stand in every room and do not count toward clearing it. Their glow shows their most important contents: green repair, red boost, blue ammo, violet fragments.
+Crates stand in every room and do not count toward clearing it. Their glow shows their most important contents: green repair, red boost, violet fragments.
 
 | Crate | Health | Credits | Rolls | Always included | Table per roll |
 |---|---:|---|---:|---|---|
-| **Crate** | 20 | 15 to 40 | 1 | – | Nothing 46%, Ammo 20%, Repair 12%, Fragment 12%, Skill point 6%, Boost 4% |
-| **Reinforced Crate** | 52 | 45 to 95 | 2 | – | Nothing 22%, Ammo 22%, Repair 16%, Fragment 24%, Skill point 9%, Boost 7% |
-| **Vault** | 120 | 140 to 260 | 3 | Fragment, Fragment, Module Core | Fragment 30%, Skill point 22%, Boost 18%, Repair 15%, Ammo 15% |
+| **Crate** | 20 | 15 to 40 | 1 | – | Nothing 46%, Repair 32%, Fragment 12%, Skill point 6%, Boost 4% |
+| **Reinforced Crate** | 52 | 45 to 95 | 2 | – | Nothing 22%, Repair 38%, Fragment 24%, Skill point 9%, Boost 7% |
+| **Vault** | 120 | 140 to 260 | 3 | Fragment, Fragment, Module Core | Fragment 30%, Skill point 22%, Boost 18%, Repair 30% |
 
 Health values apply to the first room and rise by 5% per room. Credits grow with depth, as with enemies. The [Luck Module](workshop.md) lowers the chance of “nothing”. A **Blast Barrel** explodes when destroyed (radius 30) and hits everyone, including you.
 
@@ -30,10 +30,10 @@ Health values apply to the first room and rise by 5% per room. Credits grow with
 
 ## Enemy loot
 
-| Enemy | Repair | Boost | Ammo |
-|---|---:|---:|---:|
-| Normal | 3% | 3% | 5% |
-| Elite | 15% | 10% | 8% |
+| Enemy | Repair | Boost |
+|---|---:|---:|
+| Normal | 8% | 3% |
+| Elite | 23% | 10% |
 
 Elites give credits ×3. What bosses drop is listed under [Bosses](enemies.md#bosses).
 
@@ -47,11 +47,10 @@ A boost is randomly Overdrive, Turbo or Nano Shield.
 | **Overdrive** | 6 s double damage, fire rate ×1.4 |
 | **Turbo** | 10 s reload time −45% |
 | **Nano Shield** | Shield ready at once, +30 health |
-| **Ammo** | 25% of a pack for the selected weapon |
 | **Credits** | Credits, pulled to you by magnet |
 | **Fragment** | Fragment for augments |
 | **Skill point** | Skill point for the pilot |
 | **Module Core** | grants a module at once |
 | **Relic** | Relic level of the world, permanent |
-| **Weapon Find** | Weapon for this run: walking over it swaps it for the weapon of its class, the old one stays on the ground |
-| **Weapon Core** | +1 star for the selected weapon |
+| **Weapon Find** | Ship gun for this run: flying over it replaces your gun, the old one stays behind for a moment, the same gun gives +1 star |
+| **Weapon Core** | +1 star for the weapon with the fewest stars |

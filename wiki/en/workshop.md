@@ -13,7 +13,7 @@ Permanent upgrades for all mechs, paid with credits. Each level costs more than 
 | **Transform Core** | Transform +0.5 s longer, −1.5 s cooldown | 6 | 600 · 960 · 1,536 · 2,458 · 3,932 · 6,291 | 15,777 Cr | – |
 | **Dynamo** | every kill: −0.3 s Transform cooldown | 4 | 700 · 1,190 · 2,023 · 3,439 | 7,352 Cr | – |
 | **Twin Chamber** | +6% chance that a shot reloads instantly | 5 | 650 · 1,040 · 1,664 · 2,662 · 4,260 | 10,276 Cr | – |
-| **Shoulder Launcher** | fires mini torpedoes on its own in combat, more per level | 5 | 1,000 · 1,700 · 2,890 · 4,913 · 8,352 | 18,855 Cr | – |
+| **Torpedo Bay** | fires mini torpedoes on its own in combat, more per level | 5 | 1,000 · 1,700 · 2,890 · 4,913 · 8,352 | 18,855 Cr | – |
 | **Aim Processor** | +4% chance of double damage | 5 | 700 · 1,120 · 1,792 · 2,867 · 4,588 | 11,067 Cr | – |
 | **Nano Repair** | every kill repairs 0.8% health | 4 | 800 · 1,360 · 2,312 · 3,930 | 8,402 Cr | – |
 | **Shield Nova** | the shield sets off a blast wave, stronger per level | 4 | 750 · 1,275 · 2,167 · 3,685 | 7,877 Cr | – |

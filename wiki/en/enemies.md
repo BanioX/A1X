@@ -90,7 +90,7 @@ Packs are made up of these enemies: Hunter Drone, Spider Bot, Self-Destructor. T
 
 ## Bosses
 
-Every 5th room is a boss room. The bosses come in a fixed order, then the cycle starts over with more health. Bosses have ×0.8 of the health their depth would give them. A boss drops fragments (2, one more per 10 rooms of depth), a repair, ammo and the relic of the world. After that you get a module with boss odds and, on the first win per room, 1 skill point.
+Every 5th room is a boss room. The bosses come in a fixed order, then the cycle starts over with more health. Bosses have ×0.8 of the health their depth would give them. A boss drops fragments (2, one more per 10 rooms of depth), a repair and the relic of the world. After that you get a module with boss odds and, on the first win per room, 1 skill point.
 
 | Room | Boss | Health | Damage | Credits | EXP | Fragments |
 |---:|---|---:|---:|---:|---:|---:|
@@ -149,7 +149,7 @@ Warden Switch Node: it shields its helpers and calls drones. Take it out first, 
 
 ## Rival duels
 
-In rooms 8, 18, 28, … a rival challenges you: another mech with a full arsenal, 1 on 1 in an open arena. Rivals are mechs you do not own yet; once you own them all, one of your other mechs. A rival carries its 3 signature weapons and a class weapon that changes with depth, and like you it uses shield, dodge and Transform: shield when hit below 75% health (every 12 s), a dodge step against shots (every 3 s), Transform at 50% health for 9 s with ×1.25 damage. Its health depends on the mech: 70% is a fixed base value, the rest scales with its mech's health. A win gives 1 blueprint (2 on the first win per room), fragments, a repair, a star and a module with boss odds.
+In rooms 8, 18, 28, … a rival challenges you: another mech with a full arsenal, 1 on 1 in an open arena. Rivals are mechs you do not own yet; once you own them all, one of your other mechs. A rival carries its 3 systems and a ship gun that changes with depth, and like you it uses shield, dodge and Transform: shield when hit below 75% health (every 12 s), a dodge step against shots (every 3 s), Transform at 50% health for 9 s with ×1.25 damage. Its health depends on the mech: 70% is a fixed base value, the rest scales with its mech's health. A win gives 1 blueprint (2 on the first win per room), fragments, a repair, a star and a module with boss odds.
 
 | Room | Health (base) | Damage | Credits | EXP |
 |---:|---:|---:|---:|---:|

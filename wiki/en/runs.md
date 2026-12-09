@@ -4,43 +4,19 @@
 
 [Home](README.md) · [Star map](starmap.md) · [Mechs](mechs.md) · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · **Runs** · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../laeufe.md)
 
-What makes every deployment different: stars and fusions during the run, Heat and chips before it, events along the way and mastery for each mech.
+What makes every deployment different: stars and breakthroughs during the run, Heat and chips before it, events along the way and mastery for each mech.
 
 ## Stars
 
-Every weapon collects stars during a run, up to 5. Kills with it earn them (6, 14, 26, 42, 62 kills), a Weapon Core gives one at once. Each star gives +8% damage and +4% fire rate. Stars only last for the current run.
+Ship gun and systems collect stars during a run, up to 5. Kills earn them (6, 14, 26, 42, 62 kills, a kill with a system counts 0.6), a Weapon Core gives one at once to the weapon with the fewest stars. Each star gives +8% damage and +4% fire rate. Stars only last for the current run.
 
 ## Weapon finds
 
-Enemies and crates sometimes drop a weapon for the current run. Weapon for this run: walking over it swaps it for the weapon of its class, the old one stays on the ground.
+Enemies and crates sometimes drop a weapon for the current run. Ship gun for this run: flying over it replaces your gun, the old one stays behind for a moment, the same gun gives +1 star.
 
-## Fusions
+## Breakthroughs
 
-Once the ship gun or the first system has 5 stars, it becomes its breakthrough weapon when the next sector is cleared. It lasts for this run only and scales with the level of the weapon it came from. Every discovered breakthrough counts toward the collection.
-
-|  | Fusion | From | Ingredient | Effect | Damage | Reload | Range |
-|---|---|---|---|---|---:|---:|---:|
-| <img src="../img/w-pistol.svg" width="16" height="16" alt=""> | **Pulse Storm** | [Pulse Laser](weapons.md#pulse-laser) | [Coil Cannon](weapons.md#coil-cannon) | 4 pulses in rapid succession, seek their target and pierce 1 probe | 6.0 | 0.42 s | 16 tiles |
-| <img src="../img/w-slug.svg" width="16" height="16" alt=""> | **Thunder Core** | [Mass Driver](weapons.md#mass-driver) | [Ion Repeater](weapons.md#ion-repeater) | heavy slug, explodes at the target and scatters shards, knocks far back | 24.0 | 0.75 s | 11 tiles |
-| <img src="../img/w-lmg.svg" width="16" height="16" alt=""> | **Ion Storm** | [Ion Repeater](weapons.md#ion-repeater) | [Pulse Laser](weapons.md#pulse-laser) | sustained fire without spread, pierces 2 probes, every 8th shot is a torpedo | 4.5 | 0.11 s | 16 tiles |
-| <img src="../img/w-rifle.svg" width="16" height="16" alt=""> | **Long Focus** | [Coil Cannon](weapons.md#coil-cannon) | [Particle Cannon](weapons.md#particle-cannon) | fast shots pierce 3 probes, every 5th hits triple | 8.5 | 0.25 s | 22 tiles |
-| <img src="../img/w-sniper.svg" width="16" height="16" alt=""> | **Star Lance** | [Particle Cannon](weapons.md#particle-cannon) | [Mass Driver](weapons.md#mass-driver) | beam across the whole sector, pierces everything, leaves an ember trail | 60.0 | 1.3 s | 30 tiles |
-| <img src="../img/w-saw.svg" width="16" height="16" alt=""> | **Shredder** | [Plasma Cutter](weapons.md#plasma-cutter) | [Coil Cannon](weapons.md#coil-cannon) | wide double blade, plus 2 blades circling you | 4.0 | 0.1 s | 3.8 tiles |
-| <img src="../img/w-shotgun.svg" width="16" height="16" alt=""> | **Solar Wind** | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | [Pulse Laser](weapons.md#pulse-laser) | spread of 10 ember shards, leaves an ember cloud behind | 4.0 | 0.6 s | 8.8 tiles |
-| <img src="../img/w-plasma.svg" width="16" height="16" alt=""> | **Plasma Sun** | [Plasma Launcher](weapons.md#plasma-launcher) | [Particle Cannon](weapons.md#particle-cannon) | slow plasma ball keeps zapping 2 probes and explodes at the end | 14.0 | 1.1 s | 16 tiles |
-| <img src="../img/w-gatling.svg" width="16" height="16" alt=""> | **Ember Stream** | [Rotary Laser](weapons.md#rotary-laser) | [Ion Repeater](weapons.md#ion-repeater) | double barrel without overheating, beams pierce 2 probes and overheat them | 3.5 | 0.07 s | 16 tiles |
-| <img src="../img/w-rocket.svg" width="16" height="16" alt=""> | **Torpedo Swarm** | [Torpedo Launcher](weapons.md#torpedo-launcher) | [Mass Driver](weapons.md#mass-driver) | volley of 6 homing torpedoes | 8.0 | 1 s | 21 tiles |
-| <img src="../img/w-rail.svg" width="16" height="16" alt=""> | **Split Beam** | [Railgun](weapons.md#railgun) | [Ion Repeater](weapons.md#ion-repeater) | Rail beam fans out into 3 beams, all of them pierce everything | 35.0 | 1.1 s | 26 tiles |
-| <img src="../img/w-tesla.svg" width="16" height="16" alt=""> | **Arc Front** | [Electric Arc](weapons.md#electric-arc) | [Ion Repeater](weapons.md#ion-repeater) | arc jumps to 8 probes and leaves an arc field at the first 3 | 7.5 | 0.5 s | 13 tiles |
-| <img src="../img/w-grenade.svg" width="16" height="16" alt=""> | **Shard Hail** | [Blast Capsule](weapons.md#blast-capsule) | [Mass Driver](weapons.md#mass-driver) | capsule with an ember cloud, bursts into 6 follow-up explosions | 17.0 | 0.75 s | 16 tiles |
-| <img src="../img/w-mines.svg" width="16" height="16" alt=""> | **Mine Belt** | [Magnet Mines](weapons.md#magnet-mines) | [Pulse Laser](weapons.md#pulse-laser) | lays 5 mines in a ring around the target, they attract probes | 17.0 | 1.1 s | 11 tiles |
-| <img src="../img/w-needle.svg" width="16" height="16" alt=""> | **Needle Nova** | [Needle Launcher](weapons.md#needle-launcher) | [Coil Cannon](weapons.md#coil-cannon) | 12 needles all around, they stick and detonate | 5.0 | 0.75 s | 14 tiles |
-| <img src="../img/w-net.svg" width="16" height="16" alt=""> | **Death Net** | [Snare Net](weapons.md#snare-net) | [Particle Cannon](weapons.md#particle-cannon) | big shock net snares for 2.5 s, snared enemies take double damage | 8.0 | 1 s | 16 tiles |
-| <img src="../img/w-hammer.svg" width="16" height="16" alt=""> | **Space Breaker** | [Ram Spur](weapons.md#ram-spur) | [Mass Driver](weapons.md#mass-driver) | thrust tears a space rift far ahead, everything inside is stunned | 20.0 | 0.85 s | 4.3 tiles |
-| <img src="../img/w-drill.svg" width="16" height="16" alt=""> | **Rock Mill** | [Drill Head](weapons.md#drill-head) | [Ion Repeater](weapons.md#ion-repeater) | wide double drill, keeps hurling rock chunks forward | 4.5 | 0.1 s | 4.3 tiles |
-| <img src="../img/w-turret.svg" width="16" height="16" alt=""> | **Gun Platform** | [Sentry Satellite](weapons.md#sentry-satellite) | [Coil Cannon](weapons.md#coil-cannon) | heavy twin platform fires piercing volleys for 16 s | 7.0 | 2.2 s | 18 tiles |
-| <img src="../img/w-frost.svg" width="16" height="16" alt=""> | **Ice Core** | [Frost Lance](weapons.md#frost-lance) | [Particle Cannon](weapons.md#particle-cannon) | ice beam across the whole sector, freezes everything instantly | 30.0 | 1.2 s | 28 tiles |
-| <img src="../img/w-beam.svg" width="16" height="16" alt=""> | **Spectral Beam** | [Light Beam](weapons.md#light-beam) | [Pulse Laser](weapons.md#pulse-laser) | Beam fans out into 3 beams at the first target, mirrors redirect them all | 9.0 | 0.45 s | 21 tiles |
+Once the ship gun or the first system has 5 stars, it becomes its breakthrough weapon when the next sector is cleared. It lasts for this run only and scales with the level of the weapon it came from. Every discovered breakthrough counts toward the collection. The list is on the [Weapons](weapons.md#breakthroughs) page.
 
 ## Heat
 
@@ -85,7 +61,7 @@ From room 3, every normal room has a 35% chance of an event. Standing in its rin
 
 | Blessing | Effect |
 |---|---|
-| **Weapon Blessing** | +1 star for all equipped weapons |
+| **Weapon Blessing** | +1 star for the ship gun and all systems |
 | **Module Blessing** | a module at once |
 | **Battle Blessing** | full repair and Overdrive |
 | **Find Blessing** | two weapon finds |
@@ -121,7 +97,7 @@ Every mech collects its own mastery XP, levels 1 to 20: 1 per kill, 4 per elite,
 | 12 | 5,564 | 1 fragment |
 | 13 | 6,395 | 1,950 Cr |
 | 14 | 7,269 | 1 fragment |
-| 15 | 8,184 | Signature weapons (slots 7 to 9) start every run with 1 star, 4 fragments |
+| 15 | 8,184 | The three systems start every run with 1 star, 4 fragments |
 | 16 | 9,140 | 1 fragment |
 | 17 | 10,134 | 2,550 Cr |
 | 18 | 11,166 | 1 fragment |

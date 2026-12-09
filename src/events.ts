@@ -37,7 +37,7 @@ export const EVENT = {
 /** Segen des Kraftschreins */
 export type Bless = 'stars' | 'mod' | 'over' | 'gun';
 export const BLESS: Record<Bless, { name: string; info: string }> = {
-  stars: { name: 'Waffensegen', info: '+1 Stern für alle ausgerüsteten Waffen' },
+  stars: { name: 'Waffensegen', info: '+1 Stern für Bordgeschütz und Systeme' },
   mod: { name: 'Modulsegen', info: 'ein Modul sofort' },
   over: { name: 'Kampfsegen', info: 'volle Reparatur und Overdrive' },
   gun: { name: 'Fundsegen', info: 'zwei Waffenfunde' },

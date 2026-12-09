@@ -10,7 +10,7 @@ Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.
 
 ## Sammlung
 
-Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen.
+Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Durchbrüche und Relikt-Stufen.
 
 ## Kampf
 
@@ -112,9 +112,9 @@ Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: 
 | **Arsenal** | Bring 12 Waffen auf volle Stufe | Titel „Waffenmeister“ |
 | **Tüftler** | Schalte 5 Augmente frei | 3 000 Cr |
 | **Erfinder** | Schalte 20 Augmente frei | 10 Fragmente |
-| **Erste Schmelze** | Verschmilz zwei Waffen im Lauf | 2 000 Cr |
-| **Schmelzer** | Entdecke 6 Verschmelzungen | 5 Fragmente |
-| **Meisterschmied** | Entdecke alle 22 Verschmelzungen | Lackierung Schmelzfluss, Titel „Schmied“ |
+| **Erster Durchbruch** | Bring eine Waffe im Lauf zum Durchbruch | 2 000 Cr |
+| **Waffenforscher** | Entdecke 6 Durchbrüche | 5 Fragmente |
+| **Meisterschmied** | Entdecke alle 21 Durchbrüche | Lackierung Schmelzfluss, Titel „Schmied“ |
 | **Halbe Sammlung** | Erreiche 50 % der Sammlung | Titel „Sammler“ |
 | **Vollständig** | Erreiche 100 % der Sammlung | Titel „Legende“ |
 

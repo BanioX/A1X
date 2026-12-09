@@ -184,7 +184,7 @@ export interface Spike {
   /** Kristallstachel des Kristallherzens */
   crys?: boolean;
 }
-/** Bastion: Wachturm (oder Geschützstellung aus der Verschmelzung) */
+/** Bastion: Wachturm (oder Geschützplattform aus dem Durchbruch) */
 export interface Turret {
   x: number;
   y: number;
@@ -462,7 +462,7 @@ export interface RunStats {
   crates: number;
   daily: boolean;
   mods: Partial<Record<ModId, number>>;
-  /** Verschmelzungen und ausgelöste Ereignisse in diesem Lauf */
+  /** Durchbrüche und ausgelöste Ereignisse in diesem Lauf */
   evos: number;
   events: number;
   /** Meisterschaft: Erfahrung des Mechs in diesem Lauf, erreichte Stufen */
@@ -492,7 +492,7 @@ const angDiff = (a: number, b: number) => {
 };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
-const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 60], turbo: [255, 220, 60], nano: [90, 210, 255], ammo: [255, 160, 60], cr: [255, 194, 58], frag: [200, 140, 255], sp: [255, 242, 160], core: [95, 232, 255], relic: [255, 214, 120], gun: [255, 95, 180], star: [255, 214, 90] };
+const PICK_C: Record<PickKind, RGB> = { repair: [90, 255, 120], over: [255, 80, 60], turbo: [255, 220, 60], nano: [90, 210, 255], cr: [255, 194, 58], frag: [200, 140, 255], sp: [255, 242, 160], core: [95, 232, 255], relic: [255, 214, 120], gun: [255, 95, 180], star: [255, 214, 90] };
 /** Leuchtfarbe der Verwandlung */
 /** Seltenheit der Module: Standard, Selten, Episch */
 const RARITY_C: RGB[] = [[200, 214, 230], [110, 190, 255], [200, 140, 255]];
@@ -555,7 +555,7 @@ export class Game {
   featSeen = new Set<string>();
   plasmaN = 0;
   lmgN = 0;
-  /** Zähler für Verschmelzungen (jeder n-te Schuss) */
+  /** Zähler für Durchbrüche (jeder n-te Schuss) */
   evoN = 0;
   blades: { t: number; max: number; r: number; n: number; a: number; dmg: number; aug: number; hitCD: Map<number, number> } | null = null;
   lance: { t: number; foe: Foe; dmg: number; tick: number } | null = null;
@@ -606,7 +606,7 @@ export class Game {
   leg?: Leg;
   /** gerade angekommen: Ort und Belohnung der ersten Ankunft, bis Weiterreisen oder Rasten gewählt ist */
   arrival: { id: string; first: boolean; cr: number; frags: number } | null = null;
-  /** Lauf-Waffen: Sterne und Zerstörungen je Waffe, geliehene Stufe (Funde, Verschmelzungen), Munition aus Funden */
+  /** Lauf-Waffen: Sterne und Zerstörungen je Waffe, geliehene Stufe (Funde, Durchbrüche) */
   stars = new Map<WeaponId, number>();
   private wkills = new Map<WeaponId, number>();
   private loan = new Map<WeaponId, number>();
@@ -656,7 +656,7 @@ export class Game {
   private sawT = 0;
   /** Verwandlung: Zeit bis zum nächsten Schlag der Dauerattacke */
   private ultTick = 0;
-  /** Schulterwerfer */
+  /** Torpedoschacht */
   private podCD = 0;
   /** Ausweichen lief im letzten Bild (Weber-Sprung, Brecher-Stampfer) */
   private wasDash = false;
@@ -1480,7 +1480,6 @@ export class Game {
     if (D.ai === 'boss') {
       for (let k = 0; k < bossFrags(i); k++) this.dropLoot('frag', f.x, f.y);
       this.dropLoot('repair', f.x - 10, f.y + 10);
-      this.dropLoot('repair', f.x + 10, f.y + 10);
       this.gunDrop(f.x, f.y - 10);
       this.drop('star', f.x + 12, f.y - 6, 1);
       // Relikt der Welt, die der Boss bewacht hat
@@ -1515,7 +1514,6 @@ export class Game {
       q = Math.random();
     if (q < t.repair) this.dropLoot('repair', f.x, f.y);
     else if (q < t.repair + t.boost) this.dropLoot('boost', f.x, f.y);
-    else if (q < t.repair + t.boost + t.ammo) this.dropLoot('repair', f.x, f.y);
   }
   /** Credits als Chips verstreuen */
   private dropCr(n: number, x: number, y: number): void {
@@ -1527,8 +1525,6 @@ export class Game {
     else this.drop(d, x, y, 1);
   }
   private drop(kind: PickKind, x: number, y: number, v?: number): void {
-    // Munition gibt es nicht mehr: Reparatur rückt nach
-    if (kind === 'ammo') kind = 'repair';
     const a = Math.random() * Math.PI * 2,
       sp = rnd(20, 55);
     this.pickups.push({ kind, x: x + rnd(-2, 2), y: y + rnd(-2, 2), t: VALUABLE.includes(kind) ? 60 : 18, v, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 });
@@ -1900,7 +1896,7 @@ export class Game {
   private aimRange(): number {
     return this.rangeOf(this.slots[0]!) || 100;
   }
-  /** Grundschaden für Verwandlung und Schulterwerfer: wächst mit der besten der vier Waffen */
+  /** Grundschaden für Verwandlung und Torpedoschacht: wächst mit der besten der vier Waffen */
   private autoDmg(base: number): number {
     let L = 1;
     for (const w of this.slots) L = Math.max(L, this.lv(w));
@@ -2115,7 +2111,7 @@ export class Game {
     this.mirrors = this.mirrors.filter((m) => m.t > 0);
   }
 
-  /** Schulterwerfer: Mini-Torpedos auf das nächste Ziel */
+  /** Torpedoschacht: Mini-Torpedos auf das nächste Ziel */
   private updatePod(dt: number): void {
     const L = upl('pod');
     if (!L) return;
@@ -2245,7 +2241,7 @@ export class Game {
     if (id === 'gatling' && this.overheat) return;
     const ext = form >= 1;
     const rate = FIRE_PACE * (h.ult > 0 ? ULT.rate : 1) * (h.over > 0 ? OVER.rate : 1) * (1 + 0.03 * relicLvl('server')) * (1 + STAR.rate * this.starOf(id)) * (this.buffT > 0 ? 1 + CV.pulse.rate(this.compLv('pulse')) : 1);
-    let cd = (W.cd * (sys ? SYS.cd : 1) * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate'))) / rate;
+    let cd = (W.cd * (sys ? SYS.cd : 1) * (h.turbo > 0 ? PICKUP.turboCd : 1) * (1 - 0.07 * this.mk('rate')) * (sys ? 1 - 0.08 * this.mk('ammo') : 1)) / rate;
     const dmg = this.dmgOf(id) * (sys ? SYS.dmg : 1),
       RG = this.rangeOf(id);
     const tg = sys ?? this.target(RG, inp, id === 'rocket' || id === 'hive');
@@ -2825,7 +2821,7 @@ export class Game {
         if (Math.random() < 0.3) sfx.zap(0);
         break;
       }
-      // ---------- Verschmelzungen ----------
+      // ---------- Durchbrüche ----------
       case 'hail': {
         const C: RGB = [200, 245, 255];
         for (let j = 0; j < 4; j++) this.delayed.push({ t: j * 0.06, fn: () => (this.shoot('bolt', this.hero.a + rnd(-0.08, 0.08), 250, dmg, C, { t: RG / 250, home: 4, pierce: 1, hit: [] }), sfx.shot(0)) });
@@ -5519,7 +5515,7 @@ export class Game {
         break;
 
     }
-    if (p.kind !== 'ammo') this.texts.push({ x: h.x, y: h.y, z: 34, s: PICK_NAME[p.kind].toUpperCase(), t: 1.4, c: PICK_C[p.kind] });
+    this.texts.push({ x: h.x, y: h.y, z: 34, s: PICK_NAME[p.kind].toUpperCase(), t: 1.4, c: PICK_C[p.kind] });
     sfx.chime();
   }
 
@@ -6145,7 +6141,7 @@ export class Game {
     }
     for (const w of this.tele) out.push({ x: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.tx : w.x, y: w.kind === 'beam' || w.kind === 'snipe' || w.kind === 'charge' ? w.ty : w.y, r: 30, i: (1 - w.t / w.max) * 0.8, c: [w.c[0] / 200, w.c[1] / 200, w.c[2] / 200] });
     for (const p of this.pickups) if (p.kind !== 'cr') out.push({ x: p.x, y: p.y, r: 22, i: 0.7, c: [PICK_C[p.kind][0] / 220, PICK_C[p.kind][1] / 220, PICK_C[p.kind][2] / 220] });
-    // Asteroiden glühen nach Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente
+    // Asteroiden glühen nach Inhalt: grün Reparatur, rot Boost, violett Fragmente
     for (const f of this.foes)
       if (!f.dead && f.sig) {
         const c = SIG_C[f.sig];

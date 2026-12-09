@@ -12,9 +12,9 @@ export const MASTERY = {
   need: (l: number): number => (l <= 1 ? 0 : Math.round(120 * Math.pow(l - 1, 1.6))),
 };
 
-/** Fähigkeiten aus der Meisterschaft: ab Stufe 15 Sterne auf den eigenen Waffen, ab Stufe 20 schnellere Verwandlung */
+/** Fähigkeiten aus der Meisterschaft: ab Stufe 15 Sterne auf den Systemen, ab Stufe 20 schnellere Verwandlung */
 export const MAST_PERK = {
-  stars: { lvl: 15, n: 1, info: 'Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern' },
+  stars: { lvl: 15, n: 1, info: 'Die drei Systeme starten jeden Lauf mit 1 Stern' },
   ult: { lvl: 20, k: 0.85, info: 'Verwandlung lädt 15 % schneller' },
   paint: 5,
   title: 10,

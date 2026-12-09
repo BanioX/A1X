@@ -1,7 +1,6 @@
 // Waffen, Mechs, Verwandlungen, Skills als Daten.
-// Slots 1-6 sind Waffenklassen für alle Mechs (Pistole, Flinte, MG, Gewehr, Scharfschütze, Schwer).
-// Je Klasse rüstest du eine Waffe aus: die Basiswaffe oder eine spätere Variante. Slots 7-9 sind je Mech eigene Waffen.
-// Es feuert immer nur eine Waffe. Zwei zugleich nur in der Verwandlung oder mit dem späten Zweitarm.
+// Ein Bordgeschütz auf dem Feuerknopf (eine der 11 Waffen für alle Schiffe), dazu je Schiff drei Systeme, die von selbst feuern.
+// Keine Munition, kein Waffenwechsel.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
 
 export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'driller' | 'bastion' | 'cryo' | 'prism';
@@ -77,15 +76,13 @@ export interface WeaponDef {
   cd: number;
   /** Grundschaden auf Stufe 1 */
   dmg: number;
-  /** Schuss je Munitionspaket, 0 = unendlich */
-  pack: number;
   /** Freischalten in Credits, 0 = von Anfang an */
   price: number;
   /** Durchbruch: entsteht im Lauf aus Waffe a (5 Sterne) */
   evo?: { a: WeaponId; b: WeaponId };
 }
 
-const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, string], b: [string, string], range: number, cd: number, dmg: number, pack: number, price: number): WeaponDef => ({
+const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, string], b: [string, string], range: number, cd: number, dmg: number, price: number): WeaponDef => ({
   id,
   name,
   info,
@@ -97,7 +94,6 @@ const W = (id: WeaponId, name: string, info: string, ext: string, a: [string, st
   range,
   cd,
   dmg,
-  pack,
   price,
 });
 
@@ -121,54 +117,54 @@ const FAM_OF: Record<BaseWeaponId, FamId> = {
 
 const BASE_W: Record<BaseWeaponId, WeaponDef> = {
   // Bordgeschütze: für alle Schiffe, klein anfangen
-  pistol: W('pistol', 'Impulslaser', 'kurzer Lichtimpuls, mittlere Reichweite', 'Doppelimpuls: zwei Impulse kurz nacheinander', ['Dreifachimpuls', '3 Impulse nacheinander'], ['Hartlicht', 'Impulse durchschlagen 2 Sonden und lassen sie trudeln'], 110, 0.45, 16, 0, 0),
-  slug: W('slug', 'Massetreiber', 'schweres Projektil, kurze Reichweite, stösst zurück', 'Splitterkern: 3 Projektile im engen Fächer, Sonden trudeln', ['Wuchtkern', 'ein schweres Projektil, wirft weit zurück'], ['Thermitkern', 'Projektile überhitzen'], 70, 0.75, 34, 0, 400),
-  lmg: W('lmg', 'Ionenrepetierer', 'Dauerfeuer aus Ionenbolzen, kurze Reichweite, streut', 'Fokusspule: streut weniger, durchschlägt 1 Sonde', ['Heisse Ionen', 'jeder 4. Schuss überhitzt'], ['Schwere Ionen', '+40 % Schaden, Treffer bremsen'], 85, 0.15, 7, 0, 1000),
-  rifle: W('rifle', 'Spulenkanone', 'weit, schnelle Einzelschüsse', 'durchschlägt 1 Sonde, feuert schneller', ['Splittermantel', 'Treffer zerspringen in 3 Splitter'], ['Wolframkern', 'durchschlägt 3 Sonden, +20 % Schaden'], 150, 0.3, 12, 0, 1500),
-  sniper: W('sniper', 'Partikelkanone', 'sehr weit, langsam, schwerer Einzelschuss', 'durchschlägt 3 Sonden, lädt schneller', ['Resonanz', '25 % Chance auf dreifachen Schaden'], ['Zerfallskern', 'Explosion am ersten Ziel'], 210, 1.5, 80, 24, 3000),
-  saw: W('saw', 'Plasmaschneider', 'kurze Plasmaklinge vor dem Bug, Dauerschaden', 'Doppelklinge: breiter, bremst Sonden', ['Funkenflug', 'Funken springen auf 2 Sonden über'], ['Sogklinge', 'zieht Sonden heran, jeder Treffer repariert dich'], 24, 0.1, 6, 0, 3500),
-  shotgun: W('shotgun', 'Schrapnellwerfer', 'kurz, Fächer aus 6 Splittern', '9 Splitter, Sonden trudeln', ['Querschläger', 'Splitter prallen ab und durchschlagen'], ['Glutsplitter', 'Splitter überhitzen'], 60, 0.6, 7, 0, 5000),
-  plasma: W('plasma', 'Plasmawerfer', 'grüner Plasmabolzen, mittlere Reichweite', 'Doppelschuss, durchschlägt 1 Sonde', ['Ätzplasma', 'Treffer hinterlassen eine Ätzwolke'], ['Überladung', 'jeder 4. Schuss: grosse Plasmakugel'], 115, 0.32, 13, 0, 6000),
-  gatling: W('gatling', 'Rotationslaser', 'Dauerfeuer, wird heiss', 'Doppellauf, weniger Hitze', ['Hitzestau', 'je heisser, desto mehr Schaden'], ['Kühlschleife', 'überhitzt nie, Strahlen durchschlagen'], 120, 0.08, 5, 300, 5000),
-  rocket: W('rocket', 'Torpedowerfer', 'weit, zielsuchend', 'Salve aus 3 Torpedos', ['Schwarmsalve', '7 kleine Torpedos'], ['Schwertorpedo', 'ein schwerer Torpedo, riesige Explosion'], 160, 1.1, 24, 30, 9000),
-  rail: W('rail', 'Schienenkanone', 'sehr weit, durchschlägt alles', 'lädt schneller, bricht Schilde', ['Doppelschiene', 'zwei parallele Strahlen'], ['Glutspur', 'reisst eine glühende Spur auf'], 200, 1.3, 55, 20, 12000),
-  grenade: W('grenade', 'Sprengkapsel', 'Kapsel fliegt zum Ziel und explodiert', 'Splitter: 3 kleine Nachexplosionen', ['Glutladung', 'hinterlässt eine Glutwolke'], ['Magnetkern', 'zieht Sonden vor der Explosion zusammen'], 115, 0.8, 28, 30, 4000),
-  shock: W('shock', 'Druckwelle', 'Ring um dich, stösst weg', 'grösserer Ring, lähmt', ['Echo', 'zwei weitere Wellen'], ['Reflektor', 'Ring wirft Geschosse auf die Sonden zurück'], 48, 1.6, 26, 20, 6500),
-  acid: W('acid', 'Ätzbombe', 'fliegt durch alles, hinterlässt eine Ätzwolke', 'grössere Wolke, hält länger', ['Kettenreaktion', 'wer in der Wolke zerfällt, explodiert'], ['Streuladung', 'teilt sich in 4 Bomben'], 140, 2.2, 20, 12, 9000),
-  tesla: W('tesla', 'Lichtbogen', 'Bogen springt auf 2 Sonden', '4 Sprünge, lähmt kurz', ['Kettenblitz', '8 Sprünge'], ['Bogenfeld', 'Feld am Ziel, blitzt 3 s'], 85, 0.55, 15, 60, 4000),
-  blades: W('blades', 'Hartlicht-Klingen', 'Klingen kreisen 3 s um dich', 'grösserer Kreis, 5 s', ['Schnitter', 'Klingen zerschneiden Geschosse'], ['Wurfklingen', 'am Ende fliegen die Klingen los'], 32, 3, 9, 15, 6500),
-  orbital: W('orbital', 'Satellitenschlag', 'ein Begleitsatellit feuert auf die Markierung am Ziel', '2 Einschläge', ['Leitstrahl', 'Strahl folgt dem Ziel 2 s'], ['Sperrfeuer', '6 kleine Einschläge'], 150, 2.5, 50, 12, 9000),
-  mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Sonden an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird ausgestossen und haftet an der Sonde'], 60, 0.9, 32, 30, 4000),
-  emp: W('emp', 'EMP-Puls', 'lähmt alle in der Nähe, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 12, 6500),
-  swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen suchen ihr Ziel', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 15, 9000),
+  pistol: W('pistol', 'Impulslaser', 'kurzer Lichtimpuls, mittlere Reichweite', 'Doppelimpuls: zwei Impulse kurz nacheinander', ['Dreifachimpuls', '3 Impulse nacheinander'], ['Hartlicht', 'Impulse durchschlagen 2 Sonden und lassen sie trudeln'], 110, 0.45, 16, 0),
+  slug: W('slug', 'Massetreiber', 'schweres Projektil, kurze Reichweite, stösst zurück', 'Splitterkern: 3 Projektile im engen Fächer, Sonden trudeln', ['Wuchtkern', 'ein schweres Projektil, wirft weit zurück'], ['Thermitkern', 'Projektile überhitzen'], 70, 0.75, 34, 400),
+  lmg: W('lmg', 'Ionenrepetierer', 'Dauerfeuer aus Ionenbolzen, kurze Reichweite, streut', 'Fokusspule: streut weniger, durchschlägt 1 Sonde', ['Heisse Ionen', 'jeder 4. Schuss überhitzt'], ['Schwere Ionen', '+40 % Schaden, Treffer bremsen'], 85, 0.15, 7, 1000),
+  rifle: W('rifle', 'Spulenkanone', 'weit, schnelle Einzelschüsse', 'durchschlägt 1 Sonde, feuert schneller', ['Splittermantel', 'Treffer zerspringen in 3 Splitter'], ['Wolframkern', 'durchschlägt 3 Sonden, +20 % Schaden'], 150, 0.3, 12, 1500),
+  sniper: W('sniper', 'Partikelkanone', 'sehr weit, langsam, schwerer Einzelschuss', 'durchschlägt 3 Sonden, lädt schneller', ['Resonanz', '25 % Chance auf dreifachen Schaden'], ['Zerfallskern', 'Explosion am ersten Ziel'], 210, 1.5, 80, 3000),
+  saw: W('saw', 'Plasmaschneider', 'kurze Plasmaklinge vor dem Bug, Dauerschaden', 'Doppelklinge: breiter, bremst Sonden', ['Funkenflug', 'Funken springen auf 2 Sonden über'], ['Sogklinge', 'zieht Sonden heran, jeder Treffer repariert dich'], 24, 0.1, 6, 3500),
+  shotgun: W('shotgun', 'Schrapnellwerfer', 'kurz, Fächer aus 6 Splittern', '9 Splitter, Sonden trudeln', ['Querschläger', 'Splitter prallen ab und durchschlagen'], ['Glutsplitter', 'Splitter überhitzen'], 60, 0.6, 7, 5000),
+  plasma: W('plasma', 'Plasmawerfer', 'grüner Plasmabolzen, mittlere Reichweite', 'Doppelschuss, durchschlägt 1 Sonde', ['Ätzplasma', 'Treffer hinterlassen eine Ätzwolke'], ['Überladung', 'jeder 4. Schuss: grosse Plasmakugel'], 115, 0.32, 13, 6000),
+  gatling: W('gatling', 'Rotationslaser', 'Dauerfeuer, wird heiss', 'Doppellauf, weniger Hitze', ['Hitzestau', 'je heisser, desto mehr Schaden'], ['Kühlschleife', 'überhitzt nie, Strahlen durchschlagen'], 120, 0.08, 5, 5000),
+  rocket: W('rocket', 'Torpedowerfer', 'weit, zielsuchend', 'Salve aus 3 Torpedos', ['Schwarmsalve', '7 kleine Torpedos'], ['Schwertorpedo', 'ein schwerer Torpedo, riesige Explosion'], 160, 1.1, 24, 9000),
+  rail: W('rail', 'Schienenkanone', 'sehr weit, durchschlägt alles', 'lädt schneller, bricht Schilde', ['Doppelschiene', 'zwei parallele Strahlen'], ['Glutspur', 'reisst eine glühende Spur auf'], 200, 1.3, 55, 12000),
+  grenade: W('grenade', 'Sprengkapsel', 'Kapsel fliegt zum Ziel und explodiert', 'Splitter: 3 kleine Nachexplosionen', ['Glutladung', 'hinterlässt eine Glutwolke'], ['Magnetkern', 'zieht Sonden vor der Explosion zusammen'], 115, 0.8, 28, 4000),
+  shock: W('shock', 'Druckwelle', 'Ring um dich, stösst weg', 'grösserer Ring, lähmt', ['Echo', 'zwei weitere Wellen'], ['Reflektor', 'Ring wirft Geschosse auf die Sonden zurück'], 48, 1.6, 26, 6500),
+  acid: W('acid', 'Ätzbombe', 'fliegt durch alles, hinterlässt eine Ätzwolke', 'grössere Wolke, hält länger', ['Kettenreaktion', 'wer in der Wolke zerfällt, explodiert'], ['Streuladung', 'teilt sich in 4 Bomben'], 140, 2.2, 20, 9000),
+  tesla: W('tesla', 'Lichtbogen', 'Bogen springt auf 2 Sonden', '4 Sprünge, lähmt kurz', ['Kettenblitz', '8 Sprünge'], ['Bogenfeld', 'Feld am Ziel, blitzt 3 s'], 85, 0.55, 15, 4000),
+  blades: W('blades', 'Hartlicht-Klingen', 'Klingen kreisen 3 s um dich', 'grösserer Kreis, 5 s', ['Schnitter', 'Klingen zerschneiden Geschosse'], ['Wurfklingen', 'am Ende fliegen die Klingen los'], 32, 3, 9, 6500),
+  orbital: W('orbital', 'Satellitenschlag', 'ein Begleitsatellit feuert auf die Markierung am Ziel', '2 Einschläge', ['Leitstrahl', 'Strahl folgt dem Ziel 2 s'], ['Sperrfeuer', '6 kleine Einschläge'], 150, 2.5, 50, 9000),
+  mines: W('mines', 'Magnetminen', 'Mine, explodiert bei Nähe', '2 Minen, ziehen Sonden an', ['Streumine', 'Explosion streut 3 kleine Minen'], ['Haftmine', 'wird ausgestossen und haftet an der Sonde'], 60, 0.9, 32, 4000),
+  emp: W('emp', 'EMP-Puls', 'lähmt alle in der Nähe, löscht Geschosse', 'grösserer Puls, lähmt länger', ['Überspannung', 'Gelähmte nehmen +50 % Schaden'], ['Kaskade', 'zweiter Puls nach 1 s'], 62, 4, 10, 6500),
+  swarm: W('swarm', 'Drohnenschwarm', '4 Kampfdrohnen suchen ihr Ziel', '6 Drohnen', ['Jäger', 'Drohnen jagen 6 s lang weiter'], ['Kamikaze', 'Drohnen explodieren beim Treffer'], 150, 2.5, 16, 9000),
   // Falke: Tempo, Nadeln, Sprengketten
-  needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 40, 4000),
-  gust: W('gust', 'Schwerkraftsenke', 'Senke am Ziel zieht Sonden 2 s an', '3 s, stärkerer Sog', ['Doppelsenke', 'zwei Senken'], ['Blitzsenke', 'die Senke blitzt um sich'], 120, 2.2, 14, 16, 6500),
-  carpet: W('carpet', 'Sprengkette', '5 Ladungen zünden in einer Linie bis zum Ziel', '8 Ladungen, breiter', ['Glutkette', 'Ladungen lassen Glutwolken zurück'], ['Streuladungen', 'jede Ladung zerfällt in 3'], 150, 2.4, 30, 12, 9000),
+  needle: W('needle', 'Nadelwerfer', '5 Nadeln im Fächer, stecken fest und zünden nach 0,8 s', '7 Nadeln, grössere Zündung', ['Doppelsalve', 'zweite Salve gleich hinterher'], ['Splitterkern', 'jede Zündung streut 3 Nadeln'], 110, 0.7, 9, 4000),
+  gust: W('gust', 'Schwerkraftsenke', 'Senke am Ziel zieht Sonden 2 s an', '3 s, stärkerer Sog', ['Doppelsenke', 'zwei Senken'], ['Blitzsenke', 'die Senke blitzt um sich'], 120, 2.2, 14, 6500),
+  carpet: W('carpet', 'Sprengkette', '5 Ladungen zünden in einer Linie bis zum Ziel', '8 Ladungen, breiter', ['Glutkette', 'Ladungen lassen Glutwolken zurück'], ['Streuladungen', 'jede Ladung zerfällt in 3'], 150, 2.4, 30, 9000),
   // Weber: Fallen, Brut, Ätzstoffe
-  net: W('net', 'Fangnetz', 'Netz am Ziel, fesselt Sonden 1,5 s', 'grösseres Netz, Gefesselte nehmen +50 % Schaden', ['Klebenetz', 'Netz bleibt 4 s stehen und bremst'], ['Stromnetz', 'Netz steht unter Strom'], 100, 1.1, 10, 30, 4000),
-  brood: W('brood', 'Brutkapseln', '3 Kapseln, aus jeder schlüpft ein Schwärmer, sucht sein Ziel und platzt', '5 Kapseln', ['Ätzbrut', 'Schwärmer hinterlassen eine Ätzwolke'], ['Mutterkapsel', 'ein grosser Schwärmer, der 6 s lang beisst'], 120, 2.4, 22, 16, 6500),
-  venom: W('venom', 'Ätzstachel', 'langer Stachel durchschlägt alle, zersetzt', '3 Stacheln im Fächer', ['Störgift', 'Getroffene erstarren 1 s'], ['Befall', 'springt auf 2 Sonden in der Nähe über'], 170, 1.6, 34, 12, 9000),
+  net: W('net', 'Fangnetz', 'Netz am Ziel, fesselt Sonden 1,5 s', 'grösseres Netz, Gefesselte nehmen +50 % Schaden', ['Klebenetz', 'Netz bleibt 4 s stehen und bremst'], ['Stromnetz', 'Netz steht unter Strom'], 100, 1.1, 10, 4000),
+  brood: W('brood', 'Brutkapseln', '3 Kapseln, aus jeder schlüpft ein Schwärmer, sucht sein Ziel und platzt', '5 Kapseln', ['Ätzbrut', 'Schwärmer hinterlassen eine Ätzwolke'], ['Mutterkapsel', 'ein grosser Schwärmer, der 6 s lang beisst'], 120, 2.4, 22, 6500),
+  venom: W('venom', 'Ätzstachel', 'langer Stachel durchschlägt alle, zersetzt', '3 Stacheln im Fächer', ['Störgift', 'Getroffene erstarren 1 s'], ['Befall', 'springt auf 2 Sonden in der Nähe über'], 170, 1.6, 34, 9000),
   // Brecher: Wucht, Ketten, Glut
-  hammer: W('hammer', 'Rammsporn', 'schwerer Stoss nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Raumriss', 'reisst vor dir einen Riss auf'], ['Doppelstoss', 'zweiter Stoss gleich hinterher'], 30, 0.85, 30, 40, 4000),
-  anchor: W('anchor', 'Fangharpune', 'Harpune trifft und reisst die Sonde zu dir', 'reisst auch Sonden um das Ziel mit', ['Schleuderkette', 'Harpune kreist 1 s um dich'], ['Widerhaken', 'Gezogene verlieren 3 s lang Hülle'], 110, 1.8, 26, 20, 6500),
-  meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel fliegt langsam durch alles, zieht eine Glutspur, Explosion am Ende', 'grösser, längere Glutspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 12, 9000),
+  hammer: W('hammer', 'Rammsporn', 'schwerer Stoss nach vorn, wirft zurück, lähmt kurz', 'breiter, Druckwelle bis weit nach vorn', ['Raumriss', 'reisst vor dir einen Riss auf'], ['Doppelstoss', 'zweiter Stoss gleich hinterher'], 30, 0.85, 30, 4000),
+  anchor: W('anchor', 'Fangharpune', 'Harpune trifft und reisst die Sonde zu dir', 'reisst auch Sonden um das Ziel mit', ['Schleuderkette', 'Harpune kreist 1 s um dich'], ['Widerhaken', 'Gezogene verlieren 3 s lang Hülle'], 110, 1.8, 26, 6500),
+  meteor: W('meteor', 'Glutkugel', 'grosse Glutkugel fliegt langsam durch alles, zieht eine Glutspur, Explosion am Ende', 'grösser, längere Glutspur', ['Kernschmelze', 'riesige Explosion am Ende'], ['Dreifach', 'drei kleinere Kugeln im Fächer'], 150, 2.8, 40, 9000),
   // Bohrer
-  drill: W('drill', 'Bohrkopf', 'Bohrer vorn, Dauerschaden, bremst', 'länger und breiter, bricht Panzer (Getroffene nehmen kurz mehr Schaden)', ['Spiralbohrer', 'jeder 5. Stoss schleudert einen Bohrkopf durch alles'], ['Glutbohrer', 'überhitzt'], 28, 0.12, 6, 40, 4000),
-  spike: W('spike', 'Kristalldorn', 'Kristalldornen wachsen in einer Reihe bis zum Ziel, schleudern und lähmen', 'zwei Reihen im Fächer', ['Dornenkranz', 'Dornen brechen in zwei Ringen um dich aus'], ['Kristallgrab', 'am Ende ein grosser Kristall, der 3 s festhält'], 110, 1.1, 22, 30, 6500),
-  tmine: W('tmine', 'Subraum-Mine', 'taucht durch den Subraum zur nächsten Sonde und bricht dort aus', 'zwei Minen, grössere Explosion', ['Minenkette', 'bricht dreimal hintereinander aus'], ['Sog', 'zieht Sonden zusammen, bevor sie ausbricht'], 140, 1.6, 34, 20, 9000),
+  drill: W('drill', 'Bohrkopf', 'Bohrer vorn, Dauerschaden, bremst', 'länger und breiter, bricht Panzer (Getroffene nehmen kurz mehr Schaden)', ['Spiralbohrer', 'jeder 5. Stoss schleudert einen Bohrkopf durch alles'], ['Glutbohrer', 'überhitzt'], 28, 0.12, 6, 4000),
+  spike: W('spike', 'Kristalldorn', 'Kristalldornen wachsen in einer Reihe bis zum Ziel, schleudern und lähmen', 'zwei Reihen im Fächer', ['Dornenkranz', 'Dornen brechen in zwei Ringen um dich aus'], ['Kristallgrab', 'am Ende ein grosser Kristall, der 3 s festhält'], 110, 1.1, 22, 6500),
+  tmine: W('tmine', 'Subraum-Mine', 'taucht durch den Subraum zur nächsten Sonde und bricht dort aus', 'zwei Minen, grössere Explosion', ['Minenkette', 'bricht dreimal hintereinander aus'], ['Sog', 'zieht Sonden zusammen, bevor sie ausbricht'], 140, 1.6, 34, 9000),
   // Bastion
-  turret: W('turret', 'Wachsatellit', 'setzt einen Satelliten aus, der 12 s lang feuert (2 gleichzeitig)', '3 Satelliten, feuern schneller', ['Flaksatellit', 'Satelliten feuern Sprenggeschosse'], ['Lenksatellit', 'Satelliten feuern zielsuchende Torpedos'], 110, 2, 9, 30, 4000),
-  mortar: W('mortar', 'Belagerungsgeschütz', 'schwere Granate, grosse Explosion am Ziel', '3 Granaten verteilt', ['Glutgranaten', 'Einschläge hinterlassen Glutwolken'], ['Sperrfeuer', '8 kleine Granaten über die Fläche'], 170, 1.8, 36, 20, 6500),
-  wall: W('wall', 'Schildwand', 'Energiewand vor dir hält 6 s lang Sonden und ihre Schüsse auf', 'breiter, hält 9 s', ['Stachelwand', 'Sonden an der Wand nehmen Schaden'], ['Spiegelwand', 'Schüsse prallen zu den Sonden zurück'], 40, 3.2, 10, 12, 9000),
+  turret: W('turret', 'Wachsatellit', 'setzt einen Satelliten aus, der 12 s lang feuert (2 gleichzeitig)', '3 Satelliten, feuern schneller', ['Flaksatellit', 'Satelliten feuern Sprenggeschosse'], ['Lenksatellit', 'Satelliten feuern zielsuchende Torpedos'], 110, 2, 9, 4000),
+  mortar: W('mortar', 'Belagerungsgeschütz', 'schwere Granate, grosse Explosion am Ziel', '3 Granaten verteilt', ['Glutgranaten', 'Einschläge hinterlassen Glutwolken'], ['Sperrfeuer', '8 kleine Granaten über die Fläche'], 170, 1.8, 36, 6500),
+  wall: W('wall', 'Schildwand', 'Energiewand vor dir hält 6 s lang Sonden und ihre Schüsse auf', 'breiter, hält 9 s', ['Stachelwand', 'Sonden an der Wand nehmen Schaden'], ['Spiegelwand', 'Schüsse prallen zu den Sonden zurück'], 40, 3.2, 10, 9000),
   // Kryo
-  frost: W('frost', 'Frostlanze', 'Eisspeer durchschlägt 2 Sonden und kühlt stark', 'durchschlägt alle, fliegt schneller', ['Eisdorn', 'Gefrorene nehmen dreifachen Schaden'], ['Eisspur', 'Speer hinterlässt eine Eisspur'], 150, 0.9, 20, 40, 4000),
-  shard: W('shard', 'Eissplitter', 'Fächer aus 7 Eissplittern, kurz, jeder kühlt', '11 Splitter, prallen einmal ab', ['Hagelsturm', 'zwei Fächer kurz nacheinander'], ['Frostbiss', 'Splitter kühlen doppelt'], 70, 0.8, 7, 30, 6500),
-  cold: W('cold', 'Kältefeld', 'Feld am Ziel kühlt und bremst alles darin 4 s lang', 'grösser, hält 6 s', ['Kometenschweif', 'das Feld wandert mit dir'], ['Dauerfrost', 'am Ende friert alles im Feld ein'], 130, 2.6, 8, 16, 9000),
+  frost: W('frost', 'Frostlanze', 'Eisspeer durchschlägt 2 Sonden und kühlt stark', 'durchschlägt alle, fliegt schneller', ['Eisdorn', 'Gefrorene nehmen dreifachen Schaden'], ['Eisspur', 'Speer hinterlässt eine Eisspur'], 150, 0.9, 20, 4000),
+  shard: W('shard', 'Eissplitter', 'Fächer aus 7 Eissplittern, kurz, jeder kühlt', '11 Splitter, prallen einmal ab', ['Hagelsturm', 'zwei Fächer kurz nacheinander'], ['Frostbiss', 'Splitter kühlen doppelt'], 70, 0.8, 7, 6500),
+  cold: W('cold', 'Kältefeld', 'Feld am Ziel kühlt und bremst alles darin 4 s lang', 'grösser, hält 6 s', ['Kometenschweif', 'das Feld wandert mit dir'], ['Dauerfrost', 'am Ende friert alles im Feld ein'], 130, 2.6, 8, 9000),
   // Prisma
-  beam: W('beam', 'Lichtstrahl', 'gerader Lichtstrahl bis zur ersten Sonde, Spiegel lenken ihn auf weitere um', 'durchschlägt alle, Spiegel lenken stärker um', ['Doppelstrahl', 'zwei parallele Strahlen'], ['Blendstrahl', 'Getroffene sind 1 s geblendet'], 160, 0.55, 15, 40, 4000),
-  mirror: W('mirror', 'Spiegelscheibe', 'Spiegeldrohne kreist 10 s um dich und lenkt deine Strahlen um (2 gleichzeitig)', '3 Drohnen, sie schneiden Sonden beim Kreisen', ['Prismenfächer', 'jede Drohne lenkt auf 2 Sonden um'], ['Spiegelbruch', 'Drohne zerspringt am Ende in Lichtsplitter'], 60, 2.2, 14, 20, 6500),
-  lens: W('lens', 'Brennglas', 'gebündelter Strahl, wird auf demselben Ziel immer heisser (bis dreifach)', 'heizt schneller auf, überhitzt', ['Brennfleck', 'am Ziel bleibt ein Brennfleck'], ['Linsenkette', 'Strahl springt auf eine zweite Sonde'], 120, 0.1, 4, 30, 9000),
+  beam: W('beam', 'Lichtstrahl', 'gerader Lichtstrahl bis zur ersten Sonde, Spiegel lenken ihn auf weitere um', 'durchschlägt alle, Spiegel lenken stärker um', ['Doppelstrahl', 'zwei parallele Strahlen'], ['Blendstrahl', 'Getroffene sind 1 s geblendet'], 160, 0.55, 15, 4000),
+  mirror: W('mirror', 'Spiegelscheibe', 'Spiegeldrohne kreist 10 s um dich und lenkt deine Strahlen um (2 gleichzeitig)', '3 Drohnen, sie schneiden Sonden beim Kreisen', ['Prismenfächer', 'jede Drohne lenkt auf 2 Sonden um'], ['Spiegelbruch', 'Drohne zerspringt am Ende in Lichtsplitter'], 60, 2.2, 14, 6500),
+  lens: W('lens', 'Brennglas', 'gebündelter Strahl, wird auf demselben Ziel immer heisser (bis dreifach)', 'heizt schneller auf, überhitzt', ['Brennfleck', 'am Ziel bleibt ein Brennfleck'], ['Linsenkette', 'Strahl springt auf eine zweite Sonde'], 120, 0.1, 4, 9000),
 };
 
 /** Bohrer: unter der Erde beim Ausweichen, Beben beim Auftauchen (Radius, Grundschaden, Lähmung) */
@@ -235,7 +231,7 @@ export const EVO = Object.fromEntries(EVOS.map((e) => [e.id, e])) as Record<EvoI
 export const isEvo = (id: WeaponId): id is EvoId => id in EVO;
 /** Familie einer Waffe; ein Durchbruch erbt die seiner Ausgangswaffe */
 export const famOf = (id: WeaponId): FamId => FAM_OF[(isEvo(id) ? EVO[id].a : id) as BaseWeaponId];
-const evoW = (e: EvoDef): WeaponDef => ({ id: e.id, name: e.name, info: e.info, ext: '', aug: [{ name: '', info: '' }, { name: '', info: '' }], range: e.range, cd: e.cd, dmg: e.dmg, pack: 0, price: 0, evo: { a: e.a, b: e.b } });
+const evoW = (e: EvoDef): WeaponDef => ({ id: e.id, name: e.name, info: e.info, ext: '', aug: [{ name: '', info: '' }, { name: '', info: '' }], range: e.range, cd: e.cd, dmg: e.dmg, price: 0, evo: { a: e.a, b: e.b } });
 export const WEAPONS: Record<WeaponId, WeaponDef> = { ...BASE_W, ...(Object.fromEntries(EVOS.map((e) => [e.id, evoW(e)])) as Record<EvoId, WeaponDef>) };
 /** Bordgeschütze: die Waffen für alle Schiffe, in der Reihenfolge der Freischaltung */
 export const MAIN_IDS: BaseWeaponId[] = ['pistol', 'slug', 'lmg', 'rifle', 'sniper', 'saw', 'gatling', 'shotgun', 'plasma', 'rocket', 'rail'];
@@ -368,17 +364,8 @@ export const formOf = (lvl: number, aug: number): 0 | 1 | 2 => (lvl >= MAX_LVL &
 /** +15 % Schaden je Stufe */
 export const lvlMul = (l: number): number => 1 + 0.15 * (l - 1);
 
-/** Waffenklassen auf Slot 1-6: Basiswaffe zuerst, dann die späten Varianten */
-export type ClassId = 'pistol' | 'shotgun' | 'mg' | 'rifle' | 'sniper' | 'heavy';
-export const CLASSES: { id: ClassId; name: string; list: WeaponId[] }[] = [
-  { id: 'pistol', name: 'Impuls', list: ['pistol', 'plasma'] },
-  { id: 'shotgun', name: 'Nahbereich', list: ['slug', 'saw', 'shotgun'] },
-  { id: 'mg', name: 'Dauerfeuer', list: ['lmg'] },
-  { id: 'rifle', name: 'Spule', list: ['rifle'] },
-  { id: 'sniper', name: 'Fernbereich', list: ['sniper', 'rail'] },
-  { id: 'heavy', name: 'Schwer', list: ['gatling', 'rocket'] },
-];
-export const classOf = (id: WeaponId): ClassId | null => CLASSES.find((c) => c.list.includes(id))?.id ?? null;
+/** Leer: Waffenklassen gibt es nicht mehr. Die Liste bleibt nur, bis src/i18n.ts und scripts/i18n.mjs sie nicht mehr einlesen. */
+export const CLASSES: { name: string }[] = [];
 
 /**
  * Seltenheit: Standard bis Mythisch, mit fester Farbe (Standard, Selten, Episch wie bei den Modulen).
@@ -451,7 +438,6 @@ export const tierOf = (lvl: number): 0 | 1 | 2 => (lvl >= 8 ? 2 : lvl >= 4 ? 1 :
 export const lvlCap = (bosses: number): number => Math.min(MAX_LVL, 4 + 2 * bosses);
 /** Preis der nächsten Stufe: die ersten Stufen billig, dann jede 60 % teurer; teure Waffen kosten mehr */
 export const upgradePrice = (w: WeaponDef, l: number): number => Math.round((40 + w.price * 0.03) * Math.pow(1.6, l - 1));
-export const ammoPrice = (w: WeaponDef): number => Math.round(15 + w.price * 0.008);
 
 
 /** Pilot-Stufen: EXP für die erste Stufe, jede weitere braucht so viel mal mehr. Jede Stufe gibt 1 Skillpunkt. */

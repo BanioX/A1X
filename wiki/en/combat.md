@@ -37,7 +37,7 @@ The shield lasts a few seconds depending on the mech and blocks every hit. Count
 
 ## Transform
 
-Slot 10: a short power surge with its own model. Fire rate ×2, damage ×1.5, damage taken ×0.6, speed ×1.2. The previously selected weapon keeps firing as well, and every Transform has its own continuous attack (see [Mechs](mechs.md)).
+A short power surge with its own model. Fire rate of ship gun and systems ×2, damage ×1.5, damage taken ×0.6, speed ×1.2. On top of that, every Transform has its own continuous attack (see [Mechs](mechs.md)).
 
 ## Overdrive
 

@@ -14,20 +14,20 @@ A1X is an endless mech shooter. You clear room after room, collect credits and f
 |---|---|
 | [Star map](starmap.md) | the goal of the game: all destinations with real data, legs, side trips |
 | [Mechs](mechs.md) | all mechs, stats, mech tiers, Transform |
-| [Weapons](weapons.md) | classes, variants, signature weapons, forms, unlocks, rankings |
+| [Weapons](weapons.md) | ship guns, systems, breakthroughs, forms, unlocks, rankings |
 | [Workshop](workshop.md) | permanent upgrades and Overclock |
 | [Modules](modules.md) | run modules by rarity |
 | [Pilot](pilot.md) | pilot levels, skills, companions, unlock order |
 | [Enemies](enemies.md) | enemies, elites, bosses, wardens, rival duels, room conditions, scaling with depth |
 | [Loot](loot.md) | crates, loot tables, pickups |
 | [Worlds](worlds.md) | themed worlds and relics |
-| [Runs](runs.md) | stars, fusions, Heat, chips, events, mech mastery |
+| [Runs](runs.md) | stars, breakthroughs, Heat, chips, events, mech mastery |
 | [Feats](feats.md) | feats, unlocks, collection and paints |
 | [Combat rules](combat.md) | formulas for damage, fire rate, range, health |
 
 ## How a deployment works
 
-1. In the hangar you pick your mech and weapons. Your first mech is a gift, and you have the pistol from the start.
+1. In the hangar you pick your mech and your ship gun. Your first mech is a gift and comes with its first system. You have the Pulse Laser ship gun from the start.
 2. In each room you destroy all enemies. Then the gate to the next room opens.
 3. After every cleared room you instantly get a [module](modules.md), for this deployment only.
 4. Every 5th room is a [boss](enemies.md#bosses). A boss win raises the highest weapon level by 2 and drops a [relic](worlds.md).
@@ -38,7 +38,7 @@ A1X is an endless mech shooter. You clear room after room, collect credits and f
 
 | Currency | Source | Used for |
 |---|---|---|
-| Credits | enemies, crates, bosses, feats | weapons, weapon levels, ammo, mechs, mech tiers, workshop |
+| Credits | enemies, crates, bosses, feats | weapons, weapon levels, mechs, mech tiers, workshop |
 | Fragments | elite enemies, crates, vaults, feats | augments: 6 fragments per augment at level 10 |
 | EXP and skill points | every kill gives EXP, crates sometimes a skill point, bosses and wardens on the first win | pilot levels, [pilot skills](pilot.md#skills), [companions](pilot.md#companions), then endless [Calibration](pilot.md#calibration) |
 | Blueprints | wins only: 1 per boss the first time, 1 per [duel](enemies.md#rival-duels) (2 the first time), 3 for the Control Core | [mechs](mechs.md) and [chips](runs.md#chips) |

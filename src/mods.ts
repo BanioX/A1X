@@ -46,7 +46,7 @@ export const MODS: Record<ModId, ModDef> = {
   speed: D('speed', 'Servos', '+8 % Tempo', 4, 0),
   magnet: D('magnet', 'Magnetfeld', '+60 % Sammelradius', 3, 0),
   credit: D('credit', 'Kreditverstärker', '+15 % Credits', 5, 0),
-  ammo: D('ammo', 'Recycler', '15 % Chance: Schuss kostet keine Munition', 4, 1),
+  ammo: D('ammo', 'Systemkopplung', '−8 % Nachladezeit der Systeme', 4, 1),
   leech: D('leech', 'Nanosauger', '1,5 % des Schadens repariert dich', 4, 1),
   crit: D('crit', 'Zielrechner', '+7 % Chance auf doppelten Schaden', 5, 1),
   boom: D('boom', 'Zündkapseln', '12 % Chance: Gegner explodiert beim Tod', 4, 1),

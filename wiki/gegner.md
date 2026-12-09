@@ -90,7 +90,7 @@ Ein Rudel besteht aus Jagddrohne, Spinnen-Bot, Selbstzerstörer, etwas schneller
 
 ## Bosse
 
-Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
+Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ×0,8 des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (2, je 10 Räume Tiefe eins mehr), eine Reparatur und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum 1 Skillpunkt.
 
 | Raum | Boss | Leben | Schaden | Credits | EXP | Fragmente |
 |---:|---|---:|---:|---:|---:|---:|
@@ -149,7 +149,7 @@ Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, da
 
 ## Rivalen-Duelle
 
-In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 eigenen Waffen und eine Klassenwaffe, die mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter 75 % Leben getroffen wird (alle 12 s), Ausweichschritt gegen Schüsse (alle 3 s), Verwandlung bei 50 % Leben für 9 s mit ×1,25 Schaden. Sein Leben hängt vom Mech ab: 70 % Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt 1 Bauplan (beim ersten Mal je Raum 2), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.
+In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 Systeme und ein Bordgeschütz, das mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter 75 % Leben getroffen wird (alle 12 s), Ausweichschritt gegen Schüsse (alle 3 s), Verwandlung bei 50 % Leben für 9 s mit ×1,25 Schaden. Sein Leben hängt vom Mech ab: 70 % Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt 1 Bauplan (beim ersten Mal je Raum 2), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.
 
 | Raum | Leben (Grundwert) | Schaden | Credits | EXP |
 |---:|---:|---:|---:|---:|

@@ -10,7 +10,7 @@ Goals with unlocks, the collection and all paints.
 
 ## Collection
 
-The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, fusions and relic levels.
+The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, breakthroughs and relic levels.
 
 ## Combat
 
@@ -112,9 +112,9 @@ The big goal: 100%. The collection is the average of seven areas: feats, mechs, 
 | **Arsenal** | Get 12 weapons to max level | Title “Weapon Master” |
 | **Tinkerer** | Unlock 5 augments | 3,000 Cr |
 | **Inventor** | Unlock 20 augments | 10 fragments |
-| **First Fusion** | Fuse two weapons in a run | 2,000 Cr |
-| **Smelter** | Discover 6 fusions | 5 fragments |
-| **Master Smith** | Discover all 22 fusions | Molten Flow paint, title “Smith” |
+| **First Breakthrough** | Take a weapon to its breakthrough during a run | 2,000 Cr |
+| **Weapons Researcher** | Discover 6 breakthroughs | 5 fragments |
+| **Master Smith** | Discover all 21 breakthroughs | Molten Flow paint, title “Smith” |
 | **Half Collected** | Reach 50% of the collection | Title “Collector” |
 | **Complete** | Reach 100% of the collection | Title “Legend” |
 

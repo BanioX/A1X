@@ -61,7 +61,7 @@ export interface Save {
   mlvl: Partial<Record<MechId, number>>;
   /** Relikte je Themenwelt (Stufe) */
   relics: Record<string, number>;
-  /** entdeckte Verschmelzungen */
+  /** entdeckte Durchbrüche */
   evos: string[];
   /** gewählte Härtegrade (Stufe je Härtegrad) */
   heat: Partial<Record<HeatId, number>>;
@@ -734,7 +734,7 @@ export function collection(): { parts: { name: string; have: number; all: number
     { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
     { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },
     { name: 'Lackierungen', have: P.filter((p) => paintOwned(p.id)).length, all: P.length },
-    { name: 'Verschmelzungen', have: save.evos.length, all: EVOS.length },
+    { name: 'Durchbrüche', have: save.evos.length, all: EVOS.length },
     { name: 'Relikte', have: R.reduce((a, t) => a + Math.min(RELIC_MAX, save.relics[t.id] ?? 0), 0), all: R.length * RELIC_MAX },
   ];
   return { parts, pct: parts.reduce((a, p) => a + Math.min(1, p.have / p.all), 0) / parts.length };

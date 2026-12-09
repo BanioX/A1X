@@ -13,47 +13,45 @@ export const CRATE_C: Record<CrateKind, RGB> = { crate: [214, 178, 110], crate2:
 export const CRATE_NAME: Record<CrateKind, string> = { crate: 'Kiste', crate2: 'Verstärkte Kiste', vault: 'Tresor' };
 
 /** Kisten leuchten nach ihrem wichtigsten Inhalt (beim Betreten des Raums ausgewürfelt) */
-export type Sig = 'repair' | 'boost' | 'ammo' | 'frag';
-export const SIG_C: Record<Sig, RGB> = { repair: [80, 255, 120], boost: [255, 70, 55], ammo: [70, 150, 255], frag: [190, 110, 255] };
-export const SIG_NAME: Record<Sig, string> = { repair: 'Reparatur', boost: 'Boost', ammo: 'Munition', frag: 'Fragmente' };
+export type Sig = 'repair' | 'boost' | 'frag';
+export const SIG_C: Record<Sig, RGB> = { repair: [80, 255, 120], boost: [255, 70, 55], frag: [190, 110, 255] };
+export const SIG_NAME: Record<Sig, string> = { repair: 'Reparatur', boost: 'Boost', frag: 'Fragmente' };
 /** Reihenfolge nach Nutzen im Kampf: Leben zuerst */
 export function sigOf(d: Drop[]): Sig | null {
   if (d.includes('repair')) return 'repair';
   if (d.includes('boost')) return 'boost';
-  if (d.includes('ammo')) return 'ammo';
   if (d.includes('frag') || d.includes('sp') || d.includes('core')) return 'frag';
   return null;
 }
 
 /** Was am Boden liegen kann. Wertsachen (cr, frag, sp) fliegen per Magnet zum Mech. */
-export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'ammo' | 'cr' | 'frag' | 'sp' | 'core' | 'relic' | 'gun' | 'star';
+export type PickKind = 'repair' | 'over' | 'turbo' | 'nano' | 'cr' | 'frag' | 'sp' | 'core' | 'relic' | 'gun' | 'star';
 export const VALUABLE: PickKind[] = ['cr', 'frag', 'sp', 'core', 'relic', 'star'];
-/** Wirkung der Fundstücke: Reparatur-Anteil, Turbo (Dauer, Nachladezeit-Faktor), Nanoschild-Leben, Anteil eines Munitionspakets */
-export const PICKUP = { repair: 0.35, turbo: 10, turboCd: 0.55, nano: 30, ammo: 0.25 };
-export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', ammo: 'Munition', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt', gun: 'Waffenfund', star: 'Waffenkern' };
+/** Wirkung der Fundstücke: Reparatur-Anteil, Turbo (Dauer, Nachladezeit-Faktor), Nanoschild-Leben */
+export const PICKUP = { repair: 0.35, turbo: 10, turboCd: 0.55, nano: 30 };
+export const PICK_NAME: Record<PickKind, string> = { repair: 'Reparatur', over: 'Overdrive', turbo: 'Turbo', nano: 'Nanoschild', cr: 'Credits', frag: 'Fragment', sp: 'Skillpunkt', core: 'Modul-Kern', relic: 'Relikt', gun: 'Waffenfund', star: 'Waffenkern' };
 export const PICK_INFO: Record<PickKind, string> = {
   repair: `repariert ${PICKUP.repair * 100} % Leben`,
   over: `${OVER.t} s doppelter Schaden, Feuertempo ×${String(OVER.rate).replace('.', ',')}`,
   turbo: `${PICKUP.turbo} s Nachladezeit −${Math.round((1 - PICKUP.turboCd) * 100)} %`,
   nano: `Schild sofort bereit, +${PICKUP.nano} Leben`,
-  ammo: `${PICKUP.ammo * 100} % eines Pakets für die gewählte Waffe`,
   cr: 'Credits, fliegen per Magnet zu dir',
   frag: 'Fragment für Augmente',
   sp: 'Skillpunkt für den Piloten',
   core: 'gibt sofort ein Modul',
   relic: 'Relikt-Stufe der Welt, dauerhaft',
-  gun: 'Waffe für diesen Lauf: drüberlaufen tauscht sie gegen die Waffe ihrer Klasse, die alte bleibt liegen',
-  star: '+1 Stern für die gewählte Waffe',
+  gun: 'Bordgeschütz für diesen Lauf: drüberfliegen ersetzt dein Geschütz, das alte bleibt kurz liegen, das gleiche gibt +1 Stern',
+  star: '+1 Stern für die Waffe mit den wenigsten Sternen',
 };
 
 /**
- * Waffenfunde im Lauf: Chance je Quelle. fresh = Anteil von Waffen, die nicht ausgerüstet sind (Rest: eine ausgerüstete, gibt +1 Stern).
+ * Waffenfunde im Lauf: Chance je Quelle. fresh = Anteil anderer Bordgeschütze (Rest: das eigene, gibt +1 Stern).
  * wait = Sekunden, bis eine abgelegte Waffe wieder aufgenommen werden kann. Waffenkern (+1 Stern) aus Tresor und vom Boss.
  */
 export const GUN = { crate: 0.03, crate2: 0.08, vault: 0.45, elite: 0.05, fresh: 0.7, wait: 1.5, life: 45 };
 
 /** Ein Wurf auf eine Tabelle */
-export type Drop = 'none' | 'repair' | 'boost' | 'ammo' | 'frag' | 'sp' | 'core';
+export type Drop = 'none' | 'repair' | 'boost' | 'frag' | 'sp' | 'core';
 type Table = [number, Drop][];
 
 export interface CrateLoot {
@@ -73,8 +71,7 @@ export const CRATE_LOOT: Record<CrateKind, CrateLoot> = {
     always: [],
     table: [
       [46, 'none'],
-      [20, 'ammo'],
-      [12, 'repair'],
+      [32, 'repair'],
       [12, 'frag'],
       [6, 'sp'],
       [4, 'boost'],
@@ -86,8 +83,7 @@ export const CRATE_LOOT: Record<CrateKind, CrateLoot> = {
     always: [],
     table: [
       [22, 'none'],
-      [22, 'ammo'],
-      [16, 'repair'],
+      [38, 'repair'],
       [24, 'frag'],
       [9, 'sp'],
       [7, 'boost'],
@@ -101,16 +97,15 @@ export const CRATE_LOOT: Record<CrateKind, CrateLoot> = {
       [30, 'frag'],
       [22, 'sp'],
       [18, 'boost'],
-      [15, 'repair'],
-      [15, 'ammo'],
+      [30, 'repair'],
     ],
   },
 };
 
 /** Beute von Gegnern: Chancen je Wurf (Rest = nichts) */
 export const FOE_LOOT = {
-  normal: { repair: 0.03, boost: 0.03, ammo: 0.05 },
-  elite: { repair: 0.15, boost: 0.1, ammo: 0.08 },
+  normal: { repair: 0.08, boost: 0.03 },
+  elite: { repair: 0.23, boost: 0.1 },
   /** Fragment-Chance von Elite, in der Lage "Elite-Trupp" höher */
   eliteFrag: 0.35,
   eliteFragAnom: 0.5,
@@ -129,7 +124,7 @@ export function crateTier(idx: number, luck: number, lootRoom: boolean, r: () =>
   return q < o.vault ? 'vault' : q < o.vault + o.crate2 ? 'crate2' : 'crate';
 }
 
-/** Fragmente vom Boss: 2, je 10 Räume Tiefe eins mehr. Dazu Reparatur, Munition, Relikt und ein Modul. */
+/** Fragmente vom Boss: 2, je 10 Räume Tiefe eins mehr. Dazu Reparatur, Relikt und ein Modul. */
 export const bossFrags = (i: number): number => 2 + Math.floor(i / 10);
 
 /** Ein Wurf auf eine Tabelle; Glück senkt das Gewicht von "nichts" */

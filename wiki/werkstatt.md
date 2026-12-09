@@ -13,7 +13,7 @@ Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe koste
 | **Wandlungskern** | Verwandlung +0,5 s länger, −1,5 s Abklingzeit | 6 | 600 · 960 · 1 536 · 2 458 · 3 932 · 6 291 | 15 777 Cr | – |
 | **Dynamo** | jeder Abschuss: −0,3 s Abklingzeit der Verwandlung | 4 | 700 · 1 190 · 2 023 · 3 439 | 7 352 Cr | – |
 | **Zwillingskammer** | +6 % Chance, dass ein Schuss sofort nachgeladen ist | 5 | 650 · 1 040 · 1 664 · 2 662 · 4 260 | 10 276 Cr | – |
-| **Schulterwerfer** | feuert im Kampf von selbst Mini-Torpedos, mehr je Stufe | 5 | 1 000 · 1 700 · 2 890 · 4 913 · 8 352 | 18 855 Cr | – |
+| **Torpedoschacht** | feuert im Kampf von selbst Mini-Torpedos, mehr je Stufe | 5 | 1 000 · 1 700 · 2 890 · 4 913 · 8 352 | 18 855 Cr | – |
 | **Zielprozessor** | +4 % Chance auf doppelten Schaden | 5 | 700 · 1 120 · 1 792 · 2 867 · 4 588 | 11 067 Cr | – |
 | **Nanoreparatur** | jeder Abschuss repariert 0,8 % Leben | 4 | 800 · 1 360 · 2 312 · 3 930 | 8 402 Cr | – |
 | **Schildnova** | Schild zündet eine Druckwelle, stärker je Stufe | 4 | 750 · 1 275 · 2 167 · 3 685 | 7 877 Cr | – |

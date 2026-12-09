@@ -28,7 +28,7 @@ export type StatId =
   /** ausgelöste Ereignisse (Schrein, Altar, Käufe), gebrochene Flüche */
   | 'events'
   | 'curses'
-  /** höchste Härte bei einem Boss-Sieg, entdeckte Verschmelzungen (berechnet) */
+  /** höchste Härte bei einem Boss-Sieg, entdeckte Durchbrüche (berechnet) */
   | 'heat'
   | 'evos'
   /** berechnet: höchste Meisterschaft, Mechs mit Meisterschaft 5 */
@@ -160,9 +160,9 @@ export const FEATS: Feat[] = [
   F('wmax12', 'sammeln', 'Arsenal', 'Bring 12 Waffen auf volle Stufe', 'wmax', 12, { title: 'Waffenmeister' }),
   F('aug5', 'sammeln', 'Tüftler', 'Schalte 5 Augmente frei', 'augs', 5, { cr: 3000 }),
   F('aug20', 'sammeln', 'Erfinder', 'Schalte 20 Augmente frei', 'augs', 20, { frags: 10 }),
-  F('evo1', 'sammeln', 'Erste Schmelze', 'Verschmilz zwei Waffen im Lauf', 'evos', 1, { cr: 2000 }),
-  F('evo6', 'sammeln', 'Schmelzer', 'Entdecke 6 Verschmelzungen', 'evos', 6, { frags: 5 }),
-  F('evo18', 'sammeln', 'Meisterschmied', 'Entdecke alle 22 Verschmelzungen', 'evos', 22, { paint: 'schmelz', title: 'Schmied' }),
+  F('evo1', 'sammeln', 'Erster Durchbruch', 'Bring eine Waffe im Lauf zum Durchbruch', 'evos', 1, { cr: 2000 }),
+  F('evo6', 'sammeln', 'Waffenforscher', 'Entdecke 6 Durchbrüche', 'evos', 6, { frags: 5 }),
+  F('evo18', 'sammeln', 'Meisterschmied', 'Entdecke alle 21 Durchbrüche', 'evos', 21, { paint: 'schmelz', title: 'Schmied' }),
   F('col50', 'sammeln', 'Halbe Sammlung', 'Erreiche 50 % der Sammlung', 'collect', 50, { title: 'Sammler' }),
   F('col100', 'sammeln', 'Vollständig', 'Erreiche 100 % der Sammlung', 'collect', 100, { title: 'Legende' }),
 ];

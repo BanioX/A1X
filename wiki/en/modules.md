@@ -37,7 +37,7 @@ After bosses and from vaults, rare modules come more often. The [Luck Module](wo
 
 | Module | Effect per level | Max level | Note |
 |---|---|---:|---|
-| **Recycler** | 15% chance: a shot costs no ammo | 4 |  |
+| **System Link** | −8% system reload time | 4 |  |
 | **Nano Leech** | 1.5% of damage dealt repairs you | 4 |  |
 | **Targeting Computer** | +7% chance of double damage | 5 |  |
 | **Igniters** | 12% chance: enemy explodes on death | 4 |  |

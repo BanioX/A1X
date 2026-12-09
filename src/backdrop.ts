@@ -1,5 +1,6 @@
 // Weltraum-Hintergrund: Sterne in drei Schichten, Nebel in der Farbwelt des Ziels, davor das Reiseziel selbst.
 // Daten rein, Pixel raus. Gerechnet wird einmal je Ziel, Etappenschritt und Puffergrösse; je Bild wird nur kopiert.
+// Dazu der Staub nah an der Flugebene (Striche im Flug) und das Wurmloch am Ausgang des Sektors.
 // Alle Körper sind selbst gezeichnet, aus Art, Farbe und einer kleinen Tabelle je Körper (LOOK).
 import type { Body } from './cosmos';
 import { hsh, type RGB } from './models';
@@ -1155,10 +1156,13 @@ interface Layer {
 }
 /** Schichten: Parallaxe, Sterne je 1000 Pixel, Helligkeit von bis */
 const LAYERS: [number, number, number, number][] = [
-  [0.045, 3.6, 26, 96],
-  [0.11, 1.1, 60, 165],
-  [0.24, 0.3, 140, 255],
+  [0.06, 3.6, 26, 96],
+  [0.15, 1.1, 60, 165],
+  [0.32, 0.3, 140, 255],
 ];
+/** Staub nah an der Flugebene: zieht fast so schnell wie die Kamera vorbei und wird im Flug zum Strich.
+ * par: Anteil der Kamerabewegung, den: Körner je 1000 Pixel, lo/hi: Helligkeit, streak: Sekunden Weg als Strich, max: längster Strich (Pixel) */
+const DUST = { par: 0.7, den: 0.5, lo: 30, hi: 84, streak: 0.05, max: 8 };
 /** Farbtöne der Sterne: weiss, blauweiss, gelb, orange */
 const TINT: RGB[] = [
   [1, 1, 1],
@@ -1166,7 +1170,7 @@ const TINT: RGB[] = [
   [1, 0.92, 0.7],
   [1, 0.74, 0.54],
 ];
-let field: { cols: number; rows: number; tw: number; th: number; layers: Layer[] } | null = null;
+let field: { cols: number; rows: number; tw: number; th: number; layers: Layer[]; dust: Float32Array } | null = null;
 
 function starField(cols: number, rows: number): NonNullable<typeof field> {
   if (field && field.cols === cols && field.rows === rows) return field;
@@ -1190,15 +1194,24 @@ function starField(cols: number, rows: number): NonNullable<typeof field> {
     }
     return { par, n, d, k };
   });
-  field = { cols, rows, tw, th, layers };
+  // Staub: x, y, Helligkeit
+  const dn = Math.round((tw * th * DUST.den) / 1000),
+    dust = new Float32Array(dn * 3);
+  for (let i = 0; i < dn; i++) {
+    dust[i * 3] = Math.floor(rnd() * tw);
+    dust[i * 3 + 1] = Math.floor(rnd() * th);
+    dust[i * 3 + 2] = DUST.lo + (DUST.hi - DUST.lo) * rnd() * rnd();
+  }
+  field = { cols, rows, tw, th, layers, dust };
   return field;
 }
 
 /**
- * Sterne ins fertige Bild setzen. out: Farben des Bilds, busy: Pixel der Figuren (0 = frei),
- * ox, oy: Versatz des Hintergrunds (für die Verdeckung), camX, camY: Kamera in Pufferpixeln.
+ * Sterne und Staub ins fertige Bild setzen. out: Farben des Bilds, busy: Pixel der Figuren (0 = frei),
+ * ox, oy: Versatz des Hintergrunds (für die Verdeckung), camX, camY: Kamera in Pufferpixeln,
+ * vx, vy: Tempo der Kamera in Pufferpixeln je Sekunde (für die Striche des Staubs).
  */
-export function drawStars(out: Uint32Array, busy: Uint32Array, cols: number, rows: number, sp: Space, ox: number, oy: number, camX: number, camY: number, time: number): void {
+export function drawStars(out: Uint32Array, busy: Uint32Array, cols: number, rows: number, sp: Space, ox: number, oy: number, camX: number, camY: number, time: number, vx = 0, vy = 0): void {
   const F = starField(cols, rows),
     { tw, th } = F,
     occ = sp.occ,
@@ -1240,6 +1253,311 @@ export function drawStars(out: Uint32Array, busy: Uint32Array, cols: number, row
         if (x < cols - 1 && busy[n + 1] === 0) put(n + 1, r * a, g * a, b * a);
         if (y > 0 && busy[n - cols] === 0) put(n - cols, r * a, g * a, b * a);
         if (y < rows - 1 && busy[n + cols] === 0) put(n + cols, r * a, g * a, b * a);
+      }
+    }
+  }
+  // Staub: ein Korn, im Flug ein Strich gegen die Flugrichtung, der nach hinten verblasst
+  const D = F.dust,
+    dsx = Math.round(camX * DUST.par),
+    dsy = Math.round(camY * DUST.par),
+    sp2 = Math.hypot(vx, vy),
+    len = Math.min(DUST.max, Math.round(sp2 * DUST.par * DUST.streak)),
+    ux = sp2 > 1 ? vx / sp2 : 0,
+    uy = sp2 > 1 ? vy / sp2 : 0;
+  for (let q = 0; q < D.length; q += 3) {
+    let x = (D[q]! - dsx) % tw,
+      y = (D[q + 1]! - dsy) % th;
+    if (x < 0) x += tw;
+    if (y < 0) y += th;
+    if (x >= cols + DUST.max || y >= rows + DUST.max) continue;
+    const v = D[q + 2]!;
+    for (let s = 0; s <= len; s++) {
+      const px = Math.round(x + ux * s),
+        py = Math.round(y + uy * s);
+      if (px < 0 || py < 0 || px >= cols || py >= rows) continue;
+      const n = py * cols + px;
+      if (busy[n] !== 0 || occ[(py + oy) * sw + px + ox]! > 120) continue;
+      const a = v * (1 - s / (len + 1));
+      put(n, a * 0.78, a * 0.9, a);
+    }
+  }
+}
+
+// ---------- Wurmloch ----------
+/** Wurmloch am Ausgang des Sektors: Lage und Grösse in Welteinheiten, Licht auf die Umgebung */
+export const HOLE = {
+  /** Mitte knapp jenseits des oberen Rands (Welt-y) */
+  y: -12,
+  /** Radius als Riss und offen */
+  rift: 9,
+  open: 21,
+  /** Breite des Risses im Verhältnis zur Höhe */
+  slit: 0.36,
+  /** dunkle Mitte, Anteil des Radius */
+  core: 0.36,
+  /** Lichtfarbe, Reichweite und Stärke als Riss und offen */
+  c: [0.42, 0.95, 1.25] as RGB,
+  lr: [26, 86],
+  li: [0.32, 1.1],
+  /** Körner, die hineingezogen werden */
+  motes: 28,
+};
+
+export interface HoleState {
+  /** Radius (Welt) und Breite im Verhältnis zur Höhe */
+  r: number;
+  asp: number;
+  /** Öffnung 0..1 und Flackern */
+  q: number;
+  fl: number;
+  /** Licht: Stärke und Reichweite */
+  li: number;
+  lr: number;
+  /** Stoss beim Aufreissen, 0..1 */
+  flash: number;
+}
+
+/** Zustand des Wurmlochs für dieses Bild. open: 0 = Riss, bis 1 = offen (game.gateAnim) */
+export function holeState(open: number, time: number): HoleState {
+  const q = clamp(open, 0, 1),
+    // reisst auf: schnell über das Ziel hinaus, dann zurück
+    e = q <= 0 ? 0 : q >= 1 ? 1 : 1 + 2.70158 * Math.pow(q - 1, 3) + 1.70158 * Math.pow(q - 1, 2),
+    // Flackern: zwei Schwingungen und ab und zu ein Ruck
+    jolt = hsh(Math.floor(time * 11), 7, 3) > 0.84 ? 1 : 0,
+    fl = 0.72 + 0.2 * Math.sin(time * 7.3) * Math.sin(time * 3.1 + 1) + 0.3 * jolt,
+    flash = q > 0 && q < 1 ? Math.pow(Math.sin(Math.PI * Math.min(1, q * 1.5)), 2) : 0,
+    r = (HOLE.rift + (HOLE.open - HOLE.rift) * e) * (q > 0 ? 1 + 0.025 * Math.sin(time * 2.1) : 0.9 + 0.12 * fl),
+    asp = HOLE.slit + (1 - HOLE.slit) * Math.min(1, e) + (q > 0 ? 0 : 0.05 * jolt);
+  return {
+    r,
+    asp,
+    q,
+    fl,
+    flash,
+    li: HOLE.li[0]! * fl * (1 - q) + HOLE.li[1]! * q * (0.94 + 0.06 * Math.sin(time * 5)) + flash * 1.2,
+    lr: HOLE.lr[0]! + (HOLE.lr[1]! - HOLE.lr[0]!) * Math.min(1, e) + flash * 30,
+  };
+}
+
+/** Tabelle über das Quadrat um die Mitte: Radius (0..250, 255 = ausserhalb) und Winkel (0..255) */
+const HT = 80,
+  HS = HT * 2 + 1,
+  /** Der Schein reicht über den Strudel hinaus: Tabellenradius = Radius mal EXT */
+  EXT = 1.4;
+let holeTab: { rn: Uint8Array; an: Uint8Array } | null = null;
+/** je Radius: Quelle im Hintergrund (Drehung mal Massstab), Abdunkeln, Leuchten, Farbe der Arme, Windung der Arme, Rand des Risses, Spalt */
+const hMC = new Float32Array(251),
+  hMS = new Float32Array(251),
+  hDK = new Int32Array(251),
+  hG = new Int32Array(251 * 3),
+  hA = new Int32Array(251 * 3),
+  hTW = new Int32Array(251),
+  hE = new Int32Array(251),
+  hTP = new Int32Array(251),
+  hLN = new Int32Array(HT + 1),
+  hJ = new Int32Array(HS),
+  hS1 = new Int32Array(256),
+  hS2 = new Int32Array(256),
+  hS3 = new Int32Array(256);
+let hTmp = new Uint32Array(0);
+
+function holeTables(): NonNullable<typeof holeTab> {
+  if (holeTab) return holeTab;
+  const rn = new Uint8Array(HS * HS),
+    an = new Uint8Array(HS * HS);
+  for (let v = -HT; v <= HT; v++)
+    for (let u = -HT; u <= HT; u++) {
+      const r = Math.hypot(u, v) / HT,
+        n = (v + HT) * HS + u + HT;
+      rn[n] = r >= 1 ? 255 : Math.floor(r * 250);
+      an[n] = Math.round((Math.atan2(v, u) / TAU) * 256) & 255;
+    }
+  for (let i = 0; i < 256; i++) {
+    const s = 0.5 + 0.5 * Math.sin((i / 256) * TAU);
+    // Arme: schmal und hell mit dunklen Lücken; darüber feine Fasern; Flecken für den Rand des Risses
+    hS1[i] = Math.round((0.06 + 0.94 * Math.pow(s, 2.6)) * 255);
+    hS2[i] = Math.round((0.4 + 0.6 * s * s) * 255);
+    hS3[i] = Math.round(Math.pow(s, 3) * 255);
+  }
+  return (holeTab = { rn, an });
+}
+
+/**
+ * Wurmloch ins fertige Bild rechnen: zu ein flackernder Riss mit gezacktem Lichtspalt, der den Hintergrund leicht verzieht;
+ * offen ein Strudel mit dunkler Mitte, hellem Lichtring, Spiralarmen und Körnern, die hineinfallen.
+ * Der Hintergrund dahinter wird zur Mitte hin gestaucht und verdreht (Linse).
+ * out: Farben des Bilds, busy: Pixel der Figuren (0 = frei), cx, cy: Mitte in Pufferpixeln, k: Pufferpixel je Welteinheit.
+ */
+export function drawHole(out: Uint32Array, busy: Uint32Array, cols: number, rows: number, cx: number, cy: number, k: number, st: HoleState, time: number): void {
+  const Rp = st.r * k * EXT,
+    ax = Rp * st.asp,
+    x0 = Math.max(0, Math.ceil(cx - ax)),
+    x1 = Math.min(cols - 1, Math.floor(cx + ax)),
+    y0 = Math.max(0, Math.ceil(cy - Rp)),
+    y1 = Math.min(rows - 1, Math.floor(cy + Rp));
+  const q = st.q,
+    fl = st.fl,
+    c0 = HOLE.core * Math.pow(q, 1.2);
+  if (x0 <= x1 && y0 <= y1) {
+    const T = holeTables(),
+      RN = T.rn,
+      AN = T.an;
+    // Tabellen je Radius für dieses Bild; x = 1 ist der Rand des Strudels, darüber nur noch Schein
+    const tw = (1 + 1.6 * q) * (1 + 0.08 * Math.sin(time * 1.3)),
+      pw = 1.45 - 0.83 * q,
+      xr = c0 + 0.03,
+      armK = Math.pow(q, 1.5) * (1 + st.flash * 0.8),
+      rimK = q * (0.92 + 0.08 * Math.sin(time * 6)) + st.flash * 0.6,
+      edgeK = Math.pow(1 - q, 1.5) * fl;
+    for (let i = 0; i <= 250; i++) {
+      const x = (i / 250) * EXT,
+        g3 = i * 3;
+      // Schein um das Ganze: weit und schwach, trägt das Licht in den Raum
+      const far = Math.exp(-Math.pow((x - c0) / 0.62, 2)) * sstep(EXT - x, 0, 0.3),
+        aura = far * (0.2 * rimK + 0.09 * edgeK);
+      if (x >= 1) {
+        hMC[i] = 1;
+        hMS[i] = 0;
+        hDK[i] = 256;
+        hG[g3] = Math.round(aura * 60);
+        hG[g3 + 1] = Math.round(aura * 150);
+        hG[g3 + 2] = Math.round(aura * 255);
+        hA[g3] = hA[g3 + 1] = hA[g3 + 2] = hE[i] = hTP[i] = hTW[i] = 0;
+        continue;
+      }
+      const u = x <= c0 ? 0 : (x - c0) / (1 - c0),
+        m = x <= c0 || x < 0.004 ? 0 : Math.pow(u, pw) / x,
+        ph = tw * Math.pow(1 - x, 1.5);
+      hMC[i] = m * Math.cos(ph);
+      hMS[i] = m * Math.sin(ph);
+      hDK[i] = Math.round(256 * (1 - (0.4 + 0.25 * q) * Math.pow(1 - x, 1.2)) * (c0 > 0.02 ? sstep(x, c0 * 0.9, c0 + 0.08) : 1));
+      // Lichtring an der dunklen Mitte: scharfer Kern (innen warm, aussen kühl), weicher Hof
+      const dr = x - xr,
+        ring = Math.exp(-Math.pow(dr / (dr < 0 ? 0.045 : 0.03), 2)) * rimK,
+        warm = dr < 0 ? ring : 0,
+        halo = Math.exp(-Math.pow(dr / 0.13, 2)) * rimK * 0.5,
+        // Sog in der Mitte: schwache Ringe laufen nach innen
+        deep = x < c0 ? (0.5 + 0.5 * Math.sin((x / c0) * 15 + time * 6)) * Math.pow(x / c0, 2.6) * 0.17 * q : 0;
+      hG[g3] = Math.round(ring * 225 + warm * 30 + halo * 50 + deep * 80 + aura * 60);
+      hG[g3 + 1] = Math.round(ring * 248 - warm * 14 + halo * 185 + deep * 80 + aura * 150);
+      hG[g3 + 2] = Math.round(ring * 255 - warm * 50 + halo * 255 + deep * 230 + aura * 255);
+      // Arme: innen weiss, dann Cyan, aussen Violett
+      const env = x <= c0 ? 0 : Math.pow(1 - u, 0.85) * sstep(u, 0, 0.06) * sstep(1 - u, 0, 0.22) * armK * 1.15,
+        w1 = sstep(u, 0.0, 0.3),
+        w2 = sstep(u, 0.3, 0.85);
+      hA[g3] = Math.round(env * (225 + (50 - 225) * w1 + (150 - 50) * w2));
+      hA[g3 + 1] = Math.round(env * (250 + (200 - 250) * w1 + (70 - 200) * w2));
+      hA[g3 + 2] = Math.round(env * 255);
+      hTW[i] = Math.round(256 * 1.25 * Math.log(Math.max(x, 0.03)));
+      // Riss: gefleckter Rand und Spalt, der zu den Enden hin ausläuft
+      hE[i] = Math.round(Math.exp(-Math.pow((x - 0.86) / 0.09, 2)) * edgeK * 300);
+      hTP[i] = Math.round(256 * Math.pow(Math.max(0, 1 - x * 1.04), 0.7));
+    }
+    // Spalt: heller Zackenriss in der Mitte, springt ein paarmal je Sekunde; schliesst sich beim Öffnen in den Lichtring
+    const lnK = Math.pow(1 - q, 2) * fl,
+      line = lnK > 0.01,
+      edge = edgeK > 0.01;
+    if (line) {
+      for (let i = 0; i <= HT; i++) hLN[i] = Math.round(Math.exp(-Math.pow(i / (HT * 0.11), 2)) * 250 * lnK);
+      const tk = Math.floor(time * 9),
+        s1 = hsh(tk, 1, 5) * TAU,
+        s2 = hsh(tk, 2, 5) * TAU,
+        s3 = hsh(tk, 3, 5) * TAU;
+      for (let i = 0; i < HS; i++) {
+        const v = (i - HT) / HT;
+        hJ[i] = Math.round(HT * (1 - v * v) * (0.2 * Math.sin(v * 5.1 + s1) + 0.13 * Math.sin(v * 12.7 + s2) + 0.07 * Math.sin(v * 29 + s3)));
+      }
+    }
+    const arms = armK > 0.01,
+      p1 = Math.round(time * 256 * 0.55),
+      p2 = Math.round(time * 256 * 0.9),
+      p3 = Math.round(time * 256 * 0.31);
+    // Ausschnitt merken: die Linse liest aus dem unverzerrten Bild
+    const bw = x1 - x0 + 1,
+      bh = y1 - y0 + 1;
+    if (hTmp.length < bw * bh) hTmp = new Uint32Array(bw * bh);
+    for (let y = y0; y <= y1; y++) hTmp.set(out.subarray(y * cols + x0, y * cols + x1 + 1), (y - y0) * bw);
+    const su = HT / ax,
+      sv = HT / Rp,
+      iu = ax / HT,
+      iv = Rp / HT;
+    for (let y = y0; y <= y1; y++) {
+      const v = (y - cy) * sv,
+        tv = Math.round(v) + HT;
+      if (tv < 0 || tv >= HS) continue;
+      const jag = line ? hJ[tv]! : 0;
+      for (let x = x0; x <= x1; x++) {
+        const n = y * cols + x;
+        if (busy[n] !== 0) continue;
+        const u = (x - cx) * su,
+          tu = Math.round(u) + HT;
+        if (tu < 0 || tu >= HS) continue;
+        const ti = tv * HS + tu,
+          rn = RN[ti]!;
+        if (rn === 255) continue;
+        // Quelle: zur Mitte gestaucht und verdreht; liegt dort eine Figur, bleibt das Pixel, wie es ist
+        const mc = hMC[rn]!,
+          ms = hMS[rn]!,
+          sx = Math.round(cx + (u * mc - v * ms) * iu),
+          sy = Math.round(cy + (u * ms + v * mc) * iv);
+        let c = out[n]!;
+        if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && busy[sy * cols + sx] === 0) c = hTmp[(sy - y0) * bw + sx - x0]!;
+        const dk = hDK[rn]!,
+          g3 = rn * 3;
+        let r = (((c & 255) * dk) >> 8) + hG[g3]!,
+          g = ((((c >>> 8) & 255) * dk) >> 8) + hG[g3 + 1]!,
+          b = ((((c >>> 16) & 255) * dk) >> 8) + hG[g3 + 2]!;
+        if (arms) {
+          const an = AN[ti]!,
+            t2 = hTW[rn]!,
+            a = (hS1[(an * 3 + t2 - p1) & 255]! * hS2[(an * 7 + t2 * 3 - p2) & 255]!) >> 8;
+          r += (hA[g3]! * a) >> 8;
+          g += (hA[g3 + 1]! * a) >> 8;
+          b += (hA[g3 + 2]! * a) >> 8;
+        }
+        if (edge) {
+          const an = AN[ti]!,
+            l = (hE[rn]! * hS3[(an * 2 + p3) & 255]! + hE[rn]! * hS3[(an * 5 - p2) & 255]!) >> 9;
+          r += (l * 90) >> 8;
+          g += (l * 130) >> 8;
+          b += l;
+        }
+        if (line) {
+          const du = tu - HT - jag,
+            l = (hLN[du < 0 ? (du < -HT ? HT : -du) : du > HT ? HT : du]! * hTP[rn]!) >> 8;
+          r += (l * 190) >> 8;
+          g += (l * 236) >> 8;
+          b += l;
+        }
+        out[n] = (0xff000000 | ((b > 255 ? 255 : b) << 16) | ((g > 255 ? 255 : g) << 8) | (r > 255 ? 255 : r)) >>> 0;
+      }
+    }
+  }
+  // Körner fallen auf einer Spirale hinein: aussen langsam und schwach, innen schnell und hell
+  if (q > 0.2) {
+    const al = Math.min(1, (q - 0.2) / 0.5),
+      far = 1.6,
+      rx = st.r * k * st.asp,
+      ry = st.r * k;
+    for (let i = 0; i < HOLE.motes; i++) {
+      const ph = (time * (0.14 + hsh(i, 1, 9) * 0.2) + hsh(i, 2, 9)) % 1,
+        a0 = hsh(i, 3, 9) * TAU;
+      for (let tr = 0; tr < 5; tr++) {
+        const p = ph - tr * 0.008;
+        if (p < 0) continue;
+        const x = c0 + (far - c0) * (1 - p * p),
+          a = a0 + 3.6 * p * p + time * 0.25,
+          px = Math.round(cx + Math.cos(a) * x * rx),
+          py = Math.round(cy + Math.sin(a) * x * ry);
+        if (px < 0 || py < 0 || px >= cols || py >= rows) continue;
+        const n = py * cols + px;
+        if (busy[n] !== 0) continue;
+        const v = (0.15 + 0.85 * p) * Math.min(1, p * 12) * (1 - tr * 0.2) * al * 235,
+          c = out[n]!,
+          r = (c & 255) + v * 0.62,
+          g = ((c >>> 8) & 255) + v * 0.92,
+          b = ((c >>> 16) & 255) + v;
+        out[n] = (0xff000000 | ((b > 255 ? 255 : b) << 16) | ((g > 255 ? 255 : g) << 8) | (r > 255 ? 255 : r)) >>> 0;
       }
     }
   }

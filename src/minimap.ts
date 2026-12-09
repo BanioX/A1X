@@ -1,4 +1,4 @@
-// Minimap oben rechts: Rand des Sektors und Gesteinsbrocken einmal je Sektor vorgezeichnet, darüber Sprungtor, Weg, Kisten, Sonden und Schiff.
+// Minimap oben rechts: Rand des Sektors und Gesteinsbrocken einmal je Sektor vorgezeichnet, darüber Wurmloch, Weg, Asteroiden mit Beute, Sonden und Schiff.
 // Antippen schaltet zwischen klein und gross. Lange Sektoren zeigen einen Ausschnitt um das Schiff, der mitläuft.
 import type { Game } from './game';
 import { CRATE_C, SIG_C, isCrate } from './loot';
@@ -33,7 +33,7 @@ export class MiniMap {
     });
   }
 
-  /** Offenes Feld: Rand als Linie (am Sprungtor offen), ein schwaches Raster für den Massstab, Brocken und Bojen */
+  /** Offenes Feld: Rand als Linie (am Wurmloch offen), ein schwaches Raster für den Massstab, Brocken und Bojen */
   private bake(g: Game): void {
     const r = g.room,
       k = S / 8,
@@ -62,7 +62,7 @@ export class MiniMap {
         c.fillRect(x, y, 1, 1);
       }
     }
-    // Rand: an der Oberkante bleibt das Sprungtor frei
+    // Rand: an der Oberkante bleibt das Wurmloch frei
     const gx = Math.round(r.gateX * k);
     c.fillStyle = 'rgba(95,232,255,0.6)';
     c.fillRect(0, 0, 1, h);
@@ -121,18 +121,26 @@ export class MiniMap {
       c.fillRect(px, py, r * 2, r * 2);
     };
     const blink = Math.floor(g.time * 4) % 2 === 0;
-    // Weg zum Sprungtor
+    // Weg zum Wurmloch
     if (g.gateOpen) {
       c.fillStyle = 'rgba(95,232,255,0.85)';
       g.exitPath.forEach(([x, y], i) => {
         if (i % 2 === 0) c.fillRect(Math.round(x * k) - 1, Math.round(y * k - oy) - 1, 2, 2);
       });
     }
-    // Sprungtor; liegt es ausserhalb des Ausschnitts, zeigt ein Pfeil oben die Richtung
-    c.fillStyle = g.gateOpen ? (blink ? '#6aff7a' : '#2fae48') : '#ff3a30';
+    // Wurmloch: zu ein schwacher violetter Riss, offen ein heller Wirbel mit dunkler Mitte.
+    // Liegt es ausserhalb des Ausschnitts, zeigt ein Pfeil oben die Richtung.
     const gx = Math.round(g.room.gateX * k);
-    if (oy <= 0) c.fillRect(gx - 4, 0, 8, 3);
-    else {
+    c.fillStyle = g.gateOpen ? (blink ? '#eaffff' : '#5fe8ff') : '#7a6ad8';
+    if (oy <= 0) {
+      if (g.gateOpen) {
+        c.fillRect(gx - 4, 0, 8, 1);
+        c.fillRect(gx - 5, 1, 10, 3);
+        c.fillRect(gx - 3, 4, 6, 1);
+        c.fillStyle = '#04070e';
+        c.fillRect(gx - 2, 1, 4, 2);
+      } else c.fillRect(gx - 1, 0, 2, 4);
+    } else {
       c.beginPath();
       c.moveTo(gx, 0);
       c.lineTo(gx + 5, 5);
@@ -162,13 +170,21 @@ export class MiniMap {
       c.lineTo(x - 4, y);
       c.fill();
     }
-    // Kisten und Sonden
+    // Asteroiden mit Beute und Sonden
     for (const f of g.foes) {
       if (f.dead) continue;
-      // Kisten: Quadrat mit goldenem Rand, innen die Farbe des Inhalts; Tresor gross und blinkend
+      // Asteroid: grauer Brocken mit abgeschrägten Ecken, innen leuchtet die Farbe des Inhalts; die Geode gross und blinkend
       if (isCrate(f.kind)) {
-        const col = f.sig ? SIG_C[f.sig] : CRATE_C[f.kind as keyof typeof CRATE_C];
-        dot(f.x, f.y, f.kind === 'vault' ? 3.5 : 2.5, f.kind === 'vault' && !blink ? '#fff' : `rgb(${col[0]},${col[1]},${col[2]})`, '#ffc23a');
+        const col = f.sig ? SIG_C[f.sig] : CRATE_C[f.kind as keyof typeof CRATE_C],
+          big = f.kind === 'vault',
+          r = big ? 3 : 2,
+          x = Math.round(f.x * k),
+          y = Math.round(f.y * k - oy);
+        c.fillStyle = '#8a8f9c';
+        c.fillRect(x - r, y - r - 1, r * 2, r * 2 + 2);
+        c.fillRect(x - r - 1, y - r, r * 2 + 2, r * 2);
+        c.fillStyle = big && !blink ? '#fff' : `rgb(${col[0]},${col[1]},${col[2]})`;
+        c.fillRect(x - r + 1, y - r + 1, r * 2 - 2, r * 2 - 2);
         continue;
       }
       if (f.def.blast) {

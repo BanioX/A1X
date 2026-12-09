@@ -1,6 +1,6 @@
 // Playtest: Hangar und Spiel im Browser öffnen, Screenshots machen, FPS messen.
-// Aufruf: node scripts/playtest.mjs <name> <raum> <mech> [land]
-// Misst die FPS zweimal: normal und unter Last (Verwandlung aktiv, zwei Waffen feuern).
+// Aufruf: node scripts/playtest.mjs <name> <sektor> <schiff> [land]
+// Misst die FPS zweimal: normal und unter Last (Verwandlung aktiv, Bordgeschütz und Systeme feuern).
 // Vorher: npm run build && npx vite preview --port 4173
 // Braucht Playwright (npm i -D playwright, oder global installiert).
 import { mkdirSync } from 'node:fs';
@@ -37,8 +37,7 @@ await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('a1x-save-v1') || '{}');
   Object.assign(s, { mechs: ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'driller', 'bastion', 'cryo', 'prism'], mech: 'android', credits: 25000, frags: 40, exp: 5000 });
-  s.wlvl = { pistol: 6, slug: 5, lmg: 4, rifle: 5, sniper: 3, gatling: 4, plasma: 10, rocket: 6, tesla: 5, blades: 2, orbital: 1 };
-  s.ammo = { sniper: 30, gatling: 200, rocket: 50, tesla: 60, blades: 20, orbital: 12 };
+  s.wlvl = { pistol: 6, slug: 5, lmg: 4, rifle: 5, sniper: 3, gatling: 4, saw: 4, shotgun: 4, plasma: 10, rocket: 6, rail: 3, tesla: 5, blades: 2, orbital: 1 };
   s.mlvl = { android: 4, rover: 8 };
   localStorage.setItem('a1x-save-v1', JSON.stringify(s));
 });
@@ -59,10 +58,8 @@ await p.waitForTimeout(400);
 await p.evaluate((m) => {
   const a = window.a1x;
   a.save.mech = m;
-  for (const w of ['grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
-    a.save.wlvl[w] = 5;
-    a.save.ammo[w] = 99;
-  }
+  // die Systeme aller Schiffe
+  for (const w of ['grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor', 'drill', 'spike', 'tmine', 'turret', 'mortar', 'wall', 'frost', 'shard', 'cold', 'beam', 'mirror', 'lens']) a.save.wlvl[w] = 5;
 }, mech);
 
 for (const t of ['run', 'mech', 'wpn', 'shop', 'skill', 'quest']) {
@@ -74,7 +71,8 @@ for (const t of ['run', 'mech', 'wpn', 'shop', 'skill', 'quest']) {
 await p.evaluate((r) => {
   document.getElementById('hangar').hidden = true;
   document.getElementById('game').classList.remove('hangar');
-  window.a1x.game.startRun(r);
+  // startRun zählt ab 0: Sektor 5 (der erste Boss) ist Index 4
+  window.a1x.game.startRun(Math.max(0, r - 1));
 }, room);
 await p.waitForTimeout(400);
 await p.waitForTimeout(800);
@@ -104,7 +102,7 @@ await shot(p, 'ult');
 const fpsUlt = await measure();
 await p.keyboard.up('KeyJ');
 
-// Alle Gegner weg: Schleuse öffnet, Wegweiser erscheint, Modul kommt ohne Pause
+// Alle Gegner weg: Wurmloch öffnet, Wegweiser erscheint, Modul kommt ohne Pause
 await p.evaluate(() => {
   const g = window.a1x.game;
   for (const f of g.foes) if (!f.def.loot) g.hitFoe(f, 99999, 0, 0);

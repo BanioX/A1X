@@ -25,7 +25,7 @@ const EDL = [
   { scene: 'comps', from: 0, dur: 4, cap: 'comps' },
   { scene: 'boss', from: 0, dur: 4, cap: 'boss' }, // der Boss fällt kurz vor dem Schnitt
   { scene: 'breaker', from: 0.5, dur: 3 }, // Duell gegen einen Rivalen
-  { scene: 'guard', from: 0, dur: 3 }, // Wächter
+  { scene: 'guard', from: 1, dur: 3 }, // Wächter mit Eiszeit
   { scene: 'silver', from: 0, dur: 6, cap: 'secret' }, // Steigerung ab 30 s
   { scene: 'opus', from: 0, dur: 6 }, // Höhepunkt ab 38 s
   { card: 'end', dur: 3 },

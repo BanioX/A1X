@@ -12,22 +12,22 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 
 | Gegner | Verhalten | Leben | Schaden | Tempo | Credits | EXP | Besonderes |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Android-Soldat** | hält Abstand, schiesst Plasma | 59 | 11 | 34 | 4 | 6 | Plasma rot, schnell |
-| **Schild-Android** | hält Abstand, schiesst Plasma | 91 | 9,6 | 28 | 6 | 9 | Plasma blau, verlangsamt, Energieschild vorne, Geschosse prallen ab |
-| **Schwerer Android** | umkreist dich, greift einzeln an | 208 | 24 | 30 | 10 | 15 |  |
-| **Jagddrohne** | schwebt, stürzt sich auf dich | 34 | 9,6 | 64 | 3 | 4 | schwebt |
-| **Plasmadrohne** | hält Abstand, wirft suchende Kugeln, springt weg | 52 | 14 | 32 | 5 | 7 | Plasma violett, sucht dich, schwebt |
-| **Spinnen-Bot** | umkreist dich, greift einzeln an | 52 | 11 | 52 | 3 | 5 |  |
-| **Raketenpanzer** | hält Abstand, feuert Raketensalven mit Warnkreisen | 156 | 17 | 22 | 9 | 13 |  |
-| **Selbstzerstörer** | rennt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
-| **Geschützturm** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, Säure am Boden |
-| **Scharfschütze** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
-| **Störsender** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
-| **Werkstattdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
-| **Splitterträger** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
+| **Jägersonde** | hält Abstand, schiesst Plasma | 59 | 11 | 34 | 4 | 6 | Plasma rot, schnell |
+| **Schildsonde** | hält Abstand, schiesst Plasma | 91 | 9,6 | 28 | 6 | 9 | Plasma blau, verlangsamt, Energieschild vorne, Geschosse prallen ab |
+| **Rammsonde** | umkreist dich, greift einzeln an | 208 | 24 | 30 | 10 | 15 |  |
+| **Sturzdrohne** | schwebt, stürzt sich auf dich | 34 | 9,6 | 64 | 3 | 4 | schwebt |
+| **Plasmadrohne** | hält Abstand, feuert suchende Kugeln, springt weg | 52 | 14 | 32 | 5 | 7 | Plasma violett, sucht dich, schwebt |
+| **Zangensonde** | umkreist dich, greift einzeln an | 52 | 11 | 52 | 3 | 5 |  |
+| **Raketenfregatte** | hält Abstand, feuert Raketensalven mit Warnkreisen | 156 | 17 | 22 | 9 | 13 |  |
+| **Suchmine** | fliegt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
+| **Wachsatellit** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, hinterlässt eine Säurewolke |
+| **Lanzensonde** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
+| **Störsonde** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
+| **Wartungsdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
+| **Trägersonde** | umkreist dich, greift einzeln an | 143 | 17 | 24 | 8 | 11 | zerfällt beim Tod in 3 Splitterlinge |
 | **Splitterling** | umkreist dich, greift einzeln an | 12 | 4,8 | 72 | 1 | 1 |  |
 | **Schirmdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 52 | – | 38 | 7 | 8 | gibt Verbündeten eine Barriere (30 % ihres Lebens, Bosse ein Zehntel), schwebt |
-| **Kristallsäule** | bewegt sich nicht | 59 | – | – | 10 | 12 | wächst nur beim Kristallherz und schirmt es ab |
+| **Schildkristall** | bewegt sich nicht | 59 | – | – | 10 | 12 | wächst nur beim Kristallherz und schirmt es ab |
 
 ## Härte mit der Tiefe
 
@@ -53,7 +53,7 @@ Jeder Gegner kann Elite sein. Die Chance beginnt bei 4 %, steigt je Raum um 0,8
 | **Überladen** | schneller, feuert öfter |
 | **Barriere** | Schild lädt sich auf |
 | **Explosiv** | explodiert beim Tod |
-| **Teilend** | zerfällt in Spinnen |
+| **Teilend** | zerfällt in Zangensonden |
 | **Selbstheilend** | heilt sich und andere |
 | **Getarnt** | nur nah sichtbar |
 | **Saugend** | Treffer heilen ihn |
@@ -65,11 +65,11 @@ Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an 
 
 | Störung | Wer | Ab Raum | Vorwarnung | Wirkung |
 |---|---|---|---|---|
-| **Betäubung** | Schwerer Android: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0,7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2,7 s keine neue Betäubung. |
-| **Betäubung** | Koloss: der erste Einschlag der Salve | 15 | roter Ring | 0.5 s |
-| **Gestört** | Störsender | 10 | cyan Ring um ihn, 1,1 s | 2,5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
-| **Netz** | Spinnen-Bot: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0,7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
-| **Gift** | Selbstzerstörer und Elite „Giftig“ | 13 (Elite immer) | grüne Wolke | Säure, solange du drin stehst, 5 s lang. Schild schützt. |
+| **Betäubung** | Rammsonde: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0,7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2,7 s keine neue Betäubung. |
+| **Betäubung** | Schmelzwerk: der erste Einschlag der Salve | 15 | roter Ring | 0.5 s |
+| **Gestört** | Störsonde | 10 | cyan Ring um ihn, 1,1 s | 2,5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
+| **Netz** | Zangensonde: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0,7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
+| **Gift** | Suchmine und Elite „Giftig“ | 13 (Elite immer) | grüne Wolke | Säure, solange du drin stehst, 5 s lang. Schild schützt. |
 
 ## Klügere Gegner
 
@@ -86,7 +86,7 @@ Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter 20 % st
 | 1 | +12 % | 130 % so oft | 100 % | nach 9 s ohne Treffer, 7 Gegner, höchstens 2 je Raum |
 | 1,5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Raum |
 
-Ein Rudel besteht aus Jagddrohne, Spinnen-Bot, Selbstzerstörer, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).
+Ein Rudel besteht aus Sturzdrohne, Zangensonde, Suchmine, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).
 
 ## Bosse
 
@@ -94,28 +94,28 @@ Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach 
 
 | Raum | Boss | Leben | Schaden | Credits | EXP | Fragmente |
 |---:|---|---:|---:|---:|---:|---:|
-| 5 | [Koloss](gegner.md#koloss) | 1 766 | 32 | 420 | 330 | 2 |
-| 10 | [Spinnenkönigin](gegner.md#spinnenkönigin) | 2 500 | 35 | 608 | 447 | 2 |
+| 5 | [Schmelzwerk](gegner.md#schmelzwerk) | 1 766 | 32 | 420 | 330 | 2 |
+| 10 | [Muttersonde](gegner.md#muttersonde) | 2 500 | 35 | 608 | 447 | 2 |
 | 15 | [Belagerer](gegner.md#belagerer) | 4 683 | 37 | 816 | 594 | 3 |
-| 20 | [Abgrund-Titan](gegner.md#abgrund-titan) | 6 141 | 51 | 1 102 | 756 | 3 |
+| 20 | [Leerengreifer](gegner.md#leerengreifer) | 6 141 | 51 | 1 102 | 756 | 3 |
 | 25 | [Kreuzer](gegner.md#kreuzer) | 7 396 | 48 | 1 224 | 847 | 4 |
 | 30 | [Kristallherz](gegner.md#kristallherz) | 9 789 | 53 | 1 482 | 996 | 4 |
 
-### Koloss
+### Schmelzwerk
 
-Der Koloss hält die Mitte des Felds. Weich dem Laser aus, meide den Schlag.
+Das Schmelzwerk hält die Mitte des Felds. Weich dem Schmelzstrahl aus und meide die Einschläge.
 
-### Spinnenkönigin
+### Muttersonde
 
-Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.
+Die Muttersonde spuckt Säure und setzt Zangensonden frei. Bleib in Bewegung.
 
 ### Belagerer
 
-Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.
+Der Belagerer feuert Raketensalven und setzt Suchminen aus. Achte auf die roten Kreise.
 
-### Abgrund-Titan
+### Leerengreifer
 
-Der Abgrund-Titan wartet im Dunkel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.
+Der Leerengreifer wartet im Dunkel. Weich Blitz und Greifarmen aus. Nach dem Armschlag liegt sein Kern offen.
 
 ### Kreuzer
 
@@ -123,7 +123,7 @@ Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er beidreht, sind sein
 
 ### Kristallherz
 
-Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann bricht der Schild.
+Das Kristallherz wird von Schildkristallen geschirmt. Zerstör die Kristalle, dann bricht der Schild.
 
 ## Wächter
 
@@ -132,20 +132,20 @@ In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, d
 | Raum | Wächter | Leben | Schaden | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Rammbock | 601 | 26 | 168 | 116 |
-| 13 | Haubitze | 1 631 | 27 | 330 | 196 |
-| 23 | Schaltknoten | 2 320 | 25 | 480 | 276 |
+| 13 | Geschützplattform | 1 631 | 27 | 330 | 196 |
+| 23 | Relaisknoten | 2 320 | 25 | 480 | 276 |
 
 ### Rammbock
 
-Wächter Rammbock: weich seinem Ansturm seitlich aus, halte Abstand, wenn er stampft.
+Wächter Rammbock: weich seinem Ansturm seitlich aus. Lädt er den Schockring, halte Abstand.
 
-### Haubitze
+### Geschützplattform
 
-Wächter Haubitze: Raketen fallen in Kreisen. Bei einem Ring bleib in der Mitte oder flieg raus.
+Wächter Geschützplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.
 
-### Schaltknoten
+### Relaisknoten
 
-Wächter Schaltknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.
+Wächter Relaisknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.
 
 ## Rivalen-Duelle
 

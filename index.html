@@ -139,26 +139,77 @@
       <div id="dbg" hidden></div>
       <pre id="err" hidden></pre>
     </div>
-    <!-- Studio-Zeichen beim Start: liegt über dem Spiel, solange es lädt, antippen überspringt -->
-    <div id="splash" aria-label="ONESTRAND STUDIO">
-      <img src="./onestrand.svg" alt="" width="200" height="132" />
-      <p><b>ONESTRAND</b><i>|</i><em>STUDIO</em></p>
+    <!-- Intro beim Start: das lebende Zeichen von ONESTRAND (src/brand/intro.ts) liegt über dem Spiel, das darunter lädt.
+         Beim allerersten Start läuft es ganz, ohne Überspringen; danach überspringt Antippen oder eine Taste.
+         Ohne WebGL oder ohne das Modul stehen nur der Name, der Strich und STUDIO als Text. -->
+    <div id="splash" role="img" aria-label="ONESTRAND STUDIO">
+      <div class="sp-still" aria-hidden="true">
+        <p class="sp-name"><span style="color:rgb(226,232,242)">O</span><span style="color:rgb(209,223,244)">N</span><span style="color:rgb(192,215,245)">E</span><span style="color:rgb(175,206,247)">S</span><span style="color:rgb(158,197,249)">T</span><span style="color:rgb(141,188,250)">R</span><span style="color:rgb(124,180,252)">A</span><span style="color:rgb(107,171,253)">N</span><span style="color:rgb(90,162,255)">D</span></p>
+        <i></i>
+        <p class="sp-studio">STUDIO</p>
+      </div>
     </div>
     <script>
       (function () {
         var s = document.getElementById('splash');
+        if (!s) return;
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Einmal ganz gesehen? Eigener Schlüssel, nicht im Spielstand
+        var seen = false;
+        try {
+          seen = localStorage.getItem('a1x-intro-seen') === '1';
+        } catch (e) {}
+        function up() {
+          return s.isConnected && !s.classList.contains('out');
+        }
         function off() {
-          if (!s || s.classList.contains('out')) return;
+          if (!up()) return;
           s.classList.add('out');
           setTimeout(function () {
             s.remove();
           }, 450);
         }
-        s.addEventListener('pointerdown', off);
-        addEventListener('keydown', off, { once: true });
-        setTimeout(off, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 2600);
+        function skip() {
+          if (seen) off();
+        }
+        // Name, Strich und STUDIO als Text, wenn das lebende Zeichen nicht kommt (kein WebGL, Modul fehlt oder lädt zu lange)
+        function still() {
+          if (s.classList.contains('live') || s.classList.contains('still') || !up()) return;
+          s.classList.add('still');
+          setTimeout(off, 1500);
+        }
+        s.addEventListener('pointerdown', skip);
+        // Solange das Intro steht, gehen Tasten nicht ans Spiel darunter
+        addEventListener(
+          'keydown',
+          function (e) {
+            if (!up()) return;
+            e.stopImmediatePropagation();
+            skip();
+          },
+          true,
+        );
+        s.addEventListener('done', function () {
+          if (!calm) {
+            seen = true;
+            try {
+              localStorage.setItem('a1x-intro-seen', '1');
+            } catch (e) {}
+          }
+          off();
+        });
+        s.addEventListener('still', function () {
+          s.classList.remove('live');
+          still();
+        });
+        addEventListener('load', function () {
+          setTimeout(still, 2000);
+        });
+        // Notbremse, falls etwas hängt: das ganze Intro dauert gut 16 Sekunden
+        setTimeout(off, 40000);
       })();
     </script>
+    <script type="module" src="/src/brand/start.ts"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

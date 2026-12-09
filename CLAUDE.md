@@ -44,6 +44,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/themes.ts` | Themenwelten: Farben, Licht, Abgrund-Leuchten, Relikte |
 | `src/icons.ts` | SVG-Icons, keine Emojis |
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
+| `src/brand/` | Intro beim Start: Zeichen von ONESTRAND (`strand-core.js`, `strand-gl.js`, `collider.js` unverändert aus dem Marken-Repo), Ablauf in `intro.ts`, per dynamischem Import aus `start.ts`; Steuerung und Text-Ersatz in `index.html` (`#splash`), Merker `a1x-intro-seen` |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |

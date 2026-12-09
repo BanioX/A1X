@@ -44,6 +44,8 @@ await p.evaluate(() => {
 // Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet Silver frei.
 await p.goto('about:blank');
 await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
+// Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
+await p.evaluate(() => document.getElementById('splash')?.remove());
 await p.waitForTimeout(900);
 await p.evaluate((m) => {
   const a = window.a1x;

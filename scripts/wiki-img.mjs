@@ -15,6 +15,8 @@ const open = async (opts) => {
   const p = await (await b.newContext(opts)).newPage();
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(url);
+  // Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
+  await p.evaluate(() => document.getElementById('splash')?.remove());
   await p.waitForTimeout(800);
   return p;
 };

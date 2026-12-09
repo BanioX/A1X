@@ -69,6 +69,13 @@ export const M = {
   R1: 42,
   R2: 43,
   R3: 44,
+  /** Raumflug: stumpfes Gestein in drei Tönen, Erzgestein in zwei, glühendes Erz */
+  ROCK: 45,
+  ROCK2: 46,
+  ROCK3: 47,
+  LODE: 48,
+  LODE2: 49,
+  ORE: 50,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -115,6 +122,12 @@ def(M.BONE, '#a6bad2', 0.08);
 def(M.R1, '#7a1c26');
 def(M.R2, '#24262e');
 def(M.R3, '#ff3448', 1);
+def(M.ROCK, '#5f5d5b');
+def(M.ROCK2, '#484746');
+def(M.ROCK3, '#716e6a');
+def(M.LODE, '#80604a');
+def(M.LODE2, '#5e4737');
+def(M.ORE, '#ffd24a', 0.9);
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -560,24 +573,6 @@ const turretVox: Voxel = (x, y, z) => {
   return 0;
 };
 
-/** Verstärkte Kiste: Stahl mit blauen Bändern */
-const crate2Vox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 10, 0, 8, 0, 8)) return 0;
-  const edge = (x === 0 || x === 10 ? 1 : 0) + (y === 0 || y === 8 ? 1 : 0) + (z === 0 || z === 8 ? 1 : 0);
-  if (edge >= 2) return M.CHROME;
-  if (x === 5 || z === 4) return M.BLUE;
-  return M.GUN;
-};
-/** Tresor: Gold, Rad in der Front, leuchtendes Schloss */
-const vaultVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 13, 0, 11, 0, 11)) return 0;
-  const edge = (x === 0 || x === 13 ? 1 : 0) + (y === 0 || y === 11 ? 1 : 0) + (z === 0 || z === 11 ? 1 : 0);
-  if (edge >= 2) return M.GOLD;
-  if (y === 11 && Math.abs(Math.hypot(x - 6.5, z - 5.5) - 3) < 0.7) return M.CHROME;
-  if (y === 11 && Math.hypot(x - 6.5, z - 5.5) < 1.2) return M.ORANGE;
-  return (x + z) % 5 === 0 ? M.GOLD : M.HAZARD;
-};
-
 /** Kraftschrein: Sockel, Säule mit Rillen, schwebender Kristall oben */
 const shrineVox: Voxel = (x, y, z) => {
   const c = 4.5,
@@ -615,14 +610,6 @@ const traderVox: Voxel = (x, y, z) => {
   if (z >= 1 && z <= 4 && (Math.abs(x - c) > 4.5 && Math.abs(x - c) < 6.5) && Math.abs(y - c) < 1) return M.STEEL;
   if (z >= 8 && z <= 11 && Math.abs(x - c) < 0.6 && Math.abs(y - c) < 0.6) return z === 11 ? M.RED : M.CHROME;
   return 0;
-};
-
-const crateVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 9, 0, 7, 0, 7)) return 0;
-  const edge = (x === 0 || x === 9 ? 1 : 0) + (y === 0 || y === 7 ? 1 : 0) + (z === 0 || z === 7 ? 1 : 0);
-  if (edge >= 2) return M.STEEL;
-  if (z === 4 && (x === 9 || y === 7)) return M.ORANGE;
-  return (x + z) % 4 < 2 ? M.HAZARD : M.DARK;
 };
 
 /** Koloss: Riesen-Android aus dem Kern, rote Risse, Antennen statt Hörner. Blickt nach Süden (y gross = vorne). */
@@ -729,115 +716,175 @@ const abyssVox =
     return 0;
   };
 
-/** Sprengfass: rot mit Warnstreifen, glimmender Deckel */
-const tntVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 3.5, y - 3.5);
-  if (r > 3.4 || z > 9) return 0;
-  if (z === 9) return r < 1.6 ? M.RED : M.GUN;
-  if (z === 3 || z === 7) return (x + y) % 2 === 0 ? M.HAZARD : M.DARK;
-  return M.REDPAINT;
-};
+// ---------- Asteroiden und Treibgut ----------
+/** Flugebene: so hoch liegt die Mitte von allem, was im Feld treibt oder fliegt (das Schiff fliegt auf 6 bis 16) */
+const PLANE = 10;
+/** Modell anheben: leere Schichten darunter, die Schattierung bleibt */
+const lift = (m: Model, n: number): Model => (n <= 0 ? m : { w: m.w, d: m.d, h: m.h + n, L: [...new Array<null>(n).fill(null), ...m.L] });
+/** Modell so anheben, dass seine Mitte auf der Flugebene liegt */
+const afloat = (m: Model): Model => lift(m, Math.round(PLANE - m.h / 2));
+/** leeres Modell für Plätze, die der Raumflug nicht mehr zeichnet */
+const NONE: Voxel = () => 0;
 
-// ---------- Deko ----------
-const pipeVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(y - 2.5, z - 6);
-  if (r <= 2.4 && x <= 15) return x % 5 === 0 ? M.CHROME : M.COPPER;
-  if ((x === 2 || x === 13) && box(x, y, z, 0, 15, 1, 4, 0, 4)) return M.GUN;
-  return 0;
-};
-const barrelVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 3.5, y - 3.5);
-  if (r > 3.4 || z > 8) return 0;
-  if (z === 8) return r < 2 ? M.ACID : M.GUN;
-  return z === 2 || z === 6 ? M.HAZARD : M.OLIVE;
-};
-const scrapVox: Voxel = (x, y, z) => {
-  const v = ((x - 6) / 6) ** 2 + ((y - 5) / 5) ** 2 + (z / 6) ** 2 + (hsh(x, y, z) - 0.5) * 0.9;
-  if (v > 1) return 0;
-  const q = hsh(x + 3, y, z);
-  return q > 0.8 ? M.RUST : q > 0.6 ? M.STEEL : q > 0.55 ? M.COPPER : M.SCRAP;
-};
-const consoleVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 5, 0, 11, 0, 8)) return 0;
-  if (z >= 6 && x > 6 - (z - 5)) return 0;
-  if (x === 5 - Math.max(0, z - 6) && z >= 5) return (y + z) % 3 === 0 ? M.GREEN : M.CYAN;
-  return M.GUN;
-};
-const vatVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 4.5, y - 4.5);
-  if (r > 4.4 || z > 16) return 0;
-  if (z <= 1 || z >= 15) return M.STEEL;
-  if (r > 3.8) return (x + y) % 4 === 0 ? M.STEEL : M.GLASS;
-  return z > 12 ? 0 : M.ACID;
-};
-const serverVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 5, 0, 9, 0, 20)) return 0;
-  if (x === 5 && z % 3 === 1 && y > 0 && y < 9) return hsh(y, z, 3) > 0.6 ? M.CYAN : hsh(y, z, 4) > 0.8 ? M.RED : M.GREEN;
-  return z === 20 ? M.STEEL : M.DARK;
-};
-const generatorVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 5.5, y - 5.5);
-  if (z <= 2 && box(x, y, z, 0, 11, 0, 11, 0, 2)) return z === 2 ? M.HAZARD : M.GUN;
-  if (z > 2 && z <= 12 && r <= 3.5) return z % 3 === 0 ? M.CHROME : M.ORANGE;
-  if (z > 2 && z <= 12 && r <= 5 && (Math.abs(x - 5.5) < 0.6 || Math.abs(y - 5.5) < 0.6)) return M.GUN;
-  if (z === 13 && r <= 4) return M.STEEL;
-  return 0;
-};
-const lampVox: Voxel = (x, y, z) => {
-  if (x === 1 && y === 1 && z < 16) return M.GUN;
-  if (z >= 16 && z <= 17 && box(x, y, z, 0, 2, 0, 2, 16, 17)) return z === 16 ? M.ORANGE : M.GUN;
-  return 0;
-};
-const wreckVox: Voxel = (x, y, z) => {
-  // umgestürzter Mech: Rumpf auf der Seite, ein Bein in der Luft
-  if (box(x, y, z, 2, 11, 2, 9, 0, 4)) return hsh(x, y, z) > 0.75 ? M.RUST : M.GUN;
-  if (box(x, y, z, 11, 15, 4, 7, 0, 3)) return M.STEEL;
-  if (box(x, y, z, 0, 2, 4, 5, 2, 8)) return M.DARK;
-  if (x === 13 && y === 5 && z === 3) return M.RED;
-  return 0;
-};
-const tireVox: Voxel = (x, y, z) => {
-  const r = Math.hypot(x - 4, y - 4);
-  if (z > 3 || r > 4) return 0;
-  return r > 2 ? M.RUBBER : 0;
-};
-const columnVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 7, 0, 7, 0, 30)) return 0;
-  if (z <= 2 || z >= 28) return M.GUN;
-  if (x === 0 || x === 7 || y === 0 || y === 7) return z % 6 < 3 && (x === 7 || y === 7) ? M.HAZARD : M.STEEL;
-  return M.DARK;
-};
-
-/** Kristallgruppe (Kristallgrube): drei spitze Säulen aus violettem Glas auf Geröll */
-const crystalVox: Voxel = (x, y, z) => {
-  for (const [cx, cy, h, r] of [
-    [5, 5, 15, 2.3],
-    [2.5, 7, 9, 1.6],
-    [7.5, 2.5, 7, 1.5],
-  ] as const) {
-    const t = z / h,
-      rr = r * (t < 0.7 ? 1 : (1 - t) / 0.3),
-      dx = x - cx,
-      dy = y - cy;
-    if (z <= h && Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dx + dy) * 0.75) <= rr) return t > 0.6 || (dx > 0.5 && dy < 0) ? M.GLASS : M.VIOLET;
+type Facet = [number, number, number, number];
+/** Brocken als Vielflach: n Schnittebenen um eine Kugel, die Richtungen gleichmässig verteilt und je Startwert verwackelt */
+function facets(seed: number, n: number, rough = 0.3): Facet[] {
+  const P: Facet[] = [];
+  for (let i = 0; i < n; i++) {
+    const zz = 1 - (2 * (i + 0.5)) / n,
+      rr = Math.sqrt(1 - zz * zz),
+      a = i * 2.39996 + hsh(seed, i, 1) * 1.5;
+    P.push([Math.cos(a) * rr, Math.sin(a) * rr, zz, 1 - hsh(seed, i, 2) * rough]);
   }
-  if (z <= 1 && Math.hypot(x - 5, y - 5) < 4.6 - z) return (x + y) % 3 ? M.DARK : M.GUN;
-  return 0;
+  return P;
+}
+/** nach depth(): Nummer der nächsten Fläche und Abstand zur zweitnächsten (klein = Kante zwischen zwei Flächen) */
+let fI = 0,
+  fE = 0;
+/** Tiefe unter der Oberfläche des Vielflachs (<= 0: aussen), Punkt in Einheiten des Radius */
+function depth(P: Facet[], ux: number, uy: number, uz: number): number {
+  let m = 9,
+    m2 = 9;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i]!,
+      v = p[3] - (ux * p[0] + uy * p[1] + uz * p[2]);
+    if (v < m) {
+      m2 = m;
+      m = v;
+      fI = i;
+    } else if (v < m2) m2 = v;
+  }
+  fE = m2 - m;
+  return m;
+}
+
+const ROCK_TONE = [M.ROCK, M.ROCK2, M.ROCK3];
+/** Formen der Gesteinsbrocken: Startwert, Länge, Breite, Höhe */
+const ROCKS = [
+  [1, 14, 12, 9],
+  [4, 12, 12, 10],
+  [6, 16, 11, 8],
+  [9, 13, 10, 8],
+] as const;
+/** Gesteinsbrocken (nur Hindernis): stumpfes Grau, jede Fläche in einem von drei Tönen, ein paar dunkle Poren. Masse 2rx x 2ry x 2rz. */
+const chunkVox = (seed: number, rx: number, ry: number, rz: number): Voxel => {
+  const P = facets(seed, 12, 0.34);
+  return (x, y, z) => {
+    if (depth(P, (x + 0.5 - rx) / rx, (y + 0.5 - ry) / ry, (z + 0.5 - rz) / rz) <= 0) return 0;
+    const tone = ROCK_TONE[(fI + seed) % 3]!;
+    return hsh(x + seed, y, z) > 0.92 ? M.ROCK2 : tone;
+  };
 };
 
-/** Schleuse: Rahmen mit Warnstreifen, Licht oben */
-const gateVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 27, 0, 7, 0, 31)) return 0;
-  if (x >= 4 && x <= 23 && z < 26) return 0;
-  if (z >= 27 && z <= 28 && x >= 11 && x <= 16 && y === 7) return M.ORANGE;
-  if ((x < 4 || x > 23) && y === 7 && z % 6 < 3) return M.HAZARD;
-  return M.GUN;
+/** Erzasteroid (Beute): warmes Erzgestein mit ein paar glühenden Erznestern */
+const oreVox = (seed: number, rx: number, ry: number, rz: number): Voxel => {
+  const P = facets(seed, 11);
+  return (x, y, z) => {
+    const d = depth(P, (x + 0.5 - rx) / rx, (y + 0.5 - ry) / ry, (z + 0.5 - rz) / rz);
+    if (d <= 0) return 0;
+    if (hsh((x >> 1) + seed, (y + 1) >> 1, z >> 1) > 0.86) return M.ORE;
+    return fI % 3 === 0 ? M.LODE2 : hsh(x, y + seed, z) > 0.9 ? M.LODE2 : M.LODE;
+  };
 };
-const doorVox: Voxel = (x, y, z) => {
-  if (!box(x, y, z, 0, 19, 0, 2, 0, 25)) return 0;
-  if (y === 2 && z % 6 === 0) return M.STEEL;
-  if (y === 2 && Math.abs(x - 9.5) < 1 && z > 8 && z < 16) return M.RED;
-  return M.DARK;
+
+/** Reicher Asteroid (Beute): dunkles Gestein, an den Kanten jeder zweiten Fläche leuchten helle Erzadern */
+const veinVox = (seed: number, rx: number, ry: number, rz: number): Voxel => {
+  const P = facets(seed, 10);
+  return (x, y, z) => {
+    const d = depth(P, (x + 0.5 - rx) / rx, (y + 0.5 - ry) / ry, (z + 0.5 - rz) / rz);
+    if (d <= 0) return 0;
+    if (fE < 0.1 && fI % 2 === 0) return hsh(x, y, z + seed) > 0.75 ? M.WHITE : M.CYAN;
+    return fI % 3 === 1 ? M.BLUEDARK : fI % 3 ? M.ROCK2 : M.ROCK;
+  };
+};
+
+/** Geode (Beute): dunkle Schale mit Goldflecken, aus der aufgebrochenen Flanke ragen Kristallspitzen, ein Riss leuchtet */
+const geodeVox = (seed: number, rx: number, ry: number, rz: number): Voxel => {
+  const P = facets(seed, 9, 0.25);
+  return (x, y, z) => {
+    const ux = (x + 0.5 - rx) / rx,
+      uy = (y + 0.5 - ry) / ry,
+      uz = (z + 0.5 - rz) / rz;
+    // Kristallspitzen ragen aus dem Bruch nach oben und vorn
+    const kx = ux - 0.15,
+      ky = uy - 0.3,
+      kz = uz - 0.35;
+    if (Math.abs(kx) + Math.abs(ky) < 0.3 * (1 - kz) && kz > -0.5 && kz < 1) return kx > 0 ? M.GLASS : M.VIOLET;
+    if (Math.abs(kx + 0.42) + Math.abs(ky - 0.1) < 0.2 * (0.6 - kz) && kz > -0.5) return M.VIOLET;
+    const d = depth(P, ux, uy, uz);
+    if (d <= 0) return 0;
+    // aufgebrochene Flanke: innen Kristall, der Rand der Schale bleibt stehen
+    if (Math.hypot(kx, ky, kz) < 0.5) return Math.hypot(ux, uy, uz) < 0.55 ? ((x + y + z) % 3 ? M.VIOLET : M.GLASS) : 0;
+    if (fE < 0.09 && fI % 3 === 0) return M.VIOLET;
+    return hsh(x >> 1, (y >> 1) + seed, z >> 1) > 0.86 ? M.GOLD : fI % 2 ? M.LODE2 : M.DARK;
+  };
+};
+
+/** Gasbrocken (Beute, explodiert): rissiger Brocken, in einer Mulde glüht eine Gasblase, ein paar Risse glimmen rot */
+const gasVox = (seed: number, rx: number, ry: number, rz: number): Voxel => {
+  const P = facets(seed, 9);
+  return (x, y, z) => {
+    const ux = (x + 0.5 - rx) / rx,
+      uy = (y + 0.5 - ry) / ry,
+      uz = (z + 0.5 - rz) / rz;
+    // Gasblase in der Mulde
+    const g = Math.hypot(ux - 0.1, uy - 0.25, uz - 0.4);
+    if (g < 0.4) return g < 0.24 ? M.FLAME : M.ORANGE;
+    const d = depth(P, ux, uy, uz);
+    if (d <= 0 || g < 0.56) return 0;
+    if (fE < 0.09 && fI % 3 === 0) return M.RED;
+    return fI % 2 ? M.RUST : M.LODE2;
+  };
+};
+
+/** Navigationsboje: kleine Doppelspitze mit Warnband, Licht oben und unten, kein Mast */
+const buoyVox: Voxel = (x, y, z) => {
+  const m = Math.abs(x - 3) + Math.abs(y - 3);
+  if (m === 0 && (z === 0 || z === 10)) return M.ORANGE;
+  if (z < 1 || z > 9) return 0;
+  const w = z <= 5 ? (z - 1) * 0.75 : (9 - z) * 0.75;
+  if (m > w) return 0;
+  if (z === 5) return m === 3 ? M.ORANGE : M.HAZARD;
+  return z > 5 ? M.CHROME : M.STEEL;
+};
+
+/** Wrack: aufgegebener Sondenrumpf. Kapsel mit Löchern, ein geknicktes Sonnensegel, ein Licht glimmt noch. */
+const wreckVox: Voxel = (x, y, z) => {
+  const dy = y - 5;
+  // Sonnensegel: hängt schief an einer Strebe
+  if (x >= 4 && x <= 8 && dy <= -3 && z === Math.max(1, 4 + Math.round((dy + 3) * 0.7))) return dy === -3 ? M.STEEL : (x + y) % 2 ? M.BLUEDARK : M.DARK;
+  // abgerissene Strebe auf der anderen Seite
+  if (x === 6 && dy >= 3 && dy <= 4 && z === 3) return M.STEEL;
+  const e = ((x - 7.5) / 7.4) ** 2 + (dy / 2.9) ** 2 + ((z - 3) / 2.9) ** 2;
+  if (e > 1) return 0;
+  // Löcher im Rumpf und ein offenes Heck
+  if (hsh(x >> 1, y >> 1, z >> 1) > 0.8 || (x <= 2 && Math.abs(dy) < 1.5)) return e < 0.45 ? M.DARK : 0;
+  if (x === 13 && dy === 0 && z === 3) return M.RED;
+  if (e < 0.5) return M.DARK;
+  return x % 5 === 0 ? M.DARK : hsh(x, y, z) > 0.7 ? M.RUST : z >= 4 ? M.STEEL : M.GUN;
+};
+
+const SHARD = [
+  [5, 5, 8, 2.2, 0, 0],
+  [1.8, 7.6, 5, 1.3, -0.2, 0.1],
+  [8.4, 2.6, 5, 1.3, 0.22, -0.12],
+  [8, 8.2, 3.5, 1.1, 0.2, 0.2],
+] as const;
+/** Kristallgruppe: frei schwebende Doppelspitzen aus violettem Glas, die grosse in der Mitte, drei kleine schräg daneben */
+const crystalVox: Voxel = (x, y, z) => {
+  const dz = z - 8;
+  for (const [cx, cy, hh, r, lx, ly] of SHARD) {
+    const t = 1 - Math.abs(dz) / hh;
+    if (t <= 0) continue;
+    const dx = x - cx - dz * lx,
+      dy = y - cy - dz * ly,
+      m = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dx + dy) * 0.75),
+      w = r * Math.min(1, t * 1.5);
+    if (m > w) continue;
+    if (t < 0.22) return M.WHITE;
+    return dx > 0.4 && dy < 0.4 ? M.GLASS : M.VIOLET;
+  }
+  return 0;
 };
 
 export interface FoeModels {
@@ -970,8 +1017,15 @@ function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2, rival = false): Mode
   });
 }
 
+/** Gesteinsbrocken: vier Formen, jede in vier Drehungen (die Drehung eines Brockens wählt die Form mit) */
+function rocks(): Model[] {
+  const forms = ROCKS.map(([s, w, d, h]) => rot(w, d, h, chunkVox(s, w / 2, d / 2, h / 2)));
+  return Array.from({ length: DIRS }, (_, k) => afloat(forms[k % forms.length]![k]!));
+}
+
 export function buildModels(): Models {
   const B = 1.4;
+  const none = mk(1, 1, 1, NONE);
   const cache = new Map<string, Model[][]>();
   const hero = (id: MechId, ult: boolean, tier: 0 | 1 | 2): Model[][] => {
     const key = `${id}${ult ? '+' : ''}${tier}`;
@@ -1012,10 +1066,10 @@ export function buildModels(): Models {
       pylon: still(mk(9, 9, 18, pylonVox)),
       cruiser: set(40, 32, 18, (_, up) => grow(2, cruiserVox(up))),
       quartz: set(32, 32, 44, (_, up) => grow(2, quartzVox(up))),
-      crate: still(mk(10, 8, 8, crateVox)),
-      crate2: still(mk(11, 9, 9, crate2Vox)),
-      vault: still(mk(14, 12, 12, vaultVox)),
-      tnt: still(mk(8, 8, 10, tntVox)),
+      crate: still(afloat(mk(12, 11, 9, oreVox(8, 6, 5.5, 4.5)))),
+      crate2: still(afloat(mk(13, 12, 10, veinVox(6, 6.5, 6, 5)))),
+      vault: still(afloat(mk(17, 15, 13, geodeVox(1, 8.5, 7.5, 6.5)))),
+      tnt: still(afloat(mk(11, 10, 9, gasVox(8, 5.5, 5, 4.5)))),
       queen: set(39, 39, 24, (s) => grow(3, spiderVox(s))),
       siege: set(42, 36, 33, (s) => grow(3, tankVox(s))),
       titan: (() => {
@@ -1044,25 +1098,26 @@ export function buildModels(): Models {
     cspike: mk(4, 4, 14, cspikeVox),
     pturret: rot(11, 10, 9, pturretVox, HERO_TAG),
     mirror: mk(8, 8, 6, mirrorVox, HERO_TAG),
-    gate: mk(28, 8, 32, gateVox),
-    bars: mk(20, 3, 26, doorVox),
+    // der Ausgang ist ein Wurmloch, das der Renderer zeichnet: Tor und Gitter sind nur noch Platzhalter
+    gate: none,
+    bars: none,
     potion: mk(6, 5, 6, (x, y, z) => (box(x, y, z, 0, 5, 0, 4, 0, 4) ? ((x === 2 || x === 3) && z >= 1 && z <= 3) || (z === 2 && x >= 1 && x <= 4) ? M.GREEN : M.WHITE : 0)),
-    pipe: rot(16, 5, 9, pipeVox),
-    barrel: mk(8, 8, 9, barrelVox),
-    scrap: rot(12, 10, 6, scrapVox),
-    console: rot(6, 12, 9, consoleVox),
-    vat: mk(9, 9, 17, vatVox),
-    server: rot(6, 10, 21, serverVox),
-    generator: mk(12, 12, 14, generatorVox),
-    lamp: mk(3, 3, 18, lampVox),
-    wreck: rot(16, 10, 9, wreckVox),
-    tire: mk(9, 9, 4, tireVox),
-    column: mk(8, 8, 31, columnVox),
-    crystal: mk(11, 11, 16, crystalVox),
-    // Platzhalter, bis die Weltraum-Modelle stehen
-    rock: rot(12, 10, 6, scrapVox),
-    buoy: mk(3, 3, 18, lampVox),
-    crate: rot(10, 8, 8, crateVox),
+    // Hallen-Deko aus der Zeit vor dem Raumflug: nicht mehr im Feld, nur noch Platzhalter
+    pipe: [none],
+    barrel: none,
+    scrap: [none],
+    console: [none],
+    vat: none,
+    server: [none],
+    generator: none,
+    lamp: none,
+    tire: none,
+    column: none,
+    crate: [none],
+    wreck: rot(16, 11, 7, wreckVox).map(afloat),
+    crystal: afloat(mk(11, 11, 17, crystalVox)),
+    rock: rocks(),
+    buoy: afloat(mk(7, 7, 11, buoyVox)),
     comp: Object.fromEntries(COMP_IDS.map((id) => [id, rot(9, 9, 8, compVox(id), HERO_TAG)])) as Record<CompId, Model[]>,
     shrine: mk(10, 10, 27, shrineVox),
     altar: mk(14, 10, 16, altarVox),

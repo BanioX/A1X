@@ -15,7 +15,7 @@ export const SHOT_INFO: Record<Shot, string> = { red: 'rot, schnell', green: 'gr
 export const hpMul = (i: number): number => 1 + 0.12 * i + 0.004 * i * i;
 export const dmgMul = (i: number): number => 1 + 0.05 * i;
 export const crMul = (i: number): number => 1 + 0.1 * i;
-/** Sonderfaktoren: Bosse und Schwarm-Gegner mit weniger Leben, Kisten wachsen langsamer, EXP mit der Tiefe, Elite-Bonus auf Credits und EXP */
+/** Sonderfaktoren: Bosse und Schwarm-Gegner mit weniger Leben, Asteroiden wachsen langsamer, EXP mit der Tiefe, Elite-Bonus auf Credits und EXP */
 export const SCALE = { boss: 0.8, swarm: 0.6, crate: 0.05, xp: 0.08, eliteCr: 3, eliteXp: 2.5 };
 export const xpMul = (i: number): number => 1 + SCALE.xp * i;
 
@@ -43,9 +43,9 @@ export interface FoeDef {
   shield?: boolean;
   float?: number;
   sh: number;
-  /** Kiste: wartet, gibt Beute, zählt nicht zum Räumen */
+  /** Asteroid mit Beute: treibt, gibt Beute, zählt nicht zum Räumen */
   loot?: boolean;
-  /** Sprengfass: explodiert beim Zerstören mit diesem Radius, trifft alle, auch dich */
+  /** Gasbrocken: explodiert beim Zerstören mit diesem Radius, trifft alle, auch dich */
   blast?: number;
   /** Splitterträger: zerfällt beim Tod in so viele Splitterlinge */
   brood?: number;
@@ -91,10 +91,10 @@ export const FOES: Record<FoeKind, FoeDef> = {
   carrier: { name: 'Splitterträger', ai: 'melee', hp: 110, r: 9, ht: 9, top: 18, sense: 90, want: 40, speed: 24, trig: 20, reach: 24, windup: 0.8, recover: 1.1, dmg: 14, brood: 3, sh: 8, cr: 8, xp: 11 },
   mite: { name: 'Splitterling', ai: 'melee', hp: 9, r: 4, ht: 3, top: 8, sense: 130, want: 20, speed: 72, trig: 10, reach: 13, windup: 0.3, recover: 0.6, dmg: 4, sh: 3, cr: 1, xp: 1 },
   warden: { name: 'Schirmdrohne', ai: 'medic', hp: 40, r: 6, ht: 10, top: 20, sense: 120, want: 95, speed: 38, trig: 0, reach: 0, windup: 0, recover: 2.4, dmg: 0, float: 13, ward: 0.3, sh: 5, cr: 7, xp: 8 },
-  crate: { name: 'Kiste', ai: 'static', hp: 20, r: 6, ht: 4, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
-  crate2: { name: 'Verstärkte Kiste', ai: 'static', hp: 52, r: 6, ht: 5, top: 13, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
-  vault: { name: 'Tresor', ai: 'static', hp: 120, r: 8, ht: 7, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
-  tnt: { name: 'Sprengfass', ai: 'static', hp: 12, r: 5, ht: 5, top: 12, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, blast: 30, sh: 5, cr: 0, xp: 0 },
+  crate: { name: 'Erzasteroid', ai: 'static', hp: 20, r: 6, ht: 16, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 6, cr: 0, xp: 0 },
+  crate2: { name: 'Reicher Asteroid', ai: 'static', hp: 52, r: 6, ht: 16, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 7, cr: 0, xp: 0 },
+  vault: { name: 'Geode', ai: 'static', hp: 120, r: 8, ht: 18, top: 20, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, sh: 9, cr: 0, xp: 0 },
+  tnt: { name: 'Gasbrocken', ai: 'static', hp: 12, r: 5, ht: 16, top: 18, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, loot: true, blast: 30, sh: 5, cr: 0, xp: 0 },
   ram: { name: 'Rammbock', ai: 'boss', mini: true, hp: 460, r: 13, ht: 28, top: 46, sense: 999, want: 40, speed: 30, trig: 0, reach: 22, windup: 0.9, recover: 1.2, dmg: 20, sh: 12, cr: 140, xp: 100 },
   howitzer: { name: 'Haubitze', ai: 'boss', mini: true, hp: 520, r: 14, ht: 18, top: 30, sense: 999, want: 110, speed: 16, trig: 0, reach: 0, windup: 1, recover: 1.4, dmg: 14, sh: 12, cr: 150, xp: 100 },
   rival: { name: 'Rivale', ai: 'boss', mini: true, rival: true, hp: 400, r: 8, ht: 24, top: 36, sense: 999, want: 80, speed: 52, trig: 0, reach: 0, windup: 0.5, recover: 0.8, dmg: 9, sh: 7, cr: 160, xp: 120 },

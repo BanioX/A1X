@@ -319,16 +319,16 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
   };
 }
 
-/** Wächter der Etappen der Reihe nach: Koloss, Spinnenkönigin, Belagerer, Abgrund-Titan, Kreuzer, Kristallherz, dann von vorn (stärker) */
+/** Wächter der Etappen der Reihe nach: Schmelzwerk, Muttersonde, Belagerer, Leerengreifer, Kreuzer, Kristallherz, dann von vorn (stärker) */
 export const BOSSES: FoeKind[] = ['titan', 'queen', 'siege', 'abyss', 'cruiser', 'quartz'];
 /** Hinweis beim Einflug in den Sektor des Wächters */
 export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
-  titan: 'Der Koloss hält die Mitte des Felds. Weich dem Laser aus, meide den Schlag.',
-  queen: 'Die Königin spuckt Säure und ruft ihre Brut. Bleib in Bewegung.',
-  siege: 'Der Belagerer feuert Raketensalven. Achte auf die roten Kreise.',
-  abyss: 'Der Abgrund-Titan wartet im Dunkel. Weich Blitz und Klauen aus. Nach dem Klauenschlag liegt sein Kern offen.',
+  titan: 'Das Schmelzwerk hält die Mitte des Felds. Weich dem Schmelzstrahl aus und meide die Einschläge.',
+  queen: 'Die Muttersonde spuckt Säure und setzt Zangensonden frei. Bleib in Bewegung.',
+  siege: 'Der Belagerer feuert Raketensalven und setzt Suchminen aus. Achte auf die roten Kreise.',
+  abyss: 'Der Leerengreifer wartet im Dunkel. Weich Blitz und Greifarmen aus. Nach dem Armschlag liegt sein Kern offen.',
   cruiser: 'Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er beidreht, sind seine Triebwerke offen: doppelter Schaden.',
-  quartz: 'Das Kristallherz wird von Kristallsäulen geschirmt. Zerstör die Säulen, dann bricht der Schild.',
+  quartz: 'Das Kristallherz wird von Schildkristallen geschirmt. Zerstör die Kristalle, dann bricht der Schild.',
   core: 'Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.',
 };
 /** Wächter (Zwischenboss) im dritten Sektor jeder zweiten Etappe, der Reihe nach */

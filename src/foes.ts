@@ -52,9 +52,9 @@ export interface FoeDef {
   brood?: number;
   /** Schirmdrohne: gibt einem Verbündeten eine Barriere mit diesem Anteil seines Lebens (statt zu reparieren) */
   ward?: number;
-  /** Wächter: Zwischenboss in Raum 3 jedes Abschnitts (ai 'boss', eigene Beute, kein Relikt) */
+  /** Wächter: Zwischenboss im dritten Sektor (ai 'boss', eigene Beute, kein Relikt) */
   mini?: boolean;
-  /** Rivale: ein anderer Mech im Duell (Modell und Waffen kommen vom Mech, siehe rivals.ts) */
+  /** Rivale: ein anderes Schiff im Duell (Modell und Waffen kommen vom Schiff, siehe rivals.ts) */
   rival?: boolean;
   /** Credits und EXP beim Zerstören */
   cr: number;
@@ -100,14 +100,14 @@ export const FOES: Record<FoeKind, FoeDef> = {
   howitzer: { name: 'Geschützplattform', ai: 'boss', mini: true, hp: 520, r: 14, ht: 20, top: 20, sense: 999, want: 110, speed: 16, trig: 0, reach: 0, windup: 1, recover: 1.4, dmg: 14, sh: 12, cr: 150, xp: 100 },
   rival: { name: 'Rivale', ai: 'boss', mini: true, rival: true, hp: 400, r: 8, ht: 24, top: 36, sense: 999, want: 80, speed: 52, trig: 0, reach: 0, windup: 0.5, recover: 0.8, dmg: 9, sh: 7, cr: 160, xp: 120 },
   nexus: { name: 'Relaisknoten', ai: 'boss', mini: true, hp: 400, r: 11, ht: 14, top: 16, float: 4, sense: 999, want: 90, speed: 30, trig: 0, reach: 0, windup: 0.9, recover: 1.3, dmg: 10, shot: 'violet', sh: 10, cr: 150, xp: 100 },
-  pylon: { name: 'Kristallsäule', ai: 'static', hp: 45, r: 6, ht: 16, top: 26, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, sh: 6, cr: 10, xp: 12 },
-  cruiser: { name: 'Kreuzer', ai: 'boss', hp: 1150, r: 22, ht: 18, top: 62, float: 30, sense: 999, want: 0, speed: 22, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 24, cr: 360, xp: 290 },
-  quartz: { name: 'Kristallherz', ai: 'boss', hp: 1200, r: 18, ht: 44, top: 72, sense: 999, want: 0, speed: 0, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 0, cr: 380, xp: 300 },
-  titan: { name: 'Koloss', ai: 'boss', hp: 1100, r: 26, ht: 66, top: 105, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
-  queen: { name: 'Spinnenkönigin', ai: 'boss', hp: 1000, r: 18, ht: 18, top: 30, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
-  abyss: { name: 'Abgrund-Titan', ai: 'boss', hp: 1250, r: 28, ht: 72, top: 116, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 380, xp: 300 },
-  core: { name: 'Leitkern', ai: 'boss', hp: 1500, r: 22, ht: 60, top: 92, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 24, sh: 0, cr: 600, xp: 500 },
-  siege: { name: 'Belagerer', ai: 'boss', hp: 1300, r: 20, ht: 22, top: 36, sense: 999, want: 0, speed: 16, trig: 0, reach: 22, windup: 1.2, recover: 1.5, dmg: 18, sh: 22, cr: 340, xp: 280 },
+  pylon: { name: 'Schildkristall', ai: 'static', hp: 45, r: 6, ht: 20, top: 24, sense: 0, want: 0, speed: 0, trig: 0, reach: 0, windup: 0, recover: 0, dmg: 0, sh: 6, cr: 10, xp: 12 },
+  cruiser: { name: 'Kreuzer', ai: 'boss', hp: 1150, r: 22, ht: 18, top: 20, float: 14, sense: 999, want: 0, speed: 22, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 24, cr: 360, xp: 290 },
+  quartz: { name: 'Kristallherz', ai: 'boss', hp: 1200, r: 18, ht: 28, top: 34, sense: 999, want: 0, speed: 0, trig: 0, reach: 0, windup: 1, recover: 1.3, dmg: 18, sh: 0, cr: 380, xp: 300 },
+  titan: { name: 'Schmelzwerk', ai: 'boss', hp: 1100, r: 26, ht: 24, top: 36, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 300, xp: 250 },
+  queen: { name: 'Muttersonde', ai: 'boss', hp: 1000, r: 18, ht: 16, top: 20, sense: 999, want: 0, speed: 30, trig: 0, reach: 22, windup: 1, recover: 1.2, dmg: 20, sh: 20, cr: 320, xp: 260 },
+  abyss: { name: 'Leerengreifer', ai: 'boss', hp: 1250, r: 28, ht: 24, top: 38, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 22, sh: 0, cr: 380, xp: 300 },
+  core: { name: 'Leitkern', ai: 'boss', hp: 1500, r: 22, ht: 30, top: 43, sense: 999, want: 0, speed: 0, trig: 0, reach: 24, windup: 1.1, recover: 1.4, dmg: 24, sh: 0, cr: 600, xp: 500 },
+  siege: { name: 'Belagerer', ai: 'boss', hp: 1300, r: 20, ht: 16, top: 19, sense: 999, want: 0, speed: 16, trig: 0, reach: 22, windup: 1.2, recover: 1.5, dmg: 18, sh: 22, cr: 340, xp: 280 },
 };
 
 /** Elite-Eigenschaften: machen einen Gegner stärker, lohnender und anders */

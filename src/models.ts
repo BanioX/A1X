@@ -580,17 +580,6 @@ const wardVox =
     return z >= 4 || z === 0 ? M.CYAN : z === 3 && r < 2 ? M.GLASS : z === 1 ? M.STEEL : M.WHITE;
   };
 
-/** Schildkristall: schwebende Doppelspitze mit Fassung, schirmt das Kristallherz, leuchtendes Band in der Mitte */
-const pylonVox: Voxel = (x, y, z) => {
-  const dx = x - 4,
-    m = Math.abs(dx) + Math.abs(y - 4),
-    w = 0.4 + 0.33 * (z < 10 ? z : 19 - z);
-  if (m > w) return 0;
-  if (z === 9 || z === 10) return M.CYAN;
-  if (z === 7 || z === 12) return M.CHROME;
-  return m > w - 1 && dx > 0 ? M.GLASS : M.VIOLET;
-};
-
 // ---------- Wächter ----------
 /** Wächter Rammbock: Rammschiff. Breiter Keilschild mit Warnwinkeln, Rumpf zum Heck hin schmal, zwei Triebwerksgondeln, Brücke mit Visier.
  *  Ausholen: der Schild fährt vor, das Visier glüht. */
@@ -675,176 +664,260 @@ const nexusVox =
   };
 
 // ---------- Bosse ----------
-/** Kreuzer: schwebendes Kanonenschiff, Rumpf mit Kanzel, Flügel mit Positionslichtern, zwei Triebwerke. Ausholen: Kanzel rot. Grundmass 20 x 16 x 9, doppelt gross gebaut. */
+// Grosse Konstrukte des Schwarms. Die drei, die fest im Feld stehen (Schmelzwerk, Leerengreifer, Leitkern), sind rundum gleich gebaut
+// und drehen sich nicht: ihre drei Bilder lassen Lichter umlaufen. Die anderen sind Schiffe mit Bug und Heck.
+
+/** Kreuzer: Schlachtschiff mit Keilbug, Brücke, gepfeilten Flügeln und zwei grossen Triebwerken am Heck, die oben offen glühen (seine
+ *  Schwachstelle). Ausholen: Brücke und Buggeschütz rot. Grundraster 22 x 16 x 9, doppelt gross gebaut. */
 const cruiserVox =
-  (up: boolean): Voxel =>
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
-    const dy = y - 7.5;
-    // Triebwerke
-    for (const ey of [2, 13]) {
-      const r = Math.hypot(y - ey, z - 3.5);
-      if (r <= 1.8 && x >= 1 && x <= 8) return x <= 1 ? M.FLAME : x === 8 ? M.STEEL : M.DARK;
+    const dy = y - 7.5,
+      ay = Math.abs(dy);
+    // Triebwerke: dicke Gondeln, Düse flackert, oben ein glühender Schlitz
+    const er = Math.hypot(ay - 4.5, z - 4);
+    if (er <= 2.4 && x <= 8) {
+      if (x <= 1) return er <= 1.6 && x >= 1 - s ? M.FLAME : 0;
+      if (x === 2) return er <= 1.6 ? M.ORANGE : M.DARK;
+      if (z >= 6 && x >= 4 && x <= 7 && Math.abs(ay - 4.5) < 1) return M.ORANGE;
+      return x === 8 ? M.STEEL : x % 3 === 0 ? M.DARK : M.GUN;
     }
-    // Kanzel
-    if (x >= 15 && x <= 18 && Math.abs(dy) <= 1.6 && z >= 4 && z <= 6) return up ? M.RED : M.GLASS;
-    // Rumpf
-    const e = ((x - 10) / 9.5) ** 2 + (dy / 3.6) ** 2 + ((z - 4) / 2.6) ** 2;
-    if (e <= 1) return z >= 6 ? M.GUN : x === 7 || x === 8 ? M.HAZARD : M.STEEL;
-    // Flügel
-    if (z >= 3 && z <= 4 && x >= 5 && x <= 12 - Math.max(0, Math.abs(dy) - 4) && Math.abs(dy) >= 3.5 && Math.abs(dy) <= 7.5) return Math.abs(dy) >= 7 && x <= 6 ? M.RED : z === 4 ? M.GUN : M.DARK;
-    // Geschütz unten
-    if (z === 1 && Math.abs(dy) < 0.8 && x >= 11 && x <= 18) return M.DARK;
+    // Brücke
+    if (x >= 12 && x <= 15 && ay <= 1.6 && z >= 6 && z <= 7) return x === 15 || z === 7 ? (up ? M.RED : M.GLASS) : M.GUN;
+    // Rumpf: Keil, zum Bug hin schmal und flach
+    const half = Math.min(3.6, (21.5 - x) * 0.5),
+      zt = x >= 17 ? 4 : 5;
+    if (x >= 6 && x <= 21 && ay <= half && z >= 2 && z <= zt) {
+      if (x >= 20) return up ? M.RED : M.DARK;
+      if (z === zt) return x === 10 || x === 11 ? M.HAZARD : x % 4 === 0 ? M.GUN : M.STEEL;
+      return z === 2 ? M.DARK : M.STEEL;
+    }
+    // Flügel, gepfeilt, Positionslichter an den Spitzen
+    if (z >= 3 && z <= 4 && x >= 7 && x <= 13 - (ay - 3) * 0.9 && ay >= 3 && ay <= 7.5) return ay >= 7 ? M.RED : z === 4 ? M.GUN : M.DARK;
+    // Bombenschacht unten
+    if (z === 1 && ay < 1.6 && x >= 9 && x <= 14) return x % 2 ? M.HAZARD : M.DARK;
     return 0;
   };
 
-/** Kristallherz: Sockel, grosser Doppelkristall mit glühendem Herz, vier Splitter rundum. Grundmass 16 x 16 x 22, doppelt gross gebaut. */
+const DIR4 = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+/** Kristallherz: frei schwebender Doppelkristall, das Herz glüht durch die Flanken, vier Splitter schweben rundum und kreisen.
+ *  Grundraster 16 x 16 x 16, doppelt gross gebaut. */
 const quartzVox =
-  (up: boolean): Voxel =>
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
     const dx = x - 7.5,
       dy = y - 7.5,
-      r = Math.hypot(dx, dy);
-    if (z <= 1 && r <= 7.5) return r > 6.5 || (x + y) % 4 === 0 ? M.DARK : M.GUN;
-    // Herz
-    if (Math.hypot(dx, dy, z - 11) <= 2.3) return up ? M.FLAME : M.RED;
-    // Doppelkristall: Rauten-Querschnitt, oben und unten spitz
-    const t = z < 11 ? (z - 2) / 9 : (21 - z) / 10,
-      w = 4.6 * Math.max(0, t);
-    if (z >= 2 && z <= 21 && Math.abs(dx) + Math.abs(dy) * 0.9 <= w) return Math.abs(dx) + Math.abs(dy) * 0.9 > w - 1.1 ? (dx > 0 ? M.GLASS : M.VIOLET) : M.VIOLET;
-    // Splitter rundum, nach aussen geneigt
-    for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const lean = (z - 2) * 0.25,
-        cx = 7.5 + ax * (5.2 + lean),
-        cy = 7.5 + ay * (5.2 + lean),
-        tt = 1 - (z - 2) / 9;
-      if (z >= 2 && z <= 10 && Math.abs(x - cx) + Math.abs(y - cy) <= 1.6 * tt + 0.3) return z >= 8 ? M.GLASS : M.VIOLET;
+      dz = z - 7.5,
+      m = Math.abs(dx) + Math.abs(dy) * 0.9,
+      w = 0.5 + 5 * Math.max(0, 1 - Math.abs(dz) / 7.6);
+    if (m <= w) {
+      // Herz: glüht als Raute durch die Flanken
+      if (m > w - 1.8 && Math.abs(dz) + Math.abs(dx) * 0.9 <= 3) return up ? M.FLAME : M.RED;
+      if (Math.abs(dz) > 6.4) return M.WHITE;
+      return m > w - 1.2 && dx > 0 ? M.GLASS : M.VIOLET;
+    }
+    // Splitter: kleine Doppelspitzen auf halber Höhe, je Bild ein Stück weiter
+    const tt = 1 - Math.abs(dz) / 3.6;
+    if (tt > 0) {
+      const a = s * 0.26,
+        c = Math.cos(a),
+        sn = Math.sin(a);
+      for (const [ux, uy] of DIR4) {
+        const px = (ux * c - uy * sn) * 6.6,
+          py = (ux * sn + uy * c) * 6.6;
+        if (Math.abs(dx - px) + Math.abs(dy - py) <= 1.3 * tt + 0.2) return dz > 0.6 ? M.GLASS : M.VIOLET;
+      }
     }
     return 0;
   };
 
-/** Leitkern: Sockel im Abgrund, Kapsel mit leuchtenden Schlitzen, zwei schräge Ringe, Arme, Antenne. offen = Schlitze glühen */
+/** Schildkristall: schwebende Doppelspitze mit Fassung, schirmt das Kristallherz, leuchtendes Band in der Mitte */
+const pylonVox: Voxel = (x, y, z) => {
+  const dx = x - 4,
+    m = Math.abs(dx) + Math.abs(y - 4),
+    w = 0.4 + 0.33 * (z < 10 ? z : 19 - z);
+  if (m > w) return 0;
+  if (z === 9 || z === 10) return M.CYAN;
+  if (z === 7 || z === 12) return M.CHROME;
+  return m > w - 1 && dx > 0 ? M.GLASS : M.VIOLET;
+};
+
+/** Leitkern: schwebende Kugel mit leuchtenden Schlitzen, zwei schräge Ringe, vier Ausleger, Antenne oben, Dorn unten.
+ *  offen = Schlitze glühen. Die Ringlichter laufen um. Grundraster 32 x 32 x 27, 1,5-fach gebaut. */
 const coreVox =
-  (open: boolean): Voxel =>
+  (s: number, open: boolean): Voxel =>
   (x, y, z) => {
     const c = 15.5,
       dx = x - c,
       dy = y - c,
-      r = Math.hypot(dx, dy);
-    if (z < 14) return r <= 3.2 ? (z % 4 < 2 ? M.HAZARD : M.GUN) : 0;
-    if (Math.abs(r - 14.5) < 1.1 && Math.abs(z - (32 + dx * 0.35)) < 1.1) return M.CHROME;
-    if (Math.abs(r - 14.5) < 1.1 && Math.abs(z - (32 - dy * 0.35)) < 1.1) return Math.abs(dx) < 1.2 || Math.abs(dy) < 1.2 ? M.CYAN : M.GUN;
-    if (z >= 30 && z <= 34 && r >= 10 && r <= 14 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 1.2) return M.HAZARD;
-    const e = (dx / 11) ** 2 + (dy / 11) ** 2 + ((z - 32) / 17) ** 2;
+      dz = z - 11,
+      r = Math.hypot(dx, dy),
+      lit = open ? M.FLAME : M.RED;
+    if (Math.abs(r - 14.5) < 1.1) {
+      // zwei schräge Ringe, auf jedem wandern Lichter
+      const a = Math.atan2(dy, dx) / (Math.PI / 6) + s * 0.33,
+        on = Math.abs(a - Math.round(a)) < 0.2;
+      if (Math.abs(dz - dx * 0.3) < 1.1) return on ? M.CYAN : M.CHROME;
+      if (Math.abs(dz + dy * 0.3) < 1.1) return on ? M.CYAN : M.GUN;
+    }
+    if (Math.abs(dz) <= 1.5 && r >= 10 && r <= 14 && Math.abs(Math.abs(dx) - Math.abs(dy)) < 1.2) return M.HAZARD;
+    const e = (dx / 11) ** 2 + (dy / 11) ** 2 + (dz / 10) ** 2;
     if (e <= 1) {
       const a = (Math.atan2(dy, dx) / (Math.PI / 4)) % 1;
-      if (Math.abs(((a + 1) % 1) - 0.5) > 0.4 && Math.abs(z - 32) < 12) return open ? M.FLAME : M.RED;
-      return z % 6 === 0 ? M.CHROME : M.STEEL;
+      if (Math.abs(((a + 1) % 1) - 0.5) > 0.4 && Math.abs(dz) < 7) return lit;
+      if (dz > 8 && r < 3) return lit;
+      return z % 5 === 0 ? M.CHROME : M.STEEL;
     }
-    if (z >= 48 && z <= 56 && r <= 2) return M.STEEL;
-    if (z > 56 && z <= 59 && r <= 1.5) return open ? M.FLAME : M.RED;
+    if (dz > 9 && dz <= 13 && r <= 1.6) return M.STEEL;
+    if (dz > 13 && r <= 1.3) return lit;
+    if (dz < -9 && r <= 0.8 + (dz + 11) * 0.9) return M.GUN;
     return 0;
   };
 
-/** Koloss: Riesen-Android aus dem Kern, rote Risse, Antennen statt Hörner. Blickt nach Süden (y gross = vorne). */
-const colossusVox =
-  (up: boolean): Voxel =>
+/** Schmelzwerk: Station, die Asteroiden einschmilzt. Schmelzkugel mit offener Glut oben und Glutschlitzen nach vier Seiten, dicker Ring an
+ *  vier Speichen, vier Schmelzblöcke auf den Diagonalen, Kiel unten. Die Ringlichter laufen um. Ausholen: alles glüht hell, die Blöcke
+ *  fahren hoch. Grundraster 36 x 36 x 22, 1,5-fach gebaut. */
+const smelterVox =
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
-    const cx = 17.5,
-      ax = Math.abs(x - cx),
-      fy = y - 7;
-    if (z < 4) return ((x - cx) / 17) ** 2 + ((y - 8) / 8) ** 2 + hsh(x, y, z) * 0.5 < 1.1 - z * 0.15 ? M.MIST : 0;
-    if (z < 20) {
-      const w = 7 + (20 - z) * 0.25;
-      if (ax < w && Math.abs(fy) < 5) return (ax + z) % 5 === 0 ? M.STEEL : M.GUN;
+    const dx = x - 17.5,
+      dy = y - 17.5,
+      dz = z - 9,
+      ax = Math.abs(dx),
+      ay = Math.abs(dy),
+      r = Math.hypot(dx, dy),
+      lit = up ? M.FLAME : M.RED;
+    // Schmelzkugel
+    if (Math.hypot(dx, dy, dz) <= 6.6) {
+      if (dz > 3.5 && r < 3.4) return up ? M.FLAME : M.ORANGE;
+      if (Math.min(ax, ay) < 1.3 && Math.max(ax, ay) > 3 && Math.abs(dz) < 2.4) return lit;
+      if (dz === 3) return M.DARK;
+      return (x + z) % 5 === 0 ? M.STEEL : M.GUN;
     }
-    if (z >= 18 && z < 44) {
-      const w = 6 + (z - 18) * 0.22;
-      if (ax < w && Math.abs(fy) < 5) {
-        if (fy >= 3) {
-          if (z >= 36 && z <= 40 && Math.abs(ax - (z - 34) * 1.4) < 1.1) return M.RED;
-          if (z >= 30 && z <= 40 && ax < 0.8) return M.RED;
-          if (z >= 22 && z <= 29 && ax <= 3 - Math.abs(z - 25.5) * 0.8) return M.RED;
-        }
-        return z % 6 === 0 || ax > w - 1.2 ? M.STEEL : M.DARK;
-      }
+    // Schmelzblöcke auf den Diagonalen, obenauf ein Glutbecken
+    const bz = up ? dz - 2 : dz;
+    if (Math.abs(ax - 9.5) <= 2.5 && Math.abs(ay - 9.5) <= 2.5 && Math.abs(bz) <= 3.5) {
+      if (bz > 2.5 && Math.abs(ax - 9.5) <= 1.5 && Math.abs(ay - 9.5) <= 1.5) return up ? M.FLAME : M.ORANGE;
+      return Math.abs(bz) > 2.5 ? M.DARK : (x + y + z) % 4 === 0 ? M.HAZARD : (x + z) % 7 === 0 ? M.RUST : M.GUN;
     }
-    const sx = 13;
-    if (z >= 38 && z < 47 && Math.abs(ax - sx) < 5.5 - (z - 38) * 0.3 && Math.abs(fy) < 6) return z % 3 === 0 ? M.HAZARD : M.GUN;
-    const armBot = up ? 30 : 6;
-    if (z >= armBot && z < 40 && Math.abs(ax - (sx + 1)) < 3.4 && Math.abs(fy - (up ? -2 : 1)) < 3.4) return z % 7 === 0 ? M.STEEL : M.GUN;
-    if (up && z >= 40 && z < 56 && Math.abs(ax - (sx + 1)) < 3 && Math.abs(fy + 2) < 3) return z > 52 ? M.RED : M.GUN;
-    if (!up && z >= 4 && z < 8 && Math.abs(ax - (sx + 1)) < 4 && fy > 1 && fy < 7 && (x + z) % 2 === 0) return M.CHROME;
-    if (z >= 44 && z < 54 && ax < 4.5 && Math.abs(fy - 1) < 4) {
-      if (fy >= 4 && z >= 48 && z <= 49 && ax < 3.5) return M.RED;
-      return M.GUN;
+    // Ring aus Segmenten, Lichter obenauf wandern
+    if (Math.hypot(r - 14, dz * 1.15) <= 2.3) {
+      const a = Math.atan2(dy, dx) / (Math.PI / 8) + s * 0.33,
+        fa = Math.abs(a - Math.round(a));
+      if (dz >= 1 && fa < 0.22) return lit;
+      return fa > 0.44 ? M.DARK : dz >= 1 ? M.STEEL : M.GUN;
     }
-    // Antennen
-    if (z >= 50 && z < 70 && Math.abs(ax - 3.5 - (z - 50) * 0.25) < 0.9 && Math.abs(fy - 1) < 0.9) return z > 66 ? M.RED : M.STEEL;
+    // Speichen
+    if ((ax < 1.4 || ay < 1.4) && r > 6 && r < 13 && Math.abs(dz) <= 1) return z % 2 ? M.STEEL : M.GUN;
+    // Mast und Kiel
+    if (r < 1.2 && dz > 6 && dz <= 10) return dz > 8 ? lit : M.STEEL;
+    if (dz < -6 && r < 0.8 + (dz + 9) * 0.6) return dz < -8 ? lit : M.GUN;
     return 0;
   };
 
-/** Abgrund-Titan: gehörnter Riesen-Mech aus dunklem Panzer, Energieadern in Cyan, steigt aus dem Nebel.
- *  up = Klauen erhoben (Ausholen). Grundraster 36 × 16 × 74, wird 1,5-fach vergrössert. */
-const abyssVox =
-  (up: boolean): Voxel =>
+const ARM6 = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 3 + 0.52), Math.sin((k * Math.PI) / 3 + 0.52)] as const);
+/** Leerengreifer: dunkles Konstrukt aus dem tiefen Raum. Kernkugel mit Leuchtadern, gezackter Kragen, sechs Greifarme wölben sich über
+ *  den Kern, Dorn unten. Die Adern der Arme pulsieren. Ausholen: die Arme öffnen sich, die Spitzen glühen.
+ *  Grundraster 36 x 36 x 24, 1,5-fach gebaut. */
+const grappleVox =
+  (s: number, up: boolean): Voxel =>
   (x, y, z) => {
-    const cx = 17.5,
-      ax = Math.abs(x - cx),
-      fy = y - 7;
-    if (z < 5) return ((x - cx) / 18) ** 2 + ((y - 8) / 8) ** 2 + hsh(x, y, z) * 0.6 < 1.15 - z * 0.18 ? M.MIST : 0;
-    const plate = (w: number) => (z % 5 === 0 || ax > w - 1.2 ? M.NAVY2 : M.NAVY);
-    // Unterleib: Plattenrock, unten gezackt
-    if (z < 22) {
-      const w = 8 + (22 - z) * 0.3;
-      const jag = z < 10 && (x + Math.floor(z / 2)) % 4 === 0;
-      if (ax < w && Math.abs(fy) < 5 && !jag) {
-        if (fy >= 4 && ax < 0.8 && z > 13) return M.CYAN;
-        return plate(w);
+    const dx = x - 17.5,
+      dy = y - 17.5,
+      dz = z - 8,
+      r = Math.hypot(dx, dy);
+    // Kernkugel: Leuchtkrone oben, Adern nach vier Seiten
+    if (Math.hypot(dx, dy, dz) <= 6.2) {
+      if (dz > 3.6 && r < 3) return M.CYAN;
+      if (Math.min(Math.abs(dx), Math.abs(dy)) < 0.7 && dz > -2) return M.CYAN;
+      return z % 3 === 0 ? M.NAVY : M.NAVY2;
+    }
+    // Kragen: gezackter Plattenring
+    if (r > 6 && r <= 12 && Math.abs(dz + 1) <= 1.6 - (r - 6) * 0.15) {
+      const a = Math.atan2(dy, dx) / (Math.PI / 6),
+        jag = Math.abs(a - Math.round(a));
+      if (r <= 11.5 - jag * 3.2) return jag < 0.09 && r > 7 ? M.CYAN : r > 10 - jag * 3.2 ? M.BONE : M.NAVY2;
+    }
+    // Greifarme
+    const t = (z - 7) / 16;
+    if (t >= 0 && t <= 1) {
+      const rho = 9.5 + 5 * Math.sin(Math.PI * t) * (up ? 1.2 : 1) - (up ? 0 : 3.5 * t * t),
+        th = 2.5 * (1 - t * 0.65);
+      for (const [c, sn] of ARM6) {
+        const u = dx * c + dy * sn,
+          v = dy * c - dx * sn;
+        if (Math.abs(v) <= th && Math.abs(u - rho) <= th) return t > 0.8 ? (up ? M.CYAN : M.BONE) : Math.abs(v) < 0.7 && u > rho && (z + s + 3) % 3 === 0 ? M.CYAN : z % 4 === 0 ? M.NAVY : M.NAVY2;
       }
     }
-    // Brust mit Kern und Adern
-    if (z >= 20 && z < 46) {
-      const w = 7 + (z - 20) * 0.28;
-      if (ax < w && Math.abs(fy) < 5.5) {
-        if (fy >= 4) {
-          if (ax + Math.abs(z - 27) * 0.7 < 2.6) return M.CYAN;
-          if (ax < 0.8 && z >= 30 && z <= 38) return M.CYAN;
-          const vz = 38 + ax * 0.35;
-          if (ax < 10 && Math.abs(z - vz) < 0.8) return M.CYAN;
-          if (ax > 2.5 && ax < 10 && Math.abs((ax % 3) - 1.5) < 0.5 && z < vz && z > vz - 2.6) return M.CYAN;
-        }
-        return plate(w);
-      }
+    // Dorn nach unten
+    if (dz < -5 && r <= 2.6 + (dz + 5) * 0.5) return dz < -7 ? M.CYAN : M.HORN;
+    return 0;
+  };
+
+const BROOD = [
+  [4, 2.5],
+  [7.5, 3],
+  [10.5, 2.5],
+] as const;
+/** Muttersonde: langer Brutleib mit leuchtenden Brutkapseln, Kopf mit Sensoren und zwei grossen Greifzangen. Die Zangen schnappen im Flug,
+ *  beim Ausholen stehen sie weit offen. Grundraster 20 x 18 x 9, doppelt gross gebaut. */
+const motherVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 8.5),
+      open = up ? 5 : 2.4 + s * 1.3;
+    if (x <= 1) return z >= 3 && z <= 4 && (ay < 1 || Math.abs(ay - 4) < 1) && jet(x, 1, s) ? M.FLAME : 0;
+    // Zangen
+    if (x >= 13 && z >= 3 && z <= 4) {
+      const t = (x - 13) / 6,
+        w0 = 3.2 + 2.6 * Math.sin(Math.PI * t) + (open - 3.2) * t * t;
+      if (Math.abs(ay - w0) <= 1) return x >= 18 ? M.CHROME : z === 4 ? M.STEEL : M.GUN;
     }
-    // Schulterplatten mit Stacheln
-    const sx = 14;
-    if (z >= 40 && z < 50 && Math.abs(ax - sx) < 6 - (z - 40) * 0.25 && Math.abs(fy) < 6.5) return z % 3 === 0 ? M.NAVY2 : M.NAVY;
-    for (const o of [0, 3]) if (z >= 50 && z < 57 && Math.abs(ax - (sx - 1 + o + (z - 50) * 0.35)) < 1.3 - (z - 50) * 0.16 && Math.abs(fy) < 1.2) return M.HORN;
-    // Arme: hängend mit Klauen am Boden, oder erhoben
-    const arm = sx + 1.5;
-    if (!up) {
-      if (z >= 10 && z < 42 && Math.abs(ax - arm) < 3.3 && Math.abs(fy - 1) < 3.3) return z % 7 === 0 ? M.NAVY2 : M.NAVY;
-      if (z >= 5 && z < 10 && Math.abs(ax - arm) < 3.6 && Math.abs(fy - 1) < 3.6) return M.NAVY2;
-      for (const o of [-2.2, 0, 2.2]) if (Math.abs(ax - arm - o) < 0.8 && fy >= 3 && fy <= 8 && Math.abs(z - (9 - (fy - 3) * 0.9)) < 0.9) return M.BONE;
-    } else {
-      if (z >= 40 && z < 62 && Math.abs(ax - arm - (z - 40) * 0.08) < 3 && Math.abs(fy) < 3) return z % 6 === 0 ? M.NAVY2 : M.NAVY;
-      for (const o of [-2, 0, 2]) if (Math.abs(ax - arm - 1.8 - o) < 0.8 && Math.abs(fy) < 1 && z >= 62 && z < 69) return z > 66 ? M.CYAN : M.BONE;
+    // Brutkapseln auf dem Rücken
+    for (const [bx, by] of BROOD) if (Math.hypot(x - bx, ay - by, (z - 6.6) * 1.1) <= (up || x === Math.round(bx) + s ? 1.6 : 1.4)) return M.ACID;
+    // Kopf
+    const eh = ((x - 13) / 3.6) ** 2 + (ay / 4) ** 2 + ((z - 3.5) / 2.8) ** 2;
+    if (eh <= 1) {
+      if (x >= 14 && ay > 1.4 && ay < 3.2 && z >= 4) return M.RED;
+      if (up && x >= 15 && ay < 1.5 && z <= 4) return M.FLAME;
+      return z >= 5 ? M.STEEL : M.GUN;
     }
-    // Kopf: Fratze mit Augen und Zähnen
-    if (z >= 47 && z < 60) {
-      const w = z < 56 ? 4.6 : 4.6 - (z - 56) * 0.6;
-      if (ax < w && Math.abs(fy - 1) < 4.2) {
-        if (fy >= 4 && z >= 53 && z <= 54 && ax >= 1 && ax <= 3) return M.CYAN;
-        if (fy >= 4 && z >= 49 && z <= 50 && ax < 3) return x % 2 === 0 ? M.BONE : M.DARK;
-        return z % 4 === 0 ? M.NAVY2 : M.HORN;
-      }
+    // Brutleib mit Segmentringen
+    const eb = ((x - 6.5) / 5.4) ** 2 + (ay / 6.2) ** 2 + ((z - 4) / 3.5) ** 2;
+    if (eb <= 1) return z <= 1 || x % 3 === 2 ? M.DARK : M.GUN;
+    // Seitenstacheln, nach hinten gepfeilt
+    if (z === 4 && ay > 6 && (x === 6 - Math.round(ay - 6) || x === 10 - Math.round(ay - 6))) return M.HORN;
+    return 0;
+  };
+
+/** Belagerer: Belagerungsplattform. Breite Platte mit Warnrand, vier Raketenbehälter, schweres Geschütz, vier Triebwerke.
+ *  Der Mast blinkt. Ausholen: Mündung und Rohre glühen. Grundraster 22 x 18 x 8, doppelt gross gebaut. */
+const siegeVox =
+  (s: number, up: boolean): Voxel =>
+  (x, y, z) => {
+    const ay = Math.abs(y - 8.5);
+    if (x <= 1) return z >= 2 && z <= 3 && (Math.abs(ay - 2) < 1 || Math.abs(ay - 6) < 1) && jet(x, 1, s) ? M.FLAME : 0;
+    // Hauptgeschütz
+    if (x >= 12 && ay < 1 && z >= 5 && z <= 6) return x >= 20 ? (up ? M.FLAME : M.DARK) : x === 16 ? M.HAZARD : M.GUN;
+    // Raketenbehälter, je zwei links und rechts
+    if (ay > 4.4 && ay < 7.6 && z >= 4 && z <= 6 && ((x >= 4 && x <= 8) || (x >= 11 && x <= 15))) {
+      const front = x === 8 || x === 15;
+      if (z === 6) return front || x === 7 || x === 14 ? (up ? M.FLAME : M.HAZARD) : (x + y) % 2 ? M.DARK : M.GUN;
+      return front ? M.DARK : M.GUN;
     }
-    // Kamm und Hörner
-    if (z >= 58 && z < 66 && ax < 1.2 - (z - 58) * 0.12 && Math.abs(fy - 1) < 1.2) return M.HORN;
-    if (z >= 54 && z < 74) {
-      const c = z < 63 ? 4.5 + (z - 54) : 13.5 + (z - 63) * 0.15;
-      const r = 2.4 - (z - 54) * 0.09;
-      if (Math.abs(ax - c) < r && Math.abs(fy - 1) < r) return z > 70 ? M.NAVY2 : M.HORN;
+    // Turm mit Sensor, Mast blinkt
+    if (x >= 6 && x <= 12 && ay < 3 && z >= 4 && z <= 5) return x === 12 && z === 5 ? M.RED : z === 5 ? M.GUN : M.OLIVE;
+    if (x === 6 && ay < 1 && z >= 6) return z === 7 && s === 0 ? M.RED : M.STEEL;
+    // Plattform: Achteck mit Warnrand
+    if (x >= 2 && x <= 18 && z >= 1 && z <= 3 && ay <= Math.min(8.5, 4.5 + (x - 2), 4.5 + (18 - x))) {
+      if (x === 2) return M.DARK;
+      if (z === 3) return (ay > 7 || x >= 17) && (x + y) % 2 === 0 ? M.HAZARD : x % 5 === 0 ? M.GUN : M.OLIVE;
+      return M.OLIVE;
     }
     return 0;
   };
@@ -1103,6 +1176,11 @@ function set(w: number, d: number, h: number, f: (step: number, up: boolean) => 
 }
 /** Sonde ohne `float` auf die Flugebene heben */
 const fly = (f: FoeModels): FoeModels => ({ walk: f.walk.map((ms) => ms.map(afloat)), up: f.up.map(afloat) });
+/** Konstrukt, das sich nicht dreht: drei Bilder und das Ausholbild, je einmal gebaut und für alle Richtungen genommen */
+function fixed(w: number, d: number, h: number, f: (step: number, up: boolean) => Voxel): FoeModels {
+  const all = (m: Model): Model[] => new Array<Model>(DIRS).fill(m);
+  return { walk: [-1, 0, 1].map((s) => all(mk(w, d, h, f(s, false)))), up: all(mk(w, d, h, f(0, true))) };
+}
 const still = (m: Model): FoeModels => {
   const all = new Array<Model>(DIRS).fill(m);
   return { walk: [all, all, all], up: all };
@@ -1231,35 +1309,17 @@ export function buildModels(): Models {
       // Platzhalter: der Rivale wird mit dem Modell seines Schiffs gezeichnet (rival oben)
       rival: still(none),
       pylon: still(afloat(mk(9, 9, 20, pylonVox))),
-      cruiser: set(40, 32, 18, (_, up) => grow(2, cruiserVox(up))),
-      quartz: set(32, 32, 44, (_, up) => grow(2, quartzVox(up))),
+      cruiser: set(44, 32, 18, (s, up) => grow(2, cruiserVox(s, up))),
+      quartz: fixed(32, 32, 32, (s, up) => grow(2, quartzVox(s, up))),
       crate: still(afloat(mk(12, 11, 9, oreVox(8, 6, 5.5, 4.5)))),
       crate2: still(afloat(mk(13, 12, 10, veinVox(6, 6.5, 6, 5)))),
       vault: still(afloat(mk(17, 15, 13, geodeVox(1, 8.5, 7.5, 6.5)))),
       tnt: still(afloat(mk(11, 10, 9, gasVox(8, 5.5, 5, 4.5)))),
-      queen: fly(set(45, 39, 15, (s, up) => grow(3, biterVox(s, up)))),
-      siege: fly(set(54, 45, 21, (s, up) => grow(3, frigateVox(s, up)))),
-      titan: (() => {
-        const T = 1.5;
-        const w = mk(54, 24, 105, grow(T, colossusVox(false))),
-          u = mk(54, 24, 105, grow(T, colossusVox(true)));
-        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
-        return { walk: [all(w), all(w), all(w)], up: all(u) };
-      })(),
-      core: (() => {
-        const T = 1.5;
-        const w = mk(48, 48, 90, grow(T, coreVox(false))),
-          u = mk(48, 48, 90, grow(T, coreVox(true)));
-        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
-        return { walk: [all(w), all(w), all(w)], up: all(u) };
-      })(),
-      abyss: (() => {
-        const T = 1.5;
-        const w = mk(54, 24, 111, grow(T, abyssVox(false))),
-          u = mk(54, 24, 111, grow(T, abyssVox(true)));
-        const all = (m: Model) => new Array<Model>(DIRS).fill(m);
-        return { walk: [all(w), all(w), all(w)], up: all(u) };
-      })(),
+      queen: set(40, 36, 18, (s, up) => grow(2, motherVox(s, up))),
+      siege: set(44, 36, 16, (s, up) => grow(2, siegeVox(s, up))),
+      titan: fixed(54, 54, 33, (s, up) => grow(1.5, smelterVox(s, up))),
+      core: fixed(48, 48, 41, (s, up) => grow(1.5, coreVox(s, up))),
+      abyss: fixed(54, 54, 36, (s, up) => grow(1.5, grappleVox(s, up))),
     },
     rspike: mk(4, 4, 13, rockVox),
     cspike: mk(4, 4, 14, cspikeVox),

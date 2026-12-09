@@ -4225,7 +4225,7 @@ export class Game {
     else if (K === 'quartz') this.quartzAttack(f, pick, rage);
     else if (K === 'titan') {
       if (pick < 0.15 && adds < 3) {
-        this.say('Der Koloss ruft Verstärkung!', 1.5);
+        this.say('Das Schmelzwerk baut Verstärkung!', 1.5);
         for (const s of [-1, 1]) {
           const k = this.spawn(Math.random() < 0.5 ? 'soldier' : 'drone', Math.max(30, Math.min(this.room.w - 30, h.x + s * 40)), Math.max(20, h.y - 10));
           k.st = 'lurk';
@@ -4241,7 +4241,7 @@ export class Game {
       }
     } else if (K === 'queen') {
       if (pick < 0.2 && adds < 4) {
-        this.say('Die Königin ruft ihre Brut!', 1.5);
+        this.say('Die Muttersonde setzt Zangensonden frei!', 1.5);
         for (let k = 0; k < 3; k++) {
           const s = this.spawn('spider', f.x + rnd(-20, 20), f.y + rnd(5, 15));
           s.st = 'approach';
@@ -4766,7 +4766,7 @@ export class Game {
         this.rings.push({ x, y, r: 16, t: 0.5, life: 0.5, c: [210, 140, 255] });
         for (let k = 0; k < 10; k++) this.part(x, y, 4, 40, '*', [210, 140, 255]);
       }
-      if (f.n || py.length) this.say('Neue Kristallsäulen wachsen!', 1.4);
+      if (f.n || py.length) this.say('Neue Schildkristalle entstehen!', 1.4);
       sfx.chime();
     }
     const n = this.foes.filter((o) => !o.dead && o.kind === 'pylon').length;
@@ -4860,7 +4860,7 @@ export class Game {
       H = this.room.h;
     const cyan: RGB = [110, 220, 255];
     if (pick < 0.12 && adds < 3) {
-      this.say('Der Titan ruft Schattendrohnen!', 1.5);
+      this.say('Der Leerengreifer ruft Plasmadrohnen!', 1.5);
       for (const s of [-1, 1]) {
         const k = this.spawn('sdrone', Math.max(30, Math.min(W - 30, h.x + s * 45)), Math.max(20, h.y - 20));
         k.st = 'lurk';

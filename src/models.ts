@@ -512,7 +512,7 @@ const mineVox =
     return 0;
   };
 
-/** Wachsatellit: Trommel mit zwei Sonnensegeln, Lauf nach vorn, grünes Auge. Ausholen: der Lauf lädt. */
+/** Sperrsatellit: Trommel mit zwei Sonnensegeln, Lauf nach vorn, grünes Auge. Ausholen: der Lauf lädt. */
 const satVox =
   (up: boolean): Voxel =>
   (x, y, z) => {
@@ -610,7 +610,7 @@ const ramVox =
     return 0;
   };
 
-/** Wächter Geschützplattform: achteckige Plattform mit Drehturm, langem Rohr und zwei Raketenkästen. Ausholen: das Rohr zieht zurück und glüht. */
+/** Wächter Artillerieplattform: achteckige Plattform mit Drehturm, langem Rohr und zwei Raketenkästen. Ausholen: das Rohr zieht zurück und glüht. */
 const howitzerVox =
   (s: number, up: boolean): Voxel =>
   (x, y, z) => {

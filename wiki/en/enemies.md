@@ -20,7 +20,7 @@ Values in the first room. Health ×1.3 and damage ×1.2 are already included.
 | **Pincer Probe** | circles you, attacks one at a time | 52 | 11 | 52 | 3 | 5 |  |
 | **Missile Frigate** | keeps its distance, fires rocket volleys with warning circles | 156 | 17 | 22 | 9 | 13 |  |
 | **Seeker Mine** | flies at you and explodes | 29 | 29 | 62 | 3 | 4 |  |
-| **Sentry Satellite** | does not move | 117 | 9.6 | – | 6 | 8 | Plasma green, leaves an acid cloud |
+| **Picket Satellite** | does not move | 117 | 9.6 | – | 6 | 8 | Plasma green, leaves an acid cloud |
 | **Lance Probe** | far away, laser sight, then a hard beam | 52 | 26 | 30 | 7 | 9 |  |
 | **Jammer Probe** | keeps its distance, charges a jamming pulse: your weapons briefly fire at half speed | 62 | 4.8 | 30 | 7 | 8 | hovers |
 | **Repair Drone** | repairs allies or gives them a barrier, flees from you | 44 | – | 40 | 6 | 7 | hovers |
@@ -132,16 +132,16 @@ In rooms 3, 13, 23, … a warden is waiting: a mini-boss with a health bar that 
 | Room | Warden | Health | Damage | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Battering Ram | 601 | 26 | 168 | 116 |
-| 13 | Gun Platform | 1,631 | 27 | 330 | 196 |
+| 13 | Artillery Platform | 1,631 | 27 | 330 | 196 |
 | 23 | Relay Node | 2,320 | 25 | 480 | 276 |
 
 ### Battering Ram
 
 Warden Battering Ram: dodge its charge to the side. When it charges the shock ring, keep your distance.
 
-### Gun Platform
+### Artillery Platform
 
-Warden Gun Platform: rockets strike in circles. In a ring, stay in the middle or fly out.
+Warden Artillery Platform: rockets strike in circles. In a ring, stay in the middle or fly out.
 
 ### Relay Node
 

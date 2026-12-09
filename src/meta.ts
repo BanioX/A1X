@@ -95,7 +95,8 @@ export interface Save {
 export const SAVE_V = 5;
 
 // Die Demo hat einen eigenen Schlüssel: ein Spielstand aus dem vollen Spiel auf derselben Seite bleibt unberührt
-const KEY = DEMO ? 'a1x-demo-v1' : 'a1x-save-v1';
+// Vorschau-Builds bekommen über VITE_SAVE_KEY einen eigenen Spielstand, damit sie den echten nicht anfassen
+const KEY = DEMO ? 'a1x-demo-v1' : (import.meta.env.VITE_SAVE_KEY as string | undefined) || 'a1x-save-v1';
 
 function fresh(): Save {
   return {

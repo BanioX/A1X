@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-demo/
+dist-vorschau/
 .DS_Store
 *.local
 25d_room_pipeline_starter_kit-v2.zip

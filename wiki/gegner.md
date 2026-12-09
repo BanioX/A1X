@@ -20,7 +20,7 @@ Werte im ersten Raum. Leben ×1,3 und Schaden ×1,2 sind schon eingerechnet.
 | **Zangensonde** | umkreist dich, greift einzeln an | 52 | 11 | 52 | 3 | 5 |  |
 | **Raketenfregatte** | hält Abstand, feuert Raketensalven mit Warnkreisen | 156 | 17 | 22 | 9 | 13 |  |
 | **Suchmine** | fliegt auf dich zu und explodiert | 29 | 29 | 62 | 3 | 4 |  |
-| **Wachsatellit** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, hinterlässt eine Säurewolke |
+| **Sperrsatellit** | bewegt sich nicht | 117 | 9,6 | – | 6 | 8 | Plasma grün, hinterlässt eine Säurewolke |
 | **Lanzensonde** | weit weg, Laservisier, dann ein harter Strahl | 52 | 26 | 30 | 7 | 9 |  |
 | **Störsonde** | hält Abstand, lädt einen Störimpuls: deine Waffen feuern kurz halb so schnell | 62 | 4,8 | 30 | 7 | 8 | schwebt |
 | **Wartungsdrohne** | repariert Verbündete oder gibt ihnen eine Barriere, flieht vor dir | 44 | – | 40 | 6 | 7 | schwebt |
@@ -132,16 +132,16 @@ In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, d
 | Raum | Wächter | Leben | Schaden | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Rammbock | 601 | 26 | 168 | 116 |
-| 13 | Geschützplattform | 1 631 | 27 | 330 | 196 |
+| 13 | Artillerieplattform | 1 631 | 27 | 330 | 196 |
 | 23 | Relaisknoten | 2 320 | 25 | 480 | 276 |
 
 ### Rammbock
 
 Wächter Rammbock: weich seinem Ansturm seitlich aus. Lädt er den Schockring, halte Abstand.
 
-### Geschützplattform
+### Artillerieplattform
 
-Wächter Geschützplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.
+Wächter Artillerieplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.
 
 ### Relaisknoten
 

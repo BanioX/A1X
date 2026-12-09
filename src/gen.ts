@@ -335,7 +335,7 @@ export const BOSS_TIP: Partial<Record<FoeKind, string>> = {
 export const MINIS: FoeKind[] = ['ram', 'howitzer', 'nexus'];
 export const MINI_TIP: Partial<Record<FoeKind, string>> = {
   ram: 'Wächter Rammbock: weich seinem Ansturm seitlich aus. Lädt er den Schockring, halte Abstand.',
-  howitzer: 'Wächter Geschützplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.',
+  howitzer: 'Wächter Artillerieplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.',
   nexus: 'Wächter Relaisknoten: er schirmt seine Helfer ab und ruft Drohnen. Erst ihn, dann den Rest.',
 };
 /** Dritter Sektor jeder zweiten Etappe (Sektor 3, 13, 23 ...): ein Wächter als Zwischenboss */

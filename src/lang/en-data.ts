@@ -776,7 +776,7 @@ export const EN_DATA: Record<string, string> = {
   'Das Schmelzwerk hält die Mitte des Felds. Weich dem Schmelzstrahl aus und meide die Einschläge.': 'The Smelter holds the centre of the field. Dodge the melting beam and avoid the impacts.',
   'Der Leerengreifer wartet im Dunkel. Weich Blitz und Greifarmen aus. Nach dem Armschlag liegt sein Kern offen.': 'The Void Grappler waits in the dark. Dodge lightning and grapple arms. After the arm strike its core lies open.',
   'Der Kreuzer wirft Bombenteppiche und fächert Laser. Wenn er beidreht, sind seine Triebwerke offen: doppelter Schaden.': 'The Cruiser drops bomb carpets and fans lasers. When it heaves to, its engines are exposed: double damage.',
-  'Wächter Geschützplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.': 'Warden Gun Platform: rockets strike in circles. In a ring, stay in the middle or fly out.',
+  'Wächter Artillerieplattform: Raketen schlagen in Kreisen ein. Bei einem Ring bleib in der Mitte oder flieg raus.': 'Warden Artillery Platform: rockets strike in circles. In a ring, stay in the middle or fly out.',
   'Der Leitkern steuert alle Wächter. Vier Phasen, bei jedem Wechsel ein Störimpuls: Schild an oder ausweichen.': 'The Control Core steers all wardens. Four phases, a jamming pulse at every change: shield up or dodge.',
   'Kernschatten': 'Umbra',
   'Erzfeld': 'Ore Field',

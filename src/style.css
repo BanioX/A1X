@@ -271,35 +271,84 @@ button {
   color: var(--violet);
 }
 
-/* ---------- Waffenleiste ---------- */
-#wbar {
+/* ---------- Systeme: drei Ringe über den Knöpfen, zeigen nur an ---------- */
+#sysbar {
   position: absolute;
-  /* über der Joystick-Fläche, sonst sind die Slots im Querformat nicht antippbar */
-  z-index: 3;
-  left: calc(var(--safe-l) + 8px);
-  top: calc(var(--safe-t) + 88px);
+  right: 80px;
+  bottom: 148px;
   display: flex;
-  gap: 3px;
+  gap: 5px;
+  pointer-events: none;
 }
-#wbar button {
+#sysbar div {
   position: relative;
-  width: min(9.6vw, 44px);
-  height: min(9.6vw, 44px);
-  padding: 0;
-  border: 1px solid var(--line2);
-  background: rgba(9, 12, 18, 0.86);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  /* der Ring füllt sich in der Farbe der Familie, bis das System wieder feuert */
+  background: conic-gradient(var(--fc, var(--steel)) calc(var(--p, 0) * 360deg), rgba(201, 210, 222, 0.18) 0);
   display: grid;
   place-items: center;
-  touch-action: none;
-  color: var(--steel);
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-  transition: transform 0.08s;
 }
-#wbar button:active {
-  transform: scale(0.94);
+#sysbar i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(8, 10, 16, 0.94);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--fc, var(--steel));
 }
-/* Störsender: Leiste flackert cyan, Waffen laden halb so schnell */
-#wbar.jam button {
+#sysbar .off {
+  opacity: 0.35;
+}
+/* Lauf-Sterne: Punkte unter dem Ring und im Feuerknopf */
+#sysbar b,
+#fireSt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: none;
+}
+#fireSt {
+  bottom: 13px;
+  gap: 2px;
+}
+#sysbar b s,
+#fireSt s {
+  width: 3px;
+  height: 3px;
+  background: #ffd65a;
+  box-shadow: 0 0 3px rgba(255, 214, 90, 0.8);
+}
+#fireSt s {
+  width: 4px;
+  height: 4px;
+}
+/* Durchbruch: pulsierender Schein */
+#sysbar .evo,
+#bFire.evo {
+  animation: evo 1.6s ease-in-out infinite;
+}
+@keyframes evo {
+  50% {
+    box-shadow: 0 0 12px rgba(255, 95, 180, 0.9);
+  }
+}
+/* geliehen: Fund aus dem Lauf, im Hangar noch nicht freigeschaltet */
+#bFire.loan {
+  border-style: dashed;
+}
+/* Störsender: Anzeigen flackern cyan, Waffen laden halb so schnell */
+#btns.jam #sysbar div,
+#btns.jam #bFire {
   filter: saturate(0.4) brightness(0.8);
   animation: jam 0.35s steps(2) infinite;
 }
@@ -308,106 +357,13 @@ button {
     box-shadow: inset 0 0 0 1px rgba(90, 230, 255, 0.7);
   }
 }
-#wbar u {
-  position: absolute;
-  left: 3px;
-  top: 0;
-  font: 700 8px 'JetBrains Mono', monospace;
-  text-decoration: none;
-  color: var(--dim);
-}
-#wbar i {
-  font-style: normal;
-  font-size: min(5.4vw, 22px);
-  line-height: 1;
-  display: grid;
-}
-#wbar small {
-  position: absolute;
-  right: 3px;
-  top: 0;
-  font: 800 8px 'JetBrains Mono', monospace;
-  color: #fff;
-}
-#wbar em {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  font: 800 8px 'JetBrains Mono', monospace;
-  font-style: normal;
-  color: #ffb860;
-  text-align: center;
-}
-/* Seltenheit der aktuellen Form: Rahmen, Icon und Strich unten */
-#wbar button:not(.off) {
-  border-color: color-mix(in srgb, var(--rc, var(--line2)) 60%, transparent);
-  color: var(--rc, var(--steel));
-  box-shadow: inset 0 -2px 0 var(--rc, transparent);
-}
-#wbar .cur:not(.off) {
-  background: rgba(20, 70, 96, 0.9);
-  border-color: var(--cyan);
-  color: #fff;
-  box-shadow: inset 0 0 12px rgba(95, 232, 255, 0.45), inset 0 -2px 0 var(--rc, transparent);
-}
-#wbar .on:not(.off) {
-  background: rgba(14, 40, 58, 0.9);
-  border-color: rgba(95, 232, 255, 0.55);
-  color: #dff8ff;
-}
-/* Punkt oben: Waffe feuert gekoppelt mit */
-#wbar .cur::after,
-#wbar .on::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  background: var(--cyan);
-}
-#wbar .off {
-  opacity: 0.32;
-}
-/* Lauf-Sterne: Punkte am linken Rand, von unten nach oben */
-#wbar b {
-  position: absolute;
-  left: 2px;
-  bottom: 3px;
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 1px;
-}
-#wbar b s {
-  width: 3px;
-  height: 3px;
-  background: #ffd65a;
-  box-shadow: 0 0 3px rgba(255, 214, 90, 0.8);
-}
-/* Verschmelzung: pulsierender Rahmen */
-#wbar .evo:not(.off) {
-  animation: evo 1.6s ease-in-out infinite;
-}
-@keyframes evo {
-  50% {
-    box-shadow: inset 0 0 14px rgba(255, 95, 180, 0.6), inset 0 -2px 0 var(--rc, transparent);
-  }
-}
-/* geliehen: Fund aus dem Lauf, im Hangar noch nicht freigeschaltet */
-#wbar .loan:not(.off) {
-  border-style: dashed;
-}
-#wbar .empty em {
-  color: var(--red);
-}
+
 
 /* ---------- Minimap und Hinweise ---------- */
 #mm {
   position: absolute;
   right: calc(var(--safe-r) + 8px);
-  top: calc(var(--safe-t) + 88px + min(9.6vw, 44px) + 8px);
+  top: calc(var(--safe-t) + 88px);
   width: min(30vw, 124px);
   height: auto;
   image-rendering: pixelated;
@@ -445,7 +401,7 @@ button {
 #boosts {
   position: absolute;
   left: calc(var(--safe-l) + 10px);
-  top: calc(var(--safe-t) + 88px + min(9.6vw, 44px) + 8px);
+  top: calc(var(--safe-t) + 88px);
   font: 700 11px 'JetBrains Mono', monospace;
   color: var(--gold);
   text-shadow: 0 0 6px #000;
@@ -622,6 +578,8 @@ button {
 }
 #bFire span {
   font-size: 40px;
+  /* das Zeichen trägt die Farbe der Waffenfamilie */
+  color: var(--fc, #ffd8c8);
 }
 #bShield {
   right: 108px;
@@ -1246,18 +1204,6 @@ button {
   padding: 0 8px !important;
   margin-left: 6px;
 }
-.ammo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.ammo b {
-  color: #ffb860;
-}
-.ammo button {
-  margin-left: auto;
-}
 button.small {
   display: block;
   margin: 10px auto 0;
@@ -1342,15 +1288,8 @@ button.small {
   display: none;
 }
 
-/* Querformat: Leiste oben links, Karte rechts oben */
+/* Querformat: Karte rechts oben */
 @media (orientation: landscape) {
-  #wbar button {
-    width: 40px;
-    height: 40px;
-  }
-  #wbar i {
-    font-size: 20px;
-  }
   #mm {
     top: calc(var(--safe-t) + 58px);
     width: min(22vw, 150px);
@@ -1364,7 +1303,7 @@ button.small {
   #kc {
     top: 45%;
   }
-  /* Hinweise unter der Waffenleiste, nicht darüber */
+  /* Hinweise unter der Kopfzeile */
   #msg {
     top: calc(var(--safe-t) + 142px);
     width: min(52vw, 440px);
@@ -1373,7 +1312,6 @@ button.small {
 
 /* Im Hangar keine Spielanzeige */
 #game.hangar #hud,
-#game.hangar #wbar,
 #game.hangar #btns,
 #game.hangar #boosts,
 #game.hangar #msg,
@@ -1444,15 +1382,23 @@ button.small {
   }
 }
 
-/* Waffenklassen: Klassenname, Varianten zum Ausrüsten */
-.cls {
+/* Waffenfamilie als farbiges Schild, Abschnitte im Waffen-Tab */
+.fam {
   font: 800 9px 'JetBrains Mono', monospace;
   font-style: normal;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--cyan);
-  border: 1px solid var(--cyan);
+  color: var(--fc, var(--cyan));
+  border: 1px solid var(--fc, var(--cyan));
   padding: 0 4px;
+}
+#hBody h3.sec {
+  margin: 14px 12px 6px;
+  gap: 6px;
+  align-items: center;
+}
+#hBody h2 u:empty {
+  display: none;
 }
 .vars {
   display: grid;

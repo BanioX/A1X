@@ -8,14 +8,13 @@
 
 ## So funktionieren Waffen
 
-- **Eine Waffe zugleich.** Es feuert immer nur die gewählte Waffe. Zwei zugleich nur in der Verwandlung oder mit dem [Zweitarm](werkstatt.md) aus der Werkstatt.
-- **Slot 1 bis 6** sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus: die Startwaffe oder eine spätere Variante.
-- **Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs](mechs.md).
+- **Ein Bordgeschütz.** Auf dem Feuerknopf liegt eine Waffe, sie zielt selbst. Du wählst sie im Hangar aus 11 Waffen für alle Schiffe.
+- **Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist ×2 so lang, ihr Schaden ×0,75. Das erste System gehört zum Schiff, siehe [Mechs](mechs.md).
 - **Stufen 1 bis 10.** Jede Stufe gibt +15 % Schaden. Die Reichweite wächst von 75 % auf 100 %.
 - **Drei Formen.** Basis bis Stufe 4, Erweitert ab Stufe 5, auf Stufe 10 eines von 2 Augmenten (6 Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).
 - **Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten](#seltenheit)).
 - **Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe 4, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot](pilot.md#stufen-grenze)).
-- **Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.
+- **Keine Munition.** Keine Waffe braucht Munition, und im Lauf wechselst du keine Waffen.
 
 Alle Schadenswerte sind mit dem Spieler-Faktor ×0,5 gerechnet, ohne Skills und Module. „Grundwert/s“ ist Schaden je Treffer mal Schüsse je Sekunde. Fächer, Salven, Flächen, Brand und Gift kommen noch dazu, die Formen beschreiben sie.
 
@@ -519,7 +518,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kettenblitz** <img src="img/rar-3.svg" height="16" alt="Episch"> 8 Sprünge
 - **Augment 2, Bogenfeld** <img src="img/rar-3.svg" height="16" alt="Episch"> Feld am Ziel, blitzt 3 s
 - **Munition:** 60 Schuss je Paket, 47 Cr
-- **Freischalten:** Android besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Android besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Hartlicht-Klingen
@@ -557,7 +556,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Leitstrahl** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Strahl folgt dem Ziel 2 s
 - **Augment 2, Sperrfeuer** <img src="img/rar-5.svg" height="16" alt="Mythisch"> 6 kleine Einschläge
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Android besitzen, Hartlicht-Klingen Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Android besitzen, Hartlicht-Klingen Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Sprengkapsel
@@ -576,7 +575,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Glutladung** <img src="img/rar-3.svg" height="16" alt="Episch"> hinterlässt eine Glutwolke
 - **Augment 2, Magnetkern** <img src="img/rar-3.svg" height="16" alt="Episch"> zieht Sonden vor der Explosion zusammen
 - **Munition:** 30 Schuss je Paket, 47 Cr
-- **Freischalten:** Radpanzer besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Radpanzer besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Druckwelle
@@ -614,7 +613,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kettenreaktion** <img src="img/rar-5.svg" height="16" alt="Mythisch"> wer in der Wolke zerfällt, explodiert
 - **Augment 2, Streuladung** <img src="img/rar-5.svg" height="16" alt="Mythisch"> teilt sich in 4 Bomben
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Radpanzer besitzen, Druckwelle Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Radpanzer besitzen, Druckwelle Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Magnetminen
@@ -633,7 +632,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Streumine** <img src="img/rar-3.svg" height="16" alt="Episch"> Explosion streut 3 kleine Minen
 - **Augment 2, Haftmine** <img src="img/rar-3.svg" height="16" alt="Episch"> wird ausgestossen und haftet an der Sonde
 - **Munition:** 30 Schuss je Paket, 47 Cr
-- **Freischalten:** Schwebe-Mech besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Schwebe-Mech besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### EMP-Puls
@@ -671,7 +670,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Jäger** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Drohnen jagen 6 s lang weiter
 - **Augment 2, Kamikaze** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Drohnen explodieren beim Treffer
 - **Munition:** 15 Schuss je Paket, 87 Cr
-- **Freischalten:** Schwebe-Mech besitzen, EMP-Puls Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Schwebe-Mech besitzen, EMP-Puls Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Nadelwerfer
@@ -690,7 +689,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Doppelsalve** <img src="img/rar-3.svg" height="16" alt="Episch"> zweite Salve gleich hinterher
 - **Augment 2, Splitterkern** <img src="img/rar-3.svg" height="16" alt="Episch"> jede Zündung streut 3 Nadeln
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Falke besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Falke besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Schwerkraftsenke
@@ -728,7 +727,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Glutkette** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Ladungen lassen Glutwolken zurück
 - **Augment 2, Streuladungen** <img src="img/rar-5.svg" height="16" alt="Mythisch"> jede Ladung zerfällt in 3
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Falke besitzen, Schwerkraftsenke Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Falke besitzen, Schwerkraftsenke Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Fangnetz
@@ -747,7 +746,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Klebenetz** <img src="img/rar-3.svg" height="16" alt="Episch"> Netz bleibt 4 s stehen und bremst
 - **Augment 2, Stromnetz** <img src="img/rar-3.svg" height="16" alt="Episch"> Netz steht unter Strom
 - **Munition:** 30 Schuss je Paket, 47 Cr
-- **Freischalten:** Weber besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Weber besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Brutkapseln
@@ -785,7 +784,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Störgift** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Getroffene erstarren 1 s
 - **Augment 2, Befall** <img src="img/rar-5.svg" height="16" alt="Mythisch"> springt auf 2 Sonden in der Nähe über
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Weber besitzen, Brutkapseln Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Weber besitzen, Brutkapseln Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Rammsporn
@@ -804,7 +803,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Raumriss** <img src="img/rar-3.svg" height="16" alt="Episch"> reisst vor dir einen Riss auf
 - **Augment 2, Doppelstoss** <img src="img/rar-3.svg" height="16" alt="Episch"> zweiter Stoss gleich hinterher
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Brecher besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Brecher besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Fangharpune
@@ -842,7 +841,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kernschmelze** <img src="img/rar-5.svg" height="16" alt="Mythisch"> riesige Explosion am Ende
 - **Augment 2, Dreifach** <img src="img/rar-5.svg" height="16" alt="Mythisch"> drei kleinere Kugeln im Fächer
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Brecher besitzen, Fangharpune Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Brecher besitzen, Fangharpune Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Bohrkopf
@@ -861,7 +860,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Spiralbohrer** <img src="img/rar-3.svg" height="16" alt="Episch"> jeder 5. Stoss schleudert einen Bohrkopf durch alles
 - **Augment 2, Glutbohrer** <img src="img/rar-3.svg" height="16" alt="Episch"> überhitzt
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Bohrer besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Bohrer besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Kristalldorn
@@ -899,7 +898,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Minenkette** <img src="img/rar-5.svg" height="16" alt="Mythisch"> bricht dreimal hintereinander aus
 - **Augment 2, Sog** <img src="img/rar-5.svg" height="16" alt="Mythisch"> zieht Sonden zusammen, bevor sie ausbricht
 - **Munition:** 20 Schuss je Paket, 87 Cr
-- **Freischalten:** Bohrer besitzen, Kristalldorn Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Bohrer besitzen, Kristalldorn Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Wachsatellit
@@ -918,7 +917,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Flaksatellit** <img src="img/rar-3.svg" height="16" alt="Episch"> Satelliten feuern Sprenggeschosse
 - **Augment 2, Lenksatellit** <img src="img/rar-3.svg" height="16" alt="Episch"> Satelliten feuern zielsuchende Torpedos
 - **Munition:** 30 Schuss je Paket, 47 Cr
-- **Freischalten:** Bastion besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Bastion besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Belagerungsgeschütz
@@ -956,7 +955,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Stachelwand** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Sonden an der Wand nehmen Schaden
 - **Augment 2, Spiegelwand** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Schüsse prallen zu den Sonden zurück
 - **Munition:** 12 Schuss je Paket, 87 Cr
-- **Freischalten:** Bastion besitzen, Belagerungsgeschütz Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Bastion besitzen, Belagerungsgeschütz Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Frostlanze
@@ -975,7 +974,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Eisdorn** <img src="img/rar-3.svg" height="16" alt="Episch"> Gefrorene nehmen dreifachen Schaden
 - **Augment 2, Eisspur** <img src="img/rar-3.svg" height="16" alt="Episch"> Speer hinterlässt eine Eisspur
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Kryo besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Kryo besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Eissplitter
@@ -1013,7 +1012,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Kometenschweif** <img src="img/rar-5.svg" height="16" alt="Mythisch"> das Feld wandert mit dir
 - **Augment 2, Dauerfrost** <img src="img/rar-5.svg" height="16" alt="Mythisch"> am Ende friert alles im Feld ein
 - **Munition:** 16 Schuss je Paket, 87 Cr
-- **Freischalten:** Kryo besitzen, Eissplitter Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Kryo besitzen, Eissplitter Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Lichtstrahl
@@ -1032,7 +1031,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Doppelstrahl** <img src="img/rar-3.svg" height="16" alt="Episch"> zwei parallele Strahlen
 - **Augment 2, Blendstrahl** <img src="img/rar-3.svg" height="16" alt="Episch"> Getroffene sind 1 s geblendet
 - **Munition:** 40 Schuss je Paket, 47 Cr
-- **Freischalten:** Prisma besitzen, Massetreiber Stufe 3, Ionenrepetierer Stufe 3, Pilot 5, 4 000 Cr
+- **Freischalten:** Prisma besitzen, 4 000 Cr
 - **Stufen 2 bis 10:** 160 · 256 · 410 · 655 · 1 049 · 1 678 · 2 684 · 4 295 · 6 872 Credits, zusammen 18 059 Cr
 
 ### Spiegelscheibe
@@ -1070,5 +1069,5 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Brennfleck** <img src="img/rar-5.svg" height="16" alt="Mythisch"> am Ziel bleibt ein Brennfleck
 - **Augment 2, Linsenkette** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Strahl springt auf eine zweite Sonde
 - **Munition:** 30 Schuss je Paket, 87 Cr
-- **Freischalten:** Prisma besitzen, Spiegelscheibe Stufe 4, Partikelkanone Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Prisma besitzen, Spiegelscheibe Stufe 4, Pilot 14, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr

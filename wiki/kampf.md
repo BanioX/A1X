@@ -21,7 +21,7 @@ Schaden je Treffer = Grundschaden der Waffe × 0,5 × Stufen-Faktor × Skill Waf
 
 ## Feuertempo
 
-Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist ×0,88. Die Verwandlung feuert ×2 so schnell, Overdrive ×1,4. Turbo kürzt die Nachladezeit, das Modul Taktgeber ebenso (−7 % Nachladezeit je Stufe). Mit dem Zweitarm feuern zwei Waffen, beide 30 % langsamer.
+Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist ×0,88. Die Verwandlung feuert ×2 so schnell, Overdrive ×1,4. Turbo kürzt die Nachladezeit, das Modul Taktgeber ebenso (−7 % Nachladezeit je Stufe). Systeme feuern von selbst: ihre Nachladezeit ist ×2 so lang, ihr Schaden ×0,75.
 
 ## Reichweite
 

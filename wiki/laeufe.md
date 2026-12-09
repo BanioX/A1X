@@ -16,7 +16,7 @@ Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. Waffe für
 
 ## Verschmelzungen
 
-Hat eine Waffe 5 Sterne und ihre Zutat mindestens 2, verschmilzt sie beim Räumen des Raums zu einer neuen Waffe. Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe der ersten Waffe. Jede entdeckte Verschmelzung zählt zur Sammlung.
+Hat das Bordgeschütz oder das erste System 5 Sterne, wird es beim nächsten geräumten Sektor zu seiner Durchbruch-Waffe. Sie gilt nur in diesem Lauf und wächst mit der Stufe der Ausgangswaffe. Jeder entdeckte Durchbruch zählt zur Sammlung.
 
 |  | Verschmelzung | Aus | Zutat | Wirkung | Schaden | Nachladen | Reichweite |
 |---|---|---|---|---|---:|---:|---:|

@@ -71,6 +71,8 @@ const P: Record<string, string> = {
   pause: '<path d="M8 5v14M16 5v14"/>',
   mech: '<path d="M8 3h8v6H8zM6 9h12v7H6zM8 16l-2 5M16 16l2 5M18 11h4"/>',
   gun: '<path d="M2 10h16v4H2zM18 11h4M6 14l-1 6h4l1-6"/>',
+  // Systeme: Kern mit drei Trabanten
+  sys: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.7"/><circle cx="5" cy="17" r="1.7"/><circle cx="19" cy="17" r="1.7"/><path d="M12 6.5V9M6.8 15.8l2.4-1.5M17.2 15.8l-2.4-1.5" stroke-width="1.2"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
   pilot: '<path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/><path d="M7 9a5 5 0 0 1 10 0v2H7z"/><path d="M9 11h6"/>',
   star: '<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>',

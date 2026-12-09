@@ -16,7 +16,7 @@ Enemies and crates sometimes drop a weapon for the current run. Weapon for this 
 
 ## Fusions
 
-If a weapon has 5 stars and its ingredient has at least 2, it fuses into a new weapon when you clear the room. The new weapon only lasts for the current run, needs no ammo and grows with the level of the first weapon. Every fusion you discover counts toward the collection.
+Once the ship gun or the first system has 5 stars, it becomes its breakthrough weapon when the next sector is cleared. It lasts for this run only and scales with the level of the weapon it came from. Every discovered breakthrough counts toward the collection.
 
 |  | Fusion | From | Ingredient | Effect | Damage | Reload | Range |
 |---|---|---|---|---|---:|---:|---:|

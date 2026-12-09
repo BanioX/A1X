@@ -8,14 +8,13 @@
 
 ## How weapons work
 
-- **One weapon at a time.** Only the selected weapon fires. Two at once only during Transform or with the [Second Arm](workshop.md) from the workshop.
-- **Slots 1 to 6** are weapon classes for all mechs. For each class you equip one weapon: the starter weapon or a later variant.
-- **Slots 7 to 9** are your mech's signature weapons, see [Mechs](mechs.md).
+- **One ship gun.** One weapon sits on the fire button and aims by itself. You pick it in the hangar from 11 weapons for all ships.
+- **Three systems.** The three own weapons of your ship fire on their own as soon as a probe is in range. Their reload time is ×2 as long, their damage ×0.75. The first system comes with the ship, see [Mechs](mechs.md).
 - **Levels 1 to 10.** Each level gives +15% damage. Range grows from 75% to 100%.
 - **Three forms.** Base up to level 4, Advanced from level 5, and at level 10 one of 2 augments (6 fragments; you can switch back to an augment you bought at any time).
 - **Rarity.** Every weapon has a base rarity; the Advanced form raises it by one step, an augment by two (see [below](#rarity)).
 - **Level cap.** Without a boss win you can go up to level 4, every boss win raises the cap by 2 (see [Pilot](pilot.md#level-cap)).
-- **Ammo.** Some weapons need ammo. You buy packs in the hangar, and crates and enemies drop some.
+- **No ammunition.** No weapon needs ammunition, and you do not switch weapons during a run.
 
 All damage values include the player factor ×0.5, without skills and modules. “Base DPS” is damage per hit times shots per second. Spreads, volleys, areas, fire and poison come on top; the forms describe them.
 
@@ -519,7 +518,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Chain Lightning** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> 8 jumps
 - **Augment 2, Arc Field** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Field at the target, crackles for 3 s
 - **Ammo:** 60 shots per pack, 47 Cr
-- **Unlock:** Android owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Android owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Hard-Light Blades
@@ -557,7 +556,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Guide Beam** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam follows the target for 2 s
 - **Augment 2, Barrage** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 6 small impacts
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Android owned, Hard-Light Blades level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Android owned, Hard-Light Blades level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Blast Capsule
@@ -576,7 +575,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Ember Charge** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> leaves an ember cloud
 - **Augment 2, Magnet Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pulls probes together before the explosion
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Rover owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Rover owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Pressure Wave
@@ -614,7 +613,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Chain Reaction** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> whatever breaks up in the cloud explodes
 - **Augment 2, Scatter Charge** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> splits into 4 bombs
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Rover owned, Pressure Wave level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Rover owned, Pressure Wave level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Magnet Mines
@@ -633,7 +632,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Scatter Mine** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Explosion scatters 3 small mines
 - **Augment 2, Sticky Mine** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> is launched and sticks to the probe
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Hover Mech owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Hover Mech owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### EMP Pulse
@@ -671,7 +670,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Hunter** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Drones keep hunting for 6 s
 - **Augment 2, Kamikaze** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Drones explode on hit
 - **Ammo:** 15 shots per pack, 87 Cr
-- **Unlock:** Hover Mech owned, EMP Pulse level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Hover Mech owned, EMP Pulse level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Needle Launcher
@@ -690,7 +689,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Double Volley** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> second volley right after
 - **Augment 2, Shard Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every detonation scatters 3 needles
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Falcon owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Falcon owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Gravity Well
@@ -728,7 +727,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Ember Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Charges leave ember clouds behind
 - **Augment 2, Cluster Charges** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> every charge splits into 3
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Falcon owned, Gravity Well level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Falcon owned, Gravity Well level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Snare Net
@@ -747,7 +746,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Sticky Net** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Net stays for 4 s and slows
 - **Augment 2, Shock Net** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> The net is electrified
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Weaver owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Weaver owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Brood Pods
@@ -785,7 +784,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Jamming Venom** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hit probes freeze in place for 1 s
 - **Augment 2, Infestation** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> spreads to 2 nearby probes
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Weaver owned, Brood Pods level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Weaver owned, Brood Pods level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Ram Spur
@@ -804,7 +803,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Space Rift** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> tears open a rift in front of you
 - **Augment 2, Double Thrust** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> second thrust right after
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Breaker owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Breaker owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Grapple Harpoon
@@ -842,7 +841,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Meltdown** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> huge explosion at the end
 - **Augment 2, Triple** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> three smaller balls in a spread
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Breaker owned, Grapple Harpoon level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Breaker owned, Grapple Harpoon level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Drill Head
@@ -861,7 +860,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Spiral Drill** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every 5th thrust hurls a drill head through everything
 - **Augment 2, Ember Drill** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> overheats its target
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Driller owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Driller owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Crystal Thorn
@@ -899,7 +898,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Mine Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> bursts out three times in a row
 - **Augment 2, Pull** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> pulls probes together before it bursts
 - **Ammo:** 20 shots per pack, 87 Cr
-- **Unlock:** Driller owned, Crystal Thorn level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Driller owned, Crystal Thorn level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Sentry Satellite
@@ -918,7 +917,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Flak Satellite** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Satellites fire explosive rounds
 - **Augment 2, Seeker Satellite** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Satellites fire homing torpedoes
 - **Ammo:** 30 shots per pack, 47 Cr
-- **Unlock:** Bastion owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Bastion owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Siege Gun
@@ -956,7 +955,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Spike Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Probes at the wall take damage
 - **Augment 2, Mirror Wall** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shots bounce back to the probes
 - **Ammo:** 12 shots per pack, 87 Cr
-- **Unlock:** Bastion owned, Siege Gun level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Bastion owned, Siege Gun level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Frost Lance
@@ -975,7 +974,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Ice Thorn** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Frozen probes take triple damage
 - **Augment 2, Ice Trail** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Spear leaves an ice trail
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Cryo owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Cryo owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Ice Shards
@@ -1013,7 +1012,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Comet Tail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> the field moves with you
 - **Augment 2, Lasting Frost** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> at the end everything in the field freezes
 - **Ammo:** 16 shots per pack, 87 Cr
-- **Unlock:** Cryo owned, Ice Shards level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Cryo owned, Ice Shards level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Light Beam
@@ -1032,7 +1031,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Double Beam** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> two parallel beams
 - **Augment 2, Blinding Beam** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Hit probes are blinded for 1 s
 - **Ammo:** 40 shots per pack, 47 Cr
-- **Unlock:** Prism owned, Mass Driver level 3, Ion Repeater level 3, Pilot 5, 4,000 Cr
+- **Unlock:** Prism owned, 4,000 Cr
 - **Levels 2 to 10:** 160 · 256 · 410 · 655 · 1,049 · 1,678 · 2,684 · 4,295 · 6,872 credits, 18,059 Cr in total
 
 ### Mirror Disc
@@ -1070,5 +1069,5 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Burn Spot** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> a burn spot stays at the target
 - **Augment 2, Lens Chain** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Beam jumps to a second probe
 - **Ammo:** 30 shots per pack, 87 Cr
-- **Unlock:** Prism owned, Mirror Disc level 4, Particle Cannon level 4, Pilot 14, 3 boss wins, 9,000 Cr
+- **Unlock:** Prism owned, Mirror Disc level 4, Pilot 14, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total

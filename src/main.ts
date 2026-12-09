@@ -4,7 +4,7 @@ import { Input } from './input';
 import { buildModels } from './models';
 import { PixelRenderer } from './render2';
 import { MiniMap } from './minimap';
-import { AUG_COST, BP, CAL, CLASSES, EVOS, EXT_LVL, FORMS, KILL_DMG, MAX_LVL, MECHS, MECH_LVL, PLAYER, RARE, SKILLS, WEAPONS, ammoPrice, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
+import { AUG_COST, BP, CAL, EVOS, EXT_LVL, FAMS, FORMS, KILL_DMG, MAIN_IDS, MAX_LVL, MECHS, MECH_LVL, PLAYER, RARE, SKILLS, SYS, ULT, WEAPONS, famOf, formOf, formRare, isEvo, rangeK, rareOf, upgradePrice, STAR, calVal, type CalId, type MechId, type SkillId, type WeaponId } from './arsenal';
 import {
   adminFill,
   adminGive,
@@ -12,7 +12,6 @@ import {
   type AdminGive,
   augOf,
   bossesBeaten,
-  buyAmmo,
   buyMech,
   buyMechLvl,
   buyUp,
@@ -21,11 +20,10 @@ import {
   capNow,
   claim,
   equip,
-  equipped,
+  mainOf,
   exportSave,
   importSave,
   ml,
-  packSize,
   paintOwned,
   pilot,
   featDone,
@@ -71,7 +69,6 @@ import {
   buyChip,
   canChip,
   setChip,
-  demoAmmo,
   demoReset,
 } from './meta';
 import { DEMO } from './demo';
@@ -189,18 +186,20 @@ for (const ev of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gestur
 }
 document.addEventListener('touchmove', (e) => e.touches.length > 1 && block(e), { passive: false });
 
-// ---------- Waffenleiste: Bordgeschütz und drei Systeme ----------
-const wbar = $('wbar');
-const placeBoss = () => (renderer.bossTop = wbar.getBoundingClientRect().bottom);
+// ---------- Systemanzeigen: drei kleine Ringe über den Knöpfen, nicht antippbar ----------
+const sysbar = $('sysbar');
+const hudLeft = document.querySelector<HTMLElement>('#hud .left')!;
+const placeBoss = () => (renderer.bossTop = hudLeft.getBoundingClientRect().bottom);
 addEventListener('resize', placeBoss);
-new ResizeObserver(placeBoss).observe(wbar);
-const wbtn: HTMLButtonElement[] = [];
-for (let i = 0; i < 4; i++) {
-  const b = document.createElement('button');
-  b.innerHTML = `<u></u><i></i><small></small><em></em><b></b>`;
-  wbar.appendChild(b);
-  wbtn.push(b);
+new ResizeObserver(placeBoss).observe(hudLeft);
+const sysEl: HTMLElement[] = [];
+for (let i = 0; i < 3; i++) {
+  const b = document.createElement('div');
+  b.innerHTML = '<i></i><b></b>';
+  sysbar.appendChild(b);
+  sysEl.push(b);
 }
+
 
 // ---------- Anzeige im Spiel ----------
 const shown: Record<string, string> = {};
@@ -230,7 +229,7 @@ function hud(): void {
   const pl = Math.floor(game.pressure() / 0.5 + 1e-6);
   const rv = r.duel ? game.rival() : null;
   set('path', `${r.boss ? t('Wächter der Etappe') : r.duel ? `Duell${rv?.rv ? `: ${MECHS[rv.rv.mech].name}` : ''}` : r.mini ? `Wächter: ${FOES[r.mini].name}` : an.name ? an.name : r.name}${pl ? `  ·  Druck ${pl}` : ''}${game.heatP ? `  ·  Härte ${game.heatP}` : ''}`);
-  wbar.classList.toggle('jam', h.jam > 0);
+  $('btns').classList.toggle('jam', h.jam > 0);
   set('life', `${Math.max(0, (h.hp / h.max) * 100)}%`, 'width');
   set('lifeN', `${Math.max(0, Math.ceil(h.hp))}`);
   // Schild: Balken und Knopf zeigen Dauer und Abklingzeit
@@ -248,21 +247,37 @@ function hud(): void {
   set('cr', `${fmt(save.credits)}${CR}`, 'html');
   set('fr', `${save.frags}${FR}`, 'html');
   set('fireIc', icon(id), 'html');
-  for (let i = 0; i < 4; i++) {
-    const w = game.slots[i]!,
-      L = game.lv(w),
-      st = game.starOf(w),
-      au = wl(w) ? augOf(w) : 0,
-      b = wbtn[i]!;
-    const key = `${w}|${L}|${au}|${st}`;
-    if (b.dataset.k === key) continue;
-    b.dataset.k = key;
-    b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
-    b.querySelector('small')!.textContent = L ? String(L) : '';
-    b.querySelector('b')!.innerHTML = '<s></s>'.repeat(st);
-    b.className = `${i === 0 ? 'cur' : 'on'} ${L ? '' : 'off'} ${isEvo(w) ? 'evo' : ''} ${game.loaned(w) && !isEvo(w) ? 'loan' : ''}`;
-    b.style.setProperty('--rc', L ? rc(formRare(w, formOf(L, au))) : '');
+  // Feuerknopf: Familie und Sterne des Bordgeschützes
+  const fb = $('bFire'),
+    fk = `${id}|${game.loaned(id)}`;
+  set('fireSt', '<s></s>'.repeat(game.starOf(id)), 'html');
+  if (fb.dataset.k !== fk) {
+    fb.dataset.k = fk;
+    fb.style.setProperty('--fc', FAMS[famOf(id)].c);
+    fb.classList.toggle('evo', isEvo(id));
+    fb.classList.toggle('loan', game.loaned(id) && !isEvo(id));
   }
+  // Systeme: Zeichen, Sterne und ein Ring, der sich füllt, bis das System wieder feuert
+  for (let i = 0; i < 3; i++) {
+    const w = game.slots[i + 1]!,
+      L = game.lv(w),
+      n = game.starOf(w),
+      b = sysEl[i]!;
+    const key = `${w}|${L}|${n}`;
+    if (b.dataset.k !== key) {
+      b.dataset.k = key;
+      b.querySelector('i')!.innerHTML = L ? icon(w) : icon('lock');
+      b.querySelector('b')!.innerHTML = '<s></s>'.repeat(n);
+      b.className = `${L ? '' : 'off'} ${isEvo(w) ? 'evo' : ''}`;
+      b.style.setProperty('--fc', FAMS[famOf(w)].c);
+    }
+    const p = L ? String(Math.round(Math.max(0, Math.min(1, 1 - game.cds[i + 1]! / game.cdMax[i + 1]!)) * 20) / 20) : '0';
+    if (b.dataset.p !== p) {
+      b.dataset.p = p;
+      b.style.setProperty('--p', p);
+    }
+  }
+
   const st: string[] = [];
   if (h.over > 0) st.push(`${PICK_NAME.over} ${Math.ceil(h.over)} s`);
   if (h.turbo > 0) st.push(`${PICK_NAME.turbo} ${Math.ceil(h.turbo)} s`);
@@ -358,11 +373,10 @@ function openHangar(after: boolean): void {
 }
 function startRun(): void {
   if (!save.mechs.length) return;
-  // Demo: immer ab Raum 1, kein Tageslauf, Munition wieder voll
+  // Demo: immer ab Sektor 1, kein Tageslauf
   if (DEMO) {
     testRoom = 0;
     daily = false;
-    demoAmmo();
   }
   initAudio();
   input.reset();
@@ -512,7 +526,7 @@ function spends(b: HTMLButtonElement): boolean {
     return !((save.augOwn[id as WeaponId] ?? 0) & Number(k));
   }
   if (d.mech) return !save.mechs.includes(d.mech as MechId);
-  return !!(d.buy || d.up || d.ammo || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.comp || d.comp2);
+  return !!(d.buy || d.up || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.comp || d.comp2);
 }
 /** Demo: Kaufen ist aus, solche Knöpfe zeigen nur einen Hinweis. Volle Pilot-Skills bleiben, wie sie sind. */
 function demoLock(): void {
@@ -734,7 +748,7 @@ function mechTab(): string {
     const m = MECHS[id],
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
-    const sp = m.uniq.map((w) => `<span class="w" style="color:${rc(rareOf(w))}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
+    const sp = m.uniq.map((w) => `<span class="w" style="color:${FAMS[famOf(w)].c}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
     const gate = featFor('mech', id);
     const btn = cur
       ? '<button disabled>Im Einsatz</button>'
@@ -757,8 +771,8 @@ function mechTab(): string {
     const mast = own ? mastBlock(id) : '';
     h += `<div class="card mech ${cur ? 'cur' : ''}"><h2>${m.name}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>Schild<b>${m.shield} s</b></span></div>
-      <div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>
-      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${t(m.ult.info)}. ${m.ult.dur} s, alle ${m.ult.cd} s. Die zuvor gewählte Waffe feuert mit.</span></div>${lvl}${mast}${btn}</div>`;
+      <div class="dim own">Systeme, feuern von selbst: ${sp}</div>
+      <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.ult.name}</b> ${t(m.ult.info)}. ${m.ult.dur} s, alle ${m.ult.cd} s. Bordgeschütz und Systeme feuern ${ULT.rate}-mal so schnell.</span></div>${lvl}${mast}${btn}</div>`;
   }
   if (!first) {
     const sw = PAINTS.map((p) => {
@@ -771,7 +785,7 @@ function mechTab(): string {
   return h;
 }
 
-/** Eine Waffe im Detail: Stufe, Formen, Augmente, Munition; gesperrt: Bedingungen und Preis */
+/** Eine Waffe im Detail: Stufe, Formen, Augmente; gesperrt: Bedingungen und Preis */
 function weaponBody(id: WeaponId, cap: number): string {
   const w = WEAPONS[id],
     L = wl(id),
@@ -793,47 +807,48 @@ function weaponBody(id: WeaponId, cap: number): string {
   return `<div class="lvl"><div class="pips">${Array.from({ length: MAX_LVL }, (_, k) => `<i class="${k < L ? 'on' : ''} ${k + 1 === EXT_LVL || k + 1 === MAX_LVL ? 'mile' : ''}"></i>`).join('')}</div>
     ${L >= MAX_LVL ? '<span class="max">MAX</span>' : L >= cap ? `<span class="cap">${icon('lock')} Stufe ${L + 1} nach Boss in Raum ${(bossesBeaten() + 1) * 5}</span>` : `<button data-up="${id}" ${save.credits < pr ? 'disabled' : ''}>Stufe ${L + 1}: ${fmt(pr)} ${CR}</button>`}</div>
     <p class="dim small">Reichweite ${Math.round(rangeK(L) * 100)} %</p>
-    <ul class="forms">${forms}</ul>
-    ${w.pack ? `<div class="ammo">Munition <b>${save.ammo[id] ?? 0}</b><button data-ammo="${id}" ${save.credits < ammoPrice(w) ? 'disabled' : ''}>+${packSize(id)} für ${ammoPrice(w)} ${CR}</button></div>` : '<div class="ammo dim">unendlich Munition</div>'}`;
+    <ul class="forms">${forms}</ul>`;
 }
-const wCard = (id: WeaponId, n: number, tag: string, cap: number, extra = ''): string => {
+/** Familie als farbiges Schild */
+const ftag = (id: WeaponId): string => `<em class="fam" style="--fc:${FAMS[famOf(id)].c}">${t(FAMS[famOf(id)].name)}</em>`;
+const wCard = (id: WeaponId, n: string, tag: string, cap: number, extra = ''): string => {
   const L = wl(id),
     f = formOf(L, augOf(id));
   const r = formRare(id, L ? f : 0);
-  return `<div class="card wpn ${!L ? 'off' : ''}" style="--rc:${rc(r)}"><h2><u>${n}</u> ${icon(id)} ${WEAPONS[id].name} ${tag}<small>${rtag(r)} ${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${weaponBody(id, cap)}${extra}</div>`;
+  return `<div class="card wpn ${!L ? 'off' : ''}" style="--rc:${rc(r)}"><h2><u>${n}</u> ${icon(id)} ${WEAPONS[id].name} ${ftag(id)} ${tag}<small>${rtag(r)} ${L ? `${FORMS[f]} · Stufe ${L}` : 'gesperrt'}</small></h2>${weaponBody(id, cap)}${extra}</div>`;
 };
 
 function wpnTab(): string {
   const m = MECHS[save.mech];
   const cap = capNow();
-  let h = `<p class="dim pad">Slot 1–6 sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus, später kommen stärkere Varianten dazu. Slot 7–9 sind die eigenen Waffen von ${m.name}.</p>
-  <p class="dim pad">Im Einsatz feuert immer nur die gewählte Waffe. In der Verwandlung feuert die zuvor gewählte mit${upl('arm') ? ', mit dem Zweitarm immer' : ''}.</p>
-  <p class="dim pad">Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}). Die Reichweite wächst mit der Stufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Boss-Sieg hebt sie um 2 (nächster Boss: Raum ${(bossesBeaten() + 1) * 5})` : ''}.</p>`;
-  CLASSES.forEach((c, i) => {
-    const cur = equipped(c.id);
-    const vars = c.list
-      .filter((w) => w !== cur)
-      .map((w) => {
-        const L = wl(w),
-          R = reqOf(w);
-        const act = L
-          ? `<button data-equip="${w}">Ausrüsten</button>`
-          : `<button data-buy="${w}" ${!R.ok || save.credits < WEAPONS[w].price ? 'disabled' : ''}>${R.ok ? `${fmt(WEAPONS[w].price)} ${CR}` : `${icon('lock')} ${fmt(WEAPONS[w].price)} ${CR}`}</button>`;
-        const req = !L && !R.ok ? `<span class="dim small">${R.parts.filter((p) => !p.ok).map((p) => p.t).join(' · ')}</span>` : '';
-        return `<div class="var ${L ? 'own' : ''}" style="--rc:${rc(rareOf(w))}">${icon(w)}<span><b>${WEAPONS[w].name}</b> ${rtag(rareOf(w))}${L ? ` <em>Stufe ${L}</em>` : ''}<br><span class="dim">${WEAPONS[w].info}</span>${req ? `<br>${req}` : ''}</span>${act}</div>`;
-      })
-      .join('');
-    h += wCard(cur, i + 1, WEAPONS[cur].name === c.name ? '' : `<em class="cls">${c.name}</em>`, cap, vars ? `<div class="vars">${vars}</div>` : '');
-  });
-  m.uniq.forEach((id, k) => (h += wCard(id, 7 + k, '<em class="uniq">MECH</em>', cap)));
+  const main = mainOf();
+  let h = `<p class="dim pad">Ein Bordgeschütz auf dem Feuerknopf, drei Systeme, die von selbst feuern, sobald eine Sonde in Reichweite ist. Das Bordgeschütz wählst du hier, die Systeme gehören zu ${m.name}. Nichts braucht Munition.</p>
+  <p class="dim pad">Ab Stufe ${EXT_LVL} erweiterte Form, auf Stufe ${MAX_LVL} ein Augment (${AUG_COST} ${FR}). Die Reichweite wächst mit der Stufe. Höchste Stufe jetzt: <b>${cap}</b>${cap < MAX_LVL ? ` – jeder Sieg über einen Wächter der Etappe hebt sie um 2` : ''}.</p>
+  <h3 class="sec">${icon('gun')} Bordgeschütz</h3>`;
+  const vars = MAIN_IDS.filter((w) => w !== main)
+    .map((w) => {
+      const L = wl(w),
+        R = reqOf(w);
+      const act = L
+        ? `<button data-equip="${w}">Wählen</button>`
+        : `<button data-buy="${w}" ${!R.ok || save.credits < WEAPONS[w].price ? 'disabled' : ''}>${R.ok ? `${fmt(WEAPONS[w].price)} ${CR}` : `${icon('lock')} ${fmt(WEAPONS[w].price)} ${CR}`}</button>`;
+      const req = !L && !R.ok ? `<span class="dim small">${R.parts.filter((p) => !p.ok).map((p) => p.t).join(' · ')}</span>` : '';
+      return `<div class="var ${L ? 'own' : ''}" style="--rc:${rc(rareOf(w))}">${icon(w)}<span><b>${WEAPONS[w].name}</b> ${ftag(w)}${L ? ` <em>Stufe ${L}</em>` : ''}<br><span class="dim">${WEAPONS[w].info}</span>${req ? `<br>${req}` : ''}</span>${act}</div>`;
+    })
+    .join('');
+  h += wCard(main, '', '', cap, `<div class="vars">${vars}</div>`);
+  h += `<h3 class="sec">${icon('sys')} Systeme von ${m.name}</h3>
+  <p class="dim pad">Ein System lädt ${String(SYS.cd).replace('.', ',')}-mal so lang wie die Waffe allein und macht ${Math.round(SYS.dmg * 100)} % ihres Schadens. Dafür feuert es, ohne dass du etwas tust.</p>`;
+  m.uniq.forEach((id, k) => (h += wCard(id, String(k + 1), '', cap)));
   h += evoCard();
   return h;
 }
 
-/** Lauf-Waffen: Sterne, Funde und die Rezepte der Verschmelzungen (entdeckte mit Name und Wirkung) */
+
+/** Durchbrüche: Sterne, Funde und was aus welcher Waffe wird (entdeckte mit Name und Wirkung) */
 function evoCard(): string {
   const m = MECHS[save.mech];
-  const mine = (e: (typeof EVOS)[number]) => !Object.values(MECHS).some((k) => k.uniq.includes(e.a)) || m.uniq.includes(e.a);
+  const mine = (e: (typeof EVOS)[number]) => MAIN_IDS.includes(e.a as never) || m.uniq[0] === e.a;
   const list = EVOS.filter(mine)
     .map((e) => {
       const got = save.evos.includes(e.id);
@@ -1012,7 +1027,6 @@ hBody.addEventListener('click', (e) => {
     if (ok) game.preview();
   }
   else if (d.up) ok = upgrade(d.up as WeaponId);
-  else if (d.ammo) ok = buyAmmo(d.ammo as WeaponId);
   else if (d.aug) {
     const [id, k] = d.aug.split(':');
     ok = setAug(id as WeaponId, Number(k) as 1 | 2);

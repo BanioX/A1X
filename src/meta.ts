@@ -1,5 +1,5 @@
 // Fortschritt zwischen den Läufen: Credits, Fragmente, EXP, Mechs, Waffen, Augmente, Skills. Der Tod nimmt nichts weg.
-import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVO, EVOS, MAX_LVL, MECHS, MECH_LVL, PILOT, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, calVal, classOf, lvlCap, upgradePrice, type CalId, type ClassId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, EVO, EVOS, MAIN_IDS, MAX_LVL, MECHS, MECH_LVL, PILOT, SKILLS, UNIQ_UNLOCK, UNLOCK, WEAPONS, calVal, lvlCap, rareOf, upgradePrice, type CalId, type MechId, type SkillId, type Unlock, type WeaponId } from './arsenal';
 import { PAINTS } from './paints';
 import { FEATS, TITLES, featFor, type Feat, type StatId } from './feats';
 import { has } from './store';
@@ -25,7 +25,6 @@ export interface Save {
   mechs: MechId[];
   /** Stufe je Waffe, 0 = gesperrt */
   wlvl: Partial<Record<WeaponId, number>>;
-  ammo: Partial<Record<WeaponId, number>>;
   /** freigeschaltete Augmente je Waffe (Bit 1 = A, Bit 2 = B) */
   augOwn: Partial<Record<WeaponId, number>>;
   /** eingesetztes Augment: 0 keins, 1 A, 2 B */
@@ -56,8 +55,8 @@ export interface Save {
   daily: { d: string; best: number };
   /** Elite ohne Fragment in Folge (Garantie) */
   pity: number;
-  /** ausgerüstete Waffe je Klasse (Slot 1-6) */
-  equip: Partial<Record<ClassId, WeaponId>>;
+  /** gewähltes Bordgeschütz: die eine Waffe auf dem Feuerknopf */
+  main: WeaponId;
   /** Stufe je Mech (1 = Grundform) */
   mlvl: Partial<Record<MechId, number>>;
   /** Relikte je Themenwelt (Stufe) */
@@ -93,7 +92,7 @@ export interface Save {
   at: string;
 }
 
-export const SAVE_V = 4;
+export const SAVE_V = 5;
 
 // Die Demo hat einen eigenen Schlüssel: ein Spielstand aus dem vollen Spiel auf derselben Seite bleibt unberührt
 const KEY = DEMO ? 'a1x-demo-v1' : 'a1x-save-v1';
@@ -108,7 +107,6 @@ function fresh(): Save {
     mech: 'android',
     mechs: [],
     wlvl: { pistol: 1 },
-    ammo: {},
     augOwn: {},
     aug: {},
     bossBest: 0,
@@ -125,7 +123,7 @@ function fresh(): Save {
     admin: false,
     daily: { d: '', best: 0 },
     pity: 0,
-    equip: {},
+    main: 'pistol',
     mlvl: {},
     relics: {},
     evos: [],
@@ -149,7 +147,7 @@ function fresh(): Save {
 }
 
 /** Alter Stand beim Laden: dazu Felder, die es nicht mehr gibt (Kombinator, Pfütze und Kugeln von Silver) */
-type Old = Partial<Save> & { combo?: unknown; pool?: Record<string, unknown>; orbs?: unknown; orbSel?: unknown; orbV?: number };
+type Old = Partial<Save> & { ammo?: Record<string, number>; equip?: Record<string, WeaponId>; combo?: unknown; pool?: Record<string, unknown>; orbs?: unknown; orbSel?: unknown; orbV?: number };
 /** Silvers alte Waffen (auch unter ihren früheren Namen) mit Kaufpreis, und die alte Pfütze: Basispreis und höchste Stufe */
 const SILVER_W: Record<string, number> = { staff: 4000, sbolt: 6500, chain: 9000, lblade: 4000, spears: 6500, flood: 9000 };
 const POOL_OLD = { dur: [500, 6], rad: [800, 3], spike: [600, 5] } as const;
@@ -167,7 +165,7 @@ function silverRefund(o: Old): void {
     for (let l = 1; l < L; l++) cr += Math.round((40 + price * 0.03) * Math.pow(1.6, l - 1));
     const a = Number(augOwn[id]) || 0;
     fr += ((a & 1) + ((a >> 1) & 1)) * AUG_COST;
-    for (const m of [o.wlvl, o.ammo, o.augOwn, o.aug] as (Record<string, number> | undefined)[]) if (m) delete m[id];
+    for (const m of [o.wlvl, o.augOwn, o.aug] as (Record<string, number> | undefined)[]) if (m) delete m[id];
   }
   for (const [k, [b, mx]] of Object.entries(POOL_OLD)) {
     const l = Math.max(0, Math.min(mx, Math.floor(Number(o.pool?.[k]) || 0)));
@@ -201,6 +199,46 @@ const comboRefund = (l: number): number => {
   for (let k = 0; k < l; k++) c += Math.round(900 * Math.pow(2.3, k));
   return c;
 };
+/** Stand 4: Schuss je Munitionspaket und die sechs Waffenklassen, für die Erstattung und die Wahl des Bordgeschützes */
+const PACK_OLD: Record<string, number> = {
+  sniper: 24, gatling: 300, rocket: 30, rail: 20, grenade: 30, shock: 20, acid: 12, tesla: 60, blades: 15, orbital: 12, mines: 30, emp: 12, swarm: 15, needle: 40, gust: 16, carpet: 12, net: 30,
+  brood: 16, venom: 12, hammer: 40, anchor: 20, meteor: 12, drill: 40, spike: 30, tmine: 20, turret: 30, mortar: 20, wall: 12, frost: 40, shard: 30, cold: 16, beam: 40, mirror: 20, lens: 30,
+};
+const CLASS_OLD: [string, WeaponId[]][] = [['pistol', ['pistol', 'plasma']], ['shotgun', ['slug', 'saw', 'shotgun']], ['mg', ['lmg']], ['rifle', ['rifle']], ['sniper', ['sniper', 'rail']], ['heavy', ['gatling', 'rocket']]];
+/**
+ * Stand 4 -> 5: ein Bordgeschütz statt sechs Klassen, keine Munition, kein Zweitarm.
+ * Das Bordgeschütz wird die stärkste ausgerüstete Waffe. Munition, Zweitarm und Munitionsfabrik kommen als Credits zurück. Das erste System gehört zum Schiff.
+ */
+function oneGun(o: Old): void {
+  const lv = (w: WeaponId): number => o.wlvl?.[w] ?? 0;
+  let main: WeaponId = 'pistol';
+  for (const [c, list] of CLASS_OLD) {
+    const e = o.equip?.[c],
+      w = e && list.includes(e) && lv(e) > 0 ? e : list.find((k) => lv(k) > 0);
+    if (w && (lv(w) > lv(main) || (lv(w) === lv(main) && rareOf(w) > rareOf(main)))) main = w;
+  }
+  o.main = main;
+  let cr = 0;
+  // Munition: Paketpreis von damals, anteilig je Schuss
+  for (const [id, n] of Object.entries(o.ammo ?? {})) {
+    const p = PACK_OLD[id],
+      w = WEAPONS[id as WeaponId];
+    if (p && w && n > 0) cr += Math.round((n / p) * (15 + w.price * 0.008));
+  }
+  const up = (o.up ?? {}) as Record<string, number>;
+  if (up.arm) cr += 40000;
+  for (let k = 0; k < (up.ammo ?? 0); k++) cr += Math.round(500 * Math.pow(1.6, k));
+  delete up.arm;
+  delete up.ammo;
+  o.up = up;
+  o.credits = (o.credits ?? 0) + cr;
+  delete o.ammo;
+  delete o.equip;
+  for (const m of o.mechs ?? []) {
+    const w = MECHS[m]?.uniq[0];
+    if (w) o.wlvl = { ...o.wlvl, [w]: Math.max(1, lv(w)) };
+  }
+}
 /** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
 function migrate(o: Old): Save {
   const f = fresh();
@@ -217,6 +255,7 @@ function migrate(o: Old): Save {
   }
   // Stand 3 -> 4: Silver ist ausgebaut
   if ((o.v ?? 0) < 4) silverOut(o);
+  if ((o.v ?? 0) < 5) oneGun(o);
   // Skillpunkte je Boss (neu): schon besiegte Bosse zählen einmalig nach
   if (o.spRoom === undefined) {
     o.spBonus = (o.spBonus ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BOSS_SP;
@@ -235,7 +274,7 @@ function migrate(o: Old): Save {
     stats: { ...f.stats, ...o.stats },
     daily: { ...f.daily, ...o.daily },
     up: { ...o.up },
-    equip: { ...o.equip },
+    main: o.main && MAIN_IDS.includes(o.main as never) ? o.main : 'pistol',
     mlvl: { ...o.mlvl },
     relics: { ...o.relics },
     mbest: { ...o.mbest },
@@ -274,12 +313,6 @@ export function demoReset(): void {
   Object.assign(save, demoSave(fresh()));
   store();
 }
-/** Demo: Munition vor jedem Einsatz wieder voll */
-export function demoAmmo(): void {
-  if (!DEMO) return;
-  save.ammo = demoSave(fresh()).ammo;
-  store();
-}
 
 /** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Mechs voll ausgebaut, alle Waffen. Ohne Admin passiert nichts. */
 export function maxSave(): boolean {
@@ -296,7 +329,6 @@ export function maxSave(): boolean {
       s.wlvl[w] = MAX_LVL;
       s.augOwn[w] = 3;
       s.aug[w] = 1;
-      if (WEAPONS[w].pack) s.ammo[w] = WEAPONS[w].pack * 10;
     }
   Object.assign(save, s);
   store();
@@ -449,29 +481,21 @@ export const augOf = (id: WeaponId): number => (wl(id) >= MAX_LVL ? (save.aug[id
 /** besiegte Bosse (jeder 5. Raum) */
 export const bossesBeaten = (): number => Math.floor(save.bossBest / 5);
 
-/** Ausgerüstete Waffe einer Klasse: die gewählte, wenn freigeschaltet, sonst die erste freie, sonst die Basiswaffe */
-export function equipped(c: ClassId): WeaponId {
-  const C = CLASSES.find((k) => k.id === c)!,
-    e = save.equip[c];
-  return e && C.list.includes(e) && wl(e) > 0 ? e : (C.list.find((w) => wl(w) > 0) ?? C.list[0]!);
-}
-/** Die 9 Slots eines Mechs: 6 Klassen, dann seine 3 eigenen Waffen */
-/** Bordgeschütz: vorerst die stärkste ausgerüstete Waffe */
-export const mainOf = (): WeaponId => CLASSES.map((c) => equipped(c.id)).reduce((a, b) => (wl(b) > wl(a) ? b : a), 'pistol' as WeaponId);
+/** Bordgeschütz: das gewählte, wenn freigeschaltet, sonst der Impulslaser */
+export const mainOf = (): WeaponId => (MAIN_IDS.includes(save.main as never) && wl(save.main) > 0 ? save.main : 'pistol');
 /** Plätze im Lauf: Bordgeschütz und die drei Systeme des Schiffs */
 export const slotsOf = (m: MechId): WeaponId[] => [mainOf(), ...MECHS[m].uniq];
-/** Waffe in ihrer Klasse ausrüsten */
+/** Bordgeschütz wählen */
 export function equip(id: WeaponId): boolean {
-  const c = classOf(id);
-  if (!c || wl(id) < 1) return false;
-  save.equip[c] = id;
+  if (!MAIN_IDS.includes(id as never) || wl(id) < 1) return false;
+  save.main = id;
   store();
   return true;
 }
 
 /** Was zum Freischalten fehlt: jede Bedingung mit Text und erfüllt ja/nein. Admin braucht nichts. */
 export function reqOf(id: WeaponId): { ok: boolean; parts: { t: string; ok: boolean }[] } {
-  // eigene Waffe: Verweise 0-2 meinen die Waffen des Mechs, dem sie gehört
+  // System: Verweise 0-2 meinen die Systeme des Schiffs, dem es gehört
   const own = MECHS[save.mech].uniq.includes(id) ? MECHS[save.mech] : Object.values(MECHS).find((m) => m.uniq.includes(id));
   const pos = own ? own.uniq.indexOf(id) : -1;
   const R: Unlock | undefined = pos >= 0 ? UNIQ_UNLOCK[pos] : UNLOCK[id];
@@ -503,9 +527,9 @@ export function canBuyUp(id: UpId): boolean {
   const l = upl(id);
   return l < UPGRADES[id].max && bossesBeaten() >= (UPGRADES[id].bosses ?? 0) && save.credits >= upPrice(id, l);
 }
-/** Waffen, die man jetzt ansieht: alle Klassenwaffen und die eigenen des aktiven Mechs */
-const shownWeapons = (): WeaponId[] => [...CLASSES.flatMap((c) => c.list), ...MECHS[save.mech].uniq];
-/** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? Munition zählt nicht, die geht fast immer. */
+/** Waffen, die man jetzt ansieht: alle Bordgeschütze und die Systeme des aktiven Schiffs */
+const shownWeapons = (): WeaponId[] => [...MAIN_IDS, ...MECHS[save.mech].uniq];
+/** Je Hangar-Tab: gibt es dort gerade etwas zu kaufen? */
 export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: boolean; run: boolean } {
   return {
     run: CHIP_IDS.some(canChip),
@@ -521,10 +545,8 @@ export function buyWeapon(id: WeaponId): boolean {
   if (!canBuyWeapon(id)) return false;
   save.credits -= w.price;
   save.wlvl[id] = 1;
-  save.ammo[id] = (save.ammo[id] ?? 0) + w.pack;
-  // neue Klassenwaffe gleich ausrüsten
-  const c = classOf(id);
-  if (c) save.equip[c] = id;
+  // ein neues Bordgeschütz gleich wählen
+  if (MAIN_IDS.includes(id as never)) save.main = id;
   store();
   return true;
 }
@@ -537,17 +559,6 @@ export function upgrade(id: WeaponId): boolean {
   store();
   return true;
 }
-export function buyAmmo(id: WeaponId): boolean {
-  const w = WEAPONS[id],
-    p = ammoPrice(w);
-  if (wl(id) < 1 || !w.pack || save.credits < p) return false;
-  save.credits -= p;
-  save.ammo[id] = (save.ammo[id] ?? 0) + packSize(id);
-  store();
-  return true;
-}
-/** Schuss je Munitionspaket, mit Munitionsfabrik */
-export const packSize = (id: WeaponId): number => Math.round(WEAPONS[id].pack * (1 + 0.1 * (save.up.ammo ?? 0)));
 /** Augment 1 (A) oder 2 (B): kaufen mit Fragmenten oder, wenn schon da, einsetzen */
 export function setAug(id: WeaponId, k: 1 | 2): boolean {
   if (wl(id) < MAX_LVL) return false;
@@ -573,6 +584,9 @@ export function buyMech(id: MechId): boolean {
   if (save.bp < price) return false;
   save.bp -= price;
   save.mechs.push(id);
+  // das erste System gehört zum Schiff
+  const sys = MECHS[id].uniq[0]!;
+  save.wlvl[sys] = Math.max(1, wl(sys));
   save.mech = id;
   store();
   return true;
@@ -782,7 +796,6 @@ export function adminFill(): void {
   for (const m of Object.keys(MECHS) as MechId[]) if (!save.mechs.includes(m)) save.mechs.push(m);
   for (const w of BASE_IDS) {
     save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
-    if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
   }
   store();
 }

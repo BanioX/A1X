@@ -261,7 +261,7 @@ export interface MechDef {
   hover: boolean;
   /** Preis in Bauplänen (der erste Mech ist frei) */
   bp: number;
-  /** eigene Waffen auf Slot 7, 8, 9 */
+  /** die drei Systeme: sie feuern von selbst */
   uniq: WeaponId[];
   /** erlittener Schaden mal diesen Faktor */
   armor?: number;
@@ -392,9 +392,9 @@ export const RARE = [
   { name: 'Legendär', c: '#ff9a3a' },
   { name: 'Mythisch', c: '#ff5fb4' },
 ] as const;
-/** Grundseltenheit der Klassenwaffen (Index in RARE) */
+/** Grundseltenheit der Bordgeschütze (Index in RARE) */
 export const W_RARE: Partial<Record<WeaponId, number>> = { pistol: 0, slug: 0, lmg: 1, rifle: 1, sniper: 2, gatling: 2, saw: 2, shotgun: 3, plasma: 3, rocket: 3, rail: 3 };
-/** Grundseltenheit der eigenen Mech-Waffen nach Slot 7, 8, 9 */
+/** Grundseltenheit der Systeme nach Platz 1, 2, 3 */
 export const UNIQ_RARE = [1, 2, 3];
 /** Grundseltenheit einer Waffe */
 export function rareOf(id: WeaponId): number {
@@ -409,7 +409,7 @@ export const formRare = (id: WeaponId, form: number): number => Math.min(RARE.le
 
 /**
  * Freischalt-Kette: Vorgänger auf Mindeststufe, Pilotstufe, besiegte Bosse. Preis steht an der Waffe.
- * Ein Verweis ist eine feste Waffe oder die eigene Waffe des Mechs (0, 1, 2 = Slot 7, 8, 9).
+ * Ein Verweis ist eine feste Waffe oder ein System des Schiffs (0, 1, 2).
  */
 export type Ref = WeaponId | 0 | 1 | 2;
 export interface Unlock {
@@ -430,11 +430,11 @@ export const UNLOCK: Partial<Record<WeaponId, Unlock>> = {
   rocket: { need: [['gatling', 5]], pilot: 16, bosses: 3 },
   rail: { need: [['sniper', 7]], pilot: 20, bosses: 4 },
 };
-/** eigene Waffen je Position (Slot 7, 8, 9) */
+/** Systeme je Platz: das erste gehört zum Schiff, die beiden anderen bauen auf dem Vorgänger auf */
 export const UNIQ_UNLOCK: Unlock[] = [
-  { need: [['slug', 3], ['lmg', 3]], pilot: 5, bosses: 0 },
+  { need: [], pilot: 0, bosses: 0 },
   { need: [[0, 4]], pilot: 10, bosses: 2 },
-  { need: [[1, 4], ['sniper', 4]], pilot: 14, bosses: 3 },
+  { need: [[1, 4]], pilot: 14, bosses: 3 },
 ];
 
 /** Mech-Stufen: Leben und Tempo, Panzerteile sichtbar ab Stufe 4 und 8 */

@@ -10,7 +10,6 @@ Permanent upgrades for all mechs, paid with credits. Each level costs more than 
 
 | Upgrade | Effect | Levels | Price per level | Total | Requirement |
 |---|---|---:|---|---:|---|
-| **Second Arm** | the previously selected weapon fires too, both 30% slower | 1 | 40,000 | 40,000 Cr | from 3 boss wins |
 | **Transform Core** | Transform +0.5 s longer, −1.5 s cooldown | 6 | 600 · 960 · 1,536 · 2,458 · 3,932 · 6,291 | 15,777 Cr | – |
 | **Dynamo** | every kill: −0.3 s Transform cooldown | 4 | 700 · 1,190 · 2,023 · 3,439 | 7,352 Cr | – |
 | **Twin Chamber** | +6% chance that a shot reloads instantly | 5 | 650 · 1,040 · 1,664 · 2,662 · 4,260 | 10,276 Cr | – |
@@ -21,12 +20,11 @@ Permanent upgrades for all mechs, paid with credits. Each level costs more than 
 | **Magnet Coil** | +20% pickup radius per level | 5 | 300 · 480 · 768 · 1,229 · 1,966 | 4,743 Cr | – |
 | **Credit Scanner** | +6% credits per level | 10 | 400 · 580 · 841 · 1,219 · 1,768 · 2,564 · 3,718 · 5,391 · 7,816 · 11,334 | 35,631 Cr | – |
 | **Luck Module** | better crates, rare modules more often | 5 | 600 · 1,020 · 1,734 · 2,948 · 5,011 | 11,313 Cr | – |
-| **Ammo Factory** | +10% shots per pack | 5 | 500 · 800 · 1,280 · 2,048 · 3,277 | 7,905 Cr | – |
 | **Salvage** | +1 crate in every room | 3 | 1,200 · 2,400 · 4,800 | 8,400 Cr | – |
 | **Starter Module** | every run starts with a random module | 1 | 2,500 | 2,500 Cr | – |
 | **Reserve Core** | once per run, carry on with 50% health | 2 | 6,000 · 18,000 | 24,000 Cr | – |
 
-All workshop upgrades together cost 214,098 Cr.
+All workshop upgrades together cost 166,193 Cr.
 
 ## Overclock
 

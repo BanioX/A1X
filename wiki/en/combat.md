@@ -21,7 +21,7 @@ Damage per hit = weapon base damage × 0.5 × level factor × Weapon Core skill 
 
 ## Fire rate
 
-Every weapon has a reload time. All weapons share a base fire rate factor of ×0.88. Transform fires at ×2 speed, Overdrive at ×1.4. Turbo shortens the reload time, and so does the Pacer module (−7% reload time per level). With the Second Arm, two weapons fire, both 30% slower.
+Every weapon has a reload time. The base pace of all weapons is ×0.88. Transform fires ×2 as fast, Overdrive ×1.4. Turbo shortens the reload time, and so does the Pacer module (−7% reload time per level). Systems fire on their own: their reload time is ×2 as long, their damage ×0.75.
 
 ## Range
 

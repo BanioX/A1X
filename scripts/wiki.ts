@@ -2,7 +2,7 @@
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
 // Zwei Sprachen: Deutsch ist der Quelltext, jeder Text läuft über tx(). Englisch schlägt erst in scripts/wiki-en.ts nach
 // (Wiki-Texte), dann in src/lang/en.ts (Spieldaten). Die Datenobjekte bleiben unverändert.
-import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, SYS, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
+import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, MAIN_IDS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, SYS, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
@@ -312,14 +312,13 @@ function weapons(): string {
   const body: string[] = [
     `## ${tx('So funktionieren Waffen')}`,
     [
-      tx('**Eine Waffe zugleich.** Es feuert immer nur die gewählte Waffe. Zwei zugleich nur in der Verwandlung oder mit dem {arm} aus der Werkstatt.', { arm: `[${tx(UPGRADES.arm.name)}](${to('werkstatt')})` }),
-      tx('**Slot 1 bis 6** sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus: die Startwaffe oder eine spätere Variante.'),
-      tx('**Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs]({url}).', { url: to('mechs') }),
+      tx('**Ein Bordgeschütz.** Auf dem Feuerknopf liegt eine Waffe, sie zielt selbst. Du wählst sie im Hangar aus {n} Waffen für alle Schiffe.', { n: MAIN_IDS.length }),
+      tx('**Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist {cd} so lang, ihr Schaden {dmg}. Das erste System gehört zum Schiff, siehe [Mechs]({url}).', { cd: x(SYS.cd), dmg: x(SYS.dmg), url: to('mechs') }),
       tx('**Stufen 1 bis {max}.** Jede Stufe gibt +{dmg} Schaden. Die Reichweite wächst von {from} auf {to}.', { max: MAX_LVL, dmg: pct(lvlMul(2) - 1), from: pct(rangeK(1)), to: pct(rangeK(MAX_LVL)) }),
       tx('**Drei Formen.** Basis bis Stufe {base}, Erweitert ab Stufe {ext}, auf Stufe {max} eines von 2 Augmenten ({cost} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).', { base: EXT_LVL - 1, ext: EXT_LVL, max: MAX_LVL, cost: AUG_COST }),
       tx('**Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten]({url})).', { url: here(tx('Seltenheit')) }),
       tx('**Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe {cap}, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot]({url})).', { cap: lvlCap(0), url: to('pilot', tx('Stufen-Grenze')) }),
-      tx('**Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.'),
+      tx('**Keine Munition.** Keine Waffe braucht Munition, und im Lauf wechselst du keine Waffen.'),
     ]
       .map((s) => `- ${s}`)
       .join('\n'),

@@ -6,7 +6,7 @@ import { ANOMALY, roomAt, type Leg } from './gen';
 import { BODY, HOME, stageEnd, stageStart } from './cosmos';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { addMxp, arriveAt, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl } from './meta';
+import { addMxp, arriveAt, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, relicLvl, save, slotsOf, store, tipOnce, upl, wl } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -5517,16 +5517,7 @@ export class Game {
         h.shieldCD = 0;
         h.hp = Math.min(h.max, h.hp + PICKUP.nano);
         break;
-      case 'ammo': {
-        const ws = this.slots.filter((w) => WEAPONS[w].pack && this.lv(w) > 0);
-        const w = ws.includes(this.weapon()) ? this.weapon() : ws[Math.floor(Math.random() * ws.length)];
-        if (w) {
-          const n = Math.ceil(packSize(w) * PICKUP.ammo);
-          save.ammo[w] = (save.ammo[w] ?? 0) + n;
-          this.texts.push({ x: h.x, y: h.y, z: 34, s: `+${n} ${WEAPONS[w].name}`, t: 1.4, c: PICK_C.ammo });
-        }
-        break;
-      }
+
     }
     if (p.kind !== 'ammo') this.texts.push({ x: h.x, y: h.y, z: 34, s: PICK_NAME[p.kind].toUpperCase(), t: 1.4, c: PICK_C[p.kind] });
     sfx.chime();

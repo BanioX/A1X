@@ -103,16 +103,17 @@ export const WIKI_EN: Record<string, string> = {
 
   // ---------- Waffen ----------
   'So funktionieren Waffen': 'How weapons work',
-  '**Eine Waffe zugleich.** Es feuert immer nur die gewählte Waffe. Zwei zugleich nur in der Verwandlung oder mit dem {arm} aus der Werkstatt.': '**One weapon at a time.** Only the selected weapon fires. Two at once only during Transform or with the {arm} from the workshop.',
-  '**Slot 1 bis 6** sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus: die Startwaffe oder eine spätere Variante.': '**Slots 1 to 6** are weapon classes for all mechs. For each class you equip one weapon: the starter weapon or a later variant.',
-  '**Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs]({url}).': '**Slots 7 to 9** are your mech\'s signature weapons, see [Mechs]({url}).',
+  '**Ein Bordgeschütz.** Auf dem Feuerknopf liegt eine Waffe, sie zielt selbst. Du wählst sie im Hangar aus {n} Waffen für alle Schiffe.':
+    '**One ship gun.** One weapon sits on the fire button and aims by itself. You pick it in the hangar from {n} weapons for all ships.',
+  '**Drei Systeme.** Die drei eigenen Waffen deines Schiffs feuern von selbst, sobald eine Sonde in Reichweite ist. Ihre Nachladezeit ist {cd} so lang, ihr Schaden {dmg}. Das erste System gehört zum Schiff, siehe [Mechs]({url}).':
+    '**Three systems.** The three own weapons of your ship fire on their own as soon as a probe is in range. Their reload time is {cd} as long, their damage {dmg}. The first system comes with the ship, see [Mechs]({url}).',
   '**Stufen 1 bis {max}.** Jede Stufe gibt +{dmg} Schaden. Die Reichweite wächst von {from} auf {to}.': '**Levels 1 to {max}.** Each level gives +{dmg} damage. Range grows from {from} to {to}.',
   '**Drei Formen.** Basis bis Stufe {base}, Erweitert ab Stufe {ext}, auf Stufe {max} eines von 2 Augmenten ({cost} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).': '**Three forms.** Base up to level {base}, Advanced from level {ext}, and at level {max} one of 2 augments ({cost} fragments; you can switch back to an augment you bought at any time).',
   Seltenheit: 'Rarity',
   '**Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten]({url})).': '**Rarity.** Every weapon has a base rarity; the Advanced form raises it by one step, an augment by two (see [below]({url})).',
   'Stufen-Grenze': 'Level cap',
   '**Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe {cap}, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot]({url})).': '**Level cap.** Without a boss win you can go up to level {cap}, every boss win raises the cap by 2 (see [Pilot]({url})).',
-  '**Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.': '**Ammo.** Some weapons need ammo. You buy packs in the hangar, and crates and enemies drop some.',
+  '**Keine Munition.** Keine Waffe braucht Munition, und im Lauf wechselst du keine Waffen.': '**No ammunition.** No weapon needs ammunition, and you do not switch weapons during a run.',
   'Alle Schadenswerte sind mit dem Spieler-Faktor {k} gerechnet, ohne Skills und Module. „Grundwert/s“ ist Schaden je Treffer mal Schüsse je Sekunde. Fächer, Salven, Flächen, Brand und Gift kommen noch dazu, die Formen beschreiben sie.': 'All damage values include the player factor {k}, without skills and modules. “Base DPS” is damage per hit times shots per second. Spreads, volleys, areas, fire and poison come on top; the forms describe them.',
   'Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der Waffenleiste am Rahmen des Slots. Die Grundseltenheit hängt an der Freischalt-Stufe, eigene Mech-Waffen nach Slot (7: {r7}, 8: {r8}, 9: {r9}). Standard, Selten und Episch haben dieselben Farben wie bei den [Modulen]({url}).': 'The color shows how far along a weapon is: in the hangar on the card frame, in the weapon bar on the slot frame. The base rarity depends on the unlock stage, for signature mech weapons on the slot (7: {r7}, 8: {r8}, 9: {r9}). Common, Rare and Epic have the same colors as the [modules]({url}).',
   Farbe: 'Color',

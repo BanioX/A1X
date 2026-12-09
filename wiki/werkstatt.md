@@ -10,7 +10,6 @@ Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe koste
 
 | Upgrade | Wirkung | Stufen | Preis je Stufe | Zusammen | Bedingung |
 |---|---|---:|---|---:|---|
-| **Zweitarm** | die zuletzt gewählte Waffe feuert mit, beide 30 % langsamer | 1 | 40 000 | 40 000 Cr | ab 3 Boss-Siegen |
 | **Wandlungskern** | Verwandlung +0,5 s länger, −1,5 s Abklingzeit | 6 | 600 · 960 · 1 536 · 2 458 · 3 932 · 6 291 | 15 777 Cr | – |
 | **Dynamo** | jeder Abschuss: −0,3 s Abklingzeit der Verwandlung | 4 | 700 · 1 190 · 2 023 · 3 439 | 7 352 Cr | – |
 | **Zwillingskammer** | +6 % Chance, dass ein Schuss sofort nachgeladen ist | 5 | 650 · 1 040 · 1 664 · 2 662 · 4 260 | 10 276 Cr | – |
@@ -21,12 +20,11 @@ Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe koste
 | **Magnetspule** | +20 % Sammelradius je Stufe | 5 | 300 · 480 · 768 · 1 229 · 1 966 | 4 743 Cr | – |
 | **Kreditscanner** | +6 % Credits je Stufe | 10 | 400 · 580 · 841 · 1 219 · 1 768 · 2 564 · 3 718 · 5 391 · 7 816 · 11 334 | 35 631 Cr | – |
 | **Glücksmodul** | bessere Kisten, seltene Module öfter | 5 | 600 · 1 020 · 1 734 · 2 948 · 5 011 | 11 313 Cr | – |
-| **Munitionsfabrik** | +10 % Schuss je Paket | 5 | 500 · 800 · 1 280 · 2 048 · 3 277 | 7 905 Cr | – |
 | **Bergung** | +1 Kiste in jedem Raum | 3 | 1 200 · 2 400 · 4 800 | 8 400 Cr | – |
 | **Startmodul** | jeder Lauf beginnt mit einem zufälligen Modul | 1 | 2 500 | 2 500 Cr | – |
 | **Reserve-Kern** | einmal je Lauf mit 50 % Leben weiter | 2 | 6 000 · 18 000 | 24 000 Cr | – |
 
-Alle Werkstatt-Upgrades zusammen kosten 214 098 Cr.
+Alle Werkstatt-Upgrades zusammen kosten 166 193 Cr.
 
 ## Übertaktung
 

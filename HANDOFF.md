@@ -245,7 +245,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
-## 12. Silver, der Zauberer (nur Admin)
+## 12. Silver, der Zauberer (Geschenk an alle)
 
 Hiess früher „Quecksilber“ und war ein Flüssigmetall-Mech. Seit Dezember 2026 ist Silver ein Mensch: ein alter Zauberer mit langem silberweissem Haar und Bart, dunkelviolettem Gewand, Schulterumhang und Goldgürtel, ohne Stab. Kein Mech, kein Flüssigmetall, kein Chrom. Der Name ist ein Easter Egg für das Lieblingsspiel des Entwicklers (siehe `docs/OFFENE-FRAGEN.md` F33), nur das Wort und die Mechanik der Zauberkugeln sind übernommen. Vom Vorbild-Cover nur der allgemeine Typ, nichts Bestimmtes daraus. Modell: `silver()` in `src/heroes.ts`, eigene Materialien (Haut, Haar, Bart, Gewand, Borte, Gürtel, Rune) in `src/models.ts`. Im Opus hebt er die Hände, die Rune am Saum leuchtet.
 
@@ -261,8 +261,9 @@ Hiess früher „Quecksilber“ und war ein Flüssigmetall-Mech. Seit Dezember 2
 - **Reaktionen** (`REACTS`, `RV`): Ein Zauber markiert sein Ziel 4 s mit seiner Kugel (Punkt über dem Gegner). Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion: Dampfstoss, Entzündung, Magma, Plasma, Zersplittern, Leiter, Magnetsog, Permafrost, Erosion. Zeit (Echo), Heilung (Lebensfunke) und Licht (Läuterung) reagieren mit jeder Kugel. Zählt in `stats.reacts`.
 - **Opus** (`OPUS`): Mit allen acht Kugeln wird die Verwandlung dazu. Die gefundenen Kugeln kreisen, ein Kreis liegt am Boden, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk (Leiste statt Mana) in drei Stufen: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber (doppelte Credits, `stats.transmute`), Bosse verlieren 5 %. Mit allen acht Kugeln wirkt es voll. Der Name ist ein Wunsch des Nutzers, lateinisch für „Werk“.
 - **Meisterschaft 15:** jeder Lauf startet mit einem Manakern (statt eines Sterns auf eigenen Waffen). Meisterlack in Gewand-Violett und Gold.
-- Ein Unikat, nicht kaufbar. Freischalten: in den Einstellungen (Knopf oben rechts) den Geheimcode eingeben, oder die Seite mit `#admin=CODE` öffnen. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
-- Schwäche: Ohne Konten kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Für den Release: siehe `docs/OFFENE-FRAGEN.md` F7.
+- **Geschenk an alle** (`MECHS.liquid.gift`): kostenlos, nicht kaufbar, nicht mit Bauplänen. Im Hangar unter Mechs liegt von Anfang an ein verpacktes Geschenk („Besiege den ersten Boss (Raum 5), dann packst du ihn hier aus“). Fällt der erste Boss, sagt das Spiel „Ein Geschenk wartet im Hangar“, im Hangar erscheint unter Einsatz und Mechs die Karte „Ein Geschenk für dich“ mit „Auspacken“ (gelber Punkt). Danach trägt Silver das Label GESCHENK. Logik: `giftReady()`, `giftOpen()`, `GIFT_BOSSES` in `src/meta.ts`. Alte Spielstände mit einem Boss bekommen das Geschenk sofort angeboten. Nicht in der Demo.
+- Silver zählt nicht als Mech: nicht in der Sammlung, nicht für Mech-Erfolge, tritt nicht als Rivale an. Seine eigenen Erfolge (`silver: true` in `src/feats.ts`) fehlen in der Demo.
+- Der Geheimcode (Einstellungen oder `#admin=CODE`) schaltet nur noch die Admin-Werkzeuge frei und packt das Geschenk sofort aus. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
 
 ## 13. Bezahlen (vorbereitet, nicht aktiv)
 

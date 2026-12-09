@@ -30,7 +30,7 @@ Details und Termine in `RELEASE.md`.
 - **Supabase** (Login, auch anonym, Tabelle `saves`) oder **Nakama** (selbst gehostet, kann Login über Steam, Apple und Google, Bestenlisten, Kaufprüfung).
 - Spielstände von mehreren Geräten nicht mit „neuester gewinnt“ zusammenlegen, sondern zusammenführen: je Freischaltung und Stufe das Maximum, Ressourcen mit Zeitstempel.
 - Tageslauf mit Bestenliste. Auf Steam geht das schon ohne Server über die Steam-Bestenlisten.
-- Damit wird der Admin-Mech wirklich einmalig: Der Server vergibt ihn, nicht ein Code im Spiel.
+- Damit werden Admin-Rechte wirklich sicher: Der Server vergibt sie, nicht ein Code im Spiel.
 
 ## Phase 4: Mehrspieler und Crossplay
 

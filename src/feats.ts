@@ -76,13 +76,13 @@ export interface Feat {
   mech?: MechId;
   need: number;
   reward: Reward;
-  /** nur mit einem Admin-Mech erreichbar (Silver): die Demo blendet solche Erfolge aus */
-  admin?: boolean;
+  /** nur mit Silver erreichbar: die Demo (ohne Silver) blendet solche Erfolge aus */
+  silver?: boolean;
 }
 
 const F = (id: string, group: FeatGroup, name: string, info: string, stat: StatId, need: number, reward: Reward): Feat => ({ id, group, name, info, stat, need, reward });
 /** Erfolg, den nur Silver erreicht */
-const AF = (...a: Parameters<typeof F>): Feat => ({ ...F(...a), admin: true });
+const AF = (...a: Parameters<typeof F>): Feat => ({ ...F(...a), silver: true });
 const MF = (id: string, mech: MechId, name: string, info: string, need: number, reward: Reward): Feat => ({ id, group: 'mechs', name, info, mech, need, reward });
 
 export const FEATS: Feat[] = [

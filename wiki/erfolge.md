@@ -10,7 +10,7 @@ Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.
 
 ## Sammlung
 
-Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Unikat zählt nicht mit.
+Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.
 
 ## Kampf
 

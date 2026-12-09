@@ -42,9 +42,9 @@ await p.evaluate(() => {
   s.mlvl = { android: 4, rover: 8 };
   localStorage.setItem('a1x-save-v1', JSON.stringify(s));
 });
-// Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet Silver frei.
+// Neu laden, damit der Spielstand gilt. Silver (Geschenk) wird unten direkt ausgepackt.
 await p.goto('about:blank');
-await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
+await p.goto(url);
 // Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
 await p.evaluate(() => document.getElementById('splash')?.remove());
 await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
@@ -58,7 +58,7 @@ await p.evaluate(() => document.getElementById('tGo')?.click());
 await p.waitForTimeout(400);
 await p.evaluate((m) => {
   const a = window.a1x;
-  if (m === 'liquid' && !a.save.mechs.includes('liquid')) return;
+  if (m === 'liquid' && !a.save.mechs.includes('liquid')) a.save.mechs.push('liquid');
   a.save.mech = m;
   for (const w of ['grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
     a.save.wlvl[w] = 5;

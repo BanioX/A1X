@@ -484,7 +484,17 @@ export function canUpgrade(id: WeaponId): boolean {
 /** ein noch nicht gekauftes Augment ist bezahlbar */
 export const canAug = (id: WeaponId): boolean => wl(id) >= MAX_LVL && (save.augOwn[id] ?? 0) !== 3 && save.frags >= AUG_COST;
 export const canSkill = (id: SkillId): boolean => spFree() >= 1 && save.skills[id] < SKILLS[id].max;
-export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && (!MECHS[id].admin || save.admin) && mechOpen(id) && save.bp >= mechPrice(id);
+export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && !MECHS[id].gift && mechOpen(id) && save.bp >= mechPrice(id);
+/** Geschenk an alle (Silver): nach so vielen besiegten Bossen im Hangar auszupacken. Nicht in der Demo. */
+export const GIFT_BOSSES = 1;
+export const giftReady = (id: MechId): boolean => !DEMO && !!MECHS[id].gift && !save.mechs.includes(id) && (save.admin || bossesBeaten() >= GIFT_BOSSES);
+/** Geschenk auspacken: gehört dann dir, wie ein gebauter Mech */
+export function giftOpen(id: MechId): boolean {
+  if (!giftReady(id)) return false;
+  save.mechs.push(id);
+  store();
+  return true;
+}
 export function canMechLvl(m: MechId): boolean {
   const l = ml(m);
   return save.mechs.includes(m) && l < MECH_LVL.max && save.credits >= MECH_LVL.price(l);
@@ -500,7 +510,7 @@ export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: 
   return {
     run: CHIP_IDS.some(canChip),
     wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
-    mech: (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)),
+    mech: (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m) || giftReady(m)),
     shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
     skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2() || canCal(),
   };
@@ -557,7 +567,7 @@ export function buyMech(id: MechId): boolean {
     store();
     return true;
   }
-  if (MECHS[id].admin && !save.admin) return false;
+  if (MECHS[id].gift) return false;
   if (!mechOpen(id)) return false;
   // erster Mech ist geschenkt, sonst Baupläne
   const price = mechPrice(id);
@@ -614,14 +624,14 @@ export function bossBeaten(): void {
 }
 
 // ---------- Erfolge, Sammlung, Lackierungen ----------
-/** Waffen und Mechs ohne die des Unikats (zählen nicht zur Sammlung) */
-const mechList = (): MechId[] => (Object.keys(MECHS) as MechId[]).filter((m) => !MECHS[m].admin);
-const adminW = new Set<WeaponId>((Object.keys(MECHS) as MechId[]).filter((m) => MECHS[m].admin).flatMap((m) => MECHS[m].uniq));
-const wpnList = (): WeaponId[] => BASE_IDS.filter((w) => !adminW.has(w));
+/** Mechs ohne das Geschenk: Silver ist kein Mech und zählt nicht zur Sammlung und zu den Mech-Erfolgen */
+const mechList = (): MechId[] => (Object.keys(MECHS) as MechId[]).filter((m) => !MECHS[m].gift);
+const giftW = new Set<WeaponId>((Object.keys(MECHS) as MechId[]).filter((m) => MECHS[m].gift).flatMap((m) => MECHS[m].uniq));
+const wpnList = (): WeaponId[] => BASE_IDS.filter((w) => !giftW.has(w));
 const bits = (n: number): number => (n & 1) + ((n >> 1) & 1);
 
 export function statOf(id: StatId): number {
-  if (id === 'mechs') return save.mechs.filter((m) => !MECHS[m].admin).length;
+  if (id === 'mechs') return save.mechs.filter((m) => !MECHS[m].gift).length;
   if (id === 'best') return Math.max(save.stats.best, save.best);
   if (id === 'relics') return Object.values(save.relics).reduce((a, b) => a + Math.min(RELIC_MAX, b), 0);
   if (id === 'worlds') return Object.values(save.relics).filter((b) => b > 0).length;
@@ -638,7 +648,7 @@ export const featProgress = (f: Feat): number => (f.mech ? (save.mbest[f.mech] ?
 export const featDone = (f: Feat): boolean => featProgress(f) >= f.need;
 export const featGot = (id: string): boolean => save.quests.includes(id);
 /** Erfolge, die das Spiel zeigt: die Demo ohne die von Silver (dort nicht erreichbar) */
-export const FEATS_SHOWN: Feat[] = DEMO ? FEATS.filter((f) => !f.admin) : FEATS;
+export const FEATS_SHOWN: Feat[] = DEMO ? FEATS.filter((f) => !f.silver) : FEATS;
 /** Erfolge, die erreicht, aber noch nicht abgeholt sind */
 export const featOpen = (): Feat[] => FEATS_SHOWN.filter((f) => featDone(f) && !featGot(f.id));
 /** Freigeschaltet über einen Erfolg (erreicht reicht, Abholen nicht nötig). Ohne Erfolg: immer frei. */

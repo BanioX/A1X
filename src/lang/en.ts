@@ -397,6 +397,12 @@ export const EN: Record<string, string> = {
   'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle, kleine Begleiter-Bots und der Zauberer Silver.': 'Room by room it grew into an endless mech shooter: mechs with their own weapons, bosses and wardens, rival duels, small companion bots and the sorcerer Silver.',
   'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.': 'A1X is built with AI as a working partner. It runs in the browser, on phone and computer alike, and you need no account.',
   'Danke fürs Spielen.': 'Thanks for playing.',
+  GESCHENK: 'GIFT',
+  Geschenk: 'Gift',
+  'Ein Geschenk für dich': 'A gift for you',
+  'der Zauberer. Kein Mech, sondern ein Mensch mit acht Zauberkugeln statt Waffen und Mana statt Munition. Ein Geschenk an alle, die A1X spielen, kostenlos.': 'the sorcerer. Not a mech but a human with eight spell orbs instead of weapons and mana instead of ammo. A free gift to everyone who plays A1X.',
+  Auspacken: 'Unwrap',
+  'Ein Zauberer wartet auf dich, als Geschenk an alle. Besiege den ersten Boss (Raum 5), dann packst du ihn hier aus.': 'A sorcerer is waiting for you, a gift to everyone. Defeat the first boss (room 5), then unwrap him here.',
 };
 
 /** Nur im Demo-Build (src/i18n.ts mischt sie dazu), im normalen Build fallen sie weg */

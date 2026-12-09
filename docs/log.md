@@ -285,3 +285,11 @@ Wunsch vom Nutzer: „ONESTRAND mit der Teilchenbeschleuniger-Grafik, darunter S
 - **Aufbau:** Intro mit dem Knall auf dem ersten Schlag, Titel A1X, dann Android, Waffen im Hangar, weitere Mechs, Begleiter, Boss, Duell gegen einen Rivalen, Wächter, Silver und Opus als Höhepunkt, Schlusstafel „Demo jetzt spielen“.
 - **Untertitel:** „Ein Mech. Endlose Räume.“, „Waffen finden, ausbauen, verschmelzen.“, „Zehn Mechs, jeder mit eigenen Waffen.“, „Begleiter an deiner Seite.“, „Bosse, Wächter und Rivalen.“, „Und ein Geheimnis.“
 - **Entscheidungen:** Silver kommt als Geheimnis vor, ohne seinen Namen, weil er im Spiel nur mit Code zu haben ist. Die Schlusstafel nennt keine Adresse, damit derselbe Trailer überall passt. Boss und Wächter halten in der Aufnahme mehr aus (sonst fällt der Boss vor dem voll ausgebauten Mech in gut einer Sekunde); im Opus-Raum rücken Gegner nach. Spielhinweise sind in der Aufnahme ausgeblendet, der Trailer hat eigene Untertitel.
+
+## [2026-12-09] entscheidung | Silver als Geschenk an alle
+
+- **Wunsch:** Silver ist nicht mehr nur für Admins, sondern ein kostenloses Geschenk an alle Spieler, auch so beschriftet. Freischalten soll man ihn trotzdem.
+- **Entscheidung:** Von Anfang an liegt im Hangar unter Mechs ein verpacktes Geschenk mit dem Hinweis „Besiege den ersten Boss (Raum 5)“. Fällt der erste Boss, meldet das Spiel „Ein Geschenk wartet im Hangar“, im Hangar steht dann unter Einsatz und Mechs die Karte „Ein Geschenk für dich“ mit „Auspacken“. Danach trägt Silver das Label GESCHENK (vorher UNIKAT).
+- **Warum nach dem ersten Boss:** Gleich am Anfang würde Silver die Mechs mit Waffen verdrängen, bevor man das Spiel kennt, und das Gefühl eines Geschenks fehlt. Der erste Boss ist früh genug, dass jeder ihn bekommt, und macht das Auspacken zu einem Moment. Die verpackte Karte zeigt von Anfang an, dass er wartet.
+- **Regeln:** Silver ist nicht kaufbar und kostet nichts. Er zählt nicht als Mech (Sammlung, Mech-Erfolge) und tritt nicht als Rivale an. Alte Spielstände mit einem Boss bekommen das Geschenk sofort angeboten. Nicht in der Demo. Der Geheimcode schaltet nur noch die Admin-Werkzeuge frei.
+- **Code:** `gift` statt `admin` in `MechDef`, `giftReady()`, `giftOpen()`, `GIFT_BOSSES` in `src/meta.ts`, Karte `giftCard()` in `src/main.ts`, Meldung im Lauf in `src/game.ts`, Icon `gift`.

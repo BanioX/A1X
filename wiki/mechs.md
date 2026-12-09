@@ -20,7 +20,7 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
 | <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
 | <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
-| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | schreitet | 65 → 112 | 62 → 70 | Bannkreis 2,6 s | alle 0,55 s | Unikat | keine (Zauberkugeln) |
+| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | schreitet | 65 → 112 | 62 → 70 | Bannkreis 2,6 s | alle 0,55 s | Geschenk nach dem ersten Boss | keine (Zauberkugeln) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
 
@@ -274,7 +274,7 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 |---|---|---|---|
 | <img src="img/mech-liquid-1.png" width="150" alt=""> | <img src="img/mech-liquid-4.png" width="150" alt=""> | <img src="img/mech-liquid-8.png" width="150" alt=""> | <img src="img/mech-liquid-u.png" width="150" alt=""> |
 
-Ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.. Besonderheiten: ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana, Bannkreis statt Schild, Unikat, nur mit Admin-Freischaltung.
+Ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen. Besonderheiten: ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana, Bannkreis statt Schild, Geschenk an alle: nach dem ersten Boss im Hangar auspacken.
 
 | Wert |  |
 |---|---|
@@ -284,7 +284,7 @@ Ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munitio
 | Haftung | voll |
 | Bannkreis | 2,6 s |
 | Ausweichen | 0,2 s lang, alle 0,55 s |
-| Preis | Unikat |
+| Preis | kostenlos, Geschenk nach dem ersten Boss |
 
 **Keine Waffen:** Silver trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.
 

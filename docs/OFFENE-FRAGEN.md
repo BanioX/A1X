@@ -24,8 +24,7 @@ Empfehlung: ja.
 **F6 Handy-Modell.** Gratis bis Raum 15, dann ein Einmalkauf, ohne Werbung.
 Empfehlung: ja. Die Alternative wäre Premium für 2,99 bis 4,99 $ ohne Demo.
 
-**F7 Admin-Mech im Release.** Der Flüssigmetall-Mech bleibt nur für dich. Im Steam-Build wird er per Build-Schalter ganz ausgebaut, bis es Konten gibt.
-Empfehlung: ja. Grund: Ohne Server kann jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen. Der Code schützt nur vor zufälligem Finden.
+**F7 Admin-Mech im Release.** Erledigt am 9.12.2026: Silver ist kein Admin-Mech mehr, sondern ein Geschenk an alle, das man nach dem ersten Boss im Hangar auspackt. Der Geheimcode schaltet nur noch die Admin-Werkzeuge frei. Offen bleibt: Die Admin-Werkzeuge im Release-Build ausbauen, weil ohne Server jeder mit Zugriff auf den Spielstand das Admin-Feld selbst setzen kann.
 
 **F8 Werkstatt erstattbar.** Alle Werkstatt-Stufen lassen sich jederzeit zu 100 % zurückgeben, wie die PowerUps in Vampire Survivors.
 Empfehlung: ja.

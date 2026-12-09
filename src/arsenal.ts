@@ -243,8 +243,9 @@ export interface MechDef {
   uniq: WeaponId[];
   /** kämpft nur mit Zauberkugeln: keine Waffen, keine Munition (Silver) */
   caster?: boolean;
-  /** nur mit Admin-Freischaltung */
-  admin?: boolean;
+  /** Geschenk an alle: wird nicht gebaut, sondern nach dem ersten Boss im Hangar ausgepackt (Silver). Zählt nicht als Mech
+   *  (Sammlung, Mech-Erfolge), tritt nicht als Rivale an. */
+  gift?: boolean;
   /** erlittener Schaden mal diesen Faktor */
   armor?: number;
   /** Säure und Brand am Boden schaden nicht */
@@ -320,7 +321,7 @@ export const MECHS: Record<MechId, MechDef> = {
     ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
   },
   liquid: {
-    id: 'liquid', name: 'Silver', info: 'ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.', move: 'schreitet', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 2.6, hover: false, bp: 0, uniq: [], caster: true, admin: true,
+    id: 'liquid', name: 'Silver', info: 'ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.', move: 'schreitet', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 2.6, hover: false, bp: 0, uniq: [], caster: true, gift: true,
     ult: { name: 'Opus', info: 'alle gefundenen Kugeln kreisen, Zaubern kostet nichts, das Werk füllt sich zum Grossen Werk', dur: 5, cd: 34, tick: 0.5 },
   },
 };

@@ -68,6 +68,7 @@ const P: Record<string, string> = {
   // Chip mit Beinchen
   chip: '<rect x="7" y="7" width="10" height="10"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  gift: '<rect x="4" y="10" width="16" height="11"/><path d="M3 7h18v3H3zM12 7v14"/><path d="M12 7C10 3.5 6.5 3.5 6.5 5.5S10 7 12 7c2 0 5.5 0.5 5.5-1.5S14 3.5 12 7" stroke-width="1.4"/>',
   ok: '<path d="M4 12.5l5 5L20 6"/>',
   play: '<path d="M7 4l12 8-12 8z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

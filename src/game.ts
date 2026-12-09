@@ -5,7 +5,7 @@ import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOE
 import { ANOMALY, roomAt, setWorlds } from './gen';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
-import { orbFind, orbLv, orbsAll, spellLv, spellLvSet, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
+import { orbFind, orbLv, orbsAll, spellLv, spellLvSet, addMxp, augOf, bossBeaten, bossSp, bpWin, calK, compTeam, bossesBeaten, featGot, giftReady, heatLv, heatNow, featOpen, mastLv, ml as mechLvl, modOpen, packSize, relicLvl, save, slotsOf, store, tipOnce, upl, wl, worldOpen } from './meta';
 import { MAST_PERK, MASTERY } from './mastery';
 import { COMPS, CV, compCd, type CompId } from './companions';
 import { CRATE_C, CRATE_LOOT, FOE_LOOT, GUN, PICKUP, bossFrags, PICK_NAME, SIG_C, VALUABLE, chips, crateTier, isCrate, roll, sigOf, type Drop, type PickKind, type Sig } from './loot';
@@ -4535,8 +4535,11 @@ export class Game {
       const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
       this.say(core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Boss zerstört. Schleuse offen.' : 'Raum gesäubert. Schleuse offen.', core ? 4 : 2.4);
       if (this.room.boss) {
+        const gift = giftReady('liquid');
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
+        // Silver ist ein Geschenk an alle: nach dem ersten Boss wartet es im Hangar
+        if (!gift && giftReady('liquid')) this.delayed.push({ t: 4.8, fn: () => this.say('Ein Geschenk wartet im Hangar: Silver, der Zauberer.', 3.2) });
         if (bossSp(this.roomIndex)) this.delayed.push({ t: 2.2, fn: () => this.say('+1 Skillpunkt für Begleiter und Pilot', 2.4) });
         this.hero.hp = Math.min(this.hero.max, this.hero.hp + this.hero.max * 0.4 * this.repK());
         save.stats.heat = Math.max(save.stats.heat, this.heatP);

@@ -18,6 +18,8 @@ import {
   bossesBeaten,
   buyAmmo,
   buyMech,
+  giftOpen,
+  giftReady,
   buyMechLvl,
   buyUp,
   buyWeapon,
@@ -656,7 +658,7 @@ function markBack(): void {
 let codeMsg = '';
 async function tryAdmin(code: string): Promise<void> {
   const ok = await adminUnlock(code);
-  codeMsg = ok ? `Freigeschaltet: ${MECHS.liquid.name}. Er steht jetzt unter Mechs.` : 'Dieser Code passt nicht.';
+  codeMsg = ok ? 'Freigeschaltet: Admin-Werkzeuge.' : 'Dieser Code passt nicht.';
   if (ok) sfx.chime();
   else sfx.click();
   renderHangar();
@@ -717,7 +719,7 @@ function markBuy(): void {
   hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (b.disabled) return;
     const d = b.dataset;
-    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.claim || d.comp || d.comp2);
+    let buy = !!(d.buy || d.up || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.claim || d.comp || d.comp2 || d.gift);
     if (d.mech) buy = save.mechs.length > 0 && !save.mechs.includes(d.mech as MechId);
     if (d.aug) {
       const [id, k] = d.aug.split(':');
@@ -730,6 +732,23 @@ function markBuy(): void {
 }
 
 const card = (title: string, body: string, cls = '', side = '') => `<div class="card ${cls}"><h2>${title}${side ? `<small>${side}</small>` : ''}</h2>${body}</div>`;
+
+/** Geschenk an alle (Silver): verpackt mit der Bedingung, nach dem ersten Boss mit „Auspacken“ */
+function giftCard(id: MechId): string {
+  const m = MECHS[id];
+  return giftReady(id)
+    ? card(
+        `${icon('gift')} ${t('Ein Geschenk für dich')}`,
+        `<p><b>${m.name}</b>, ${t('der Zauberer. Kein Mech, sondern ein Mensch mit acht Zauberkugeln statt Waffen und Mana statt Munition. Ein Geschenk an alle, die A1X spielen, kostenlos.')}</p>
+        <button data-gift="${id}">${icon('gift')} ${t('Auspacken')}</button>`,
+        'mech gift',
+      )
+    : card(
+        `${icon('gift')} ${t('Geschenk')}: ${m.name}`,
+        `<p class="dim">${t('Ein Zauberer wartet auf dich, als Geschenk an alle. Besiege den ersten Boss (Raum 5), dann packst du ihn hier aus.')}</p>`,
+        'mech gift locked',
+      );
+}
 
 function runTab(): string {
   let h = '';
@@ -749,6 +768,7 @@ function runTab(): string {
     );
   }
   if (DEMO) return h + demoCard();
+  for (const id of Object.keys(MECHS) as MechId[]) if (giftReady(id)) h += giftCard(id);
   // Startpunkte: Raum 1 und der Anfang jedes Abschnitts, dessen Boss besiegt ist
   const starts: number[] = [0];
   for (let b = 5; b <= save.bossBest; b += 5) starts.push(b);
@@ -851,7 +871,7 @@ function setTab(): string {
   );
   if (!DEMO) h += card(
     `${icon('lock')} Geheimcode`,
-    `<p class="dim">${save.admin ? `Freigeschaltet: ${MECHS.liquid.name} und Admin-Werkzeuge.` : 'Manche Dinge gibt es nur mit einem Code.'}</p>
+    `<p class="dim">${save.admin ? 'Freigeschaltet: Admin-Werkzeuge.' : 'Manche Dinge gibt es nur mit einem Code.'}</p>
     <div class="row code"><input id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Geheimcode"><button data-code="1">Freischalten</button></div>
     ${codeMsg ? `<p class="${save.admin ? 'ok' : 'bad'}">${codeMsg}</p>` : ''}`,
   );
@@ -928,9 +948,10 @@ function mechTab(): string {
     const m = MECHS[id],
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
-    if (DEMO && m.admin) continue;
-    if (m.admin && !save.admin) {
-      if (!first) h += card(`${icon('lock')} Unikat`, '<p class="dim">Ein Mech, den es nur mit einem Geheimcode gibt. Eingeben in den Einstellungen (Knopf oben rechts).</p>', 'mech locked');
+    if (DEMO && m.gift) continue;
+    if (m.gift && !own) {
+      // Geschenk an alle: verpackt, bis der erste Boss fällt, dann zum Auspacken
+      if (!first) h += giftCard(id);
       continue;
     }
     const sp = m.uniq.map((w) => `<span class="w" style="color:${rc(rareOf(w))}">${icon(w)} ${WEAPONS[w].name}</span>`).join('');
@@ -969,7 +990,7 @@ function mechTab(): string {
         <div class="rlist">${REACTS.map((r) => `<span title="${t(r.info)}">${orbI(r.a)}${r.b === '*' ? '' : orbI(r.b)}<b>${t(r.name)}</b><small>${t(r.info)}</small></span>`).join('')}</div>
         <p class="dim small"><b>${t(OPUS.name)}</b>: ${t('Die Verwandlung lässt alle gefundenen Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, schwache Gegner werden zu Silber und geben doppelte Credits. Mit allen acht Kugeln wirkt es voll.')}</p></div>`;
     }
-    h += `<div class="card mech ${cur ? 'cur' : ''} ${m.admin ? 'admin' : ''}"><h2>${m.name} ${m.admin ? '<em class="uniq">UNIKAT</em>' : ''}<small>${m.move}</small></h2><p>${m.info}</p>
+    h += `<div class="card mech ${cur ? 'cur' : ''} ${m.gift ? 'gift' : ''}"><h2>${m.name} ${m.gift ? `<em class="uniq">${t('GESCHENK')}</em>` : ''}<small>${m.move}</small></h2><p>${m.info}</p>
       <div class="stats"><span>Leben<b>${Math.round(m.hp * PLAYER.hp * (1 + MECH_LVL.hp * (lv - 1)))}</b></span><span>Tempo<b>${Math.round(m.speed * (1 + MECH_LVL.speed * (lv - 1)))}</b></span><span>${m.caster ? t('Bannkreis') : 'Schild'}<b>${m.shield} s</b></span></div>
       ${m.caster ? `<div class="dim own">${t('Keine Waffen: kämpft nur mit Zauberkugeln')}</div>` : `<div class="dim own">Eigene Waffen (Slot 7, 8, 9): ${sp}</div>`}
       <div class="ult">${icon('ult')}<span><b>Verwandlung: ${m.caster ? t(OPUS.name) : m.ult.name}</b> ${t(m.ult.info)}. ${m.ult.dur} s, alle ${m.ult.cd} s.${m.caster ? '' : ' Die zuvor gewählte Waffe feuert mit.'}</span></div>${lvl}${mast}${extra}${btn}</div>`;
@@ -1213,6 +1234,12 @@ hBody.addEventListener('click', (e) => {
   else if (d.daily) {
     daily = !daily;
     testRoom = 0;
+  } else if (d.gift) {
+    ok = giftOpen(d.gift as MechId);
+    if (ok) {
+      tab = 'mech';
+      game.preview();
+    }
   } else if (d.mech) {
     ok = buyMech(d.mech as MechId);
     if (ok) game.preview();

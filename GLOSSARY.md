@@ -48,12 +48,12 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Themenwelt** | Aussehen und Licht eines Abschnitts, z. B. Reaktor oder Brutnest | `themes.ts` |
 | **Relikt** | Dauerhafte Stufe aus einer Themenwelt, fällt vom Boss | `relicLvl` |
 | **Pause**, **Runde beenden** | Spiel anhalten; zurück in den Hangar, Beute bleibt | `pause`, `endRun` |
-| **Unikat** | Mech, den es nur einmal gibt (Admin) | `admin: true` |
+| **Geschenk** | Silver: kostenlos für alle, nach dem ersten Boss im Hangar auspacken, Label GESCHENK | `gift: true`, `giftReady`, `giftOpen` |
 | **Produkt** | Etwas, das man später kaufen kann | `store.ts` |
 | **Berechtigung** | Was ein Produkt freischaltet, z. B. `paint:chrom`. Kommt von der Plattform, nie aus dem Spielstand. | `grant`, `has` |
 | **Hülle** | Electron oder Capacitor um die Web-App, setzt `window.a1xHost` | `platform.ts` |
 | **Einstellungen** | Knopf oben rechts im Hangar: Anzeige, Geheimcode, Spielstand, Test, Steuerung | `tab === 'set'`, `setTab` |
-| **Geheimcode** | Schaltet das Unikat frei. Im Repo steht nur der Hash, nie der Code. | `ADMIN_HASH`, `adminUnlock` |
+| **Geheimcode** | Schaltet die Admin-Werkzeuge frei. Im Repo steht nur der Hash, nie der Code. | `ADMIN_HASH`, `adminUnlock` |
 | **Minimap-Fenster** | Bei langen Karten zeigt die Minimap nur einen Ausschnitt um den Mech, Linien am Rand zeigen, wo es weitergeht | `TALL`, `viewH` |
 | **Störung** | Wirkung eines Gegners auf dich: Betäubung, Gestört, Netz, Gift. Immer mit Vorwarnung. | `DEBUFF` |
 | **Betäubung** | Kurz nicht bewegen, nicht feuern. Danach eine Weile keine neue. | `hero.stun`, `stunImm` |
@@ -82,7 +82,7 @@ Ein Wort für ein Ding. Gilt für Code-Kommentare, UI-Texte und Doku.
 | **Baupläne** | Währung nur aus Siegen (Boss, Duell, Leitkern). Damit baust du Mechs und Chips | `save.bp`, `BP`, `bpWin` |
 | **Kalibrierung** | Skillpunkte ohne Ende, sobald alle Pilot-Skills voll sind: Feinzielung, Panzerguss, Beutescanner, Kühlzyklus, mit abnehmendem Ertrag | `CAL`, `calVal`, `save.cal` |
 | **Chip** | Regel für einen ganzen Lauf, vorher im Einsatz-Reiter gewählt: Vorteil mit Haken. Nicht verwechseln mit **Kern** (Beute) | `chips.ts`, `save.chips`, `save.chip`, `game.ck` |
-| **Silver** | Der Zauberer, ein Mensch, nur Admin. Hiess früher Quecksilber (Flüssigmetall-Mech). Keine Waffen, keine Munition, zaubert nur mit Kugeln und Mana | `MECHS.liquid` (`caster`), `game.silver()` |
+| **Silver** | Der Zauberer, ein Mensch, Geschenk an alle nach dem ersten Boss. Hiess früher Quecksilber (Flüssigmetall-Mech). Keine Waffen, keine Munition, zaubert nur mit Kugeln und Mana | `MECHS.liquid` (`caster`), `game.silver()` |
 | **Zauberkugel**, **Wirkweise** | Acht Kugeln von Silver, je drei Wirkweisen: Gegner, Selbst, Fläche | `orbs.ts`, `ORBS`, `save.orbs`, `CastMode` |
 | **Mana** | Silvers Vorrat statt Munition, lädt nach | `MANA`, `game.mana` |
 | **Ringmenü** | Auswahl von Kugel und Wirkweise (Gegner, Fläche) für Silvers Feuerknopf, die Zeit läuft dabei fast nicht | `#ring`, `game.ringOpen` |

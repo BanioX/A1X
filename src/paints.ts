@@ -36,7 +36,7 @@ export const PAINTS: Paint[] = [
   { id: 'schmelz', name: 'Schmelzfluss', a: '#5a2a6a', b: '#24102a', glow: '#ff5fb4', from: { feat: 'evo18' } },
   // Meisterlack: je Mech ab Meisterschaft 5
   ...(Object.keys(MAST_PAINT) as MechId[])
-    .filter((m) => !MECHS[m].admin)
+    .filter((m) => !MECHS[m].gift)
     .map((m): Paint => {
       const [a, b, glow] = MAST_PAINT[m];
       return { id: `meister-${m}`, name: `${MECHS[m].name}: Meisterlack`, a, b, glow, from: { mastery: m } };

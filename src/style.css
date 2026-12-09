@@ -1006,8 +1006,14 @@ button {
 .mech.cur::before {
   background: var(--cyan) !important;
 }
-.mech.admin {
-  background: linear-gradient(135deg, rgba(200, 214, 235, 0.09), var(--panel) 45%) !important;
+.mech.gift {
+  background: linear-gradient(135deg, rgba(200, 140, 255, 0.12), var(--panel) 50%) !important;
+}
+.mech.gift h2 .ic {
+  color: var(--violet);
+}
+.mech.gift.locked h2 .ic {
+  color: var(--steel);
 }
 .mech .own {
   display: grid;
@@ -1176,8 +1182,8 @@ button {
   background: var(--gold);
   padding: 1px 5px;
 }
-.admin .uniq {
-  background: linear-gradient(90deg, #f4f8ff, #9aa8ba);
+.gift .uniq {
+  background: linear-gradient(90deg, var(--gold), var(--violet));
 }
 .lvl {
   display: flex;

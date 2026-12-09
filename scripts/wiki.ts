@@ -92,7 +92,7 @@ const placeOf = (id: WeaponId): { slot: number; group: string; order: number } =
   if (k) return { slot: k.slot, group: `${k.c.name}, ${k.base ? 'Startwaffe' : 'Variante'}`, order: k.slot * 10 + k.c.list.indexOf(id) };
   const m = ownerOf(id)!;
   const pos = m.uniq.indexOf(id);
-  return { slot: 7 + pos, group: `${m.name}${m.admin ? ' (Unikat)' : ''}`, order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
+  return { slot: 7 + pos, group: `${m.name}${m.gift ? ' (Geschenk)' : ''}`, order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
 };
 const dmgAt = (id: WeaponId, L: number): number => WEAPONS[id].dmg * PLAYER.dmg * lvlMul(L);
 const rate = (id: WeaponId): number => FIRE_PACE / WEAPONS[id].cd;
@@ -166,7 +166,7 @@ function mechs(): string {
     if (m.acidProof) t.push('Säure und Brand am Boden schaden nicht');
     if (m.armor) t.push(`nimmt ${pct(1 - m.armor)} weniger Schaden`);
     if (m.caster) t.push('ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana', 'Bannkreis statt Schild');
-    if (m.admin) t.push('Unikat, nur mit Admin-Freischaltung');
+    if (m.gift) t.push('Geschenk an alle: nach dem ersten Boss im Hangar auspacken');
     return t;
   };
   const body: string[] = [
@@ -181,7 +181,7 @@ function mechs(): string {
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
         m.caster ? `Bannkreis ${sek(m.shield)}` : sek(m.shield),
         `alle ${sek(m.dashCD)}`,
-        m.admin ? 'Unikat' : `${m.bp} Baupläne${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
+        m.gift ? 'Geschenk nach dem ersten Boss' : `${m.bp} Baupläne${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
         m.caster ? 'keine (Zauberkugeln)' : m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
@@ -202,7 +202,7 @@ function mechs(): string {
   for (const m of list) {
     body.push(`## ${m.name}`);
     body.push(table(['Stufe 1', 'Stufe 4', 'Stufe 8', `Verwandlung: ${m.ult.name}`], [[1, 4, 8, 'u'].map((t) => `<img src="img/mech-${m.id}-${t}.png" width="150" alt="">`)]));
-    body.push(`${m.info[0]!.toUpperCase()}${m.info.slice(1)}.${traits(m).length ? ` Besonderheiten: ${traits(m).join(', ')}.` : ''}`);
+    body.push(`${m.info[0]!.toUpperCase()}${m.info.slice(1).replace(/\.$/, '')}.${traits(m).length ? ` Besonderheiten: ${traits(m).join(', ')}.` : ''}`);
     body.push(
       table(
         ['Wert', ''],
@@ -213,7 +213,7 @@ function mechs(): string {
           ['Haftung', m.grip >= 1 ? 'voll' : `${pct(m.grip)} (gleitet)`],
           [m.caster ? 'Bannkreis' : 'Schild', sek(m.shield)],
           ['Ausweichen', `${sek(m.dash)} lang, alle ${sek(m.dashCD)}`],
-          ['Preis', m.admin ? 'Unikat' : `${m.bp} Baupläne`],
+          ['Preis', m.gift ? 'kostenlos, Geschenk nach dem ersten Boss' : `${m.bp} Baupläne`],
           ...(featFor('mech', m.id) ? [['Freischalten', `Erfolg [${featFor('mech', m.id)!.name}](erfolge.md): ${featFor('mech', m.id)!.info}`]] : []),
         ],
       ),
@@ -420,7 +420,7 @@ function pilot(): string {
     rows.push({ pilot: u.pilot, bosses: u.bosses, what: `${wIcon(id, 16)} ${wLink(id)}`, need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', ') || '–', price: cr(WEAPONS[id].price) });
   }
   UNIQ_UNLOCK.forEach((u, k) => {
-    const prices = [...new Set(M_IDS.filter((m) => !MECHS[m].admin).map((m) => WEAPONS[MECHS[m].uniq[k]].price))];
+    const prices = [...new Set(M_IDS.filter((m) => !MECHS[m].gift).map((m) => WEAPONS[MECHS[m].uniq[k]].price))];
     rows.push({ pilot: u.pilot, bosses: u.bosses, what: `eigene Waffe Slot ${7 + k} (je Mech)`, need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', '), price: prices.map(cr).join(' / ') });
   });
   rows.sort((a, b) => a.pilot - b.pilot || a.bosses - b.bosses);
@@ -732,7 +732,7 @@ function feats(): string {
   const body = [
     `${FEATS.length} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.`,
     '## Sammlung',
-    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Unikat zählt nicht mit.',
+    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.',
   ];
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
     body.push(`## ${GROUPS[g]}`);

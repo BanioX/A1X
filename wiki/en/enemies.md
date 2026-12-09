@@ -12,22 +12,22 @@ Values in the first room. Health ×1.3 and damage ×1.2 are already included.
 
 | Enemy | Behavior | Health | Damage | Speed | Credits | EXP | Special |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Android Soldier** | keeps its distance, shoots plasma | 59 | 11 | 34 | 4 | 6 | Plasma red, fast |
-| **Shield Android** | keeps its distance, shoots plasma | 91 | 9.6 | 28 | 6 | 9 | Plasma blue, slows, energy shield in front, projectiles bounce off |
-| **Heavy Android** | circles you, attacks one at a time | 208 | 24 | 30 | 10 | 15 |  |
-| **Hunter Drone** | hovers, dives at you | 34 | 9.6 | 64 | 3 | 4 | hovers |
-| **Plasma Drone** | keeps its distance, throws homing orbs, jumps away | 52 | 14 | 32 | 5 | 7 | Plasma violet, seeks you, hovers |
-| **Spider Bot** | circles you, attacks one at a time | 52 | 11 | 52 | 3 | 5 |  |
-| **Rocket Tank** | keeps its distance, fires rocket volleys with warning circles | 156 | 17 | 22 | 9 | 13 |  |
-| **Self-Destructor** | runs at you and explodes | 29 | 29 | 62 | 3 | 4 |  |
-| **Turret** | does not move | 117 | 9.6 | – | 6 | 8 | Plasma green, acid on the ground |
-| **Sniper** | far away, laser sight, then a hard beam | 52 | 26 | 30 | 7 | 9 |  |
-| **Jammer** | keeps its distance, charges a jamming pulse: your weapons briefly fire at half speed | 62 | 4.8 | 30 | 7 | 8 | hovers |
+| **Hunter Probe** | keeps its distance, shoots plasma | 59 | 11 | 34 | 4 | 6 | Plasma red, fast |
+| **Shield Probe** | keeps its distance, shoots plasma | 91 | 9.6 | 28 | 6 | 9 | Plasma blue, slows, energy shield in front, projectiles bounce off |
+| **Ram Probe** | circles you, attacks one at a time | 208 | 24 | 30 | 10 | 15 |  |
+| **Dive Drone** | hovers, dives at you | 34 | 9.6 | 64 | 3 | 4 | hovers |
+| **Plasma Drone** | keeps its distance, fires homing orbs, jumps away | 52 | 14 | 32 | 5 | 7 | Plasma violet, seeks you, hovers |
+| **Pincer Probe** | circles you, attacks one at a time | 52 | 11 | 52 | 3 | 5 |  |
+| **Missile Frigate** | keeps its distance, fires rocket volleys with warning circles | 156 | 17 | 22 | 9 | 13 |  |
+| **Seeker Mine** | flies at you and explodes | 29 | 29 | 62 | 3 | 4 |  |
+| **Sentry Satellite** | does not move | 117 | 9.6 | – | 6 | 8 | Plasma green, leaves an acid cloud |
+| **Lance Probe** | far away, laser sight, then a hard beam | 52 | 26 | 30 | 7 | 9 |  |
+| **Jammer Probe** | keeps its distance, charges a jamming pulse: your weapons briefly fire at half speed | 62 | 4.8 | 30 | 7 | 8 | hovers |
 | **Repair Drone** | repairs allies or gives them a barrier, flees from you | 44 | – | 40 | 6 | 7 | hovers |
-| **Shard Carrier** | circles you, attacks one at a time | 143 | 17 | 24 | 8 | 11 | splits into 3 Shardlings on death |
+| **Carrier Probe** | circles you, attacks one at a time | 143 | 17 | 24 | 8 | 11 | splits into 3 Shardlings on death |
 | **Shardling** | circles you, attacks one at a time | 12 | 4.8 | 72 | 1 | 1 |  |
 | **Screen Drone** | repairs allies or gives them a barrier, flees from you | 52 | – | 38 | 7 | 8 | gives allies a barrier (30% of their health, bosses a tenth), hovers |
-| **Crystal Pillar** | does not move | 59 | – | – | 10 | 12 | grows only at the Crystal Heart and shields it |
+| **Shield Crystal** | does not move | 59 | – | – | 10 | 12 | grows only at the Crystal Heart and shields it |
 
 ## Scaling with depth
 
@@ -53,7 +53,7 @@ Any enemy can be an elite. The chance starts at 4% and rises by 0.8% per room up
 | **Overcharged** | faster, fires more often |
 | **Barrier** | shield recharges |
 | **Volatile** | explodes on death |
-| **Splitting** | splits into spiders |
+| **Splitting** | splits into pincer probes |
 | **Self-Healing** | heals itself and others |
 | **Cloaked** | only visible up close |
 | **Leeching** | hits heal it |
@@ -65,11 +65,11 @@ Every disruption comes with a warning. If you dodge in time or have your shield 
 
 | Disruption | Source | From room | Warning | Effect |
 |---|---|---|---|---|
-| **Stun** | Heavy Android: a stomp every 2 attacks | 7 | yellow ring, 1 s | 0.7 s unable to move or fire, 80% damage. After that 2.7 s without a new stun. |
-| **Stun** | Colossus: the first impact of the volley | 15 | red ring | 0.5 s |
-| **Jammed** | Jammer | 10 | cyan ring around it, 1.1 s | for 2.5 s, weapons reload at 50% speed. Shield and Transform still work. |
-| **Web** | Spider Bot: spits every 6 to 8 s | 9 | ring on the ground, 0.7 s | slows to 55%, lasts 7 s. A dodge tears through it, hovering mechs are not affected. |
-| **Poison** | Self-Destructor and “Toxic” elites | 13 (elites always) | green cloud | acid while you stand in it, for 5 s. The shield protects you. |
+| **Stun** | Ram Probe: a stomp every 2 attacks | 7 | yellow ring, 1 s | 0.7 s unable to move or fire, 80% damage. After that 2.7 s without a new stun. |
+| **Stun** | Smelter: the first impact of the volley | 15 | red ring | 0.5 s |
+| **Jammed** | Jammer Probe | 10 | cyan ring around it, 1.1 s | for 2.5 s, weapons reload at 50% speed. Shield and Transform still work. |
+| **Web** | Pincer Probe: spits every 6 to 8 s | 9 | ring on the ground, 0.7 s | slows to 55%, lasts 7 s. A dodge tears through it, hovering mechs are not affected. |
+| **Poison** | Seeker Mine and “Toxic” elites | 13 (elites always) | green cloud | acid while you stand in it, for 5 s. The shield protects you. |
 
 ## Smarter enemies
 
@@ -86,7 +86,7 @@ The Game Master measures how much health you lose in a room. Below 20%, pressure
 | 1 | +12% | 130% | 100% | after 9 s without a hit, 7 enemies, at most 2 per room |
 | 1.5 | +18% | 145% | 100% | after 9 s without a hit, 9 enemies, at most 2 per room |
 
-Packs are made up of these enemies: Hunter Drone, Spider Bot, Self-Destructor. They are a bit faster than usual and come through the gate (or from the start if you are standing at the gate).
+Packs are made up of these enemies: Dive Drone, Pincer Probe, Seeker Mine. They are a bit faster than usual and come through the gate (or from the start if you are standing at the gate).
 
 ## Bosses
 
@@ -94,28 +94,28 @@ Every 5th room is a boss room. The bosses come in a fixed order, then the cycle 
 
 | Room | Boss | Health | Damage | Credits | EXP | Fragments |
 |---:|---|---:|---:|---:|---:|---:|
-| 5 | [Colossus](enemies.md#colossus) | 1,766 | 32 | 420 | 330 | 2 |
-| 10 | [Spider Queen](enemies.md#spider-queen) | 2,500 | 35 | 608 | 447 | 2 |
+| 5 | [Smelter](enemies.md#smelter) | 1,766 | 32 | 420 | 330 | 2 |
+| 10 | [Mother Probe](enemies.md#mother-probe) | 2,500 | 35 | 608 | 447 | 2 |
 | 15 | [Besieger](enemies.md#besieger) | 4,683 | 37 | 816 | 594 | 3 |
-| 20 | [Abyss Titan](enemies.md#abyss-titan) | 6,141 | 51 | 1,102 | 756 | 3 |
+| 20 | [Void Grappler](enemies.md#void-grappler) | 6,141 | 51 | 1,102 | 756 | 3 |
 | 25 | [Cruiser](enemies.md#cruiser) | 7,396 | 48 | 1,224 | 847 | 4 |
 | 30 | [Crystal Heart](enemies.md#crystal-heart) | 9,789 | 53 | 1,482 | 996 | 4 |
 
-### Colossus
+### Smelter
 
-The Colossus holds the centre of the field. Dodge the laser, avoid the slam.
+The Smelter holds the centre of the field. Dodge the melting beam and avoid the impacts.
 
-### Spider Queen
+### Mother Probe
 
-The Queen spits acid and calls her brood. Keep moving.
+The Mother Probe spits acid and releases pincer probes. Keep moving.
 
 ### Besieger
 
-The Besieger fires rocket volleys. Watch the red circles.
+The Besieger fires rocket volleys and deploys seeker mines. Watch the red circles.
 
-### Abyss Titan
+### Void Grappler
 
-The Abyss Titan waits in the dark. Dodge lightning and claws. After the claw strike its core lies open.
+The Void Grappler waits in the dark. Dodge lightning and grapple arms. After the arm strike its core lies open.
 
 ### Cruiser
 
@@ -123,7 +123,7 @@ The Cruiser drops bomb carpets and fans lasers. When it heaves to, its engines a
 
 ### Crystal Heart
 
-The Crystal Heart is shielded by crystal pillars. Destroy the pillars, then the shield breaks.
+The Crystal Heart is shielded by shield crystals. Destroy the crystals, then the shield breaks.
 
 ## Wardens
 
@@ -132,20 +132,20 @@ In rooms 3, 13, 23, … a warden is waiting: a mini-boss with a health bar that 
 | Room | Warden | Health | Damage | Credits | EXP |
 |---:|---|---:|---:|---:|---:|
 | 3 | Battering Ram | 601 | 26 | 168 | 116 |
-| 13 | Howitzer | 1,631 | 27 | 330 | 196 |
-| 23 | Switch Node | 2,320 | 25 | 480 | 276 |
+| 13 | Gun Platform | 1,631 | 27 | 330 | 196 |
+| 23 | Relay Node | 2,320 | 25 | 480 | 276 |
 
 ### Battering Ram
 
-Warden Battering Ram: dodge its charge to the side, keep your distance when it stomps.
+Warden Battering Ram: dodge its charge to the side. When it charges the shock ring, keep your distance.
 
-### Howitzer
+### Gun Platform
 
-Warden Howitzer: rockets land in circles. In a ring, stay in the middle or fly out.
+Warden Gun Platform: rockets strike in circles. In a ring, stay in the middle or fly out.
 
-### Switch Node
+### Relay Node
 
-Warden Switch Node: it shields its helpers and calls drones. Take it out first, then the rest.
+Warden Relay Node: it shields its helpers and calls drones. Take it out first, then the rest.
 
 ## Rival duels
 

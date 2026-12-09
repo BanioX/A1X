@@ -1,6 +1,7 @@
 // Modelle für Sprite Stacking: jedes Objekt ist ein Stapel Pixelschichten aus einem Voxel-Rezept.
 // Ein Pixel trägt kein Farbe, sondern Material (Rot-Kanal) und Helligkeit (Grün-Kanal).
 // Rezepte schauen nach +x (vorne), y ist seitlich, z ist oben.
+// Raumflug: nichts steht auf einem Boden. Sonden, Asteroiden und Treibgut liegen mit ihrer Mitte auf der Flugebene (PLANE).
 import type { FoeKind } from './foes';
 import type { MechId } from './arsenal';
 import { HERO } from './heroes';
@@ -211,7 +212,7 @@ function grow(k: number, f: Voxel): Voxel {
 const box = (x: number, y: number, z: number, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
 
 // ---------- Anbauten der Schiffe und Begleiter ----------
-/** Felsstachel des Bohrers: kantig, unten dunkler */
+/** Felsstachel des Bohrers: kantig, unten dunkler, schiesst von unten durch die Flugebene */
 const rockVox: Voxel = (x, y, z) => {
   const r = Math.max(Math.abs(x - 1.5), Math.abs(y - 1.5) * 0.9),
     w = 2 * (1 - z / 13);
@@ -245,7 +246,7 @@ const mirrorVox: Voxel = (x, y, z) => {
   return o < 0.35 ? M.P3 : M.GLASS;
 };
 
-/** Kristallstachel aus dem Boden */
+/** Kristallstachel: schiesst von unten durch die Flugebene */
 const cspikeVox: Voxel = (x, y, z) => {
   const m = Math.abs(x - 1.5) + Math.abs(y - 1.5),
     w = 2.2 * (1 - z / 14);
@@ -923,30 +924,33 @@ const siegeVox =
   };
 
 // ---------- Ereignisse ----------
-/** Kraftschrein: Sockel, Säule mit Rillen, schwebender Kristall oben */
+/** Kraftschrein: schwebendes Säulenstück über einem Leuchtring, darüber ein freier Kristall */
 const shrineVox: Voxel = (x, y, z) => {
   const c = 4.5,
     r = Math.max(Math.abs(x - c), Math.abs(y - c));
-  if (z <= 1 && r <= 4.5) return z === 1 && r > 3.5 ? M.CYAN : M.CONCRETE;
-  if (z >= 2 && z <= 15 && r <= 1.5) return z % 4 === 0 ? M.CYAN : M.STEEL;
-  if (z >= 2 && z <= 4 && r <= 2.5) return M.GUN;
+  if (z === 1 && Math.abs(Math.hypot(x - c, y - c) - 4) <= 0.7) return M.CYAN;
+  if (z >= 3 && z <= 15 && r <= (z < 5 ? z - 3 : 1.5)) return z % 4 === 0 ? M.CYAN : M.STEEL;
+  if (((z >= 6 && z <= 7) || (z >= 14 && z <= 15)) && r <= 2.5) return M.GUN;
   // Kristall: Doppelpyramide
-  const k = 22 - Math.abs(z - 22);
-  if (z >= 18 && z <= 26 && Math.abs(x - c) + Math.abs(y - c) <= k * 0.55) return z === 22 ? M.WHITE : M.CYAN;
+  const k = 4.6 - Math.abs(z - 22);
+  if (k > 0 && Math.abs(x - c) + Math.abs(y - c) <= k) return z === 22 ? M.WHITE : M.CYAN;
   return 0;
 };
 
-/** Fluch-Altar: schwerer Steinblock mit roten Rinnen, zwei Hörner, glühende Mitte */
+/** Fluch-Altar: schwebender dunkler Block mit roten Rinnen, unten ein Keil, zwei Hörner, glühende Mitte */
 const altarVox: Voxel = (x, y, z) => {
-  if (box(x, y, z, 0, 13, 0, 9, 0, 6)) {
-    if (z === 6 && x >= 4 && x <= 9 && y >= 3 && y <= 6) return M.RED;
-    if ((x === 0 || x === 13 || y === 0 || y === 9) && z % 3 === 1) return M.RED;
-    return (x + y + z) % 6 === 0 ? M.GUN : M.DARK;
+  // Keil nach unten
+  if (z < 4) return x >= 4 - z && x <= 9 + z && y >= 4 - z && y <= 5 + z ? (z === 0 ? M.RED : M.DARK) : 0;
+  const q = z - 4;
+  if (box(x, y, q, 0, 13, 0, 9, 0, 6)) {
+    if (q === 6 && x >= 4 && x <= 9 && y >= 3 && y <= 6) return M.RED;
+    if ((x === 0 || x === 13 || y === 0 || y === 9) && q % 3 === 1) return M.RED;
+    return (x + y + q) % 6 === 0 ? M.GUN : M.DARK;
   }
   // Hörner an den Ecken, nach innen gebogen
   for (const hx of [1, 12]) {
     const lean = hx === 1 ? 1 : -1;
-    if (z >= 7 && z <= 15 && Math.abs(x - (hx + lean * Math.floor((z - 7) / 3))) <= (z < 11 ? 1 : 0) && Math.abs(y - 4.5) <= (z < 11 ? 1 : 0.5)) return z > 13 ? M.RED : M.HORN;
+    if (q >= 7 && q <= 15 && Math.abs(x - (hx + lean * Math.floor((q - 7) / 3))) <= (q < 11 ? 1 : 0) && Math.abs(y - 4.5) <= (q < 11 ? 1 : 0.5)) return q > 13 ? M.RED : M.HORN;
   }
   return 0;
 };
@@ -1347,7 +1351,7 @@ export function buildModels(): Models {
     buoy: afloat(mk(7, 7, 11, buoyVox)),
     comp: Object.fromEntries(COMP_IDS.map((id) => [id, rot(9, 9, 8, compVox(id), HERO_TAG)])) as Record<CompId, Model[]>,
     shrine: mk(10, 10, 27, shrineVox),
-    altar: mk(14, 10, 16, altarVox),
+    altar: mk(14, 10, 20, altarVox),
     trader: mk(14, 14, 12, traderVox),
   };
 }

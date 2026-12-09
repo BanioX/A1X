@@ -12,11 +12,11 @@ Crates stand in every room and do not count toward clearing it. Their glow shows
 
 | Crate | Health | Credits | Rolls | Always included | Table per roll |
 |---|---:|---|---:|---|---|
-| **Crate** | 20 | 15 to 40 | 1 | – | Nothing 46%, Ammo 20%, Repair 12%, Fragment 12%, Skill point 6%, Boost 4% |
-| **Reinforced Crate** | 52 | 45 to 95 | 2 | – | Nothing 22%, Ammo 22%, Repair 16%, Fragment 24%, Skill point 9%, Boost 7% |
-| **Vault** | 120 | 140 to 260 | 3 | Fragment, Fragment, Module Core | Fragment 30%, Skill point 22%, Boost 18%, Repair 15%, Ammo 15% |
+| **Ore Asteroid** | 20 | 15 to 40 | 1 | – | Nothing 46%, Ammo 20%, Repair 12%, Fragment 12%, Skill point 6%, Boost 4% |
+| **Rich Asteroid** | 52 | 45 to 95 | 2 | – | Nothing 22%, Ammo 22%, Repair 16%, Fragment 24%, Skill point 9%, Boost 7% |
+| **Geode** | 120 | 140 to 260 | 3 | Fragment, Fragment, Module Core | Fragment 30%, Skill point 22%, Boost 18%, Repair 15%, Ammo 15% |
 
-Health values apply to the first room and rise by 5% per room. Credits grow with depth, as with enemies. The [Luck Module](workshop.md) lowers the chance of “nothing”. A **Blast Barrel** explodes when destroyed (radius 30) and hits everyone, including you.
+Health values apply to the first room and rise by 5% per room. Credits grow with depth, as with enemies. The [Luck Module](workshop.md) lowers the chance of “nothing”. A **Gas Rock** explodes when destroyed (radius 30) and hits everyone, including you.
 
 ### Which crate?
 

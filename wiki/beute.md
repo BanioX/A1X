@@ -12,11 +12,11 @@ Kisten stehen in jedem Raum und zählen nicht zum Räumen. Sie leuchten nach ihr
 
 | Kiste | Leben | Credits | Würfe | immer dabei | Tabelle je Wurf |
 |---|---:|---|---:|---|---|
-| **Kiste** | 20 | 15 bis 40 | 1 | – | nichts 46 %, Munition 20 %, Reparatur 12 %, Fragment 12 %, Skillpunkt 6 %, Boost 4 % |
-| **Verstärkte Kiste** | 52 | 45 bis 95 | 2 | – | nichts 22 %, Munition 22 %, Reparatur 16 %, Fragment 24 %, Skillpunkt 9 %, Boost 7 % |
-| **Tresor** | 120 | 140 bis 260 | 3 | Fragment, Fragment, Modul-Kern | Fragment 30 %, Skillpunkt 22 %, Boost 18 %, Reparatur 15 %, Munition 15 % |
+| **Erzasteroid** | 20 | 15 bis 40 | 1 | – | nichts 46 %, Munition 20 %, Reparatur 12 %, Fragment 12 %, Skillpunkt 6 %, Boost 4 % |
+| **Reicher Asteroid** | 52 | 45 bis 95 | 2 | – | nichts 22 %, Munition 22 %, Reparatur 16 %, Fragment 24 %, Skillpunkt 9 %, Boost 7 % |
+| **Geode** | 120 | 140 bis 260 | 3 | Fragment, Fragment, Modul-Kern | Fragment 30 %, Skillpunkt 22 %, Boost 18 %, Reparatur 15 %, Munition 15 % |
 
-Leben im ersten Raum, je Raum 5 % mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das [Glücksmodul](werkstatt.md) senkt die Chance auf „nichts“. Ein **Sprengfass** explodiert beim Zerstören (Radius 30) und trifft alle, auch dich.
+Leben im ersten Raum, je Raum 5 % mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das [Glücksmodul](werkstatt.md) senkt die Chance auf „nichts“. Ein **Gasbrocken** explodiert beim Zerstören (Radius 30) und trifft alle, auch dich.
 
 ### Welche Kiste?
 

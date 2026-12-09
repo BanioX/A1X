@@ -552,7 +552,7 @@ function pilot(): string {
     tx('Wie weit du Waffen aufrüsten kannst, hängt von den Boss-Siegen ab.'),
     table(H('Boss-Siege', 'höchste Waffenstufe'), [0, 1, 2, 3].map((b) => [b === 3 ? tx('3 oder mehr') : b, lvlCap(b)]), [1]),
     `## ${tx('Freischalt-Reihenfolge')}`,
-    tx('Neue Waffen brauchen eine Vorgänger-Waffe auf Mindeststufe, eine Pilot-Stufe und Boss-Siege. Erst dann kannst du sie kaufen.'),
+    tx('Ein Bordgeschütz kaufst du, sobald Pilot-Stufe und Boss-Siege reichen. Es kommt auch ohne Kauf mit dem Schiff, das es ab Werft trägt. Die Systeme 2 und 3 eines Schiffs brauchen dazu ihren Vorgänger auf Mindeststufe.'),
     table(H('Pilot', 'Boss-Siege', 'Freischaltung', 'braucht', 'Preis'), rows.map((r) => [r.pilot, r.bosses, r.what, r.need, r.price]), [0, 1, 4]),
   ];
   return page('pilot', tx('Pilot'), tx('Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.'), body);

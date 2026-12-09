@@ -828,7 +828,7 @@ export class PixelRenderer {
           dy = w.ty - w.y,
           L = Math.hypot(dx, dy) || 1,
           ext = w.kind === 'snipe' ? 200 : w.kind === 'charge' ? 0 : 60;
-        const z0 = w.kind === 'snipe' ? 14 : w.kind === 'charge' ? 2 : 70;
+        const z0 = w.kind === 'snipe' ? 14 : w.kind === 'charge' ? 2 : 15;
         const [x0, y0] = P(w.x, w.y, z0);
         const [x1, y1] = P(w.x + (dx / L) * (L + ext), w.y + (dy / L) * (L + ext), 2);
         if (w.kind === 'snipe') {
@@ -1191,7 +1191,7 @@ export class PixelRenderer {
         [bx, by] = P(x2, y2, 0),
         [cx, cy] = P(x2, y2, 16),
         [dx, dy] = P(x1, y1, 16);
-      const c: RGB = w.aug === 2 ? [150, 230, 255] : w.aug === 1 ? [255, 200, 120] : [150, 255, 130];
+      const c: RGB = w.aug === 2 ? [150, 230, 255] : w.aug === 1 ? [255, 200, 120] : [190, 130, 255];
       ctx.fillStyle = col(c, 0.18 * al);
       ctx.strokeStyle = col(c, 0.9 * al);
       ctx.lineWidth = lw * 0.8;

@@ -1,7 +1,7 @@
 // Sprache: Deutsch ist der Quelltext, andere Sprachen übersetzen ihn (src/lang/*.ts, Schlüssel = deutscher Text).
 // Fehlt eine Übersetzung, bleibt der deutsche Text. Die Wahl gilt je Gerät, nicht im Spielstand.
 // Stand der Übersetzung: node scripts/i18n.mjs
-import { CAL, CLASSES, EVOS, MECHS, SKILLS, WEAPONS } from './arsenal';
+import { CAL, EVOS, MECHS, SKILLS, WEAPONS } from './arsenal';
 import { COMPS } from './companions';
 import { CHIPS } from './chips';
 import { FOES } from './foes';
@@ -52,7 +52,6 @@ function local<T extends object>(list: Iterable<T>, keys: (keyof T)[]): void {
 function localizeData(): void {
   local(Object.values(MECHS), ['name']);
   local(Object.values(WEAPONS), ['name']);
-  local(CLASSES, ['name']);
   local(EVOS, ['name']);
   local(Object.values(SKILLS), ['name', 'info']);
   local(Object.values(CAL), ['name', 'what']);

@@ -364,9 +364,6 @@ export const formOf = (lvl: number, aug: number): 0 | 1 | 2 => (lvl >= MAX_LVL &
 /** +15 % Schaden je Stufe */
 export const lvlMul = (l: number): number => 1 + 0.15 * (l - 1);
 
-/** Leer: Waffenklassen gibt es nicht mehr. Die Liste bleibt nur, bis src/i18n.ts und scripts/i18n.mjs sie nicht mehr einlesen. */
-export const CLASSES: { name: string }[] = [];
-
 /**
  * Seltenheit: Standard bis Mythisch, mit fester Farbe (Standard, Selten, Episch wie bei den Modulen).
  * Jede Waffe hat eine Grundseltenheit nach ihrer Freischalt-Stufe; die erweiterte Form hebt sie um 1, ein Augment um 2.
@@ -395,7 +392,8 @@ export function rareOf(id: WeaponId): number {
 export const formRare = (id: WeaponId, form: number): number => Math.min(RARE.length - 1, rareOf(id) + form);
 
 /**
- * Freischalt-Kette: Vorgänger auf Mindeststufe, Pilotstufe, besiegte Bosse. Preis steht an der Waffe.
+ * Freischalten: Pilotstufe und besiegte Wächter, bei Systemen dazu der Vorgänger auf Mindeststufe. Preis steht an der Waffe.
+ * Ein Bordgeschütz kommt auch ohne Kauf mit dem Schiff, das es ab Werft trägt (`MECHS[id].main`).
  * Ein Verweis ist eine feste Waffe oder ein System des Schiffs (0, 1, 2).
  */
 export type Ref = WeaponId | 0 | 1 | 2;
@@ -406,16 +404,15 @@ export interface Unlock {
 }
 export const UNLOCK: Partial<Record<WeaponId, Unlock>> = {
   slug: { need: [], pilot: 1, bosses: 0 },
-  lmg: { need: [['pistol', 3]], pilot: 2, bosses: 0 },
-  rifle: { need: [['pistol', 4]], pilot: 3, bosses: 0 },
-  sniper: { need: [['rifle', 4]], pilot: 6, bosses: 1 },
-  gatling: { need: [['lmg', 5]], pilot: 8, bosses: 1 },
-  // Varianten: spät und teuer
-  saw: { need: [['slug', 5]], pilot: 7, bosses: 1 },
-  shotgun: { need: [['slug', 7]], pilot: 11, bosses: 2 },
-  plasma: { need: [['pistol', 7]], pilot: 12, bosses: 2 },
-  rocket: { need: [['gatling', 5]], pilot: 16, bosses: 3 },
-  rail: { need: [['sniper', 7]], pilot: 20, bosses: 4 },
+  lmg: { need: [], pilot: 2, bosses: 0 },
+  rifle: { need: [], pilot: 3, bosses: 0 },
+  sniper: { need: [], pilot: 6, bosses: 1 },
+  gatling: { need: [], pilot: 8, bosses: 1 },
+  saw: { need: [], pilot: 7, bosses: 1 },
+  shotgun: { need: [], pilot: 11, bosses: 2 },
+  plasma: { need: [], pilot: 12, bosses: 2 },
+  rocket: { need: [], pilot: 16, bosses: 3 },
+  rail: { need: [], pilot: 20, bosses: 4 },
 };
 /** Systeme je Platz: das erste gehört zum Schiff, die beiden anderen bauen auf dem Vorgänger auf */
 export const UNIQ_UNLOCK: Unlock[] = [

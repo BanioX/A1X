@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const entry = `
-import { CAL, CLASSES, EVOS, MECHS, SKILLS, WEAPONS } from './src/arsenal';
+import { CAL, EVOS, MECHS, SKILLS, WEAPONS } from './src/arsenal';
 import { COMPS } from './src/companions';
 import { CHIPS } from './src/chips';
 import { FOES } from './src/foes';
@@ -18,7 +18,6 @@ const pick = (list, keys) => [...list].flatMap((o) => keys.map((k) => o[k]).filt
 export const DATA = [
   ...pick(Object.values(MECHS), ['name']),
   ...pick(Object.values(WEAPONS), ['name']),
-  ...pick(CLASSES, ['name']),
   ...pick(EVOS, ['name']),
   ...pick(Object.values(SKILLS), ['name', 'info']),
   ...pick(Object.values(CAL), ['name', 'what']),

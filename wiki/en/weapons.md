@@ -398,7 +398,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Hot Ions** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> every 4th shot overheats
 - **Augment 2, Heavy Ions** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> +40% damage, hits slow probes down
 - **Breakthrough:** Ion Storm, sustained fire without spread, pierces 2 probes, every 8th shot is a torpedo
-- **Unlock:** Pulse Laser level 3, Pilot 2, 1,000 Cr
+- **Unlock:** Pilot 2, 1,000 Cr
 - **Levels 2 to 10:** 70 · 112 · 179 · 287 · 459 · 734 · 1,174 · 1,879 · 3,006 credits, 7,900 Cr in total
 
 ### Coil Cannon
@@ -417,7 +417,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Shard Jacket** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> Hits burst into 3 shards
 - **Augment 2, Tungsten Core** <img src="../img/rar-3-en.svg" height="16" alt="Epic"> pierces 3 probes, +20% damage
 - **Breakthrough:** Long Focus, fast shots pierce 3 probes, every 5th hits triple
-- **Unlock:** Pulse Laser level 4, Pilot 3, 1,500 Cr
+- **Unlock:** Pilot 3, 1,500 Cr
 - **Levels 2 to 10:** 85 · 136 · 218 · 348 · 557 · 891 · 1,426 · 2,282 · 3,651 credits, 9,594 Cr in total
 
 ### Particle Cannon
@@ -436,7 +436,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Resonance** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> 25% chance of triple damage
 - **Augment 2, Decay Core** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Explosion at the first target
 - **Breakthrough:** Star Lance, beam across the whole sector, pierces everything, leaves an ember trail
-- **Unlock:** Coil Cannon level 4, Pilot 6, 1 boss win, 3,000 Cr
+- **Unlock:** Pilot 6, 1 boss win, 3,000 Cr
 - **Levels 2 to 10:** 130 · 208 · 333 · 532 · 852 · 1,363 · 2,181 · 3,490 · 5,583 credits, 14,672 Cr in total
 
 ### Plasma Cutter
@@ -455,7 +455,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Flying Sparks** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> Sparks jump to 2 probes
 - **Augment 2, Pull Blade** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> pulls probes in, every hit repairs you
 - **Breakthrough:** Shredder, wide double blade, plus 2 blades circling you
-- **Unlock:** Mass Driver level 5, Pilot 7, 1 boss win, 3,500 Cr
+- **Unlock:** Pilot 7, 1 boss win, 3,500 Cr
 - **Levels 2 to 10:** 145 · 232 · 371 · 594 · 950 · 1,520 · 2,433 · 3,892 · 6,228 credits, 16,365 Cr in total
 
 ### Rotary Laser
@@ -474,7 +474,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Heat Buildup** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> the hotter, the more damage
 - **Augment 2, Cooling Loop** <img src="../img/rar-4-en.svg" height="16" alt="Legendary"> never overheats, beams pierce
 - **Breakthrough:** Ember Stream, double barrel without overheating, beams pierce 2 probes and overheat them
-- **Unlock:** Ion Repeater level 5, Pilot 8, 1 boss win, 5,000 Cr
+- **Unlock:** Pilot 8, 1 boss win, 5,000 Cr
 - **Levels 2 to 10:** 190 · 304 · 486 · 778 · 1,245 · 1,992 · 3,188 · 5,100 · 8,160 credits, 21,443 Cr in total
 
 ### Shrapnel Launcher
@@ -493,7 +493,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Ricochet** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shards ricochet and pierce
 - **Augment 2, Ember Shards** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Shards overheat their target
 - **Breakthrough:** Solar Wind, spread of 10 ember shards, leaves an ember cloud behind
-- **Unlock:** Mass Driver level 7, Pilot 11, 2 boss wins, 5,000 Cr
+- **Unlock:** Pilot 11, 2 boss wins, 5,000 Cr
 - **Levels 2 to 10:** 190 · 304 · 486 · 778 · 1,245 · 1,992 · 3,188 · 5,100 · 8,160 credits, 21,443 Cr in total
 
 ### Plasma Launcher
@@ -512,7 +512,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Caustic Plasma** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> Hits leave a caustic cloud
 - **Augment 2, Overload** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> every 4th shot: large plasma ball
 - **Breakthrough:** Plasma Sun, slow plasma ball keeps zapping 2 probes and explodes at the end
-- **Unlock:** Pulse Laser level 7, Pilot 12, 2 boss wins, 6,000 Cr
+- **Unlock:** Pilot 12, 2 boss wins, 6,000 Cr
 - **Levels 2 to 10:** 220 · 352 · 563 · 901 · 1,442 · 2,307 · 3,691 · 5,906 · 9,449 credits, 24,831 Cr in total
 
 ### Torpedo Launcher
@@ -531,7 +531,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Swarm Volley** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> 7 small torpedoes
 - **Augment 2, Heavy Torpedo** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> one heavy torpedo, huge explosion
 - **Breakthrough:** Torpedo Swarm, volley of 6 homing torpedoes
-- **Unlock:** Rotary Laser level 5, Pilot 16, 3 boss wins, 9,000 Cr
+- **Unlock:** Pilot 16, 3 boss wins, 9,000 Cr
 - **Levels 2 to 10:** 310 · 496 · 794 · 1,270 · 2,032 · 3,251 · 5,201 · 8,321 · 13,314 credits, 34,989 Cr in total
 
 ### Railgun
@@ -550,7 +550,7 @@ The same weapons, sorted differently. Values at level 10.
 - **Augment 1, Twin Rail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> two parallel beams
 - **Augment 2, Ember Trail** <img src="../img/rar-5-en.svg" height="16" alt="Mythic"> tears open a glowing trail
 - **Breakthrough:** Split Beam, Rail beam fans out into 3 beams, all of them pierce everything
-- **Unlock:** Particle Cannon level 7, Pilot 20, 4 boss wins, 12,000 Cr
+- **Unlock:** Pilot 20, 4 boss wins, 12,000 Cr
 - **Levels 2 to 10:** 400 · 640 · 1,024 · 1,638 · 2,621 · 4,194 · 6,711 · 10,737 · 17,180 credits, 45,145 Cr in total
 
 ### Electric Arc

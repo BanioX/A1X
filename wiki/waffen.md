@@ -398,7 +398,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Heisse Ionen** <img src="img/rar-3.svg" height="16" alt="Episch"> jeder 4. Schuss überhitzt
 - **Augment 2, Schwere Ionen** <img src="img/rar-3.svg" height="16" alt="Episch"> +40 % Schaden, Treffer bremsen
 - **Durchbruch:** Ionensturm, Dauerfeuer ohne Streuung, durchschlägt 2 Sonden, jeder 8. Schuss ist ein Torpedo
-- **Freischalten:** Impulslaser Stufe 3, Pilot 2, 1 000 Cr
+- **Freischalten:** Pilot 2, 1 000 Cr
 - **Stufen 2 bis 10:** 70 · 112 · 179 · 287 · 459 · 734 · 1 174 · 1 879 · 3 006 Credits, zusammen 7 900 Cr
 
 ### Spulenkanone
@@ -417,7 +417,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Splittermantel** <img src="img/rar-3.svg" height="16" alt="Episch"> Treffer zerspringen in 3 Splitter
 - **Augment 2, Wolframkern** <img src="img/rar-3.svg" height="16" alt="Episch"> durchschlägt 3 Sonden, +20 % Schaden
 - **Durchbruch:** Fernfokus, schnelle Schüsse durchschlagen 3 Sonden, jeder 5. trifft dreifach
-- **Freischalten:** Impulslaser Stufe 4, Pilot 3, 1 500 Cr
+- **Freischalten:** Pilot 3, 1 500 Cr
 - **Stufen 2 bis 10:** 85 · 136 · 218 · 348 · 557 · 891 · 1 426 · 2 282 · 3 651 Credits, zusammen 9 594 Cr
 
 ### Partikelkanone
@@ -436,7 +436,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Resonanz** <img src="img/rar-4.svg" height="16" alt="Legendär"> 25 % Chance auf dreifachen Schaden
 - **Augment 2, Zerfallskern** <img src="img/rar-4.svg" height="16" alt="Legendär"> Explosion am ersten Ziel
 - **Durchbruch:** Sternenlanze, Strahl durch den ganzen Sektor, durchschlägt alles, hinterlässt eine Glutspur
-- **Freischalten:** Spulenkanone Stufe 4, Pilot 6, 1 Boss-Sieg, 3 000 Cr
+- **Freischalten:** Pilot 6, 1 Boss-Sieg, 3 000 Cr
 - **Stufen 2 bis 10:** 130 · 208 · 333 · 532 · 852 · 1 363 · 2 181 · 3 490 · 5 583 Credits, zusammen 14 672 Cr
 
 ### Plasmaschneider
@@ -455,7 +455,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Funkenflug** <img src="img/rar-4.svg" height="16" alt="Legendär"> Funken springen auf 2 Sonden über
 - **Augment 2, Sogklinge** <img src="img/rar-4.svg" height="16" alt="Legendär"> zieht Sonden heran, jeder Treffer repariert dich
 - **Durchbruch:** Reisswolf, breite Doppelklinge, dazu kreisen 2 Klingen um dich
-- **Freischalten:** Massetreiber Stufe 5, Pilot 7, 1 Boss-Sieg, 3 500 Cr
+- **Freischalten:** Pilot 7, 1 Boss-Sieg, 3 500 Cr
 - **Stufen 2 bis 10:** 145 · 232 · 371 · 594 · 950 · 1 520 · 2 433 · 3 892 · 6 228 Credits, zusammen 16 365 Cr
 
 ### Rotationslaser
@@ -474,7 +474,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Hitzestau** <img src="img/rar-4.svg" height="16" alt="Legendär"> je heisser, desto mehr Schaden
 - **Augment 2, Kühlschleife** <img src="img/rar-4.svg" height="16" alt="Legendär"> überhitzt nie, Strahlen durchschlagen
 - **Durchbruch:** Glutstrom, Doppellauf ohne Überhitzen, Strahlen durchschlagen 2 Sonden und überhitzen sie
-- **Freischalten:** Ionenrepetierer Stufe 5, Pilot 8, 1 Boss-Sieg, 5 000 Cr
+- **Freischalten:** Pilot 8, 1 Boss-Sieg, 5 000 Cr
 - **Stufen 2 bis 10:** 190 · 304 · 486 · 778 · 1 245 · 1 992 · 3 188 · 5 100 · 8 160 Credits, zusammen 21 443 Cr
 
 ### Schrapnellwerfer
@@ -493,7 +493,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Querschläger** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Splitter prallen ab und durchschlagen
 - **Augment 2, Glutsplitter** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Splitter überhitzen
 - **Durchbruch:** Sonnenwind, Fächer aus 10 Glutsplittern, lässt eine Glutwolke zurück
-- **Freischalten:** Massetreiber Stufe 7, Pilot 11, 2 Boss-Siege, 5 000 Cr
+- **Freischalten:** Pilot 11, 2 Boss-Siege, 5 000 Cr
 - **Stufen 2 bis 10:** 190 · 304 · 486 · 778 · 1 245 · 1 992 · 3 188 · 5 100 · 8 160 Credits, zusammen 21 443 Cr
 
 ### Plasmawerfer
@@ -512,7 +512,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Ätzplasma** <img src="img/rar-5.svg" height="16" alt="Mythisch"> Treffer hinterlassen eine Ätzwolke
 - **Augment 2, Überladung** <img src="img/rar-5.svg" height="16" alt="Mythisch"> jeder 4. Schuss: grosse Plasmakugel
 - **Durchbruch:** Plasmasonne, langsame Plasmakugel blitzt laufend auf 2 Sonden und explodiert am Ende
-- **Freischalten:** Impulslaser Stufe 7, Pilot 12, 2 Boss-Siege, 6 000 Cr
+- **Freischalten:** Pilot 12, 2 Boss-Siege, 6 000 Cr
 - **Stufen 2 bis 10:** 220 · 352 · 563 · 901 · 1 442 · 2 307 · 3 691 · 5 906 · 9 449 Credits, zusammen 24 831 Cr
 
 ### Torpedowerfer
@@ -531,7 +531,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Schwarmsalve** <img src="img/rar-5.svg" height="16" alt="Mythisch"> 7 kleine Torpedos
 - **Augment 2, Schwertorpedo** <img src="img/rar-5.svg" height="16" alt="Mythisch"> ein schwerer Torpedo, riesige Explosion
 - **Durchbruch:** Torpedoschwarm, Salve aus 6 Torpedos, die ihr Ziel suchen
-- **Freischalten:** Rotationslaser Stufe 5, Pilot 16, 3 Boss-Siege, 9 000 Cr
+- **Freischalten:** Pilot 16, 3 Boss-Siege, 9 000 Cr
 - **Stufen 2 bis 10:** 310 · 496 · 794 · 1 270 · 2 032 · 3 251 · 5 201 · 8 321 · 13 314 Credits, zusammen 34 989 Cr
 
 ### Schienenkanone
@@ -550,7 +550,7 @@ Dieselben Waffen, anders sortiert. Werte auf Stufe 10.
 - **Augment 1, Doppelschiene** <img src="img/rar-5.svg" height="16" alt="Mythisch"> zwei parallele Strahlen
 - **Augment 2, Glutspur** <img src="img/rar-5.svg" height="16" alt="Mythisch"> reisst eine glühende Spur auf
 - **Durchbruch:** Spaltstrahl, Schienenstrahl fächert in 3 Strahlen auf, alle durchschlagen alles
-- **Freischalten:** Partikelkanone Stufe 7, Pilot 20, 4 Boss-Siege, 12 000 Cr
+- **Freischalten:** Pilot 20, 4 Boss-Siege, 12 000 Cr
 - **Stufen 2 bis 10:** 400 · 640 · 1 024 · 1 638 · 2 621 · 4 194 · 6 711 · 10 737 · 17 180 Credits, zusammen 45 145 Cr
 
 ### Lichtbogen

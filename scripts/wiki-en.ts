@@ -225,7 +225,7 @@ export const WIKI_EN: Record<string, string> = {
   'höchste Waffenstufe': 'Highest weapon level',
   '3 oder mehr': '3 or more',
   'Freischalt-Reihenfolge': 'Unlock order',
-  'Neue Waffen brauchen eine Vorgänger-Waffe auf Mindeststufe, eine Pilot-Stufe und Boss-Siege. Erst dann kannst du sie kaufen.': 'New weapons need a predecessor weapon at a minimum level, a pilot level and boss wins. Only then can you buy them.',
+  'Ein Bordgeschütz kaufst du, sobald Pilot-Stufe und Boss-Siege reichen. Es kommt auch ohne Kauf mit dem Schiff, das es ab Werft trägt. Die Systeme 2 und 3 eines Schiffs brauchen dazu ihren Vorgänger auf Mindeststufe.': 'You can buy a ship gun as soon as your pilot level and boss wins are high enough. It also comes without buying with the ship that carries it from the factory. Systems 2 and 3 of a ship additionally need their predecessor at a minimum level.',
   Freischaltung: 'Unlock',
   braucht: 'Needs',
   'Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.': 'The pilot levels up with every deployment. The pilot level unlocks weapons and gives skill points.',

@@ -2,7 +2,7 @@
 
 # Kampfregeln
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · **Kampfregeln**
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · **Kampfregeln** · [English](en/combat.md)
 
 Wie Schaden, Feuertempo, Reichweite, Leben und die Überladungen zusammenspielen.
 

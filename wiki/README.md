@@ -2,11 +2,13 @@
 
 # A1X Wiki
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/README.md)
 
 ![Spielszene](img/spiel.png)
 
 A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.
+
+Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English](en/README.md)
 
 ## Nach Bereich
 

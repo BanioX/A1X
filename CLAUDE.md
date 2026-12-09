@@ -5,7 +5,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 ## Immer
 
 - Vor jedem Commit: `npx tsc --noEmit && npm run build`. Nur committen, wenn beides fehlerfrei durchläuft.
-- Nach Änderungen an Spieldaten: `npm run wiki` und `wiki/` mitcommitten (die CI prüft das). Nach sichtbaren Änderungen an Mechs: `npm run wiki:img` (braucht die Vorschau auf Port 4173).
+- Nach Änderungen an Spieldaten: `npm run wiki` und `wiki/` mitcommitten (die CI prüft das). Das Wiki entsteht auf Deutsch (`wiki/`) und Englisch (`wiki/en/`); fehlt Englisch, listet `npm run wiki` die Texte: Wiki-Sätze in `scripts/wiki-en.ts`, Daten-Texte in `src/lang/en-data.ts` ergänzen. Nach sichtbaren Änderungen an Mechs: `npm run wiki:img` (braucht die Vorschau auf Port 4173).
 - Neue Texte in der Anzeige über `t('…')` aus `src/i18n.ts`, Englisch in `src/lang/en.ts` ergänzen. Stand: `node scripts/i18n.mjs`.
 - Spielstand nie brechen: neue Felder mit Standardwert in `fresh()`, Umzüge in `migrate()` (siehe `docs/UPDATES.md`).
 - Antworten an den Nutzer auf Deutsch, mit „du“.
@@ -36,6 +36,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/selfbar.ts` | Silver: Zauberbuch (Selbst-Knöpfe über Schild und Ausweichen) und Wirkstufe neben dem Ring-Knopf |
 | `src/orbart.ts` | Zeichen der Zauberkugeln: eigene SVG-Zeichnungen je Kugel, CSS für `<i data-o>`, vorgerenderte Sprites fürs Spiel |
 | `src/i18n.ts`, `src/lang/en.ts` | Sprache: `t()`, Sprachwahl je Gerät, englisches Wörterbuch (Schlüssel = deutscher Text), Texte nur für die Demo in `EN_DEMO` |
+| `src/lang/en-data.ts` | Englisch für Spieldaten, die nur das Wiki zeigt (Beschreibungen, Erfolge, Module …), nicht im Spiel-Bundle. Zeigt die Anzeige einen Text über `t()`, wandert er nach `en.ts` |
 | `src/game.ts` | Spielschleife: Bewegung je Mech, Waffen, Zauber von Silver, KI, Bosse, Beute, Module |
 | `src/render2.ts` | Pixel-Renderer mit Licht, Effekte, Wegweiser zum Ausgang |
 | `src/terrain.ts` | Höhenkarte, Wegfelder, Sichtlinie |
@@ -50,7 +51,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/brand/` | Intro beim Start: Zeichen von ONESTRAND (`strand-core.js`, `strand-gl.js`, `collider.js` unverändert aus dem Marken-Repo), Ablauf in `intro.ts`. `start.ts` ist der Einstieg der Seite: erst das erste Bild des Intros, dann das Spiel (`main.ts`), beide per dynamischem Import und gleich mit der Seite vorgeladen (`vite.config.ts`). Steuerung und Text-Ersatz in `index.html` (`#splash`, macht `#game` träge, solange es steht), Merker `a1x-intro-seen`. Skripte warten auf `window.a1x` |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
-| `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |
+| `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Deutsch in `wiki/`, Englisch in `wiki/en/` (Texte über `tx()`, englische Wiki-Sätze in `scripts/wiki-en.ts`), `--strict` für den Release, Bilder mit `npm run wiki:img` |
 | `scripts/i18n.mjs` | Stand der Übersetzung, `--strict` für den Release |
 | `HANDOFF.md` | Spielidee und alle Systeme im Überblick |
 | `GLOSSARY.md` | Feste Begriffe |

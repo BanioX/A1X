@@ -2,7 +2,7 @@
 
 # Läufe
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Läufe** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · **Läufe** · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/runs.md)
 
 Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.
 

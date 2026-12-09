@@ -84,7 +84,7 @@ export const EN: Record<string, string> = {
   Silberbolzen: 'Silver Bolt',
   Zugkette: 'Drag Chain',
   Drohnenschwarm: 'Drone Swarm',
-  Nadelwerfer: 'Needler',
+  Nadelwerfer: 'Needle Launcher',
   Windhose: 'Whirlwind',
   Bombenteppich: 'Carpet Bomb',
   Fangnetz: 'Snare Net',
@@ -107,7 +107,7 @@ export const EN: Record<string, string> = {
   Brennglas: 'Burning Lens',
   // Verschmelzungen
   Kugelhagel: 'Bullet Hail',
-  Donnerbüchse: 'Thunder Gun',
+  Donnerbüchse: 'Blunderbuss',
   Sturmkanone: 'Storm Cannon',
   Adlerauge: 'Eagle Eye',
   Sternenlanze: 'Star Lance',
@@ -271,7 +271,7 @@ export const EN: Record<string, string> = {
   'Feuerring: Explosion rundum': 'Fire ring: explosion all around',
   'Frostlanze: friert das Ziel ein, ab Stufe 2 durchbohrend': 'Frost lance: freezes the target, pierces from level 2',
   'Eispanzer: weniger Schaden, Angreifer erstarren': 'Ice armor: less damage, attackers freeze',
-  'Frostnova: friert alle rundum ein': 'Frost nova: freezes everything around you',
+  'Frostnova: friert alle rundum ein': 'Frost burst: freezes everything around you',
   'Kettenblitz: springt von Ziel zu Ziel': 'Chain lightning: jumps from target to target',
   'Ladung: Blitze schlagen in Gegner in deiner Nähe': 'Charge: lightning strikes enemies near you',
   'Gewitter: Blitze schlagen rundum ein': 'Thunderstorm: lightning strikes all around',
@@ -298,7 +298,7 @@ export const EN: Record<string, string> = {
   'jeder Lauf startet mit einem Manakern': 'every run starts with a mana core',
   frei: 'free',
   'Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf': 'Light lance: pierces everything in a line, dissolves barriers',
-  'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum': 'Halo: briefly invulnerable, heals, blinds nearby enemies',
+  'Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum': 'Radiance: briefly invulnerable, heals, blinds nearby enemies',
   'Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse': 'Light flood: hits every enemy in the room, erases enemy shots',
   'grössere Glut, die länger brennt': 'bigger embers that burn longer',
   'zerplatzt in drei kleine Feuerbälle': 'bursts into three small fireballs',
@@ -309,7 +309,7 @@ export const EN: Record<string, string> = {
   'durchbohrt ein Ziel mehr': 'pierces one more target',
   'zieht eine Eisspur, durchbohrt zwei': 'leaves an ice trail, pierces two',
   'Angreifer frieren sofort ein': 'attackers freeze at once',
-  'zerspringt am Ende zur Frostnova': 'shatters into a frost nova at the end',
+  'zerspringt am Ende zur Frostnova': 'shatters into a frost burst at the end',
   'friert länger und weiter': 'freezes longer and wider',
   'ein Eisfeld bleibt liegen': 'an ice field stays behind',
   'heilt mehr': 'heals more',
@@ -374,11 +374,11 @@ export const EN: Record<string, string> = {
   'Schild lädt 40 % langsamer': 'Shield charges 40 % slower',
   'kein Schild (Silver: kein Bannkreis)': 'no shield (Silver: no ward)',
   Bannkreis: 'Ward',
-  'Keine Waffen: kämpft nur mit Zauberkugeln': 'No weapons: fights with spell orbs only',
+  'Keine Waffen: kämpft nur mit Zauberkugeln': 'No weapons: fights with magic orbs only',
   'Silver kämpft ohne Waffen.': 'Silver fights without weapons.',
   'Die Waffen hier gehören den anderen Mechs.': 'The weapons here belong to the other mechs.',
   'Keine Waffen, keine Munition: nur die acht Kugeln und Mana. Der runde Knopf oben links öffnet das Ringmenü (am Rechner V oder rechte Maustaste): Kugel wählen, dann Gegner oder Fläche für den Feuerknopf. Die Selbst-Zauber liegen im Zauberbuch beim Schild, ein Knopf je gefundene Kugel (am Rechner 1 bis 8). Die Wirkstufe wählst du neben dem Ring, wo sonst die Waffen sind (am Rechner X): tiefere Stufen kosten weniger Mana. Bosse, Wächter und Rivalen bringen neue Kugeln und Stufen.':
-    'No weapons, no ammo: only the eight orbs and mana. The round button at the top left opens the ring menu (on a computer V or right mouse button): pick an orb, then Foe or Area for the fire button. The self spells sit in the spell book next to the shield, one button per orb found (on a computer 1 to 8). You pick the cast level next to the ring, where other mechs have their weapons (on a computer X): lower levels cost less mana. Bosses, guardians and rivals bring new orbs and levels.',
+    'No weapons, no ammo: only the eight orbs and mana. The round button at the top left opens the ring menu (on a computer V or right mouse button): pick an orb, then Foe or Area for the fire button. The self spells sit in the spell book next to the shield, one button per orb found (on a computer 1 to 8). You pick the cast level next to the ring, where other mechs have their weapons (on a computer X): lower levels cost less mana. Bosses, wardens and rivals bring new orbs and levels.',
   'Die Verwandlung lässt alle gefundenen Kugeln kreisen, Zaubern kostet nichts und geht im schnellen Takt. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, schwache Gegner werden zu Silber und geben doppelte Credits. Mit allen acht Kugeln wirkt es voll.':
     'The transformation sets every orb you have found spinning, spells cost nothing and fire at a fast pace. Every spell, reaction and kill fills the Work: Nigredo, Albedo, Rubedo. When full it becomes the Great Work: every orb you have found strikes all around, weak enemies turn to silver and give double credits. With all eight orbs it works in full.',
 
@@ -400,9 +400,10 @@ export const EN: Record<string, string> = {
   GESCHENK: 'GIFT',
   Geschenk: 'Gift',
   'Ein Geschenk für dich': 'A gift for you',
-  'der Zauberer. Kein Mech, sondern ein Mensch mit acht Zauberkugeln statt Waffen und Mana statt Munition. Ein Geschenk an alle, die A1X spielen, kostenlos.': 'the sorcerer. Not a mech but a human with eight spell orbs instead of weapons and mana instead of ammo. A free gift to everyone who plays A1X.',
+  'der Zauberer. Kein Mech, sondern ein Mensch mit acht Zauberkugeln statt Waffen und Mana statt Munition. Ein Geschenk an alle, die A1X spielen, kostenlos.': 'the sorcerer. Not a mech but a human with eight magic orbs instead of weapons and mana instead of ammo. A free gift to everyone who plays A1X.',
   Auspacken: 'Unwrap',
   'Ein Zauberer wartet auf dich, als Geschenk an alle. Besiege den ersten Boss (Raum 5), dann packst du ihn hier aus.': 'A sorcerer is waiting for you, a gift to everyone. Defeat the first boss (room 5), then unwrap him here.',
+
 };
 
 /** Nur im Demo-Build (src/i18n.ts mischt sie dazu), im normalen Build fallen sie weg */

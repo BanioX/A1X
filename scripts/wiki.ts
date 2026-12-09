@@ -1,5 +1,7 @@
 // Wiki aus den Spieldaten: jede Seite als Markdown, dazu die Waffen-Icons und Lack-Muster als SVG.
 // Reine Funktion ohne Dateizugriff. Schreiben übernimmt scripts/wiki.mjs (npm run wiki).
+// Zwei Sprachen: Deutsch ist der Quelltext, jeder Text läuft über tx(). Englisch schlägt erst in scripts/wiki-en.ts nach
+// (Wiki-Texte), dann in src/lang/en.ts (Spieldaten). Die Datenobjekte bleiben unverändert.
 import { AUG_COST, BASE_IDS, BP, CAL, CLASSES, EVOS, EXT_LVL, STAR, FIRE_PACE, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MAX_LVL, MECHS, MECH_LVL, OVER, PILOT, PLAYER, RARE, SHIELD, SKILLS, TWIN, ULT, UNIQ_RARE, UNIQ_UNLOCK, UNLOCK, WEAPONS, ammoPrice, formRare, lvlCap, lvlMul, rangeK, rareOf, tierOf, upgradePrice, calVal, type CalId, type MechDef, type MechId, type Ref, type Unlock, type WeaponId } from '../src/arsenal';
 import { AFFIXES, AI_INFO, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SCALE, SHOT_INFO, SMART, crMul, dmgMul, eliteChance, hpMul, xpMul, type FoeKind } from '../src/foes';
 import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/gen';
@@ -19,25 +21,67 @@ import { PRODUCTS } from '../src/store';
 import { C } from '../src/terrain';
 import { RELIC_MAX, THEMES } from '../src/themes';
 import { OC_MAX, UPGRADES, UP_IDS, ocDmg, ocElite, ocHp, ocLoot, upPrice } from '../src/workshop';
+import { EN } from '../src/lang/en';
+import { EN_DATA } from '../src/lang/en-data';
+import { WIKI_EN } from './wiki-en';
+
+// ---------- Sprache ----------
+export type WikiLang = 'de' | 'en';
+/** Sprache des laufenden wiki()-Aufrufs */
+let LANG: WikiLang = 'de';
+/** englische Texte, die beim letzten englischen Lauf gefehlt haben (Schlüssel = deutscher Text) */
+const MISSING = new Set<string>();
+
+/** Text in der Wiki-Sprache, {name} wird aus vars ersetzt. Fehlt das Englische, bleibt der deutsche Text und der Schlüssel wird gemerkt. */
+const tx = (de: string, vars?: Record<string, string | number>): string => {
+  let s = de;
+  if (LANG === 'en' && de) {
+    const e = WIKI_EN[de] ?? EN[de] ?? EN_DATA[de];
+    if (e === undefined) MISSING.add(de);
+    else s = e;
+  }
+  return vars ? s.replace(/\{(\w+)\}/g, (_, k: string) => val(vars[k])) : s;
+};
+/** Platzhalter-Wert: Kommazahlen im Format der Sprache (0,7 / 0.7), ganze Zahlen und Texte unverändert */
+const val = (v: string | number | undefined): string => (typeof v === 'number' && !Number.isInteger(v) ? trim(n(v, 3)) : String(v ?? ''));
+/** Begriff aus der Anzeige (Knopf, Menü): Englisch zuerst aus src/lang/en.ts, auch wenn das Wiki denselben Text anders übersetzt */
+const ui = (de: string): string => (LANG === 'en' && EN[de] !== undefined ? EN[de] : tx(de));
+/**
+ * Derselbe deutsche Text mit anderem Englisch je Stelle: Schlüssel „Ort|Text“ (z. B. 'Mech|Stufe' → „Tier“, sonst „Level“).
+ * Deutsch zeigt nur den Text nach dem Strich. Fehlt der Schlüssel in scripts/wiki-en.ts, wird er gemerkt und das Englisch von „Text“ genommen.
+ */
+const txc = (key: string, vars?: Record<string, string | number>): string => {
+  const cut = key.indexOf('|');
+  if (cut < 0) return tx(key, vars);
+  if (LANG === 'en' && WIKI_EN[key] !== undefined) return tx(key, vars);
+  if (LANG === 'en') MISSING.add(key);
+  return tx(key.slice(cut + 1), vars);
+};
+/** Tabellenkopf: jede Spalte übersetzt, auch mit „Ort|Text“ */
+const H = (...head: string[]): string[] => head.map((h) => txc(h));
+/** erster Buchstabe gross (Zelle, die mit einem klein geschriebenen Listenteil beginnt), auch hinter ** */
+const cap = (s: string): string => s.replace(/^(\**)(\p{Ll})/u, (_, a: string, b: string) => a + b.toUpperCase());
 
 // ---------- Format ----------
-const NB = ' ';
-/** Zahl mit Leerzeichen als Tausender-Trenner und Komma */
+const NB = '\u00a0';
+/** Deutsch: Leerzeichen als Tausender-Trenner und Komma. Englisch: Komma als Tausender-Trenner und Punkt */
 const n = (v: number, d = 0): string => {
   const [i, f] = v.toFixed(d).split('.');
-  const ii = i!.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
-  return f ? `${ii},${f}` : ii;
+  const ii = i!.replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'de' ? NB : ',');
+  return f ? `${ii}${LANG === 'de' ? ',' : '.'}${f}` : ii;
 };
 /** unter 10 mit einer Nachkommastelle, sonst ganz */
 const r1 = (v: number): string => (Math.abs(v) < 10 && Math.round(v * 10) % 10 !== 0 ? n(v, 1) : n(v));
 /** ohne Nullen am Ende: 1,50 wird 1,5, 2,0 wird 2 */
-const trim = (s: string): string => s.replace(/,(\d*?)0+$/, (_, k: string) => (k ? `,${k}` : ''));
-const pct = (v: number, d = 0): string => `${trim(n(v * 100, d))}${NB}%`;
+const trim = (s: string): string => (LANG === 'de' ? s.replace(/,(\d*?)0+$/, (_, k: string) => (k ? `,${k}` : '')) : s.replace(/\.(\d*?)0+$/, (_, k: string) => (k ? `.${k}` : '')));
+/** Prozent: Deutsch mit Leerzeichen („15 %“), Englisch ohne („15%“) */
+const pct = (v: number, d = 0): string => `${trim(n(v * 100, d))}${LANG === 'de' ? NB : ''}%`;
 const x = (v: number): string => `×${trim(n(v, 2))}`;
 const cr = (v: number): string => `${n(v)}${NB}Cr`;
 const sek = (v: number): string => `${trim(n(v, 2))}${NB}s`;
 const perS = (v: number): string => n(v, 1);
-const plural = (k: number, one: string, many: string): string => `${k} ${k === 1 ? one : many}`;
+/** Einzahl oder Mehrzahl, beide Texte mit {n} */
+const plural = (k: number, one: string, many: string): string => tx(k === 1 ? one : many, { n: k });
 
 const table = (head: string[], rows: (string | number)[][], right: number[] = []): string =>
   [
@@ -46,15 +90,16 @@ const table = (head: string[], rows: (string | number)[][], right: number[] = []
     ...rows.map((r) => `| ${r.map((c) => String(c).replace(/\|/g, '\\|')).join(' | ')} |`),
   ].join('\n');
 
-/** Anker wie GitHub: klein, ohne Satzzeichen, Leerzeichen zu Bindestrich */
+/** Anker wie GitHub (github-slugger): klein, nur Buchstaben, Zeichen-Marks, Ziffern, _, Leerzeichen und -; Leerzeichen zu Bindestrich. Geschütztes Leerzeichen fällt weg. */
 const slug = (s: string): string =>
   s
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-');
-const link = (page: string, head: string, text = head): string => `[${text}](${page}.md#${slug(head)})`;
+    .replace(/[^\p{L}\p{M}\p{Nd}\p{Nl}\p{Pc} -]/gu, '')
+    .replace(/ /g, '-');
 
+// ---------- Seiten, Links, Navigation ----------
+/** Seiten: ID (= deutscher Dateiname), Titel, Inhalt */
 const PAGES: [string, string, string][] = [
   ['mechs', 'Mechs', 'alle Mechs, Werte, Mech-Stufen, Verwandlung'],
   ['waffen', 'Waffen', 'Klassen, Varianten, eigene Waffen, Formen, Freischaltung, Ranglisten'],
@@ -68,15 +113,32 @@ const PAGES: [string, string, string][] = [
   ['erfolge', 'Erfolge', 'Erfolge, Freischaltungen, Sammlung und Lackierungen'],
   ['kampf', 'Kampfregeln', 'Formeln für Schaden, Feuertempo, Reichweite, Leben'],
 ];
-const nav = (here: string): string =>
-  `[Start](README.md) · ${PAGES.map(([f, t]) => (f === here ? `**${t}**` : `[${t}](${f}.md)`)).join(' · ')}`;
-const HEAD = '<!-- Erzeugt von scripts/wiki.ts aus den Spieldaten. Nicht von Hand ändern, sondern: npm run wiki -->';
-const page = (id: string, title: string, intro: string, body: string[]): string => [HEAD, `# ${title}`, nav(id), intro, ...body].join('\n\n') + '\n';
+/** englische Dateinamen je Seiten-ID ('' = Startseite) */
+const EN_FILE: Record<string, string> = { '': 'README', mechs: 'mechs', waffen: 'weapons', werkstatt: 'workshop', module: 'modules', pilot: 'pilot', gegner: 'enemies', beute: 'loot', welten: 'worlds', laeufe: 'runs', erfolge: 'feats', kampf: 'combat' };
+const file = (id: string, l: WikiLang = LANG): string => `${l === 'de' ? id || 'README' : EN_FILE[id]}.md`;
+/** Ziel eines Links: Seite und Anker aus der (übersetzten) Überschrift */
+const to = (id: string, head?: string): string => `${file(id)}${head ? `#${slug(head)}` : ''}`;
+const link = (id: string, head: string, text = head): string => `[${text}](${to(id, head)})`;
+/** Anker auf derselben Seite */
+const here = (head: string): string => `#${slug(head)}`;
 
-const wIcon = (id: WeaponId, s = 20): string => `<img src="img/w-${id}.svg" width="${s}" height="${s}" alt="">`;
+const nav = (id: string): string =>
+  [
+    `[${tx('Start')}](${file('')})`,
+    ...PAGES.map(([f, t]) => (f === id ? `**${tx(t)}**` : `[${tx(t)}](${file(f)})`)),
+    LANG === 'de' ? `[English](en/${file(id, 'en')})` : `[Deutsch](../${file(id, 'de')})`,
+  ].join(' · ');
+const head = (): string => `<!-- ${tx('Erzeugt von scripts/wiki.ts aus den Spieldaten. Nicht von Hand ändern, sondern: npm run wiki')} -->`;
+const page = (id: string, title: string, intro: string, body: string[]): string => [head(), `# ${title}`, nav(id), intro, ...body].join('\n\n') + '\n';
+
+/** Bilder liegen nur in wiki/img/, die englischen Seiten eine Ebene tiefer */
+const img = (f: string): string => `${LANG === 'de' ? '' : '../'}img/${f}`;
+const wIcon = (id: WeaponId, s = 20): string => `<img src="${img(`w-${id}.svg`)}" width="${s}" height="${s}" alt="">`;
+/** Schild der Seltenheit: der Name steht im Bild, darum je Sprache eine eigene Datei */
+const rarFile = (k: number): string => `rar-${k}${LANG === 'de' ? '' : '-en'}.svg`;
 /** Seltenheit als farbiges Schild (Bild, weil GitHub keine Textfarben kennt) */
-const rBadge = (k: number): string => `<img src="img/rar-${k}.svg" height="16" alt="${RARE[k]!.name}">`;
-const rBadgeW = (k: number): number => Math.round(RARE[k]!.name.length * 6.6 + 12);
+const rBadge = (k: number): string => `<img src="${img(rarFile(k))}" height="16" alt="${tx(RARE[k]!.name)}">`;
+const rBadgeW = (k: number): number => Math.round(tx(RARE[k]!.name).length * 6.6 + 12);
 
 // ---------- Waffen: Einordnung, Werte, Freischaltung ----------
 const W_IDS: WeaponId[] = BASE_IDS;
@@ -89,70 +151,83 @@ const classOfW = (id: WeaponId) => {
 /** Slot, Gruppe, Kurzform für Tabellen */
 const placeOf = (id: WeaponId): { slot: number; group: string; order: number } => {
   const k = classOfW(id);
-  if (k) return { slot: k.slot, group: `${k.c.name}, ${k.base ? 'Startwaffe' : 'Variante'}`, order: k.slot * 10 + k.c.list.indexOf(id) };
+  if (k) return { slot: k.slot, group: `${tx(k.c.name)}, ${tx(k.base ? 'Startwaffe' : 'Variante')}`, order: k.slot * 10 + k.c.list.indexOf(id) };
   const m = ownerOf(id)!;
   const pos = m.uniq.indexOf(id);
-  return { slot: 7 + pos, group: `${m.name}${m.gift ? ' (Geschenk)' : ''}`, order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
+  return { slot: 7 + pos, group: `${tx(m.name)}${m.gift ? ` (${tx('Geschenk')})` : ''}`, order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
 };
 const dmgAt = (id: WeaponId, L: number): number => WEAPONS[id].dmg * PLAYER.dmg * lvlMul(L);
 const rate = (id: WeaponId): number => FIRE_PACE / WEAPONS[id].cd;
 const rangeAt = (id: WeaponId, L: number): number => WEAPONS[id].range * rangeK(L);
-const fields = (u: number): string => `${r1(u / C)} Felder`;
-const refName = (ref: Ref, m?: MechDef): string => (typeof ref === 'number' ? (m ? WEAPONS[m.uniq[ref]].name : `eigene Waffe Slot ${7 + ref}`) : WEAPONS[ref].name);
+const fields = (u: number): string => tx('{n} Felder', { n: r1(u / C) });
+const refName = (ref: Ref, m?: MechDef): string => (typeof ref === 'number' ? (m ? tx(WEAPONS[m.uniq[ref]].name) : tx('eigene Waffe Slot {slot}', { slot: 7 + ref })) : tx(WEAPONS[ref].name));
 const needParts = (u: Unlock, m?: MechDef): string[] => {
-  const out = u.need.map(([ref, l]) => `${refName(ref, m)} Stufe ${l}`);
-  if (u.pilot > 1) out.push(`Pilot ${u.pilot}`);
-  if (u.bosses) out.push(plural(u.bosses, 'Boss-Sieg', 'Boss-Siege'));
+  const out = u.need.map(([ref, l]) => tx('{weapon} Stufe {lvl}', { weapon: refName(ref, m), lvl: l }));
+  if (u.pilot > 1) out.push(tx('Pilot {n}', { n: u.pilot }));
+  if (u.bosses) out.push(plural(u.bosses, '{n} Boss-Sieg', '{n} Boss-Siege'));
   return out;
 };
 const unlockOf = (id: WeaponId): string => {
   const w = WEAPONS[id];
   const m = ownerOf(id);
   const u = m ? UNIQ_UNLOCK[m.uniq.indexOf(id)] : UNLOCK[id];
-  if (!w.price && !u) return 'von Anfang an';
-  const parts = [...(m ? [`${m.name} besitzen`] : []), ...(u ? needParts(u, m) : []), cr(w.price)];
+  if (!w.price && !u) return tx('von Anfang an');
+  const parts = [...(m ? [tx('{mech} besitzen', { mech: tx(m.name) })] : []), ...(u ? needParts(u, m) : []), cr(w.price)];
   return parts.join(', ');
 };
-const ammoOf = (id: WeaponId): string => (WEAPONS[id].pack ? `${WEAPONS[id].pack} Schuss je Paket, ${cr(ammoPrice(WEAPONS[id]))}` : 'unendlich');
+const ammoOf = (id: WeaponId): string => (WEAPONS[id].pack ? tx('{n} Schuss je Paket, {price}', { n: WEAPONS[id].pack, price: cr(ammoPrice(WEAPONS[id])) }) : tx('unendlich'));
 const lvlPrices = (id: WeaponId): number[] => Array.from({ length: MAX_LVL - 1 }, (_, i) => upgradePrice(WEAPONS[id], i + 1));
 const sum = (a: number[]): number => a.reduce((s, v) => s + v, 0);
 const byPlace = [...W_IDS].sort((a, b) => placeOf(a).order - placeOf(b).order);
-const wLink = (id: WeaponId): string => link('waffen', WEAPONS[id].name);
+const wLink = (id: WeaponId): string => link('waffen', tx(WEAPONS[id].name));
+/** Link auf einen Erfolg (Name aus den Daten) */
+const featLink = (name: string): string => `[${tx(name)}](${to('erfolge')})`;
 
 // ---------- Startseite ----------
 function start(): string {
   const body = [
-    '![Spielszene](img/spiel.png)',
-    'A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.',
-    '## Nach Bereich',
+    `![${tx('Spielszene')}](${img('spiel.png')})`,
+    tx('A1X ist ein Mech-Shooter ohne Ende. Du räumst Raum um Raum, sammelst Credits und Fragmente und rüstest im Hangar auf. Dieses Wiki zeigt, wie alles funktioniert, mit den echten Werten aus dem Spiel.'),
+    ...(LANG === 'de' ? [tx('Dieses Wiki gibt es auch auf Englisch: [A1X Wiki in English]({url})', { url: `en/${file('', 'en')}` })] : []),
+    `## ${tx('Nach Bereich')}`,
     table(
-      ['Bereich', 'Inhalt'],
-      PAGES.map(([f, t, info]) => [`[${t}](${f}.md)`, info]),
+      H('Bereich', 'Inhalt'),
+      PAGES.map(([f, t, info]) => [`[${tx(t)}](${file(f)})`, tx(info)]),
     ),
-    '## So läuft ein Einsatz',
+    `## ${tx('So läuft ein Einsatz')}`,
     [
-      '1. Im Hangar wählst du Mech und Waffen. Den ersten Mech bekommst du geschenkt, die Pistole hast du von Anfang an.',
-      '2. Im Raum zerstörst du alle Gegner. Dann öffnet sich die Schleuse zum nächsten Raum.',
-      '3. Nach jedem gesäuberten Raum bekommst du sofort ein [Modul](module.md), nur für diesen Einsatz.',
-      `4. Jeder 5. Raum ist ein [Boss](gegner.md#bosse). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt](welten.md) fallen.`,
-      '5. Wird dein Mech zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.',
-      '6. Im Hangar rüstest du Waffen, Mechs und die [Werkstatt](werkstatt.md) auf und startest den nächsten Einsatz.',
-    ].join('\n'),
-    '## Währungen',
+      tx('Im Hangar wählst du Mech und Waffen. Den ersten Mech bekommst du geschenkt, die Pistole hast du von Anfang an.'),
+      tx('Im Raum zerstörst du alle Gegner. Dann öffnet sich die Schleuse zum nächsten Raum.'),
+      tx('Nach jedem gesäuberten Raum bekommst du sofort ein [Modul]({url}), nur für diesen Einsatz.', { url: to('module') }),
+      tx('Jeder 5. Raum ist ein [Boss]({boss}). Ein Boss-Sieg hebt die höchste Waffenstufe um 2 und lässt ein [Relikt]({relic}) fallen.', { boss: to('gegner', tx('Bosse')), relic: to('welten') }),
+      tx('Wird dein Mech zerstört, geht es zurück in den Hangar. Credits, Fragmente und EXP bleiben, die Module sind weg.'),
+      tx('Im Hangar rüstest du Waffen, Mechs und die [Werkstatt]({url}) auf und startest den nächsten Einsatz.', { url: to('werkstatt') }),
+    ]
+      .map((s, i) => `${i + 1}. ${s}`)
+      .join('\n'),
+    `## ${tx('Währungen')}`,
     table(
-      ['Währung', 'Woher', 'Wofür'],
+      H('Währung', 'Woher', 'Wofür'),
       [
-        ['Credits', 'Gegner, Kisten, Bosse, Erfolge', 'Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt'],
-        ['Fragmente', 'Elite-Gegner, Kisten, Tresore, Erfolge', `Augmente: ${AUG_COST} Fragmente je Augment auf Stufe ${MAX_LVL}`],
-        ['EXP und Skillpunkte', 'jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg', `Pilot-Stufen, [Pilot-Skills](pilot.md#skills), [Begleiter](pilot.md#begleiter), danach ohne Ende die [Kalibrierung](pilot.md#kalibrierung)`],
-        ['Baupläne', `nur Siege: ${BP.boss} je Boss beim ersten Mal, ${BP.duel} je [Duell](gegner.md#rivalen-duelle) (beim ersten Mal ${BP.duel + BP.first}), ${BP.core} für den Leitkern`, '[Mechs](mechs.md) und [Chips](laeufe.md#chips)'],
+        [tx('Credits'), tx('Gegner, Kisten, Bosse, Erfolge'), tx('Waffen, Waffenstufen, Munition, Mechs, Mech-Stufen, Werkstatt')],
+        [tx('Fragmente'), tx('Elite-Gegner, Kisten, Tresore, Erfolge'), tx('Augmente: {n} Fragmente je Augment auf Stufe {lvl}', { n: AUG_COST, lvl: MAX_LVL })],
+        [
+          tx('EXP und Skillpunkte'),
+          tx('jeder Abschuss gibt EXP, Kisten manchmal einen Skillpunkt, Bosse und Wächter beim ersten Sieg'),
+          tx('Pilot-Stufen, [Pilot-Skills]({skills}), [Begleiter]({comps}), danach ohne Ende die [Kalibrierung]({cal})', { skills: to('pilot', tx('Skills')), comps: to('pilot', tx('Begleiter')), cal: to('pilot', tx('Kalibrierung')) }),
+        ],
+        [
+          tx('Baupläne'),
+          tx('nur Siege: {boss} je Boss beim ersten Mal, {duel} je [Duell]({url}) (beim ersten Mal {first}), {core} für den Leitkern', { boss: BP.boss, duel: BP.duel, url: to('gegner', tx('Rivalen-Duelle')), first: BP.duel + BP.first, core: BP.core }),
+          tx('[Mechs]({mechs}) und [Chips]({chips})', { mechs: to('mechs'), chips: to('laeufe', tx('Chips')) }),
+        ],
       ],
     ),
-    'Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).',
-    '## Wie dieses Wiki entsteht',
-    'Die Seiten erzeugt `scripts/wiki.ts` direkt aus den Daten in `src/`. Nach einer Änderung an Waffen, Mechs, Upgrades oder Gegnern: `npm run wiki`. Die CI prüft, dass das Wiki zum Code passt. Die Bilder der Mechs und die Spielszene macht `npm run wiki:img` (braucht `npm run build` und `npx vite preview --port 4173`).',
+    tx('Nichts davon kann man mit echtem Geld kaufen. Käufe sind nur für Optik und neue Inhalte vorgesehen (`docs/MONETARISIERUNG.md`).'),
+    `## ${tx('Wie dieses Wiki entsteht')}`,
+    tx('Die Seiten erzeugt `scripts/wiki.ts` direkt aus den Daten in `src/`. Nach einer Änderung an Waffen, Mechs, Upgrades oder Gegnern: `npm run wiki`. Die CI prüft, dass das Wiki zum Code passt. Die Bilder der Mechs und die Spielszene macht `npm run wiki:img` (braucht `npm run build` und `npx vite preview --port 4173`).'),
   ];
-  return [HEAD, '# A1X Wiki', nav(''), ...body].join('\n\n') + '\n';
+  return [head(), '# A1X Wiki', nav(''), ...body].join('\n\n') + '\n';
 }
 
 // ---------- Mechs ----------
@@ -162,113 +237,143 @@ function mechs(): string {
   const spAt = (m: MechDef, L: number): number => m.speed * (1 + MECH_LVL.speed * (L - 1));
   const traits = (m: MechDef): string[] => {
     const t: string[] = [];
-    if (m.hover) t.push('schwebt über Abgründe');
-    if (m.acidProof) t.push('Säure und Brand am Boden schaden nicht');
-    if (m.armor) t.push(`nimmt ${pct(1 - m.armor)} weniger Schaden`);
-    if (m.caster) t.push('ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana', 'Bannkreis statt Schild');
-    if (m.gift) t.push('Geschenk an alle: nach dem ersten Boss im Hangar auspacken');
+    if (m.hover) t.push(tx('schwebt über Abgründe'));
+    if (m.acidProof) t.push(tx('Säure und Brand am Boden schaden nicht'));
+    if (m.armor) t.push(tx('nimmt {p} weniger Schaden', { p: pct(1 - m.armor) }));
+    if (m.caster) t.push(tx('ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana'), tx('Bannkreis statt Schild'));
+    if (m.gift) t.push(tx('Geschenk an alle: nach dem ersten Boss im Hangar auspacken'));
     return t;
   };
+  /** Preis in Bauplänen, dazu der Erfolg, der den Mech baubar macht */
+  const price = (m: MechDef): string => {
+    if (m.gift) return tx('Geschenk nach dem ersten Boss');
+    const f = featFor('mech', m.id);
+    return f ? tx('{n} Baupläne, nach dem Erfolg {feat}', { n: m.bp, feat: featLink(f.name) }) : tx('{n} Baupläne', { n: m.bp });
+  };
   const body: string[] = [
-    '## Vergleich',
+    `## ${tx('Vergleich')}`,
     table(
-      ['', 'Mech', 'Bewegung', 'Leben (Stufe 1 → 10)', 'Tempo (1 → 10)', 'Schild', 'Ausweichen', 'Preis', 'Eigene Waffen'],
+      H('', 'Mech', 'Bewegung', 'Leben (Stufe 1 → 10)', 'Tempo (1 → 10)', 'Schild', 'Ausweichen', 'Preis', 'Eigene Waffen'),
       list.map((m) => [
-        `<img src="img/mech-${m.id}-1.png" width="56" alt="">`,
-        link('mechs', m.name),
-        m.move,
+        `<img src="${img(`mech-${m.id}-1.png`)}" width="56" alt="">`,
+        link('mechs', tx(m.name)),
+        tx(m.move),
         `${r1(hpAt(m, 1))} → ${r1(hpAt(m, MECH_LVL.max))}`,
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
-        m.caster ? `Bannkreis ${sek(m.shield)}` : sek(m.shield),
-        `alle ${sek(m.dashCD)}`,
-        m.gift ? 'Geschenk nach dem ersten Boss' : `${m.bp} Baupläne${featFor('mech', m.id) ? `, nach dem Erfolg [${featFor('mech', m.id)!.name}](erfolge.md)` : ''}`,
-        m.caster ? 'keine (Zauberkugeln)' : m.uniq.map((w) => wLink(w)).join(', '),
+        m.caster ? tx('Bannkreis {s}', { s: sek(m.shield) }) : sek(m.shield),
+        tx('alle {s}', { s: sek(m.dashCD) }),
+        price(m),
+        m.caster ? tx('keine (Zauberkugeln)') : m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
     ),
-    `Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ${x(PLAYER.hp)} gerechnet (siehe [Kampfregeln](kampf.md)).`,
-    '## Mech-Stufen',
-    `Jeder Mech hat eigene Stufen 1 bis ${MECH_LVL.max}. Jede Stufe gibt ${pct(MECH_LVL.hp)} Leben und ${pct(MECH_LVL.speed, 1)} Tempo. Ab Stufe 4 trägt der Mech erste Panzerteile, ab Stufe 8 die volle Panzerung.`,
+    tx('Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor {k} gerechnet (siehe [Kampfregeln]({url})).', { k: x(PLAYER.hp), url: to('kampf') }),
+    `## ${tx('Mech-Stufen')}`,
+    tx('Jeder Mech hat eigene Stufen 1 bis {max}. Jede Stufe gibt {hp} Leben und {speed} Tempo. Ab Stufe 4 trägt der Mech erste Panzerteile, ab Stufe 8 die volle Panzerung.', { max: MECH_LVL.max, hp: pct(MECH_LVL.hp), speed: pct(MECH_LVL.speed, 1) }),
     table(
-      ['Stufe', 'Leben', 'Tempo', 'Preis dieser Stufe', 'Summe', 'Aussehen'],
+      H('Mech|Stufe', 'Leben', 'Tempo', 'Preis dieser Stufe', 'Summe', 'Aussehen'),
       Array.from({ length: MECH_LVL.max }, (_, i) => {
         const L = i + 1;
         const total = sum(Array.from({ length: L - 1 }, (_, k) => MECH_LVL.price(k + 1)));
-        return [L, `+${pct(MECH_LVL.hp * (L - 1))}`, `+${pct(MECH_LVL.speed * (L - 1), 1)}`, L === 1 ? '–' : cr(MECH_LVL.price(L - 1)), L === 1 ? '–' : cr(total), ['schlank', 'erste Panzerteile', 'volle Panzerung'][tierOf(L)]!];
+        return [L, `+${pct(MECH_LVL.hp * (L - 1))}`, `+${pct(MECH_LVL.speed * (L - 1), 1)}`, L === 1 ? '–' : cr(MECH_LVL.price(L - 1)), L === 1 ? '–' : cr(total), tx(['schlank', 'erste Panzerteile', 'volle Panzerung'][tierOf(L)]!)];
       }),
       [0, 1, 2, 3, 4],
     ),
   ];
   for (const m of list) {
-    body.push(`## ${m.name}`);
-    body.push(table(['Stufe 1', 'Stufe 4', 'Stufe 8', `Verwandlung: ${m.ult.name}`], [[1, 4, 8, 'u'].map((t) => `<img src="img/mech-${m.id}-${t}.png" width="150" alt="">`)]));
-    body.push(`${m.info[0]!.toUpperCase()}${m.info.slice(1).replace(/\.$/, '')}.${traits(m).length ? ` Besonderheiten: ${traits(m).join(', ')}.` : ''}`);
+    const name = tx(m.name);
+    const info = tx(m.info);
+    const tr = traits(m);
+    const f = featFor('mech', m.id);
+    body.push(`## ${name}`);
+    body.push(table([txc('Mech|Stufe {n}', { n: 1 }), txc('Mech|Stufe {n}', { n: 4 }), txc('Mech|Stufe {n}', { n: 8 }), tx('Verwandlung: {name}', { name: tx(m.ult.name) })], [[1, 4, 8, 'u'].map((t) => `<img src="${img(`mech-${m.id}-${t}.png`)}" width="150" alt="">`)]));
+    body.push(`${info[0]!.toUpperCase()}${info.slice(1).replace(/\.$/, '')}.${tr.length ? ` ${tx('Besonderheiten: {list}.', { list: tr.join(', ') })}` : ''}`);
     body.push(
       table(
-        ['Wert', ''],
+        [tx('Wert'), ''],
         [
-          ['Leben', `${r1(hpAt(m, 1))} auf Stufe 1, ${r1(hpAt(m, MECH_LVL.max))} auf Stufe ${MECH_LVL.max}`],
-          ['Tempo', `${r1(spAt(m, 1))} auf Stufe 1, ${r1(spAt(m, MECH_LVL.max))} auf Stufe ${MECH_LVL.max}`],
-          ['Wenden', m.turn === Infinity ? 'sofort' : `${r1(m.turn)} rad/s`],
-          ['Haftung', m.grip >= 1 ? 'voll' : `${pct(m.grip)} (gleitet)`],
-          [m.caster ? 'Bannkreis' : 'Schild', sek(m.shield)],
-          ['Ausweichen', `${sek(m.dash)} lang, alle ${sek(m.dashCD)}`],
-          ['Preis', m.gift ? 'kostenlos, Geschenk nach dem ersten Boss' : `${m.bp} Baupläne`],
-          ...(featFor('mech', m.id) ? [['Freischalten', `Erfolg [${featFor('mech', m.id)!.name}](erfolge.md): ${featFor('mech', m.id)!.info}`]] : []),
+          [tx('Leben'), tx('{a} auf Stufe 1, {b} auf Stufe {max}', { a: r1(hpAt(m, 1)), b: r1(hpAt(m, MECH_LVL.max)), max: MECH_LVL.max })],
+          [tx('Tempo'), tx('{a} auf Stufe 1, {b} auf Stufe {max}', { a: r1(spAt(m, 1)), b: r1(spAt(m, MECH_LVL.max)), max: MECH_LVL.max })],
+          [tx('Wenden'), m.turn === Infinity ? tx('sofort') : `${r1(m.turn)} rad/s`],
+          [tx('Haftung'), m.grip >= 1 ? tx('voll') : tx('{p} (gleitet)', { p: pct(m.grip) })],
+          [tx(m.caster ? 'Bannkreis' : 'Schild'), sek(m.shield)],
+          [tx('Ausweichen'), tx('{t} lang, alle {cd}', { t: sek(m.dash), cd: sek(m.dashCD) })],
+          [tx('Preis'), m.gift ? tx('kostenlos, Geschenk nach dem ersten Boss') : tx('{n} Baupläne', { n: m.bp })],
+          ...(f ? [[tx('Freischalten'), tx('Erfolg {feat}: {info}', { feat: featLink(f.name), info: tx(f.info) })]] : []),
         ],
       ),
     );
-    if (m.caster) body.push(`**Keine Waffen:** ${m.name} trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.`);
-    else body.push(`**Eigene Waffen:** ${m.uniq.map((w, k) => `Slot ${7 + k} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
-    body.push(`**Verwandlung ${m.ult.name}:** ${m.ult.info}. Dauer ${sek(m.ult.dur)}, danach ${sek(m.ult.cd)} Abklingzeit${m.caster ? ', siehe unten' : `, Dauerattacke alle ${sek(m.ult.tick)}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung)`}.`);
+    if (m.caster) body.push(tx('**Keine Waffen:** {name} trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.', { name }));
+    else body.push(`**${tx('Eigene Waffen')}:** ${m.uniq.map((w, k) => `${tx('Slot {n}', { n: 7 + k })} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
+    const ult = { name: tx(m.ult.name), info: tx(m.ult.info), dur: sek(m.ult.dur), cd: sek(m.ult.cd) };
+    body.push(
+      m.caster
+        ? tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, siehe unten.', ult)
+        : tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, Dauerattacke alle {tick}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln]({url}).', { ...ult, tick: sek(m.ult.tick), url: to('kampf', tx('Verwandlung')) }),
+    );
     if (m.caster) {
+      const orb = (o: keyof typeof ORBS): string => tx(ORBS[o].name);
+      const mode = { foe: ui(MODE_NAME.foe), self: ui(MODE_NAME.self), area: ui(MODE_NAME.area) };
       body.push(
-        `**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: ${MANA.max} plus ${MANA.lvl} je Mech-Stufe, lädt ${MANA.regen} je Sekunde nach, ${MANA.kill} je Abschuss, ${MANA.pick} je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen ${MODE_NAME.foe}, auf dich ${MODE_NAME.self}, auf die ${MODE_NAME.area} rundum. ${MODE_NAME.foe} und ${MODE_NAME.area} liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die ${MODE_NAME.self}-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um ${pct(MANA.lvCost)}. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.`,
-        `**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um ${MANA.bless}, ein Manakern bei der Händler-Drohne um ${MANA.core}, zusammen bis ${MANA.coreMax} über dem Grundwert. Munitionsfunde sind Manakristalle.`,
-        `Am Anfang hat Silver ${ORB_START.map((o) => ORBS[o].name).join(', ')}. Bosse, Wächter und Rivalen bringen der Reihe nach ${ORB_FIND.map((o) => ORBS[o].name).join(', ')}, danach Stufen. ${ORBS.light.name} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.`,
-        table(
-          ['Kugel', 'Stufen', ...MODES.map((md) => `${MODE_NAME[md]} (Mana auf Stufe 1)`)],
-          ORB_IDS.map((o) => [`**${ORBS[o].name}**`, String(ORBS[o].max), ...MODES.map((md) => `${ORBS[o][md]} (${orbCost(o, md, 1)})`)]),
+        tx(
+          '**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: {max} plus {lvl} je Mech-Stufe, lädt {regen} je Sekunde nach, {kill} je Abschuss, {pick} je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen {foe}, auf dich {self}, auf die {area} rundum. {foe} und {area} liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die {self}-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um {cost}. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.',
+          { max: MANA.max, lvl: MANA.lvl, regen: MANA.regen, kill: MANA.kill, pick: MANA.pick, ...mode, cost: pct(MANA.lvCost) },
         ),
-        '**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.',
+        tx('**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um {bless}, ein Manakern bei der Händler-Drohne um {core}, zusammen bis {max} über dem Grundwert. Munitionsfunde sind Manakristalle.', { bless: MANA.bless, core: MANA.core, max: MANA.coreMax }),
+        tx('Am Anfang hat Silver {start}. Bosse, Wächter und Rivalen bringen der Reihe nach {find}, danach Stufen. {light} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.', { start: ORB_START.map(orb).join(', '), find: ORB_FIND.map(orb).join(', '), light: orb('light') }),
         table(
-          ['Kugel', 'Wirkweise', 'Stufe 2', 'Stufe 3'],
-          ORB_IDS.flatMap((o) => (ORBS[o].up ? MODES.map((md) => [`**${ORBS[o].name}**`, MODE_NAME[md], ORBS[o].up![md][0], ORBS[o].up![md][1]]) : [])),
+          [tx('Kugel'), tx('Stufen'), ...MODES.map((md) => tx('{mode} (Mana auf Stufe 1)', { mode: mode[md] }))],
+          ORB_IDS.map((o) => [`**${orb(o)}**`, String(ORBS[o].max), ...MODES.map((md) => `${tx(ORBS[o][md])} (${orbCost(o, md, 1)})`)]),
         ),
-        `**Reaktionen:** Ein Zauber markiert sein Ziel ${sek(REACT_T)} lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. ${ORBS.time.name}, ${ORBS.heal.name} und ${ORBS.light.name} reagieren mit jeder Kugel.`,
+        tx('**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.'),
         table(
-          ['Reaktion', 'Kugeln', 'Wirkung'],
-          REACTS.map((r) => [`**${r.name}**`, `${ORBS[r.a].name} + ${r.b === '*' ? 'jede' : ORBS[r.b].name}`, r.info]),
+          [tx('Kugel'), tx('Wirkweise'), tx('Stufe {n}', { n: 2 }), tx('Stufe {n}', { n: 3 })],
+          ORB_IDS.flatMap((o) => (ORBS[o].up ? MODES.map((md) => [`**${orb(o)}**`, mode[md], tx(ORBS[o].up![md][0]), tx(ORBS[o].up![md][1])]) : [])),
         ),
-        `**${OPUS.name}:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle ${sek(OPUS.cd)} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um ${OPUS.cast}, jede Reaktion um ${OPUS.react}, jeder Abschuss um ${OPUS.kill} (bis ${OPUS.need}), in drei Stufen: ${OPUS.stages.map((x) => x.name).join(', ')}. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von ${OPUS.r} mit je ${OPUS.dmg} Schaden. Wer daran stirbt oder danach unter ${pct(OPUS.gold)} Leben hat, wird zu Silber und gibt ${x(OPUS.cr)} Credits. Bosse und Rivalen verlieren ${pct(OPUS.boss)} ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.`,
+        tx('**Reaktionen:** Ein Zauber markiert sein Ziel {t} lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. {time}, {heal} und {light} reagieren mit jeder Kugel.', { t: sek(REACT_T), time: orb('time'), heal: orb('heal'), light: orb('light') }),
+        table(
+          H('Reaktion', 'Kugeln', 'Wirkung'),
+          REACTS.map((r) => [`**${tx(r.name)}**`, `${orb(r.a)} + ${r.b === '*' ? tx('jede') : orb(r.b)}`, tx(r.info)]),
+        ),
+        tx(
+          '**{name}:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle {cd} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um {cast}, jede Reaktion um {react}, jeder Abschuss um {kill} (bis {need}), in drei Stufen: {stages}. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von {r} mit je {dmg} Schaden. Wer daran stirbt oder danach unter {gold} Leben hat, wird zu Silber und gibt {cr} Credits. Bosse und Rivalen verlieren {boss} ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.',
+          { name: tx(OPUS.name), cd: sek(OPUS.cd), cast: OPUS.cast, react: OPUS.react, kill: OPUS.kill, need: OPUS.need, stages: OPUS.stages.map((s) => tx(s.name)).join(', '), r: OPUS.r, dmg: OPUS.dmg, gold: pct(OPUS.gold), cr: x(OPUS.cr), boss: pct(OPUS.boss) },
+        ),
       );
     }
   }
-  return page('mechs', 'Mechs', 'Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.', body);
+  return page('mechs', tx('Mechs'), tx('Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.'), body);
 }
 
 // ---------- Waffen ----------
 function weapons(): string {
   const body: string[] = [
-    '## So funktionieren Waffen',
+    `## ${tx('So funktionieren Waffen')}`,
     [
-      `- **Eine Waffe zugleich.** Es feuert immer nur die gewählte Waffe. Zwei zugleich nur in der Verwandlung oder mit dem [${UPGRADES.arm.name}](werkstatt.md) aus der Werkstatt.`,
-      '- **Slot 1 bis 6** sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus: die Startwaffe oder eine spätere Variante.',
-      `- **Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs](mechs.md).`,
-      `- **Stufen 1 bis ${MAX_LVL}.** Jede Stufe gibt +${pct(lvlMul(2) - 1)} Schaden. Die Reichweite wächst von ${pct(rangeK(1))} auf ${pct(rangeK(MAX_LVL))}.`,
-      `- **Drei Formen.** Basis bis Stufe ${EXT_LVL - 1}, Erweitert ab Stufe ${EXT_LVL}, auf Stufe ${MAX_LVL} eines von 2 Augmenten (${AUG_COST} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).`,
-      `- **Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten](#seltenheit)).`,
-      `- **Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe ${lvlCap(0)}, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot](pilot.md#stufen-grenze)).`,
-      '- **Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.',
-    ].join('\n'),
-    `Alle Schadenswerte sind mit dem Spieler-Faktor ${x(PLAYER.dmg)} gerechnet, ohne Skills und Module. „Grundwert/s“ ist Schaden je Treffer mal Schüsse je Sekunde. Fächer, Salven, Flächen, Brand und Gift kommen noch dazu, die Formen beschreiben sie.`,
-    '## Seltenheit',
-    `Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der Waffenleiste am Rahmen des Slots. Die Grundseltenheit hängt an der Freischalt-Stufe, eigene Mech-Waffen nach Slot (7: ${RARE[UNIQ_RARE[0]!]!.name}, 8: ${RARE[UNIQ_RARE[1]!]!.name}, 9: ${RARE[UNIQ_RARE[2]!]!.name}). Standard, Selten und Episch haben dieselben Farben wie bei den [Modulen](module.md).`,
+      tx('**Eine Waffe zugleich.** Es feuert immer nur die gewählte Waffe. Zwei zugleich nur in der Verwandlung oder mit dem {arm} aus der Werkstatt.', { arm: `[${tx(UPGRADES.arm.name)}](${to('werkstatt')})` }),
+      tx('**Slot 1 bis 6** sind Waffenklassen für alle Mechs. Je Klasse rüstest du eine Waffe aus: die Startwaffe oder eine spätere Variante.'),
+      tx('**Slot 7 bis 9** sind die eigenen Waffen deines Mechs, siehe [Mechs]({url}).', { url: to('mechs') }),
+      tx('**Stufen 1 bis {max}.** Jede Stufe gibt +{dmg} Schaden. Die Reichweite wächst von {from} auf {to}.', { max: MAX_LVL, dmg: pct(lvlMul(2) - 1), from: pct(rangeK(1)), to: pct(rangeK(MAX_LVL)) }),
+      tx('**Drei Formen.** Basis bis Stufe {base}, Erweitert ab Stufe {ext}, auf Stufe {max} eines von 2 Augmenten ({cost} Fragmente, ein gekauftes Augment kannst du jederzeit wieder einsetzen).', { base: EXT_LVL - 1, ext: EXT_LVL, max: MAX_LVL, cost: AUG_COST }),
+      tx('**Seltenheit.** Jede Waffe hat eine Grundseltenheit, die erweiterte Form hebt sie um eine Stufe, ein Augment um zwei (siehe [unten]({url})).', { url: here(tx('Seltenheit')) }),
+      tx('**Stufen-Grenze.** Ohne Boss-Sieg geht es bis Stufe {cap}, jeder Boss-Sieg hebt die Grenze um 2 (siehe [Pilot]({url})).', { cap: lvlCap(0), url: to('pilot', tx('Stufen-Grenze')) }),
+      tx('**Munition.** Manche Waffen brauchen Munition. Pakete kaufst du im Hangar, Kisten und Gegner lassen welche fallen.'),
+    ]
+      .map((s) => `- ${s}`)
+      .join('\n'),
+    tx('Alle Schadenswerte sind mit dem Spieler-Faktor {k} gerechnet, ohne Skills und Module. „Grundwert/s“ ist Schaden je Treffer mal Schüsse je Sekunde. Fächer, Salven, Flächen, Brand und Gift kommen noch dazu, die Formen beschreiben sie.', { k: x(PLAYER.dmg) }),
+    `## ${tx('Seltenheit')}`,
+    tx('Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der Waffenleiste am Rahmen des Slots. Die Grundseltenheit hängt an der Freischalt-Stufe, eigene Mech-Waffen nach Slot (7: {r7}, 8: {r8}, 9: {r9}). Standard, Selten und Episch haben dieselben Farben wie bei den [Modulen]({url}).', {
+      r7: tx(RARE[UNIQ_RARE[0]!]!.name),
+      r8: tx(RARE[UNIQ_RARE[1]!]!.name),
+      r9: tx(RARE[UNIQ_RARE[2]!]!.name),
+      url: to('module'),
+    }),
     table(
-      ['', 'Seltenheit', 'Farbe', 'Grundseltenheit von', 'so viele Waffen erweitert', 'so viele mit Augment'],
+      H('', 'Seltenheit', 'Farbe', 'Grundseltenheit von', 'so viele Waffen erweitert', 'so viele mit Augment'),
       RARE.map((r, k) => [
         rBadge(k),
-        `**${r.name}**`,
+        `**${tx(r.name)}**`,
         `\`${r.c}\``,
         byPlace.filter((id) => rareOf(id) === k).map((id) => wLink(id)).join(', ') || '–',
         byPlace.filter((id) => k > 0 && formRare(id, 1) === k).length || '–',
@@ -276,93 +381,93 @@ function weapons(): string {
       ]),
       [4, 5],
     ),
-    '## Nach Klasse',
+    `## ${tx('Nach Klasse')}`,
     table(
-      ['Slot', 'Klasse', 'Startwaffe', 'Varianten'],
-      CLASSES.map((c, i) => [i + 1, c.name, `${wIcon(c.list[0]!, 16)} ${wLink(c.list[0]!)}`, c.list.slice(1).map((w) => `${wIcon(w, 16)} ${wLink(w)}`).join(', ') || '–']),
+      H('Slot', 'Klasse', 'Startwaffe', 'Varianten'),
+      CLASSES.map((c, i) => [i + 1, tx(c.name), `${wIcon(c.list[0]!, 16)} ${wLink(c.list[0]!)}`, c.list.slice(1).map((w) => `${wIcon(w, 16)} ${wLink(w)}`).join(', ') || '–']),
       [0],
     ),
-    '## Nach Mech',
+    `## ${tx('Nach Mech')}`,
     table(
-      ['Mech', 'Slot 7', 'Slot 8', 'Slot 9'],
-      M_IDS.map((m) => [link('mechs', MECHS[m].name), ...MECHS[m].uniq.map((w) => `${wIcon(w, 16)} ${wLink(w)}`)]),
+      [tx('Mech'), tx('Slot {n}', { n: 7 }), tx('Slot {n}', { n: 8 }), tx('Slot {n}', { n: 9 })],
+      M_IDS.map((m) => [link('mechs', tx(MECHS[m].name)), ...MECHS[m].uniq.map((w) => `${wIcon(w, 16)} ${wLink(w)}`)]),
     ),
-    '## Alle Waffen',
+    `## ${tx('Alle Waffen')}`,
     table(
-      ['', 'Waffe', 'Seltenheit', 'Slot', 'Gruppe', 'Schaden je Treffer (1 → 10)', 'Schüsse/s', 'Grundwert/s (10)', 'Reichweite (1 → 10)', 'Munition', 'Preis'],
+      H('', 'Waffe', 'Seltenheit', 'Slot', 'Gruppe', 'Schaden je Treffer (1 → 10)', 'Schüsse/s', 'Grundwert/s (10)', 'Reichweite (1 → 10)', 'Munition', 'Preis'),
       byPlace.map((id) => {
         const p = placeOf(id);
-        return [wIcon(id), wLink(id), rBadge(rareOf(id)), p.slot, p.group, `${r1(dmgAt(id, 1))} → ${r1(dmgAt(id, MAX_LVL))}`, perS(rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id)), `${n(rangeAt(id, 1))} → ${n(rangeAt(id, MAX_LVL))}`, WEAPONS[id].pack ? n(WEAPONS[id].pack) : '∞', WEAPONS[id].price ? cr(WEAPONS[id].price) : 'frei'];
+        return [wIcon(id), wLink(id), rBadge(rareOf(id)), p.slot, p.group, `${r1(dmgAt(id, 1))} → ${r1(dmgAt(id, MAX_LVL))}`, perS(rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id)), `${n(rangeAt(id, 1))} → ${n(rangeAt(id, MAX_LVL))}`, WEAPONS[id].pack ? n(WEAPONS[id].pack) : '∞', WEAPONS[id].price ? cr(WEAPONS[id].price) : tx('frei')];
       }),
       [3, 5, 6, 7, 8, 9, 10],
     ),
-    '## Ranglisten',
-    'Dieselben Waffen, anders sortiert. Werte auf Stufe 10.',
+    `## ${tx('Ranglisten')}`,
+    tx('Dieselben Waffen, anders sortiert. Werte auf Stufe 10.'),
   ];
-  const rank = (title: string, val: (id: WeaponId) => number, fmt: (v: number) => string, asc = false): string[] => {
+  const rank = (title: string, col: string, val: (id: WeaponId) => number, fmt: (v: number) => string, asc = false): string[] => {
     const s = [...W_IDS].sort((a, b) => (asc ? val(a) - val(b) : val(b) - val(a)) || placeOf(a).order - placeOf(b).order);
-    return [`### ${title}`, table(['#', '', 'Waffe', 'Gruppe', title.replace(/^Nach /, '')], s.map((id, i) => [i + 1, wIcon(id, 16), wLink(id), placeOf(id).group, fmt(val(id))]), [0, 4])];
+    return [`### ${title}`, table(['#', '', tx('Waffe'), tx('Gruppe'), col], s.map((id, i) => [i + 1, wIcon(id, 16), wLink(id), placeOf(id).group, fmt(val(id))]), [0, 4])];
   };
-  body.push(...rank('Nach Schaden je Treffer', (id) => dmgAt(id, MAX_LVL), r1));
-  body.push(...rank('Nach Grundwert pro Sekunde', (id) => dmgAt(id, MAX_LVL) * rate(id), r1));
-  body.push(...rank('Nach Reichweite', (id) => rangeAt(id, MAX_LVL), (v) => `${n(v)} (${fields(v)})`));
-  body.push(...rank('Nach Preis', (id) => WEAPONS[id].price, (v) => (v ? cr(v) : 'frei'), true));
-  body.push('## Im Detail');
+  body.push(...rank(tx('Nach Schaden je Treffer'), tx('Schaden je Treffer'), (id) => dmgAt(id, MAX_LVL), r1));
+  body.push(...rank(tx('Nach Grundwert pro Sekunde'), tx('Grundwert pro Sekunde'), (id) => dmgAt(id, MAX_LVL) * rate(id), r1));
+  body.push(...rank(tx('Nach Reichweite'), tx('Reichweite'), (id) => rangeAt(id, MAX_LVL), (v) => `${n(v)} (${fields(v)})`));
+  body.push(...rank(tx('Nach Preis'), tx('Preis'), (id) => WEAPONS[id].price, (v) => (v ? cr(v) : tx('frei')), true));
+  body.push(`## ${tx('Im Detail')}`);
   for (const id of byPlace) {
     const w = WEAPONS[id];
     const p = placeOf(id);
     const prices = lvlPrices(id);
-    body.push(`### ${w.name}`);
-    body.push(`${wIcon(id, 40)} **Slot ${p.slot}** · ${p.group} · ${rBadge(rareOf(id))}`);
+    body.push(`### ${tx(w.name)}`);
+    body.push(`${wIcon(id, 40)} **${tx('Slot {n}', { n: p.slot })}** · ${p.group} · ${rBadge(rareOf(id))}`);
     body.push(
       table(
-        ['Wert', 'Stufe 1', `Stufe ${EXT_LVL}`, `Stufe ${MAX_LVL}`],
+        [tx('Wert'), tx('Stufe {n}', { n: 1 }), tx('Stufe {n}', { n: EXT_LVL }), tx('Stufe {n}', { n: MAX_LVL })],
         [
-          ['Schaden je Treffer', r1(dmgAt(id, 1)), r1(dmgAt(id, EXT_LVL)), r1(dmgAt(id, MAX_LVL))],
-          ['Reichweite', `${n(rangeAt(id, 1))} (${fields(rangeAt(id, 1))})`, n(rangeAt(id, EXT_LVL)), `${n(rangeAt(id, MAX_LVL))} (${fields(rangeAt(id, MAX_LVL))})`],
-          ['Schüsse je Sekunde', perS(rate(id)), '', ''],
-          ['Grundwert/s', r1(dmgAt(id, 1) * rate(id)), r1(dmgAt(id, EXT_LVL) * rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id))],
+          [tx('Schaden je Treffer'), r1(dmgAt(id, 1)), r1(dmgAt(id, EXT_LVL)), r1(dmgAt(id, MAX_LVL))],
+          [tx('Reichweite'), `${n(rangeAt(id, 1))} (${fields(rangeAt(id, 1))})`, n(rangeAt(id, EXT_LVL)), `${n(rangeAt(id, MAX_LVL))} (${fields(rangeAt(id, MAX_LVL))})`],
+          [tx('Schüsse je Sekunde'), perS(rate(id)), '', ''],
+          [tx('Grundwert/s'), r1(dmgAt(id, 1) * rate(id)), r1(dmgAt(id, EXT_LVL) * rate(id)), r1(dmgAt(id, MAX_LVL) * rate(id))],
         ],
         [1, 2, 3],
       ),
     );
     body.push(
       [
-        `- **Basis** ${rBadge(formRare(id, 0))} ${w.info}`,
-        `- **Erweitert** (ab Stufe ${EXT_LVL}) ${rBadge(formRare(id, 1))} ${w.ext}`,
-        ...w.aug.map((a, k) => `- **Augment ${k + 1}, ${a.name}** ${rBadge(formRare(id, 2))} ${a.info}`),
-        `- **Munition:** ${ammoOf(id)}`,
-        `- **Freischalten:** ${unlockOf(id)}`,
-        `- **Stufen 2 bis ${MAX_LVL}:** ${prices.map((v) => n(v)).join(' · ')} Credits, zusammen ${cr(sum(prices))}`,
+        `- **${tx('Basis')}** ${rBadge(formRare(id, 0))} ${tx(w.info)}`,
+        `- **${tx('Erweitert')}** ${tx('(ab Stufe {n})', { n: EXT_LVL })} ${rBadge(formRare(id, 1))} ${tx(w.ext)}`,
+        ...w.aug.map((a, k) => `- **${tx('Augment {n}, {name}', { n: k + 1, name: tx(a.name) })}** ${rBadge(formRare(id, 2))} ${tx(a.info)}`),
+        `- **${tx('Munition')}:** ${ammoOf(id)}`,
+        `- **${tx('Freischalten')}:** ${unlockOf(id)}`,
+        `- **${tx('Stufen 2 bis {max}', { max: MAX_LVL })}:** ${tx('{list} Credits, zusammen {sum}', { list: prices.map((v) => n(v)).join(' · '), sum: cr(sum(prices)) })}`,
       ].join('\n'),
     );
   }
-  return page('waffen', 'Waffen', `${W_IDS.length} Waffen: 6 Klassen mit Varianten für alle Mechs und je 3 eigene Waffen pro Mech.`, body);
+  return page('waffen', tx('Waffen'), tx('{n} Waffen: 6 Klassen mit Varianten für alle Mechs und je 3 eigene Waffen pro Mech.', { n: W_IDS.length }), body);
 }
 
 // ---------- Werkstatt ----------
 function workshop(): string {
   const body = [
-    '## Upgrades',
+    `## ${tx('Upgrades')}`,
     table(
-      ['Upgrade', 'Wirkung', 'Stufen', 'Preis je Stufe', 'Zusammen', 'Bedingung'],
+      H('Upgrade', 'Wirkung', 'Stufen', 'Preis je Stufe', 'Zusammen', 'Bedingung'),
       UP_IDS.map((id) => {
         const u = UPGRADES[id];
         const ps = Array.from({ length: u.max }, (_, l) => upPrice(id, l));
-        return [`**${u.name}**`, u.info, u.max, ps.map((v) => n(v)).join(' · '), cr(sum(ps)), u.bosses ? `ab ${plural(u.bosses, 'Boss-Sieg', 'Boss-Siegen')}` : '–'];
+        return [`**${tx(u.name)}**`, tx(u.info), u.max, ps.map((v) => n(v)).join(' · '), cr(sum(ps)), u.bosses ? plural(u.bosses, 'ab {n} Boss-Sieg', 'ab {n} Boss-Siegen') : '–'];
       }),
       [2, 4],
     ),
-    `Alle Werkstatt-Upgrades zusammen kosten ${cr(sum(UP_IDS.flatMap((id) => Array.from({ length: UPGRADES[id].max }, (_, l) => upPrice(id, l)))))}.`,
-    '## Übertaktung',
-    `Freiwillig schwerer, dafür mehr Beute. Stufe 0 bis ${OC_MAX}. Die nächste Stufe schaltet ein Boss-Sieg auf der aktuellen frei.`,
+    tx('Alle Werkstatt-Upgrades zusammen kosten {price}.', { price: cr(sum(UP_IDS.flatMap((id) => Array.from({ length: UPGRADES[id].max }, (_, l) => upPrice(id, l))))) }),
+    `## ${tx('Übertaktung')}`,
+    tx('Freiwillig schwerer, dafür mehr Beute. Stufe 0 bis {max}. Die nächste Stufe schaltet ein Boss-Sieg auf der aktuellen frei.', { max: OC_MAX }),
     table(
-      ['Stufe', 'Gegner-Leben', 'Gegner-Schaden', 'Beute', 'Elite-Chance'],
+      H('Stufe', 'Gegner-Leben', 'Gegner-Schaden', 'Beute', 'Elite-Chance'),
       Array.from({ length: OC_MAX + 1 }, (_, oc) => [oc, x(ocHp(oc)), x(ocDmg(oc)), x(ocLoot(oc)), `+${pct(ocElite(oc))}`]),
       [0, 1, 2, 3, 4],
     ),
   ];
-  return page('werkstatt', 'Werkstatt', 'Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe kostet mehr als die vorige. Nichts davon wird je für echtes Geld verkauft.', body);
+  return page('werkstatt', tx('Werkstatt'), tx('Dauerhafte Verbesserungen für alle Mechs, bezahlt mit Credits. Jede Stufe kostet mehr als die vorige. Nichts davon wird je für echtes Geld verkauft.'), body);
 }
 
 // ---------- Module ----------
@@ -375,32 +480,33 @@ function modules(): string {
     return RARITY.map((_, r) => sum(all.filter((m) => m.rare === r).map(w)) / tot);
   };
   const LUCK = UPGRADES.luck.max;
+  const luck = tx(UPGRADES.luck.name);
   const body = [
-    '## Seltenheit',
-    `Nach Bossen und aus Tresoren kommen öfter seltene Module. Das [${UPGRADES.luck.name}](werkstatt.md) hebt die Chance auf Seltene und Epische um ${pct(MOD_W.luck)} je Stufe. Die Werte gelten, solange noch kein Modul voll ist.`,
+    `## ${tx('Seltenheit')}`,
+    tx('Nach Bossen und aus Tresoren kommen öfter seltene Module. Das {luck} hebt die Chance auf Seltene und Epische um {p} je Stufe. Die Werte gelten, solange noch kein Modul voll ist.', { luck: `[${luck}](${to('werkstatt')})`, p: pct(MOD_W.luck) }),
     table(
-      ['Seltenheit', 'nach einem Raum', `mit ${UPGRADES.luck.name} ${LUCK}`, 'nach einem Boss'],
-      RARITY.map((name, r) => [name, pct(share(false, 0)[r]!), pct(share(false, LUCK)[r]!), pct(share(true, 0)[r]!)]),
+      [tx('Seltenheit'), tx('nach einem Raum'), tx('mit {name} {n}', { name: luck, n: LUCK }), tx('nach einem Boss')],
+      RARITY.map((name, r) => [tx(name), pct(share(false, 0)[r]!), pct(share(false, LUCK)[r]!), pct(share(true, 0)[r]!)]),
       [1, 2, 3],
     ),
   ];
   RARITY.forEach((name, r) => {
-    body.push(`## ${name}`);
+    body.push(`## ${tx(name)}`);
     body.push(rBadge(RARE.findIndex((q) => q.name === name)));
     body.push(
       table(
-        ['Modul', 'Wirkung je Stufe', 'Höchststufe', 'Hinweis'],
+        H('Modul', 'Wirkung je Stufe', 'Höchststufe', 'Hinweis'),
         MOD_IDS.map((id) => MODS[id])
           .filter((m) => m.rare === r)
           .map((m) => {
             const f = featFor('mod', m.id);
-            return [`**${m.name}**`, m.info, m.max, [m.boss ? 'nur nach Bossen und aus Tresoren' : '', f ? `erst nach dem Erfolg [${f.name}](erfolge.md)` : ''].filter(Boolean).join(', ')];
+            return [`**${tx(m.name)}**`, tx(m.info), m.max, [m.boss ? tx('nur nach Bossen und aus Tresoren') : '', f ? tx('erst nach dem Erfolg {feat}', { feat: featLink(f.name) }) : ''].filter(Boolean).join(', ')];
           }),
         [2],
       ),
     );
   });
-  return page('module', 'Module', 'Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.', body);
+  return page('module', tx('Module'), tx('Nach jedem gesäuberten Raum bekommst du sofort ein zufälliges Modul, ohne Pause und ohne Wahl. Module gelten nur für diesen Einsatz. Dasselbe Modul kann mehrmals kommen und steigt dann eine Stufe.'), body);
 }
 
 // ---------- Pilot ----------
@@ -421,144 +527,220 @@ function pilot(): string {
   }
   UNIQ_UNLOCK.forEach((u, k) => {
     const prices = [...new Set(M_IDS.filter((m) => !MECHS[m].gift).map((m) => WEAPONS[MECHS[m].uniq[k]].price))];
-    rows.push({ pilot: u.pilot, bosses: u.bosses, what: `eigene Waffe Slot ${7 + k} (je Mech)`, need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', '), price: prices.map(cr).join(' / ') });
+    rows.push({ pilot: u.pilot, bosses: u.bosses, what: tx('eigene Waffe Slot {slot} (je Mech)', { slot: 7 + k }), need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', '), price: prices.map(cr).join(' / ') });
   });
   rows.sort((a, b) => a.pilot - b.pilot || a.bosses - b.bosses);
   const body = [
-    '## Pilot-Stufen',
-    `Jeder Abschuss gibt EXP. Die erste Stufe braucht ${PILOT.first} EXP, jede weitere ${pct(PILOT.mul - 1)} mehr. Jede Stufe gibt 1 Skillpunkt, Kisten geben manchmal einen dazu.`,
-    table(['Stufe', 'EXP für diese Stufe', 'EXP gesamt'], levels.map(([l, a, b]) => [l, n(a), n(b)]), [0, 1, 2]),
-    '## Skills',
-    'Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.',
-    table(['Skill', 'Wirkung', 'Höchststufe'], (Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((id) => [`**${SKILLS[id].name}**`, SKILLS[id].info, SKILLS[id].max]), [2]),
-    '## Kalibrierung',
-    `Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillpunkt, ohne Obergrenze. Jeder Punkt bringt etwas weniger als der vorige: Wert nach n Punkten = Grenze × (1 − (1 − k)^n). Die Grenze wird nie ganz erreicht.`,
+    `## ${tx('Pilot-Stufen')}`,
+    tx('Jeder Abschuss gibt EXP. Die erste Stufe braucht {first} EXP, jede weitere {p} mehr. Jede Stufe gibt 1 Skillpunkt, Kisten geben manchmal einen dazu.', { first: PILOT.first, p: pct(PILOT.mul - 1) }),
+    table(H('Stufe', 'EXP für diese Stufe', 'EXP gesamt'), levels.map(([l, a, b]) => [l, n(a), n(b)]), [0, 1, 2]),
+    `## ${tx('Skills')}`,
+    tx('Skillpunkte verteilst du im Hangar unter „Pilot“. Sie gelten für alle Mechs.'),
+    table(H('Skill', 'Wirkung', 'Höchststufe'), (Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((id) => [`**${tx(SKILLS[id].name)}**`, tx(SKILLS[id].info), SKILLS[id].max]), [2]),
+    `## ${tx('Kalibrierung')}`,
+    tx('Sobald alle Pilot-Skills voll sind, nimmt die Kalibrierung jeden weiteren Skillpunkt, ohne Obergrenze. Jeder Punkt bringt etwas weniger als der vorige: Wert nach n Punkten = Grenze × (1 − (1 − k)^n). Die Grenze wird nie ganz erreicht.'),
     table(
-      ['Kalibrierung', 'wirkt auf', '1. Punkt', 'nach 10', 'nach 50', 'nach 100', 'Grenze'],
+      H('Kalibrierung', 'wirkt auf', '1. Punkt', 'nach 10', 'nach 50', 'nach 100', 'Grenze'),
       (Object.keys(CAL) as CalId[]).map((id) => {
         const c = CAL[id],
           sg = id === 'cd' ? '−' : '+';
-        return [`**${c.name}**`, c.what, ...[1, 10, 50, 100].map((k) => sg + pct(calVal(id, k), 1)), sg + pct(c.cap)];
+        return [`**${tx(c.name)}**`, tx(c.what), ...[1, 10, 50, 100].map((k) => sg + pct(calVal(id, k), 1)), sg + pct(c.cap)];
       }),
       [2, 3, 4, 5, 6],
     ),
-    '## Begleiter',
-    `Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf ${COMP_COST[0]}, dann ${COMP_COST.slice(1).join(', ')} für Stufe 2 bis ${COMP_MAX}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot ${COMP_SLOT2.pilot} für ${COMP_SLOT2.sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer ${BOSS_SP} Skillpunkt.`,
+    `## ${tx('Begleiter')}`,
+    tx('Kleine Helfer-Bots fliegen neben deinem Mech. Jeder hat eine Daueraktion und eine Fähigkeit. Kauf und Stufen kosten Skillpunkte aus demselben Topf wie die Skills: Kauf {buy}, dann {more} für Stufe 2 bis {max}. Jede Stufe senkt die Abklingzeit um 5 %. Platz 1 löst du mit dem Begleiter-Knopf aus (Taste F oder C, Gamepad X). Platz 2 gibt es ab Pilot {pilot} für {sp} Skillpunkte, er löst von selbst aus. Jeder Boss und jeder Wächter gibt beim ersten Sieg je Raum-Nummer {boss} Skillpunkt.', {
+      buy: COMP_COST[0]!,
+      more: COMP_COST.slice(1).join(', '),
+      max: COMP_MAX,
+      pilot: COMP_SLOT2.pilot,
+      sp: COMP_SLOT2.sp,
+      boss: BOSS_SP,
+    }),
     table(
-      ['Begleiter', 'Dauernd (Stufe 1 / 5)', 'Fähigkeit (Stufe 1 / 5)', 'Abklingzeit', 'Auf Platz 2'],
+      H('Begleiter', 'Dauernd (Stufe 1 / 5)', 'Fähigkeit (Stufe 1 / 5)', 'Abklingzeit', 'Auf Platz 2'),
       COMP_IDS.map((id) => {
         const c = COMPS[id];
-        return [`**${c.name}**`, `${c.passive(1)} / ${c.passive(COMP_MAX)}`, `**${c.act}**: ${c.active(1)} / ${c.active(COMP_MAX)}`, `${Math.round(compCd(id, 1))} / ${Math.round(compCd(id, COMP_MAX))} s`, c.auto];
+        return [`**${tx(c.name)}**`, `${tx(c.passive(1))} / ${tx(c.passive(COMP_MAX))}`, `**${tx(c.act)}**: ${tx(c.active(1))} / ${tx(c.active(COMP_MAX))}`, `${Math.round(compCd(id, 1))} / ${Math.round(compCd(id, COMP_MAX))} s`, tx(c.auto)];
       }),
     ),
-    '## Stufen-Grenze',
-    'Wie weit du Waffen aufrüsten kannst, hängt von den Boss-Siegen ab.',
-    table(['Boss-Siege', 'höchste Waffenstufe'], [0, 1, 2, 3].map((b) => [b === 3 ? '3 oder mehr' : b, lvlCap(b)]), [1]),
-    '## Freischalt-Reihenfolge',
-    'Neue Waffen brauchen eine Vorgänger-Waffe auf Mindeststufe, eine Pilot-Stufe und Boss-Siege. Erst dann kannst du sie kaufen.',
-    table(['Pilot', 'Boss-Siege', 'Freischaltung', 'braucht', 'Preis'], rows.map((r) => [r.pilot, r.bosses, r.what, r.need, r.price]), [0, 1, 4]),
+    `## ${tx('Stufen-Grenze')}`,
+    tx('Wie weit du Waffen aufrüsten kannst, hängt von den Boss-Siegen ab.'),
+    table(H('Boss-Siege', 'höchste Waffenstufe'), [0, 1, 2, 3].map((b) => [b === 3 ? tx('3 oder mehr') : b, lvlCap(b)]), [1]),
+    `## ${tx('Freischalt-Reihenfolge')}`,
+    tx('Neue Waffen brauchen eine Vorgänger-Waffe auf Mindeststufe, eine Pilot-Stufe und Boss-Siege. Erst dann kannst du sie kaufen.'),
+    table(H('Pilot', 'Boss-Siege', 'Freischaltung', 'braucht', 'Preis'), rows.map((r) => [r.pilot, r.bosses, r.what, r.need, r.price]), [0, 1, 4]),
   ];
-  return page('pilot', 'Pilot', 'Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.', body);
+  return page('pilot', tx('Pilot'), tx('Der Pilot steigt mit jedem Einsatz auf. Seine Stufe schaltet Waffen frei und gibt Skillpunkte.'), body);
 }
 
 // ---------- Gegner ----------
 function foes(): string {
   const normal = (Object.keys(FOES) as FoeKind[]).filter((k) => !FOES[k].loot && FOES[k].ai !== 'boss');
   const ROOMS = [1, 5, 10, 15, 20, 30, 50];
+  const name = (k: FoeKind): string => tx(FOES[k].name);
   const extra = (k: FoeKind): string => {
     const f = FOES[k];
-    return [f.shot ? `Plasma ${SHOT_INFO[f.shot]}` : '', f.shield ? 'Energieschild vorne, Geschosse prallen ab' : '', f.brood ? `zerfällt beim Tod in ${f.brood} ${FOES.mite.name}e` : '', f.ward ? `gibt Verbündeten eine Barriere (${pct(f.ward)} ihres Lebens, Bosse ein Zehntel)` : '', f.float ? 'schwebt' : '', k === 'pylon' ? `wächst nur beim ${FOES.quartz.name} und schirmt es ab` : ''].filter(Boolean).join(', ');
+    return [
+      f.shot ? tx('Plasma {info}', { info: tx(SHOT_INFO[f.shot]) }) : '',
+      f.shield ? tx('Energieschild vorne, Geschosse prallen ab') : '',
+      f.brood ? tx('zerfällt beim Tod in {n} {name}e', { n: f.brood, name: name('mite') }) : '',
+      f.ward ? tx('gibt Verbündeten eine Barriere ({p} ihres Lebens, Bosse ein Zehntel)', { p: pct(f.ward) }) : '',
+      f.float ? tx('schwebt') : '',
+      k === 'pylon' ? tx('wächst nur beim {name} und schirmt es ab', { name: name('quartz') }) : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
   };
   const body = [
-    '## Gegner',
-    `Werte im ersten Raum. Leben ${x(FOE_HP)} und Schaden ${x(FOE_DMG)} sind schon eingerechnet.`,
+    `## ${tx('Gegner')}`,
+    tx('Werte im ersten Raum. Leben {hp} und Schaden {dmg} sind schon eingerechnet.', { hp: x(FOE_HP), dmg: x(FOE_DMG) }),
     table(
-      ['Gegner', 'Verhalten', 'Leben', 'Schaden', 'Tempo', 'Credits', 'EXP', 'Besonderes'],
+      H('Spalte|Gegner', 'Verhalten', 'Leben', 'Schaden', 'Tempo', 'Credits', 'EXP', 'Besonderes'),
       normal.map((k) => {
         const f = FOES[k];
-        return [`**${f.name}**`, AI_INFO[f.ai], r1(f.hp * FOE_HP), f.dmg ? r1(f.dmg * FOE_DMG) : '–', f.speed || '–', f.cr, f.xp, extra(k)];
+        return [`**${name(k)}**`, tx(AI_INFO[f.ai]), r1(f.hp * FOE_HP), f.dmg ? r1(f.dmg * FOE_DMG) : '–', f.speed || '–', f.cr, f.xp, extra(k)];
       }),
       [2, 3, 4, 5, 6],
     ),
-    '## Härte mit der Tiefe',
-    'Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.',
+    `## ${tx('Härte mit der Tiefe')}`,
+    tx('Je tiefer der Raum, desto zäher die Gegner. Credits steigen mit.'),
     table(
-      ['Raum', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance'],
+      H('Raum', 'Leben', 'Schaden', 'Credits', 'EXP', 'Elite-Chance'),
       ROOMS.map((r) => [r, x(hpMul(r - 1) * FOE_HP), x(dmgMul(r - 1) * FOE_DMG), x(crMul(r - 1)), x(xpMul(r - 1)), pct(eliteChance(r - 1, 0, false))]),
       [0, 1, 2, 3, 4, 5],
     ),
-    '## Elite',
-    `Jeder Gegner kann Elite sein. Die Chance beginnt bei ${pct(ELITE.base)}, steigt je Raum um ${pct(ELITE.step, 1)} bis ${pct(ELITE.cap)}, die [Übertaktung](werkstatt.md#übertaktung) kommt dazu. Im Elite-Trupp ist sie ${x(ELITE.room)}, höchstens ${pct(ELITE.max)}. Elite geben Credits ${x(SCALE.eliteCr)} und EXP ${x(SCALE.eliteXp)}, öfter Beute und mit ${pct(FOE_LOOT.eliteFrag)} ein Fragment (im Elite-Trupp ${pct(FOE_LOOT.eliteFragAnom)}). Spätestens nach ${FOE_LOOT.fragPity} Elite ohne Fragment kommt sicher eins.`,
+    `## ${tx('Elite')}`,
+    tx('Jeder Gegner kann Elite sein. Die Chance beginnt bei {base}, steigt je Raum um {step} bis {cap}, die [Übertaktung]({url}) kommt dazu. Im Elite-Trupp ist sie {room}, höchstens {max}. Elite geben Credits {cr} und EXP {xp}, öfter Beute und mit {frag} ein Fragment (im Elite-Trupp {fragAnom}). Spätestens nach {pity} Elite ohne Fragment kommt sicher eins.', {
+      base: pct(ELITE.base),
+      step: pct(ELITE.step, 1),
+      cap: pct(ELITE.cap),
+      url: to('werkstatt', tx('Übertaktung')),
+      room: x(ELITE.room),
+      max: pct(ELITE.max),
+      cr: x(SCALE.eliteCr),
+      xp: x(SCALE.eliteXp),
+      frag: pct(FOE_LOOT.eliteFrag),
+      fragAnom: pct(FOE_LOOT.eliteFragAnom),
+      pity: FOE_LOOT.fragPity,
+    }),
     table(
-      ['Eigenschaft', 'Wirkung'],
-      Object.values(AFFIXES).map((a) => [`**${a.name}**`, a.info]),
+      H('Eigenschaft', 'Wirkung'),
+      Object.values(AFFIXES).map((a) => [`**${tx(a.name)}**`, tx(a.info)]),
     ),
-    '## Störungen',
-    'Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.',
+    `## ${tx('Störungen')}`,
+    tx('Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an hat, bleibt verschont. Wer den Gegner beim Ausholen betäubt oder zerstört, bricht den Angriff ab.'),
     table(
-      ['Störung', 'Wer', 'Ab Raum', 'Vorwarnung', 'Wirkung'],
+      H('Störung', 'Wer', 'Ab Raum', 'Vorwarnung', 'Wirkung'),
       [
-        ['**Betäubung**', `${FOES.heavy.name}: jeder ${DEBUFF.stomp.every}. Angriff ein Stampfer`, DEBUFF.stomp.from + 1, `gelber Ring, ${DEBUFF.stomp.warn} s`, `${DEBUFF.stomp.stun} s nicht bewegen, nicht feuern, ${pct(DEBUFF.stomp.dmg)} Schaden. Danach ${DEBUFF.stomp.stun + DEBUFF.stunImm} s keine neue Betäubung.`],
-        ['**Betäubung**', `${FOES.titan.name}: der erste Einschlag der Salve`, DEBUFF.bossStun.from + 1, 'roter Ring', `${DEBUFF.bossStun.t} s`],
-        ['**Gestört**', FOES.jammer.name, '10', `cyan Ring um ihn, ${DEBUFF.jam.warn} s`, `${DEBUFF.jam.t} s laden die Waffen mit ${pct(DEBUFF.jam.rate)} Tempo nach. Schild und Verwandlung gehen.`],
-        ['**Netz**', `${FOES.spider.name}: spuckt alle ${DEBUFF.web.cd} bis ${DEBUFF.web.cd + 2} s`, DEBUFF.web.from + 1, `Ring am Boden, ${DEBUFF.web.warn} s`, `bremst auf ${pct(DEBUFF.web.slow)}, hält ${DEBUFF.web.life} s. Ausweichen reisst durch, schwebende Mechs merken nichts.`],
-        ['**Gift**', `${FOES.sapper.name} und Elite „${AFFIXES.toxic.name}“`, `${DEBUFF.gas.from + 1} (Elite immer)`, 'grüne Wolke', `Säure, solange du drin stehst, ${DEBUFF.gas.life} s lang. Schild schützt.`],
+        [
+          `**${tx('Betäubung')}**`,
+          tx('{name}: jeder {n}. Angriff ein Stampfer', { name: name('heavy'), n: DEBUFF.stomp.every }),
+          DEBUFF.stomp.from + 1,
+          tx('gelber Ring, {t} s', { t: DEBUFF.stomp.warn }),
+          tx('{t} s nicht bewegen, nicht feuern, {p} Schaden. Danach {imm} s keine neue Betäubung.', { t: DEBUFF.stomp.stun, p: pct(DEBUFF.stomp.dmg), imm: DEBUFF.stomp.stun + DEBUFF.stunImm }),
+        ],
+        [`**${tx('Betäubung')}**`, tx('{name}: der erste Einschlag der Salve', { name: name('titan') }), DEBUFF.bossStun.from + 1, tx('roter Ring'), `${DEBUFF.bossStun.t} s`],
+        [`**${tx('Gestört')}**`, name('jammer'), '10', tx('cyan Ring um ihn, {t} s', { t: DEBUFF.jam.warn }), tx('{t} s laden die Waffen mit {p} Tempo nach. Schild und Verwandlung gehen.', { t: DEBUFF.jam.t, p: pct(DEBUFF.jam.rate) })],
+        [
+          `**${tx('Netz')}**`,
+          tx('{name}: spuckt alle {a} bis {b} s', { name: name('spider'), a: DEBUFF.web.cd, b: DEBUFF.web.cd + 2 }),
+          DEBUFF.web.from + 1,
+          tx('Ring am Boden, {t} s', { t: DEBUFF.web.warn }),
+          tx('bremst auf {p}, hält {t} s. Ausweichen reisst durch, schwebende Mechs merken nichts.', { p: pct(DEBUFF.web.slow), t: DEBUFF.web.life }),
+        ],
+        [`**${tx('Gift')}**`, tx('{name} und Elite „{affix}“', { name: name('sapper'), affix: tx(AFFIXES.toxic.name) }), tx('{n} (Elite immer)', { n: DEBUFF.gas.from + 1 }), tx('grüne Wolke'), tx('Säure, solange du drin stehst, {t} s lang. Schild schützt.', { t: DEBUFF.gas.life })],
       ],
     ),
-    '## Klügere Gegner',
-    `Ab Raum ${SMART.dodgeFrom + 1} springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance ${pct(SMART.dodge)}, mit Druck bis ${pct(SMART.dodge + 0.3)}). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum ${SMART.leadFrom + 1} halten Schützen ${pct(SMART.lead)} vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.`,
-    '## Spielleiter',
-    `Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter ${pct(DIRECTOR.easy)} steigt der Druck um ${DIRECTOR.up}, über ${pct(DIRECTOR.hard)} (oder Leben unter ${pct(DIRECTOR.low)}) sinkt er um ${DIRECTOR.down}. Jeder Raum über deinem Rekord bringt ${DIRECTOR.record} Druck dazu, höchstens ${DIRECTOR.recMax}. Höchster Druck: ${DIRECTOR.max}. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.`,
+    `## ${tx('Klügere Gegner')}`,
+    tx('Ab Raum {dodgeFrom} springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance {dodge}, mit Druck bis {dodgeMax}). Nahkämpfer kommen von der Seite statt in einer Reihe. Ab Raum {leadFrom} halten Schützen {lead} vor, mit Druck bis 100 %: Wer geradeaus läuft, wird getroffen.', {
+      dodgeFrom: SMART.dodgeFrom + 1,
+      dodge: pct(SMART.dodge),
+      dodgeMax: pct(SMART.dodge + 0.3),
+      leadFrom: SMART.leadFrom + 1,
+      lead: pct(SMART.lead),
+    }),
+    `## ${tx('Spielleiter')}`,
+    tx('Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter {easy} steigt der Druck um {up}, über {hard} (oder Leben unter {low}) sinkt er um {down}. Jeder Raum über deinem Rekord bringt {record} Druck dazu, höchstens {recMax}. Höchster Druck: {max}. Die Stufe (je {step} eine) steht neben dem Raumnamen.', {
+      easy: pct(DIRECTOR.easy),
+      up: DIRECTOR.up,
+      hard: pct(DIRECTOR.hard),
+      low: pct(DIRECTOR.low),
+      down: DIRECTOR.down,
+      record: DIRECTOR.record,
+      recMax: DIRECTOR.recMax,
+      max: DIRECTOR.max,
+      step: n(0.5, 1),
+    }),
     table(
-      ['Druck', 'Elite-Chance', 'Angriffe', 'Vorhalten', 'Rudel'],
-      [0, 0.5, 1, 1.5].map((p) => [p, `+${pct(DIRECTOR.elite * p)}`, `${pct(1 + DIRECTOR.cd * p)} so oft`, pct(Math.min(1, SMART.lead + DIRECTOR.lead * Math.min(1, p))), p >= DIRECTOR.packFrom ? `nach ${DIRECTOR.calm} s ohne Treffer, ${Math.round(DIRECTOR.pack[0] + (DIRECTOR.pack[1] - DIRECTOR.pack[0]) * Math.min(1, p / DIRECTOR.max))} Gegner, höchstens ${DIRECTOR.packs} je Raum` : '–']),
+      H('Druck', 'Elite-Chance', 'Angriffe', 'Vorhalten', 'Rudel'),
+      [0, 0.5, 1, 1.5].map((p) => [
+        val(p),
+        `+${pct(DIRECTOR.elite * p)}`,
+        tx('{p} so oft', { p: pct(1 + DIRECTOR.cd * p) }),
+        pct(Math.min(1, SMART.lead + DIRECTOR.lead * Math.min(1, p))),
+        p >= DIRECTOR.packFrom ? tx('nach {calm} s ohne Treffer, {n} Gegner, höchstens {packs} je Raum', { calm: DIRECTOR.calm, n: Math.round(DIRECTOR.pack[0] + (DIRECTOR.pack[1] - DIRECTOR.pack[0]) * Math.min(1, p / DIRECTOR.max)), packs: DIRECTOR.packs }) : '–',
+      ]),
       [0, 1, 2, 3],
     ),
-    `Ein Rudel besteht aus ${[...new Set(PACK)].map((k) => FOES[k].name).join(', ')}, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).`,
-    '## Bosse',
-    `Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben ${x(SCALE.boss)} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente (${bossFrags(4)}, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
+    tx('Ein Rudel besteht aus {list}, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).', { list: [...new Set(PACK)].map(name).join(', ') }),
+    `## ${tx('Bosse')}`,
+    tx('Jeder 5. Raum ist ein Boss-Raum. Die Bosse kommen in fester Reihenfolge, danach geht es von vorn los, mit mehr Leben. Bosse haben {k} des Lebens, das ihnen die Tiefe gäbe. Ein Boss lässt Fragmente ({frags}, je 10 Räume Tiefe eins mehr), eine Reparatur, Munition und das Relikt der Welt fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum {sp} Skillpunkt.', { k: x(SCALE.boss), frags: bossFrags(4), sp: BOSS_SP }),
     table(
-      ['Raum', 'Boss', 'Leben', 'Schaden', 'Credits', 'EXP', 'Fragmente'],
+      H('Raum', 'Boss', 'Leben', 'Schaden', 'Credits', 'EXP', 'Fragmente'),
       BOSSES.map((k, j) => {
         const i = 5 * (j + 1) - 1;
         const f = FOES[k];
-        return [i + 1, link('gegner', f.name), n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i)), bossFrags(i)];
+        return [i + 1, link('gegner', name(k)), n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i)), bossFrags(i)];
       }),
       [0, 2, 3, 4, 5, 6],
     ),
   ];
   for (const k of BOSSES) {
-    body.push(`### ${FOES[k].name}`);
-    body.push(BOSS_TIP[k] ?? '');
+    body.push(`### ${name(k)}`);
+    body.push(tx(BOSS_TIP[k] ?? ''));
   }
-  body.push('## Wächter');
+  body.push(`## ${tx('Wächter')}`);
   body.push(
-    `In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale](#rivalen-duelle). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum ${BOSS_SP} Skillpunkt.`,
+    tx('In Raum 3, 13, 23, … wartet ein Wächter: ein Zwischenboss mit Lebensbalken, der aufwacht, wenn du nah kommst oder ihn triffst. Dazwischen, in Raum 8, 18, 28, …, kommt stattdessen ein [Rivale]({url}). Im Raum sind dafür weniger andere Gegner, und es gibt keine Raum-Lage. Ein Wächter lässt Fragmente (1, je 10 Räume Tiefe eins mehr), eine Reparatur, einen Waffenfund und einen Stern fallen. Danach gibt es ein Modul mit Boss-Chancen und beim ersten Sieg je Raum {sp} Skillpunkt.', { url: here(tx('Rivalen-Duelle')), sp: BOSS_SP }),
   );
   body.push(
     table(
-      ['Raum', 'Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'],
+      H('Raum', 'Spalte|Wächter', 'Leben', 'Schaden', 'Credits', 'EXP'),
       MINIS.map((k, j) => {
         const i = 10 * j + 2;
         const f = FOES[k];
-        return [i + 1, f.name, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))];
+        return [i + 1, name(k), n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))];
       }),
       [0, 2, 3, 4, 5],
     ),
   );
   for (const k of MINIS) {
-    body.push(`### ${FOES[k].name}`);
-    body.push(MINI_TIP[k] ?? '');
+    body.push(`### ${name(k)}`);
+    body.push(tx(MINI_TIP[k] ?? ''));
   }
-  body.push('## Rivalen-Duelle');
+  body.push(`## ${tx('Rivalen-Duelle')}`);
   body.push(
-    `In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 eigenen Waffen und eine Klassenwaffe, die mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter ${pct(RIVAL.shieldAt)} Leben getroffen wird (alle ${sek(RIVAL.shieldCd)}), Ausweichschritt gegen Schüsse (alle ${sek(RIVAL.dashCd)}), Verwandlung bei ${pct(RIVAL.ultAt)} Leben für ${sek(RIVAL.ultT)} mit ${x(RIVAL.ultDmg)} Schaden. Sein Leben hängt vom Mech ab: ${pct(RIVAL.hpBase)} Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt ${plural(BP.duel, 'Bauplan', 'Baupläne')} (beim ersten Mal je Raum ${BP.duel + BP.first}), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.`,
+    tx(
+      'In Raum 8, 18, 28, … fordert dich ein Rivale heraus: ein anderer Mech mit vollem Arsenal, 1 gegen 1 in einer offenen Arena. Rivalen sind Mechs, die du noch nicht hast, sonst einer deiner anderen. Er trägt seine 3 eigenen Waffen und eine Klassenwaffe, die mit der Tiefe wechselt, und nutzt wie du Schild, Ausweichen und Verwandlung: Schild, wenn er unter {shieldAt} Leben getroffen wird (alle {shieldCd}), Ausweichschritt gegen Schüsse (alle {dashCd}), Verwandlung bei {ultAt} Leben für {ultT} mit {ultDmg} Schaden. Sein Leben hängt vom Mech ab: {hpBase} Grundwert plus der Rest nach dem Leben seines Mechs. Ein Sieg gibt {bp} (beim ersten Mal je Raum {first}), Fragmente, eine Reparatur, einen Stern und ein Modul mit Boss-Chancen.',
+      {
+        shieldAt: pct(RIVAL.shieldAt),
+        shieldCd: sek(RIVAL.shieldCd),
+        dashCd: sek(RIVAL.dashCd),
+        ultAt: pct(RIVAL.ultAt),
+        ultT: sek(RIVAL.ultT),
+        ultDmg: x(RIVAL.ultDmg),
+        hpBase: pct(RIVAL.hpBase),
+        bp: plural(BP.duel, '{n} Bauplan', '{n} Baupläne'),
+        first: BP.duel + BP.first,
+      },
+    ),
   );
   {
     const f = FOES.rival;
     body.push(
       table(
-        ['Raum', 'Leben (Grundwert)', 'Schaden', 'Credits', 'EXP'],
+        H('Raum', 'Leben (Grundwert)', 'Schaden', 'Credits', 'EXP'),
         [7, 17, 27, 37].map((i) => [i + 1, n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), r1(f.dmg * dmgMul(i) * FOE_DMG), n(f.cr * crMul(i)), n(f.xp * xpMul(i))]),
         [0, 1, 2, 3, 4],
       ),
@@ -567,22 +749,25 @@ function foes(): string {
   {
     const i = CORE.every - 1,
       f = FOES.core;
-    body.push(`### ${f.name} (End-Boss)`);
+    body.push(`### ${tx('{name} (End-Boss)', { name: name('core') })}`);
     body.push(
-      `Jeder ${CORE.every}. Raum ist statt des normalen Bosses der ${f.name}. In Raum ${CORE.every}: Leben ${n(f.hp * hpMul(i) * FOE_HP * SCALE.boss)}, Schaden ${r1(f.dmg * dmgMul(i) * FOE_DMG)}, ${n(f.cr * crMul(i))} Credits. ${BOSS_TIP.core ?? ''} Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius ${CORE.emp} und ${CORE.adds} oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.`,
+      tx(
+        'Jeder {every}. Raum ist statt des normalen Bosses der {name}. In Raum {every}: Leben {hp}, Schaden {dmg}, {cr} Credits. {tip} Phase 1 kämpft wie der Koloss, Phase 2 dazu wie der Belagerer, Phase 3 wie Belagerer, Königin und Abgrund-Titan, Phase 4 mit allem. Bei jedem Wechsel (75, 50 und 25 % Leben) ein Störimpuls mit Radius {emp} und {adds} oder mehr Drohnen. Nach dem Klauenschlag liegt sein Kern offen. Danach geht der Einsatz endlos weiter.',
+        { every: CORE.every, name: name('core'), hp: n(f.hp * hpMul(i) * FOE_HP * SCALE.boss), dmg: r1(f.dmg * dmgMul(i) * FOE_DMG), cr: n(f.cr * crMul(i)), tip: tx(BOSS_TIP.core ?? ''), emp: CORE.emp, adds: CORE.adds },
+      ),
     );
   }
-  body.push('## Raum-Lagen');
-  body.push(`Ab Raum ${ANOM.from + 1} hat jeder Raum mit ${pct(ANOM.p)} Chance eine Sonderregel. Im Schwarm haben die Gegner ${x(SCALE.swarm)} Leben.`);
+  body.push(`## ${tx('Raum-Lagen')}`);
+  body.push(tx('Ab Raum {from} hat jeder Raum mit {p} Chance eine Sonderregel. Im Schwarm haben die Gegner {hp} Leben.', { from: ANOM.from + 1, p: pct(ANOM.p), hp: x(SCALE.swarm) }));
   body.push(
     table(
-      ['Lage', 'Wirkung'],
+      H('Lage', 'Wirkung'),
       Object.values(ANOMALY)
         .filter((a) => a.name)
-        .map((a) => [`**${a.name}**`, a.info]),
+        .map((a) => [`**${tx(a.name)}**`, tx(a.info)]),
     ),
   );
-  return page('gegner', 'Gegner', 'Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.', body);
+  return page('gegner', tx('Gegner'), tx('Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.'), body);
 }
 
 // ---------- Beute ----------
@@ -591,41 +776,46 @@ function loot(): string {
   const crateRows = CRATES.map((k) => {
     const L = CRATE_LOOT[k];
     const tot = sum(L.table.map(([v]) => v));
-    return [`**${FOES[k].name}**`, r1(FOES[k].hp), `${L.cr[0]} bis ${L.cr[1]}`, L.rolls, L.always.map((d) => DROP[d]).join(', ') || '–', L.table.map(([v, d]) => `${DROP[d]} ${pct(v / tot)}`).join(', ')];
+    return [`**${tx(FOES[k].name)}**`, r1(FOES[k].hp), tx('{a} bis {b}', { a: L.cr[0], b: L.cr[1] }), L.rolls, L.always.map((d) => tx(DROP[d])).join(', ') || '–', L.table.map(([v, d]) => `${tx(DROP[d])} ${pct(v / tot)}`).join(', ')];
   });
   const ROOMS = [1, 5, 10, 20, 40];
   const body = [
-    '## Kisten',
-    'Kisten stehen in jedem Raum und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente.',
-    table(['Kiste', 'Leben', 'Credits', 'Würfe', 'immer dabei', 'Tabelle je Wurf'], crateRows, [1, 3]),
-    `Leben im ersten Raum, je Raum ${pct(SCALE.crate)} mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das [${UPGRADES.luck.name}](werkstatt.md) senkt die Chance auf „nichts“. Ein **${FOES.tnt.name}** explodiert beim Zerstören (Radius ${FOES.tnt.blast}) und trifft alle, auch dich.`,
-    '### Welche Kiste?',
+    `## ${tx('Kisten')}`,
+    tx('Kisten stehen in jedem Raum und zählen nicht zum Räumen. Sie leuchten nach ihrem wichtigsten Inhalt: grün Reparatur, rot Boost, blau Munition, violett Fragmente.'),
+    table(H('Kiste', 'Leben', 'Credits', 'Würfe', 'immer dabei', 'Tabelle je Wurf'), crateRows, [1, 3]),
+    tx('Leben im ersten Raum, je Raum {p} mehr. Credits wachsen mit der Tiefe wie bei den Gegnern. Das {luck} senkt die Chance auf „nichts“. Ein **{tnt}** explodiert beim Zerstören (Radius {r}) und trifft alle, auch dich.', {
+      p: pct(SCALE.crate),
+      luck: `[${tx(UPGRADES.luck.name)}](${to('werkstatt')})`,
+      tnt: tx(FOES.tnt.name),
+      r: String(FOES.tnt.blast),
+    }),
+    `### ${tx('Welche Kiste?')}`,
     table(
-      ['Raum', 'Tresor', 'Verstärkte Kiste', 'Kiste', 'Tresor im Lager'],
+      H('Raum', 'Tresor', 'Verstärkte Kiste', 'Kiste', 'Tresor im Lager'),
       ROOMS.map((r) => {
         const o = crateOdds(r - 1, 0, false);
         return [r, pct(o.vault, 1), pct(o.crate2), pct(1 - o.vault - o.crate2), pct(crateOdds(r - 1, 0, true).vault, 1)];
       }),
       [0, 1, 2, 3, 4],
     ),
-    '## Beute von Gegnern',
+    `## ${tx('Beute von Gegnern')}`,
     table(
-      ['Gegner', 'Reparatur', 'Boost', 'Munition'],
+      H('Spalte|Gegner', 'Reparatur', 'Boost', 'Munition'),
       [
-        ['normal', pct(FOE_LOOT.normal.repair), pct(FOE_LOOT.normal.boost), pct(FOE_LOOT.normal.ammo)],
-        ['Elite', pct(FOE_LOOT.elite.repair), pct(FOE_LOOT.elite.boost), pct(FOE_LOOT.elite.ammo)],
+        [tx('normal'), pct(FOE_LOOT.normal.repair), pct(FOE_LOOT.normal.boost), pct(FOE_LOOT.normal.ammo)],
+        [tx('Elite'), pct(FOE_LOOT.elite.repair), pct(FOE_LOOT.elite.boost), pct(FOE_LOOT.elite.ammo)],
       ],
       [1, 2, 3],
     ),
-    `Elite geben Credits ${x(SCALE.eliteCr)}. Was Bosse fallen lassen, steht bei den [Bossen](gegner.md#bosse).`,
-    '## Fundstücke',
-    'Ein Boost ist zufällig Overdrive, Turbo oder Nanoschild.',
+    tx('Elite geben Credits {k}. Was Bosse fallen lassen, steht bei den [Bossen]({url}).', { k: x(SCALE.eliteCr), url: to('gegner', tx('Bosse')) }),
+    `## ${tx('Fundstücke')}`,
+    tx('Ein Boost ist zufällig Overdrive, Turbo oder Nanoschild.'),
     table(
-      ['Fundstück', 'Wirkung'],
-      (Object.keys(PICK_NAME) as PickKind[]).map((k) => [`**${PICK_NAME[k]}**`, PICK_INFO[k]]),
+      H('Fundstück', 'Wirkung'),
+      (Object.keys(PICK_NAME) as PickKind[]).map((k) => [`**${tx(PICK_NAME[k])}**`, tx(PICK_INFO[k])]),
     ),
   ];
-  return page('beute', 'Beute', 'Kisten, was in ihnen steckt und was Gegner fallen lassen.', body);
+  return page('beute', tx('Beute'), tx('Kisten, was in ihnen steckt und was Gegner fallen lassen.'), body);
 }
 
 // ---------- Welten ----------
@@ -642,27 +832,27 @@ const PLAN_INFO: Record<keyof typeof PLANS, string> = {
 function worlds(): string {
   const body = [
     table(
-      ['Welt', 'Orte', 'Relikt', 'Wirkung', 'Freischalten'],
+      H('Welt', 'Orte', 'Relikt', 'Wirkung', 'Freischalten'),
       THEMES.map((t) => {
         const f = featFor('world', t.id);
-        return [`**${t.world}**`, t.places.join(', '), t.relic ? t.relic.name : '–', t.relic ? t.relic.info : 'Boss-Arenen', f ? `Erfolg [${f.name}](erfolge.md): ${f.info}` : '–'];
+        return [`**${tx(t.world)}**`, t.places.map((p) => tx(p)).join(', '), t.relic ? tx(t.relic.name) : '–', t.relic ? tx(t.relic.info) : tx('Boss-Arenen'), f ? tx('Erfolg {feat}: {info}', { feat: featLink(f.name), info: tx(f.info) }) : '–'];
       },
       ),
     ),
-    `Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe ${RELIC_MAX}.`,
-    '## Grundrisse',
-    'Jeder normale Raum bekommt einen Grundriss. Raum 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Die Schleuse liegt in der oberen Wand.',
+    tx('Jeder Abschnitt aus 5 Räumen spielt in einer Welt. Jeder Einsatz mischt die Reihenfolge der Welten neu, der Tageslauf hat für alle dieselbe. Der Boss am Ende lässt das Relikt dieser Welt fallen. Relikte sind dauerhaft und steigen bis Stufe {max}.', { max: RELIC_MAX }),
+    `## ${tx('Grundrisse')}`,
+    tx('Jeder normale Raum bekommt einen Grundriss. Raum 1 ist immer eine offene Halle. Der Start liegt unten, mal in der Mitte, mal links, mal rechts. Die Schleuse liegt in der oberen Wand.'),
     table(
-      ['Grundriss', 'Grösse (Zellen)', 'Häufigkeit', 'Form'],
+      H('Grundriss', 'Grösse (Zellen)', 'Häufigkeit', 'Form'),
       (Object.keys(PLANS) as (keyof typeof PLANS)[]).map((k) => {
         const P = PLANS[k],
           sum = Object.values(PLANS).reduce((a, q) => a + q.p, 0);
-        return [`**${P.name}**`, `${P.w[0]}–${P.w[1]} × ${P.h[0]}–${P.h[1]}`, pct(P.p / sum), PLAN_INFO[k]];
+        return [`**${tx(P.name)}**`, `${P.w[0]}–${P.w[1]} × ${P.h[0]}–${P.h[1]}`, pct(P.p / sum), tx(PLAN_INFO[k])];
       }),
       [2],
     ),
   ];
-  return page('welten', 'Welten', 'Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.', body);
+  return page('welten', tx('Welten'), tx('Die Welten wechseln alle 5 Räume. Jede hat eigene Farben, eigenes Licht und ein eigenes Relikt.'), body);
 }
 
 // ---------- Läufe: was jeden Einsatz anders macht ----------
@@ -670,141 +860,189 @@ function runs(): string {
   const mastRows: (string | number)[][] = [];
   for (let l = 2; l <= MASTERY.max; l++) {
     const r = mastReward(l);
-    const what = [r.paint ? 'Meisterlack' : '', r.title ? 'Titel „(Mech)-Meister“' : '', r.perk ? MAST_PERK[r.perk].info : '', r.cr ? cr(r.cr) : '', r.frags ? plural(r.frags, 'Fragment', 'Fragmente') : ''].filter(Boolean).join(', ');
-    mastRows.push([l, n(MASTERY.need(l)), what]);
+    const what = [r.paint ? tx('Meisterlack') : '', r.title ? tx('Titel „(Mech)-Meister“') : '', r.perk ? tx(MAST_PERK[r.perk].info) : '', r.cr ? cr(r.cr) : '', r.frags ? plural(r.frags, '{n} Fragment', '{n} Fragmente') : ''].filter(Boolean).join(', ');
+    mastRows.push([l, n(MASTERY.need(l)), cap(what)]);
   }
   const body = [
-    '## Sterne',
-    `Jede Waffe sammelt im Lauf Sterne, bis ${STAR.max}. Abschüsse mit ihr bringen sie hoch (${STAR.kills.join(', ')} Abschüsse), ein Waffenkern gibt sofort einen. Je Stern +${pct(STAR.dmg)} Schaden und +${pct(STAR.rate)} Feuertempo. Sterne gelten nur in diesem Lauf.`,
-    '## Waffenfunde',
-    `Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. ${PICK_INFO.gun}.`,
-    '## Verschmelzungen',
-    `Hat eine Waffe ${STAR.max} Sterne und ihre Zutat mindestens ${STAR.need}, verschmilzt sie beim Räumen des Raums zu einer neuen Waffe. Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe der ersten Waffe. Jede entdeckte Verschmelzung zählt zur Sammlung.`,
+    `## ${tx('Sterne')}`,
+    tx('Jede Waffe sammelt im Lauf Sterne, bis {max}. Abschüsse mit ihr bringen sie hoch ({kills} Abschüsse), ein Waffenkern gibt sofort einen. Je Stern +{dmg} Schaden und +{rate} Feuertempo. Sterne gelten nur in diesem Lauf.', { max: STAR.max, kills: STAR.kills.join(', '), dmg: pct(STAR.dmg), rate: pct(STAR.rate) }),
+    `## ${tx('Waffenfunde')}`,
+    tx('Gegner und Kisten lassen manchmal eine Waffe für diesen Lauf fallen. {info}.', { info: tx(PICK_INFO.gun) }),
+    `## ${tx('Verschmelzungen')}`,
+    tx('Hat eine Waffe {max} Sterne und ihre Zutat mindestens {need}, verschmilzt sie beim Räumen des Raums zu einer neuen Waffe. Sie gilt nur in diesem Lauf, braucht keine Munition und wächst mit der Stufe der ersten Waffe. Jede entdeckte Verschmelzung zählt zur Sammlung.', { max: STAR.max, need: STAR.need }),
     table(
-      ['', 'Verschmelzung', 'Aus', 'Zutat', 'Wirkung', 'Schaden', 'Nachladen', 'Reichweite'],
-      EVOS.map((e) => [wIcon(e.a, 16), `**${e.name}**`, wLink(e.a), wLink(e.b), e.info, n(e.dmg * PLAYER.dmg, 1), sek(e.cd), fields(e.range)]),
+      H('', 'Verschmelzung', 'Aus', 'Zutat', 'Wirkung', 'Schaden', 'Nachladen', 'Reichweite'),
+      EVOS.map((e) => [wIcon(e.a, 16), `**${tx(e.name)}**`, wLink(e.a), wLink(e.b), tx(e.info), n(e.dmg * PLAYER.dmg, 1), sek(e.cd), fields(e.range)]),
       [5, 6, 7],
     ),
-    '## Härtegrade',
-    `Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Punkt gibt +${pct(HEAT_K.loot)} Credits und EXP. Höchstens ${HEAT_MAX} Punkte. Im Tageslauf gelten sie nicht.`,
+    `## ${tx('Härtegrade')}`,
+    tx('Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Punkt gibt +{p} Credits und EXP. Höchstens {max} Punkte. Im Tageslauf gelten sie nicht.', { p: pct(HEAT_K.loot), max: HEAT_MAX }),
     table(
-      ['Härtegrad', 'Wirkung je Stufe', 'Stufen', 'Punkte je Stufe', 'Freischalten'],
+      H('Härtegrad', 'Wirkung je Stufe', 'Stufen', 'Punkte je Stufe', 'Freischalten'),
       HEAT_IDS.map((id) => {
         const f = featFor('heat', id);
-        return [`**${HEAT[id].name}**`, HEAT[id].info, HEAT[id].max, HEAT[id].pts, f ? `Erfolg [${f.name}](erfolge.md)` : 'von Anfang an'];
+        return [`**${tx(HEAT[id].name)}**`, tx(HEAT[id].info), HEAT[id].max, HEAT[id].pts, f ? tx('Erfolg {feat}', { feat: featLink(f.name) }) : tx('von Anfang an')];
       }),
       [2, 3],
     ),
-    '## Chips',
-    `Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Chips mit [Bauplänen](README.md#währungen) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.`,
-    table(['Chip', 'Vorteil', 'Haken', 'Baupläne'], CHIP_IDS.map((id) => [`**${CHIPS[id].name}**`, CHIPS[id].up, CHIPS[id].down, CHIPS[id].bp]), [3]),
-    '## Ereignisse',
-    `Ab Raum ${EVENT.from + 1} hat jeder normale Raum mit ${pct(EVENT.chance)} Chance ein Ereignis. Kurz in den Ring stellen (${sek(EVENT.hold)}) löst es aus, es gibt keine Pause.`,
-    table(['Ereignis', 'Wirkung', 'Anteil'], EVENT_IDS.map((k) => [`**${EVENTS[k].name}**`, EVENTS[k].info, pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
-    '### Segen des Kraftschreins',
-    table(['Segen', 'Wirkung'], BLESS_IDS.map((b) => [`**${BLESS[b].name}**`, BLESS[b].info])),
-    '### Waren der Händler-Drohne',
-    `Preise steigen je Raum um ${pct(EVENT.trader.rise)}.`,
-    table(['Ware', 'Grundpreis'], WARE_IDS.map((w) => [`**${WARES[w].name}**`, cr(WARES[w].price)]), [1]),
-    '## Mech-Meisterschaft',
-    `Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis ${MASTERY.max}: ${MASTERY.kill} je Abschuss, ${MASTERY.elite} je Elite, ${MASTERY.room} je geräumtem Raum, ${MASTERY.boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.`,
-    table(['Stufe', 'Erfahrung gesamt', 'Belohnung'], mastRows, [0, 1]),
+    `## ${tx('Chips')}`,
+    tx('Ein Chip ist eine Regel für den ganzen Lauf: ein Vorteil mit einem Haken. Du baust Chips mit [Bauplänen]({url}) und setzt einen davon vor dem Lauf im Einsatz-Reiter ein. Wechseln kostet nichts. Im Tageslauf gelten sie nicht.', { url: to('', tx('Währungen')) }),
+    table(H('Chip', 'Vorteil', 'Haken', 'Baupläne'), CHIP_IDS.map((id) => [`**${tx(CHIPS[id].name)}**`, tx(CHIPS[id].up), tx(CHIPS[id].down), CHIPS[id].bp]), [3]),
+    `## ${tx('Ereignisse')}`,
+    tx('Ab Raum {from} hat jeder normale Raum mit {p} Chance ein Ereignis. Kurz in den Ring stellen ({t}) löst es aus, es gibt keine Pause.', { from: EVENT.from + 1, p: pct(EVENT.chance), t: sek(EVENT.hold) }),
+    table(H('Ereignis', 'Wirkung', 'Anteil'), EVENT_IDS.map((k) => [`**${tx(EVENTS[k].name)}**`, tx(EVENTS[k].info), pct(EVENTS[k].w / EVENT_IDS.reduce((a, q) => a + EVENTS[q].w, 0))]), [2]),
+    `### ${tx('Segen des Kraftschreins')}`,
+    table(H('Segen', 'Wirkung'), BLESS_IDS.map((b) => [`**${tx(BLESS[b].name)}**`, tx(BLESS[b].info)])),
+    `### ${tx('Waren der Händler-Drohne')}`,
+    tx('Preise steigen je Raum um {p}.', { p: pct(EVENT.trader.rise) }),
+    table(H('Ware', 'Grundpreis'), WARE_IDS.map((w) => [`**${tx(WARES[w].name)}**`, cr(WARES[w].price)]), [1]),
+    `## ${tx('Mech-Meisterschaft')}`,
+    tx('Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis {max}: {kill} je Abschuss, {elite} je Elite, {room} je geräumtem Raum, {boss} je Boss. Gutgeschrieben wird nach jedem geräumten Raum und am Ende des Laufs.', { max: MASTERY.max, kill: MASTERY.kill, elite: MASTERY.elite, room: MASTERY.room, boss: MASTERY.boss }),
+    table(H('Stufe', 'Erfahrung gesamt', 'Belohnung'), mastRows, [0, 1]),
   ];
-  return page('laeufe', 'Läufe', 'Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.', body);
+  return page('laeufe', tx('Läufe'), tx('Was jeden Einsatz anders macht: Sterne und Verschmelzungen im Lauf, Härtegrade und Chips davor, Ereignisse unterwegs und die Meisterschaft je Mech.'), body);
 }
 
 // ---------- Erfolge und Lackierungen ----------
 function feats(): string {
-  const reward = (r: Reward): string =>
-    [
-      r.mech ? `**Mech ${MECHS[r.mech].name} baubar**` : '',
-      r.world ? `**Welt ${THEMES.find((t) => t.id === r.world)?.world ?? r.world}**` : '',
-      r.mod ? `**Modul ${MODS[r.mod as keyof typeof MODS]?.name ?? r.mod}**` : '',
-      r.paint ? `Lackierung ${PAINTS.find((p) => p.id === r.paint)?.name ?? r.paint}` : '',
-      r.title ? `Titel „${r.title}“` : '',
+  const reward = (r: Reward): string => {
+    const world = r.world ? THEMES.find((t) => t.id === r.world) : undefined;
+    const mod = r.mod ? MODS[r.mod as keyof typeof MODS] : undefined;
+    const paint = r.paint ? PAINTS.find((p) => p.id === r.paint) : undefined;
+    return [
+      r.mech ? `**${tx('Mech {name} baubar', { name: tx(MECHS[r.mech].name) })}**` : '',
+      r.world ? `**${tx('Welt {name}', { name: world ? tx(world.world) : r.world })}**` : '',
+      r.mod ? `**${tx('Modul {name}', { name: mod ? tx(mod.name) : r.mod })}**` : '',
+      r.paint ? tx('Lackierung {name}', { name: paint ? tx(paint.name) : r.paint }) : '',
+      r.title ? tx('Titel „{name}“', { name: tx(r.title) }) : '',
       r.cr ? cr(r.cr) : '',
-      r.frags ? `${r.frags} Fragmente` : '',
+      r.frags ? tx('{n} Fragmente', { n: r.frags }) : '',
     ]
       .filter(Boolean)
       .join(', ');
-  const from = (f: (typeof PAINTS)[number]['from']): string =>
-    'free' in f ? 'von Anfang an' : 'feat' in f ? `Erfolg ${FEATS.find((q) => q.id === f.feat)?.name ?? f.feat}` : 'mastery' in f ? `Meisterschaft 5 mit ${MECHS[f.mastery].name}` : `${PRODUCTS.find((p) => p.id === f.product)?.name ?? f.product} (später, reine Optik)`;
+  };
+  const from = (f: (typeof PAINTS)[number]['from']): string => {
+    if ('free' in f) return tx('von Anfang an');
+    if ('feat' in f) {
+      const q = FEATS.find((q) => q.id === f.feat);
+      return tx('Erfolg {feat}', { feat: q ? tx(q.name) : f.feat });
+    }
+    if ('mastery' in f) return tx('Meisterschaft 5 mit {mech}', { mech: tx(MECHS[f.mastery].name) });
+    const p = PRODUCTS.find((p) => p.id === f.product);
+    return tx('{name} (später, reine Optik)', { name: p ? tx(p.name) : f.product });
+  };
   const body = [
-    `${FEATS.length} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.`,
-    '## Sammlung',
-    'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.',
+    tx('{n} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.', { n: FEATS.length }),
+    `## ${tx('Sammlung')}`,
+    tx('Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.'),
   ];
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
-    body.push(`## ${GROUPS[g]}`);
-    body.push(table(['Erfolg', 'Ziel', 'Belohnung'], FEATS.filter((q) => q.group === g).map((q) => [`**${q.name}**`, q.info, reward(q.reward)])));
+    body.push(`## ${tx(GROUPS[g])}`);
+    body.push(table(H('Erfolg', 'Ziel', 'Belohnung'), FEATS.filter((q) => q.group === g).map((q) => [`**${tx(q.name)}**`, tx(q.info), cap(reward(q.reward))])));
   }
-  body.push('## Lackierungen', 'Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.', table(['', 'Lackierung', 'Woher'], PAINTS.map((p) => [`<img src="img/lack-${p.id}.svg" width="60" height="20" alt="">`, `**${p.name}**`, from(p.from)])));
-  return page('erfolge', 'Erfolge', 'Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.', body);
+  body.push(`## ${tx('Lackierungen')}`, tx('Reine Optik, kein Vorteil. Eine Lackierung gilt für alle Mechs.'), table(H('', 'Lackierung', 'Woher'), PAINTS.map((p) => [`<img src="${img(`lack-${p.id}.svg`)}" width="60" height="20" alt="">`, `**${tx(p.name)}**`, from(p.from)])));
+  return page('erfolge', tx('Erfolge'), tx('Ziele mit Freischaltungen, die Sammlung und alle Lackierungen.'), body);
 }
 
 // ---------- Kampfregeln ----------
 function combat(): string {
   const body = [
-    '## Schaden',
-    `Schaden je Treffer = Grundschaden der Waffe × ${n(PLAYER.dmg, 1)} × Stufen-Faktor × Skill Waffenkern × Modul Kampfkern × Kill-Kombo, dazu Overdrive und Verwandlung.`,
+    `## ${tx('Schaden')}`,
+    tx('Schaden je Treffer = Grundschaden der Waffe × {k} × Stufen-Faktor × Skill {skill} × Modul {mod} × Kill-Kombo, dazu Overdrive und Verwandlung.', { k: n(PLAYER.dmg, 1), skill: tx(SKILLS.power.name), mod: tx(MODS.dmg.name) }),
     table(
-      ['Faktor', 'Wert'],
+      H('Faktor', 'Wert'),
       [
-        ['Spieler-Faktor', x(PLAYER.dmg)],
-        ['Waffenstufe', `+${pct(lvlMul(2) - 1)} je Stufe über 1 (Stufe ${MAX_LVL}: ${x(lvlMul(MAX_LVL))})`],
-        [`Skill ${SKILLS.power.name}`, SKILLS.power.info],
-        [`Modul ${MODS.dmg.name}`, `${MODS.dmg.info} je Stufe`],
-        ['Overdrive', `${x(OVER.dmg)} für ${sek(OVER.t)}`],
-        ['Verwandlung', x(ULT.dmg)],
+        [tx('Spieler-Faktor'), x(PLAYER.dmg)],
+        [tx('Waffenstufe'), tx('+{p} je Stufe über 1 (Stufe {max}: {k})', { p: pct(lvlMul(2) - 1), max: MAX_LVL, k: x(lvlMul(MAX_LVL)) })],
+        [tx('Skill {name}', { name: tx(SKILLS.power.name) }), tx(SKILLS.power.info)],
+        [tx('Modul {name}', { name: tx(MODS.dmg.name) }), tx('{info} je Stufe', { info: tx(MODS.dmg.info) })],
+        [tx('Overdrive'), tx('{k} für {t}', { k: x(OVER.dmg), t: sek(OVER.t) })],
+        [tx('Verwandlung'), x(ULT.dmg)],
       ],
     ),
-    '## Feuertempo',
-    `Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist ${x(FIRE_PACE)}. Die Verwandlung feuert ${x(ULT.rate)} so schnell, Overdrive ${x(OVER.rate)}. Turbo kürzt die Nachladezeit, das Modul ${MODS.rate.name} ebenso (${MODS.rate.info} je Stufe). Mit dem ${UPGRADES.arm.name} feuern zwei Waffen, beide ${pct(TWIN.slow)} langsamer.`,
-    '## Reichweite',
-    `Reichweite = Grundreichweite × (${n(rangeK(1), 2)} + 0,25 × (Stufe − 1) / 9). Auf Stufe 1 also ${pct(rangeK(1))}, auf Stufe ${MAX_LVL} ${pct(rangeK(MAX_LVL))}. Ein Bodenfeld ist ${C} Einheiten breit.`,
-    '## Leben',
-    `Leben = Grundleben des Mechs × ${n(PLAYER.hp, 1)} (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Mech-Stufe (+${pct(MECH_LVL.hp)} je Stufe), × Skill ${SKILLS.armor.name} (${SKILLS.armor.info}), × Modul ${MODS.hp.name} (${MODS.hp.info}).`,
-    '## Schild',
-    `Das Schild hält je nach Mech einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus ${sek(SHIELD.cd)} wieder bereit, je Punkt im Skill ${SKILLS.shield.name} ${sek(SHIELD.skill)} früher, mindestens nach Schilddauer plus ${sek(SHIELD.min)}. Das Modul ${MODS.shield.name} kürzt die Wartezeit weiter (${MODS.shield.info} je Stufe).`,
-    '## Verwandlung',
-    `Slot 10: eine kurze Überladung mit eigenem Modell. Feuertempo ${x(ULT.rate)}, Schaden ${x(ULT.dmg)}, erlittener Schaden ${x(ULT.taken)}, Tempo ${x(ULT.speed)}. Dazu feuert die zuvor gewählte Waffe mit, und jede Verwandlung hat eine eigene Dauerattacke (siehe [Mechs](mechs.md)).`,
-    '## Overdrive',
-    `Fundstück aus der Beute: ${sek(OVER.t)} lang Schaden ${x(OVER.dmg)} und Feuertempo ${x(OVER.rate)}.`,
-    '## Kill-Kombo',
-    `Abschüsse kurz hintereinander (höchstens ${sek(KILL_WINDOW)} Abstand) zählen als Kombo. Je ${KILL_STEP} Abschüsse +${pct(KILL_DMG)} Schaden, höchstens +${pct(KILL_DMG * KILL_MAX)}.`,
+    `## ${tx('Feuertempo')}`,
+    tx('Jede Waffe hat eine Nachladezeit. Das Grundtempo aller Waffen ist {pace}. Die Verwandlung feuert {ult} so schnell, Overdrive {over}. Turbo kürzt die Nachladezeit, das Modul {mod} ebenso ({info} je Stufe). Mit dem {arm} feuern zwei Waffen, beide {slow} langsamer.', {
+      pace: x(FIRE_PACE),
+      ult: x(ULT.rate),
+      over: x(OVER.rate),
+      mod: tx(MODS.rate.name),
+      info: tx(MODS.rate.info),
+      arm: tx(UPGRADES.arm.name),
+      slow: pct(TWIN.slow),
+    }),
+    `## ${tx('Reichweite')}`,
+    tx('Reichweite = Grundreichweite × ({base} + {step} × (Stufe − 1) / 9). Auf Stufe 1 also {lvl1}, auf Stufe {max} {lvlMax}. Ein Bodenfeld ist {c} Einheiten breit.', { base: n(rangeK(1), 2), step: n(0.25, 2), lvl1: pct(rangeK(1)), max: MAX_LVL, lvlMax: pct(rangeK(MAX_LVL)), c: C }),
+    `## ${tx('Leben')}`,
+    tx('Leben = Grundleben des Mechs × {k} (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Mech-Stufe (+{lvl} je Stufe), × Skill {skill} ({skillInfo}), × Modul {mod} ({modInfo}).', {
+      k: n(PLAYER.hp, 1),
+      lvl: pct(MECH_LVL.hp),
+      skill: tx(SKILLS.armor.name),
+      skillInfo: tx(SKILLS.armor.info),
+      mod: tx(MODS.hp.name),
+      modInfo: tx(MODS.hp.info),
+    }),
+    `## ${tx('Schild')}`,
+    tx('Das Schild hält je nach Mech einige Sekunden und blockt jeden Treffer. Ab dem Einschalten ist es nach Schilddauer plus {cd} wieder bereit, je Punkt im Skill {skill} {per} früher, mindestens nach Schilddauer plus {min}. Das Modul {mod} kürzt die Wartezeit weiter ({info} je Stufe).', {
+      cd: sek(SHIELD.cd),
+      skill: tx(SKILLS.shield.name),
+      per: sek(SHIELD.skill),
+      min: sek(SHIELD.min),
+      mod: tx(MODS.shield.name),
+      info: tx(MODS.shield.info),
+    }),
+    `## ${tx('Verwandlung')}`,
+    tx('Slot 10: eine kurze Überladung mit eigenem Modell. Feuertempo {rate}, Schaden {dmg}, erlittener Schaden {taken}, Tempo {speed}. Dazu feuert die zuvor gewählte Waffe mit, und jede Verwandlung hat eine eigene Dauerattacke (siehe [Mechs]({url})).', { rate: x(ULT.rate), dmg: x(ULT.dmg), taken: x(ULT.taken), speed: x(ULT.speed), url: to('mechs') }),
+    `## ${tx('Overdrive')}`,
+    tx('Fundstück aus der Beute: {t} lang Schaden {dmg} und Feuertempo {rate}.', { t: sek(OVER.t), dmg: x(OVER.dmg), rate: x(OVER.rate) }),
+    `## ${tx('Kill-Kombo')}`,
+    tx('Abschüsse kurz hintereinander (höchstens {t} Abstand) zählen als Kombo. Je {step} Abschüsse +{dmg} Schaden, höchstens +{max}.', { t: sek(KILL_WINDOW), step: KILL_STEP, dmg: pct(KILL_DMG), max: pct(KILL_DMG * KILL_MAX) }),
   ];
-  return page('kampf', 'Kampfregeln', 'Wie Schaden, Feuertempo, Reichweite, Leben und die Überladungen zusammenspielen.', body);
+  return page('kampf', tx('Kampfregeln'), tx('Wie Schaden, Feuertempo, Reichweite, Leben und die Überladungen zusammenspielen.'), body);
 }
 
 // ---------- Bilder als SVG ----------
+/** Deutsch: alle Bilder. Englisch: nur die Bilder mit Text (Seltenheits-Schilder), Icons und Lack-Muster sind dieselben. */
 function svgFiles(): Record<string, string> {
   const out: Record<string, string> = {};
   // Icons in der Farbe der Grundseltenheit
-  for (const id of W_IDS) out[`img/w-${id}.svg`] = icon(id).replace('<svg class="ic "', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"').replaceAll('currentColor', RARE[rareOf(id)]!.c) + '\n';
+  if (LANG === 'de') for (const id of W_IDS) out[`img/w-${id}.svg`] = icon(id).replace('<svg class="ic "', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"').replaceAll('currentColor', RARE[rareOf(id)]!.c) + '\n';
   RARE.forEach((r, k) => {
     const w = rBadgeW(k);
-    out[`img/rar-${k}.svg`] = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="16" viewBox="0 0 ${w} 16"><rect x="0.5" y="0.5" width="${w - 1}" height="15" fill="#0b0f16" stroke="${r.c}"/><text x="${w / 2}" y="11.5" fill="${r.c}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="0.5" text-anchor="middle">${r.name.toUpperCase()}</text></svg>\n`;
+    out[`img/${rarFile(k)}`] = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="16" viewBox="0 0 ${w} 16"><rect x="0.5" y="0.5" width="${w - 1}" height="15" fill="#0b0f16" stroke="${r.c}"/><text x="${w / 2}" y="11.5" fill="${r.c}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="0.5" text-anchor="middle">${tx(r.name).toUpperCase()}</text></svg>\n`;
   });
-  for (const p of PAINTS)
-    out[`img/lack-${p.id}.svg`] = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="20" viewBox="0 0 60 20"><rect width="30" height="20" fill="${p.a}"/><rect x="30" width="20" height="20" fill="${p.b}"/><rect x="50" width="10" height="20" fill="${p.glow}"/></svg>\n`;
+  if (LANG === 'de')
+    for (const p of PAINTS)
+      out[`img/lack-${p.id}.svg`] = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="20" viewBox="0 0 60 20"><rect width="30" height="20" fill="${p.a}"/><rect x="30" width="20" height="20" fill="${p.b}"/><rect x="50" width="10" height="20" fill="${p.glow}"/></svg>\n`;
   return out;
 }
 
-/** Alle Dateien des Wikis, Pfad relativ zu wiki/ */
-export function wiki(): Record<string, string> {
-  return {
-    'README.md': start(),
-    'mechs.md': mechs(),
-    'waffen.md': weapons(),
-    'werkstatt.md': workshop(),
-    'module.md': modules(),
-    'pilot.md': pilot(),
-    'gegner.md': foes(),
-    'beute.md': loot(),
-    'welten.md': worlds(),
-    'laeufe.md': runs(),
-    'erfolge.md': feats(),
-    'kampf.md': combat(),
-    ...svgFiles(),
-  };
+/** Alle Dateien des Wikis in einer Sprache, Pfad relativ zu wiki/: Deutsch direkt in wiki/, Englisch in wiki/en/, Bilder in wiki/img/ */
+export function wiki(lang: WikiLang = 'de'): Record<string, string> {
+  LANG = lang;
+  if (lang === 'en') MISSING.clear();
+  try {
+    const dir = lang === 'de' ? '' : 'en/';
+    const pages: [string, () => string][] = [
+      ['', start],
+      ['mechs', mechs],
+      ['waffen', weapons],
+      ['werkstatt', workshop],
+      ['module', modules],
+      ['pilot', pilot],
+      ['gegner', foes],
+      ['beute', loot],
+      ['welten', worlds],
+      ['laeufe', runs],
+      ['erfolge', feats],
+      ['kampf', combat],
+    ];
+    const out: Record<string, string> = {};
+    for (const [id, make] of pages) out[dir + file(id)] = make();
+    return { ...out, ...svgFiles() };
+  } finally {
+    LANG = 'de';
+  }
 }
+
+/** englische Texte, die beim letzten wiki('en') gefehlt haben (Schlüssel = deutscher Text), in der Reihenfolge des ersten Auftretens */
+export const wikiMissing = (): string[] => [...MISSING];

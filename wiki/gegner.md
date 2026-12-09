@@ -2,7 +2,7 @@
 
 # Gegner
 
-[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md)
+[Start](README.md) · [Mechs](mechs.md) · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · **Gegner** · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/enemies.md)
 
 Alle Gegner, Elite-Eigenschaften, Bosse und Raum-Lagen.
 
@@ -65,10 +65,10 @@ Jede Störung hat eine Vorwarnung. Wer rechtzeitig ausweicht oder den Schild an 
 
 | Störung | Wer | Ab Raum | Vorwarnung | Wirkung |
 |---|---|---|---|---|
-| **Betäubung** | Schwerer Android: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0.7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2.7 s keine neue Betäubung. |
+| **Betäubung** | Schwerer Android: jeder 2. Angriff ein Stampfer | 7 | gelber Ring, 1 s | 0,7 s nicht bewegen, nicht feuern, 80 % Schaden. Danach 2,7 s keine neue Betäubung. |
 | **Betäubung** | Koloss: der erste Einschlag der Salve | 15 | roter Ring | 0.5 s |
-| **Gestört** | Störsender | 10 | cyan Ring um ihn, 1.1 s | 2.5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
-| **Netz** | Spinnen-Bot: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0.7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
+| **Gestört** | Störsender | 10 | cyan Ring um ihn, 1,1 s | 2,5 s laden die Waffen mit 50 % Tempo nach. Schild und Verwandlung gehen. |
+| **Netz** | Spinnen-Bot: spuckt alle 6 bis 8 s | 9 | Ring am Boden, 0,7 s | bremst auf 55 %, hält 7 s. Ausweichen reisst durch, schwebende Mechs merken nichts. |
 | **Gift** | Selbstzerstörer und Elite „Giftig“ | 13 (Elite immer) | grüne Wolke | Säure, solange du drin stehst, 5 s lang. Schild schützt. |
 
 ## Klügere Gegner
@@ -77,14 +77,14 @@ Ab Raum 5 springen Fernkämpfer zur Seite, wenn du auf sie zielst (Chance 35 %,
 
 ## Spielleiter
 
-Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter 20 % steigt der Druck um 0.2, über 55 % (oder Leben unter 30 %) sinkt er um 0.35. Jeder Raum über deinem Rekord bringt 0.06 Druck dazu, höchstens 0.5. Höchster Druck: 1.5. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.
+Der Spielleiter misst, wie viel Leben du in einem Raum verlierst. Unter 20 % steigt der Druck um 0,2, über 55 % (oder Leben unter 30 %) sinkt er um 0,35. Jeder Raum über deinem Rekord bringt 0,06 Druck dazu, höchstens 0,5. Höchster Druck: 1,5. Die Stufe (je 0,5 eine) steht neben dem Raumnamen.
 
 | Druck | Elite-Chance | Angriffe | Vorhalten | Rudel |
 |---:|---:|---:|---:|---|
 | 0 | +0 % | 100 % so oft | 30 % | – |
-| 0.5 | +6 % | 115 % so oft | 70 % | nach 9 s ohne Treffer, 6 Gegner, höchstens 2 je Raum |
+| 0,5 | +6 % | 115 % so oft | 70 % | nach 9 s ohne Treffer, 6 Gegner, höchstens 2 je Raum |
 | 1 | +12 % | 130 % so oft | 100 % | nach 9 s ohne Treffer, 7 Gegner, höchstens 2 je Raum |
-| 1.5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Raum |
+| 1,5 | +18 % | 145 % so oft | 100 % | nach 9 s ohne Treffer, 9 Gegner, höchstens 2 je Raum |
 
 Ein Rudel besteht aus Jagddrohne, Spinnen-Bot, Selbstzerstörer, etwas schneller als sonst, und kommt durch die Schleuse (oder vom Start, wenn du an der Schleuse stehst).
 

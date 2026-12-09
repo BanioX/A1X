@@ -1,19 +1,20 @@
 # A1X
 
-Mech-Shooter ohne Ende, fürs Handy und später für PC. Du wählst einen Mech, räumst Räume, schiesst Kisten auf und findest die Schleuse zum nächsten Raum. Nach dem Tod kehrst du in den Hangar zurück. Dort rüstest du auf und startest den nächsten Einsatz. Was du gesammelt hast, bleibt.
+Weltraum-Shooter ohne Ende, fürs Handy und später für PC. Du fliegst ein Schiff durch offene Sektoren voller Sonden, schiesst Asteroiden auf und nimmst das Wurmloch zum nächsten Sektor. Jede Etappe führt zu einem echten Ort im All, vom Mond bis zum Rand des Sonnensystems und weiter. Wird dein Schiff zerstört, steht es wieder an der letzten Raststätte. Im Hangar rüstest du auf und brichst wieder auf. Was du gesammelt hast, bleibt.
 
-- 10 Mechs mit eigener Bewegung (laufen, rollen, schweben, fliegen, krabbeln, stampfen, graben, schlittern, gleiten), Mech-Stufen 1–10 mit sichtbaren Panzerteilen und Mech-Meisterschaft bis Stufe 20
-- 9 Waffen-Slots: Slot 1–6 sind Waffenklassen (Pistole, Flinte, MG, Gewehr, Scharfschütze, Schwere Waffe) mit späten Varianten, Slot 7–9 sind je Mech eigen. Es feuert immer nur die gewählte Waffe.
+- 10 Schiffe mit eigener Flugart, eigenem Bordgeschütz ab Werft, drei eigenen Systemen und einer Verwandlung. Schiffsstufen 1–10 mit sichtbaren Panzerteilen, Meisterschaft je Schiff bis Stufe 20.
+- Ein Bordgeschütz auf dem Feuerknopf, drei Systeme, die von selbst feuern. Keine Munition, keine Waffenleiste. Vier Familien: Licht, Plasma, Masse, Feld.
 - Jede Waffe hat drei Formen: Basis, Erweitert ab Stufe 5, Augmentiert auf Stufe 10 (eines von 2 Augmenten, bezahlt mit Fragmenten).
-- Nach jedem Raum sofort 1 Modul, nur für diesen Einsatz. Im Lauf sammeln Waffen Sterne und verschmelzen zu neuen Waffen.
-- Härtegrade vor dem Lauf, Ereignisse im Raum (Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss)
-- Kisten in drei Stufen bis zum Tresor, Minimap mit Kisten und Weg zum Ausgang
+- Nach jedem Sektor sofort 1 Modul, nur für diesen Einsatz. Im Lauf sammeln die Waffen Sterne, mit 5 Sternen gelingt ein Durchbruch zu einer neuen Waffe.
+- Sternenkarte mit echten Reisezielen, Logbuch mit Daten, Fakten und einem Grundsatz aus Physik oder Mathematik je Ort.
+- Asteroiden in drei Stufen bis zur Geode, Minimap mit Asteroiden und Weg zum Wurmloch
+- Härtegrade vor dem Lauf, Ereignisse im Sektor (Kraftschrein, Fluch-Altar, Händler-Drohne, Zeitschloss)
 - Werkstatt, Übertaktung (freiwillig schwerer, mehr Beute), Tageslauf, Erfolge mit Freischaltungen und Sammlung, Lackierungen
-- Elite-Gegner, Raum-Lagen, 4 Bosse im Wechsel, End-Boss in Raum 50, jeder Einsatz neu erzeugt
+- Alle Gegner fliegen: Sonden, Drohnen, Satelliten, Fregatten. Elite, Sektor-Lagen, ein Wächter am Ende jeder Etappe, End-Boss in Sektor 50, jeder Einsatz neu erzeugt
 
 ## Wiki
 
-Alle Mechs, Waffen, Upgrades und Werte mit Bildern: [wiki/](wiki/README.md). Die Seiten werden aus den Spieldaten erzeugt (`npm run wiki`).
+Alle Schiffe, Waffen, Upgrades und Werte mit Bildern: [wiki/](wiki/README.md). Die Seiten werden aus den Spieldaten erzeugt (`npm run wiki`).
 
 In English: [wiki/en/](wiki/en/README.md), generated from the same game data.
 

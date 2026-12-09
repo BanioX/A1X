@@ -1,4 +1,3 @@
-import './style.css';
 import { Game, today } from './game';
 import { PICK_NAME } from './loot';
 import { Input } from './input';

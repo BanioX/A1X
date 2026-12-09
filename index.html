@@ -43,17 +43,29 @@
         addEventListener('unhandledrejection', function (e) {
           send({ k: 'rej', m: String((e.reason && (e.reason.stack || e.reason)) || '').slice(0, 800) });
         });
+        // Das Spiel rechnet seinen Start erst nach dem ersten Bild des Intros (src/brand/start.ts), also nach `load`.
+        // Ab 4 s nach `load` zählt ein Fehler, ohne Fehler wartet die Prüfung bis 20 s (langsame Geräte).
         addEventListener('load', function () {
-          setTimeout(function () {
-            send({ k: 'boot', ok: !!window.a1x });
-            // Spiel nicht gestartet: Grund sichtbar machen
-            if (!window.a1x) {
-              var d = document.createElement('pre');
+          var t0 = Date.now(),
+            d = null;
+          (function check() {
+            var wait = Date.now() - t0;
+            if (window.a1x) {
+              if (d) d.remove();
+              else send({ k: 'boot', ok: true });
+              return;
+            }
+            if (!d && (wait >= 20000 || (wait >= 4000 && log.length))) {
+              send({ k: 'boot', ok: false });
+              // Spiel nicht gestartet: Grund sichtbar machen
+              d = document.createElement('pre');
               d.style.cssText = 'position:fixed;left:8px;right:8px;top:40px;z-index:99;padding:10px;background:#a0141e;color:#fff;font:12px monospace;white-space:pre-wrap';
               d.textContent = 'A1X konnte nicht starten.\n' + (log.join('\n') || 'Kein Fehlertext') + '\n' + navigator.userAgent;
               document.body.appendChild(d);
             }
-          }, 4000);
+            // startet es doch noch (Fehler ohne Folgen, etwa die Schrift offline), verschwindet die Meldung wieder
+            if (wait < 60000) setTimeout(check, 500);
+          })();
         });
       })();
     </script>
@@ -162,8 +174,22 @@
         function up() {
           return s.isConnected && !s.classList.contains('out');
         }
+        // Das Spiel startet erst nach dem ersten Bild des Intros (src/brand/start.ts). Soll der Startschirm vorher gehen
+        // (gleich am Anfang angetippt), wartet er, bis das Spiel steht (window.a1x), damit darunter kein halb gebautes
+        // Spiel erscheint; startet es nicht, geht er nach 5 s trotzdem.
+        var asked = 0,
+          wait = 0;
         function off() {
           if (!up()) return;
+          asked = asked || Date.now();
+          if (!window.a1x && Date.now() - asked < 5000) {
+            if (!wait)
+              wait = setTimeout(function () {
+                wait = 0;
+                off();
+              }, 100);
+            return;
+          }
           s.classList.add('out');
           setTimeout(function () {
             s.remove();
@@ -178,13 +204,54 @@
           s.classList.add('still');
           setTimeout(off, 1500);
         }
+
+        // Solange der Startschirm da ist (auch beim Ausblenden), ist alles darunter träge: kein Zeiger, kein Fokus, keine
+        // Taste erreicht es. Sonst träfe der Klick, den der Browser nach dem Antippen erzeugt, den Knopf darunter, und Tab
+        // und Enter wählten unsichtbar im Hangar. Frei wird es, wenn der Startschirm weg ist (auch wenn ein Skript ihn
+        // entfernt) und kein Finger mehr liegt: ein Antippen, das über das Ende hinaus dauert, soll ins Leere gehen.
+        var under = document.getElementById('game'),
+          held = {};
+        under.inert = true;
+        function press(e) {
+          held[e.pointerId] = 1;
+        }
+        function lift(e) {
+          delete held[e.pointerId];
+          // den Klick abwarten, den der Browser zum Antippen nachschiebt
+          if (!s.isConnected) setTimeout(free, 350);
+        }
+        function free() {
+          if (s.isConnected || !under.inert) return;
+          for (var id in held) return;
+          under.inert = false;
+          removeEventListener('pointerdown', press, true);
+          removeEventListener('pointerup', lift, true);
+          removeEventListener('pointercancel', lift, true);
+        }
+        addEventListener('pointerdown', press, true);
+        addEventListener('pointerup', lift, true);
+        addEventListener('pointercancel', lift, true);
+        var gone = new MutationObserver(function () {
+          if (s.isConnected) return;
+          gone.disconnect();
+          free();
+          // falls ein Loslassen nie ankommt (Maus ausserhalb des Fensters): spätestens nach einer Sekunde frei
+          setTimeout(function () {
+            held = {};
+            free();
+          }, 1000);
+        });
+        gone.observe(document.body, { childList: true });
+
         s.addEventListener('pointerdown', skip);
-        // Solange das Intro steht, gehen Tasten nicht ans Spiel darunter
+        // Solange das Intro steht, gehen Tasten nicht ans Spiel darunter, auch nicht ihre Standard-Aktion (Tab, Enter);
+        // Kürzel des Browsers (Neu laden, F-Tasten) bleiben
         addEventListener(
           'keydown',
           function (e) {
             if (!up()) return;
             e.stopImmediatePropagation();
+            if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d/.test(e.key)) e.preventDefault();
             skip();
           },
           true,
@@ -209,7 +276,7 @@
         setTimeout(off, 40000);
       })();
     </script>
+    <!-- Einstieg: erst das Intro, dann das Spiel (src/brand/start.ts) -->
     <script type="module" src="/src/brand/start.ts"></script>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

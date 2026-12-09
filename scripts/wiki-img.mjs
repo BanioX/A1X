@@ -17,6 +17,8 @@ const open = async (opts) => {
   await p.goto(url);
   // Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
   await p.evaluate(() => document.getElementById('splash')?.remove());
+  // Das Spiel startet nach dem ersten Bild des Intros (src/brand/start.ts), also erst nach `load`
+  await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
   await p.waitForTimeout(800);
   return p;
 };

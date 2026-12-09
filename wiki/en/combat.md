@@ -29,7 +29,7 @@ Range = base range × (0.75 + 0.25 × (level − 1) / 9). So 75% at level 1 and 
 
 ## Health
 
-Health = ship base health × 0.5 (player factor) + 10 per level of the Press Piston relic, then × ship tier (+8% per tier), × Armor skill (+10% health per point), × Armor Plates module (+15% health, refilled at once).
+Health = ship base health × 0.6 (player factor) + 10 per level of the Press Piston relic, then × ship tier (+8% per tier), × Armor skill (+10% health per point), × Armor Plates module (+15% health, refilled at once).
 
 ## Shield
 

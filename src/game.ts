@@ -2,7 +2,8 @@
 import { Q, Z, dir, type Model, type Models, type RGB } from './models';
 import { BRACE, BURROW, EVO, EVOS, FIRE_PACE, FROST, PRISM, TURRET, KILL_DMG, KILL_MAX, KILL_STEP, KILL_WINDOW, MECHS, MECH_LVL, OVER, PARRY, PLAYER, SHIELD, STAR, SYS, ULT, WEAPONS, MAIN_IDS, formOf, isEvo, lvlCap, lvlMul, rangeK, tierOf, type MechDef, type MechId, type WeaponId, SHOVE } from './arsenal';
 import { AFFIXES, AFFIX_IDS, CORE, DEBUFF, DIRECTOR, ELITE, FOE_DMG, FOE_HP, FOES, PACK, SHOT_C, SHOT_SP, SMART, SCALE, crMul, dmgMul, eliteChance, hpMul, xpMul, type AffixId, type FoeDef, type FoeKind, type Shot } from './foes';
-import { ANOMALY, roomAt, type Leg } from './gen';
+import { ANOMALY, pool, roomAt, type Leg } from './gen';
+import { SWARM, at, swarmOf } from './swarm';
 import { BODY, HOME, stageEnd, stageStart } from './cosmos';
 import type { RoomDef } from './rooms';
 import { chipK, CHIPS, type ChipId, type ChipK } from './chips';
@@ -292,6 +293,10 @@ const PUFF_MAX = 260;
 const HUNT = { delay: 4, steps: 60 };
 /** Rudel des Spielleiters: so weit vom Schiff taucht es höchstens auf */
 const PACK_R = 180;
+/** Zielhilfe: so viel näher darf Geleit sein, bevor das Bordgeschütz vom Wächter ablässt */
+const AIM_BOSS = 40;
+/** Farbe eines Sprungs: Ankündigung und Auftauchen einer Welle */
+const WARP_C: RGB = [150, 200, 255];
 /** Wächter der Etappen, die sich bewegen: so viel Abstand halten sie zu dir */
 const BOSS_WANT = { queen: 55, siege: 120, cruiser: 95 };
 export interface Text {
@@ -400,6 +405,20 @@ export interface Foe {
   jam?: number;
   /** Rivale im Duell */
   rv?: RivalState;
+  /** zählt zur Quote des Sektors */
+  q?: boolean;
+  /** Sekunden weit weg vom Schiff: dann springt die Sonde hinterher */
+  far?: number;
+}
+/** Angekündigter Sprung: eine Welle taucht auf, oder eine verlorene Sonde (foe) springt dem Schiff nach */
+interface Warp {
+  x: number;
+  y: number;
+  t: number;
+  kinds: FoeKind[];
+  /** Welle zählt zur Quote (Geleit eines Wächters nicht) */
+  q: boolean;
+  foe?: Foe;
 }
 /** Rivale: sein Schiff, seine Waffen, Schild, Ausweichen, Verwandlung */
 export interface RivalState {
@@ -596,6 +615,9 @@ export class Game {
   /** Demo: durch das Wurmloch des letzten Demo-Sektors geflogen, der Lauf ist zu Ende */
   demoDone = false;
   wave = 0;
+  /** Schwarm des Sektors (Daten in swarm.ts): Quote, noch zu schicken, Grenze der Lebenden, Wellen; guard = Sektor eines Wächters mit Geleit */
+  swarm = { quota: 0, toSend: 0, cap: 0, wave: 0, gap: 0, t: 0, age: 0, side: 0, rot: 0, leashT: 0, eliteP: 0, rush: 0, guard: false };
+  private warps: Warp[] = [];
   cam = { x: 0, y: 0 };
   shake = 0;
   time = 0;
@@ -870,6 +892,8 @@ export class Game {
         const f = this.spawn(PACK[Math.floor(Math.random() * PACK.length)]!, e.x + Math.cos(b) * 24, e.y + Math.sin(b) * 18);
         this.makeElite(f);
         f.st = 'lurk';
+        // der Fluch gehört zum Sektor: erst wenn auch sie zerstört sind, öffnet das Wurmloch
+        f.q = !this.swarm.guard;
       }
       e.armed = true;
       this.texts.push({ x: h.x, y: h.y, z: 50, s: 'FLUCH', t: 2, c, big: true });
@@ -1048,7 +1072,8 @@ export class Game {
     this.lance = null;
     this.foes = [];
     this.tele = [];
-    const eliteP = Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') * this.ck.elite + DIRECTOR.elite * this.pressure()) + HEAT_K.elite * this.ht('elite');
+    // Im Schwarm sind es viel mehr Sonden: die Chance je Sonde sinkt, damit je Sektor etwa gleich viele Elite kommen
+    const eliteP = (Math.min(ELITE.max, eliteChance(i, ocElite(save.oc), r.anomaly === 'elite') * this.ck.elite + DIRECTOR.elite * this.pressure()) + HEAT_K.elite * this.ht('elite')) * SWARM.elite.k;
     // Bergung: zusätzliche Erzasteroiden im freien Sektor
     const extra: { kind: FoeKind; x: number; y: number }[] = [];
     if (!r.boss)
@@ -1066,7 +1091,12 @@ export class Game {
       const f = this.spawn(g.kind, g.x, g.y);
       if (isCrate(f.kind)) this.fillCrate(f);
       if (f.kind === 'rival') this.initRival(f);
-      if (f.def.ai !== 'boss' && !f.def.loot && Math.random() < eliteP) this.makeElite(f);
+      if (f.def.ai !== 'boss' && !f.def.loot) {
+        // was schon da ist, greift gleich an: kein Warten, bis du nah genug bist
+        f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
+        f.cd = rnd(SWARM.rest[0], SWARM.rest[1]) + 0.6;
+        if (Math.random() < eliteP && this.elites() < SWARM.elite.live) this.makeElite(f);
+      }
       // Bosse ab der zweiten Runde mit einer Elite-Eigenschaft
       if (f.def.ai === 'boss' && i >= 14) {
         const af = (['armored', 'fast', 'barrier', 'repair'] as AffixId[])[Math.floor(Math.random() * 4)];
@@ -1075,7 +1105,21 @@ export class Game {
       }
     }
     this.placeEvent(i);
-    this.wave = r.wave ? 1 : 0;
+    this.wave = 0;
+    // Schwarm: was schon da ist, zählt zur Quote, der Rest springt in Wellen herein. Beim Wächter kommt nur Geleit.
+    const S = this.swarm,
+      sw = swarmOf(i, r.anomaly),
+      guard = !!(r.boss || r.mini),
+      E = SWARM.escort[r.boss ? 'boss' : 'mini'];
+    let here = 0;
+    for (const f of this.foes)
+      if (!f.def.loot && f.def.ai !== 'boss') {
+        f.q = !guard;
+        here++;
+      }
+    const quota = guard ? 0 : Math.max(here, sw.quota);
+    Object.assign(S, { quota, toSend: guard ? Math.round(E.budget + E.deep * i) : quota - here, cap: guard ? E.live : sw.cap, wave: guard ? E.n : sw.wave, gap: guard ? E.gap : sw.gap, t: guard ? E.t0 : SWARM.t0, age: 0, side: 0, rot: rnd(0, 6.28), leashT: 1, eliteP, rush: r.wave && !guard ? Math.round(quota * SWARM.rush) : 0, guard });
+    this.warps = [];
     this.exitPath = [];
     this.huntPath = [];
     this.huntFoe = null;
@@ -1101,12 +1145,16 @@ export class Game {
     const def = FOES[kind],
       i = this.roomIndex;
     let hp = def.hp * hpMul(i) * ocHp(save.oc) * FOE_HP;
-    if (def.ai === 'boss') hp *= SCALE.boss;
+    // Schwarm-Sonden sind einzeln schwächer als die Grundwerte, Wächter haben ihre eigene Kurve (swarm.ts)
+    const big = def.ai === 'boss',
+      dk = at(big ? SWARM.boss.dmg : SWARM.dmg, i);
+    if (big) hp *= SCALE.boss * at(SWARM.boss.hp, i);
+    else if (!def.loot) hp *= at(SWARM.hp, i) * this.grow();
     if (this.room.anomaly === 'swarm' && !def.loot) hp *= SCALE.swarm;
     if (def.loot) hp = def.hp * (1 + i * SCALE.crate);
     else hp *= (1 + HEAT_K.hp * this.ht('tough')) * this.ck.foeHp;
     const over = this.room.anomaly === 'overload';
-    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
+    const f: Foe = { id: this.foes.length, kind, def, x, y, a: Math.PI / 2, vx: 0, vy: 0, hp, max: hp, st: 'idle', t: 0, cd: 0, dead: false, done: false, tp: 0, slow: 0, stun: 0, burn: 0, burnD: 0, amp: 0, elite: [], bar: 0, barMax: 0, hitT: 9, mul: dmgMul(i) * ocDmg(save.oc) * FOE_DMG * dk * (1 + HEAT_K.dmg * this.ht('harsh')) * this.ck.foeDmg, spd: (over ? 1.3 : 1) * (1 + HEAT_K.speed * this.ht('swift')), chain: false, cx: 0, cy: 0, sees: false, losT: Math.random() * 0.3, n: 0, sk: 2 + Math.random() * 3, dodge: 0 };
     this.foes.push(f);
     return f;
   }
@@ -1118,7 +1166,8 @@ export class Game {
       const a = pool[Math.floor(Math.random() * pool.length)];
       if (!f.elite.includes(a)) f.elite.push(a);
     }
-    f.hp = f.max = f.max * 2.2;
+    // Elite misst sich an den Grundwerten, nicht an der Schwarm-Härte: sie bleibt ein einzelner, zäher Gegner
+    f.hp = f.max = (f.max / at(SWARM.hp, this.roomIndex) / this.grow()) * at(SWARM.elite.hp, this.roomIndex) * 2.2;
     f.mul *= 1.25;
     for (const a of f.elite) this.applyAffix(f, a, false);
   }
@@ -1129,6 +1178,20 @@ export class Game {
   }
   has(f: Foe, a: AffixId): boolean {
     return f.elite.includes(a);
+  }
+  /** So viele Sonden dürfen noch dazukommen (Brut, Teilung), bevor die harte Grenze der Lebenden erreicht ist; beim Wächter ohne Grenze */
+  private room4(): number {
+    return this.swarm.guard ? 99 : Math.max(0, Math.round(this.swarm.cap * SWARM.over) - this.live().length);
+  }
+  /** Der Schwarm wächst mit jedem Sektor, den du in diesem Lauf geräumt hast: hält mit Sternen und Modulen Schritt */
+  private grow(): number {
+    return 1 + Math.min(SWARM.grow.max, SWARM.grow.hp * this.run.rooms);
+  }
+  /** lebende Elite-Sonden */
+  private elites(): number {
+    let n = 0;
+    for (const f of this.foes) if (!f.dead && f.elite.length && f.def.ai !== 'boss') n++;
+    return n;
   }
 
   say(text: string, t = 2.6): void {
@@ -1317,8 +1380,8 @@ export class Game {
   private kill(f: Foe): void {
     f.dead = true;
     if ((f.frz ?? 0) > 0 && !f.def.loot) this.shatter(f);
-    if (!f.def.loot && !f.def.blast) this.killCombo();
     const big = f.def.ai === 'boss';
+    if (!f.def.loot && !f.def.blast) this.killCombo(big || f.elite.length ? 1 : SWARM.tick);
     if (f.def.loot) this.crumble(f);
     else for (let k = 0; k < (big ? 80 : 20); k++) this.part(f.x + rnd(-f.def.r, f.def.r) * 0.6, f.y, rnd(2, f.def.ht), big ? 90 : 55, '*.'[k % 2], k % 3 ? [255, 170, 70] : [200, 200, 210]);
     this.flashes.push({ x: f.x, y: f.y, r: big ? 140 : 40, i: big ? 2 : 1, c: f.def.loot ? [1.2, 0.9, 0.3] : [1.2, 0.6, 0.25] });
@@ -1330,7 +1393,7 @@ export class Game {
     if (this.has(f, 'volatile')) this.tele.push({ kind: 'blast', x: f.x, y: f.y, tx: f.x, ty: f.y, t: 0.9, max: 0.9, r: 28, dmg: 16 * f.mul, c: [255, 120, 40] });
     if (this.has(f, 'toxic') || (f.kind === 'sapper' && this.roomIndex >= this.from(DEBUFF.gas.from))) this.gas(f.x, f.y, f.mul);
     if (f.def.brood) this.brood(f, f.def.brood);
-    if (this.has(f, 'splitter'))
+    if (this.has(f, 'splitter') && this.room4() >= 2)
       for (const s of [-1, 1]) {
         const c = this.spawn('spider', f.x + s * 7, f.y + s * 3);
         c.st = 'lurk';
@@ -1358,7 +1421,8 @@ export class Game {
   }
 
   /** Splitterträger platzt: Splitterlinge laufen in alle Richtungen los */
-  private brood(f: Foe, n: number): void {
+  private brood(f: Foe, n0: number): void {
+    const n = Math.min(n0, this.room4());
     for (let k = 0; k < n; k++) {
       const b = (k / n) * Math.PI * 2 + rnd(0, 1);
       const c = this.spawn('mite', f.x + Math.cos(b) * 5, f.y + Math.sin(b) * 4);
@@ -1371,13 +1435,14 @@ export class Game {
   }
 
   /** Kill-Kombo: Abschüsse in Folge zählen, jede 10er-Stufe lädt die Verwandlung nach */
-  private killCombo(): void {
+  /** tk: Anteil einer Schwarm-Sonde an dem, was früher je Gegner zählte (Nanoreparatur, Verwandlung laden) */
+  private killCombo(tk = 1): void {
     const h = this.hero;
     h.kc++;
     h.kcT = KILL_WINDOW;
     if (h.kc > save.stats.combo) save.stats.combo = h.kc;
-    if (upl('repair')) h.hp = Math.min(h.max, h.hp + h.max * 0.008 * upl('repair'));
-    if (h.ult <= 0 && h.ultCD > 0) h.ultCD = Math.max(0, h.ultCD - 0.15 - 0.3 * upl('ultCharge'));
+    if (upl('repair')) h.hp = Math.min(h.max, h.hp + h.max * 0.008 * upl('repair') * tk);
+    if (h.ult <= 0 && h.ultCD > 0) h.ultCD = Math.max(0, h.ultCD - (0.15 + 0.3 * upl('ultCharge')) * tk);
     if (h.kc % KILL_STEP === 0) {
       const lv = this.kcLvl();
       h.ultCD = Math.max(0, h.ultCD - 2);
@@ -1438,15 +1503,20 @@ export class Game {
     }
     this.run.kills++;
     save.stats.kills++;
-    this.starKill();
     const el = f.elite.length > 0;
-    this.mxpPend += (D.ai === 'boss' ? MASTERY.boss : el ? MASTERY.elite : MASTERY.kill) * this.heatLoot();
+    // Schwarm: eine Sonde ist weniger wert als früher ein einzelner Gegner, Elite und Wächter zählen voll
+    const full = el || D.ai === 'boss',
+      w = full ? 1 : at(SWARM.worth.cr, i),
+      wx = full ? 1 : at(SWARM.worth.xp, i),
+      tk = full ? 1 : SWARM.tick;
+    this.starKill(full ? 1 : SWARM.star);
+    this.mxpPend += (D.ai === 'boss' ? MASTERY.boss : el ? MASTERY.elite : MASTERY.kill * wx) * this.heatLoot();
     if (el) save.stats.elites++;
-    let cr = D.cr * crMul(i) * (el ? SCALE.eliteCr : 1) * this.crK();
+    let cr = D.cr * crMul(i) * (el ? SCALE.eliteCr : 1) * this.crK() * w;
     if (an === 'dark') cr *= 1.3;
     if (an === 'overload') cr *= 1.4;
     this.dropCr(Math.round(cr), f.x, f.y);
-    const xp = Math.round(D.xp * xpMul(i) * (el ? SCALE.eliteXp : 1) * ocLoot(save.oc) * this.heatLoot());
+    const xp = Math.max(1, Math.round(D.xp * xpMul(i) * (el ? SCALE.eliteXp : 1) * ocLoot(save.oc) * this.heatLoot() * wx));
     save.exp += xp;
     this.run.xp += xp;
     if (f.rv) {
@@ -1512,8 +1582,8 @@ export class Game {
     }
     const t = el ? FOE_LOOT.elite : FOE_LOOT.normal,
       q = Math.random();
-    if (q < t.repair) this.dropLoot('repair', f.x, f.y);
-    else if (q < t.repair + t.boost) this.dropLoot('boost', f.x, f.y);
+    if (q < t.repair * tk) this.dropLoot('repair', f.x, f.y);
+    else if (q < (t.repair + t.boost) * tk) this.dropLoot('boost', f.x, f.y);
   }
   /** Credits als Chips verstreuen */
   private dropCr(n: number, x: number, y: number): void {
@@ -1756,11 +1826,11 @@ export class Game {
     this.loan.clear();
   }
   /** Zerstörung zählt für alle vier Waffen: das Bordgeschütz voll, die Systeme zum Teil */
-  private starKill(): void {
+  private starKill(tk = 1): void {
     for (let s = 0; s < 4; s++) {
       const w = this.slots[s]!;
       if (this.lv(w) < 1) continue;
-      const n = (this.wkills.get(w) ?? 0) + (s ? STAR.sys : 1);
+      const n = (this.wkills.get(w) ?? 0) + (s ? STAR.sys : 1) * tk;
       this.wkills.set(w, n);
       const st = this.starOf(w);
       if (st < STAR.max && n >= STAR.kills[st]!) this.starUp(w);
@@ -2189,9 +2259,11 @@ export class Game {
     for (const f of this.foes) {
       if (f.dead || !this.visible(f)) continue;
       const d = Math.hypot(f.x - h.x, f.y - h.y);
-      if (d > range * 1.15) continue;
+      // es zählt der Rumpf: grosse Wächter sind in Reichweite, sobald ihr Rand es ist
+      if (d - f.def.r > range * 1.15 - 7) continue;
       // Asteroiden nur, wenn sonst nichts da ist; frei sichtbare zuerst
-      const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150);
+      // ein Wächter in Reichweite geht vor, solange ihn kein Schild deckt: sein Geleit lenkt das Bordgeschütz sonst dauernd ab
+      const sc = d + (f.def.loot ? 200 : 0) + (through || this.los(f.x, f.y) ? 0 : 150) - (f.def.ai === 'boss' && f.bar <= 0 ? AIM_BOSS : 0);
       if (sc < bs) {
         bs = sc;
         best = f;
@@ -3546,28 +3618,25 @@ export class Game {
   private live(): Foe[] {
     return this.foes.filter((f) => !f.dead && !f.def.loot);
   }
+  /** Was von der Quote übrig ist: noch nicht geschickt, im Sprung, am Leben */
+  quotaLeft(): number {
+    let n = this.swarm.guard ? 0 : this.swarm.toSend;
+    for (const w of this.warps) if (w.q) n += w.kinds.length;
+    for (const f of this.foes) if (f.q && !f.dead) n++;
+    return n;
+  }
   private checkClear(): void {
     if (this.gateOpen) return;
-    const left = this.live().length;
-    if (this.wave === 1 && left <= Math.max(1, Math.floor(this.room.guards.length / 3))) {
-      this.wave = 2;
-      const P = this.room.wave ?? ['soldier'];
-      const n = 3 + Math.floor(this.roomIndex / 8);
-      for (let k = 0; k < n; k++) {
-        const f = this.spawn(P[Math.floor(Math.random() * P.length)], this.room.gateX + rnd(-10, 10), 14 + k * 3);
-        f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
-      }
-      this.say('Nachschub durch das Wurmloch!', 2);
-      sfx.alarm();
-      return;
-    }
-    if (left === 0) {
+    // Sektor eines Wächters: nur er zählt. Sonst: die Quote des Schwarms.
+    const open = this.swarm.guard ? !this.foes.some((f) => !f.dead && f.def.ai === 'boss') : this.quotaLeft() <= 0;
+    if (open) {
+      this.collapse();
       this.gateOpen = true;
       this.judge();
       this.eventClear();
       const core = this.room.boss && this.foes.some((f) => f.kind === 'core');
       const goal = this.atGoal() ? this.goal : undefined;
-      this.say(goal ? `Wächter zerstört. Wurmloch offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss ? 'Wächter zerstört. Wurmloch offen.' : 'Sektor frei. Wurmloch offen.', goal || core ? 4 : 2.4);
+      this.say(goal ? `Wächter zerstört. Wurmloch offen: ${goal.name}` : core ? 'Leitkern zerstört! Ab hier geht es endlos weiter.' : this.room.boss || this.room.mini ? 'Wächter zerstört. Wurmloch offen.' : 'Schwarm zerschlagen. Wurmloch offen.', goal || core ? 4 : 2.4);
       if (this.room.boss) {
         save.bossBest = Math.max(save.bossBest, this.roomIndex + 1);
         bossBeaten();
@@ -3584,6 +3653,150 @@ export class Game {
       store();
       sfx.gate();
     }
+  }
+
+  // ---------- Schwarm ----------
+  /** Schwarm gebrochen: was noch lebt (Geleit, Brut, Rudel), erstarrt und vergeht der Reihe nach, ohne Beute */
+  private collapse(): void {
+    this.warps = [];
+    const h = this.hero,
+      rest = this.live().sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    rest.forEach((f, k) => {
+      f.stun = 9;
+      this.delayed.push({
+        t: 0.25 + k * 0.07,
+        fn: () => {
+          if (f.dead) return;
+          f.dead = true;
+          for (let j = 0; j < 12; j++) this.part(f.x, f.y, rnd(2, f.def.ht), 55, '*.'[j % 2]!, j % 3 ? [255, 170, 70] : [200, 200, 210]);
+          this.flashes.push({ x: f.x, y: f.y, r: 40, i: 1, c: [1.2, 0.6, 0.25] });
+          this.blast(f.x, f.y, f.def.r * 1.8);
+          sfx.boom(1);
+        },
+      });
+    });
+  }
+  /** Punkt für einen Sprung: vom Schiff aus in Richtung a (zum Feldrand hin), im Feld und nicht im Treibgut. Liegt der Rand zu nah, auf der Gegenseite. */
+  private warpSpot(a: number): [number, number] {
+    const h = this.hero,
+      r = this.room;
+    let x = h.x,
+      y = h.y;
+    for (let t = 0; t < 8; t++) {
+      const d = rnd(SWARM.dist[0], SWARM.dist[1]);
+      x = Math.max(20, Math.min(r.w - 20, h.x + Math.cos(a) * d));
+      y = Math.max(28, Math.min(r.h - 20, h.y + Math.sin(a) * d));
+      if (Math.hypot(x - h.x, y - h.y) >= SWARM.dist[0] * 0.8 && !this.inSolid(x, y)) break;
+      a += t ? 0.8 : Math.PI;
+    }
+    return [x, y];
+  }
+  /** Ein Sprung kündigt sich an: Ring, Lichtblitz und Funken dort, wo gleich etwas auftaucht */
+  private announce(x: number, y: number, r: number): void {
+    this.rings.push({ x, y, r: r + 10, t: SWARM.warn, life: SWARM.warn, c: WARP_C });
+    this.flashes.push({ x, y, r: 70, i: 1.1, c: [0.5, 0.8, 1.4] });
+    for (let k = 0; k < 10; k++) this.parts.push({ x: x + rnd(-r, r), y: y + rnd(-r, r) * 0.7, z: this.hz + rnd(2, 18), vx: 0, vy: 0, vz: rnd(8, 26), t: SWARM.warn, ch: k % 2 ? '+' : '.', c: WARP_C, fl: true });
+  }
+  /** Eine Welle ankündigen: n Sonden aus dem Vorrat P, jede Welle aus der Richtung eines anderen Feldrands (gate: durch das Wurmloch) */
+  private sendWave(n: number, P: FoeKind[], q: boolean, gate = false): void {
+    const S = this.swarm,
+      [x, y] = gate ? [this.room.gateX, 34] : this.warpSpot(S.rot + [0, 2, 1, 3][S.side++ % 4]! * (Math.PI / 2) + rnd(-0.5, 0.5));
+    this.announce(x, y, SWARM.spread);
+    // Kleinzeug und Sonden aus dem Vorrat der Tiefe gemischt. Fernkämpfer nur bis zu ihrem Anteil an der Grenze: ein Feld voller Sonden, die Abstand halten, ist kein Schwarm.
+    const isFar = (k: FoeKind) => FOES[k].want >= SWARM.far.want || FOES[k].ai === 'static';
+    let far = 0;
+    for (const f of this.foes) if (!f.dead && !f.def.loot && isFar(f.kind)) far++;
+    // dauert der Sektor schon lange, dünnt der Schwarm aus: nur noch Kleinzeug
+    const small = gate ? 0 : S.age > SWARM.tire ? n : Math.round(n * SWARM.mix);
+    const kinds = Array.from({ length: n }, (_, j) => {
+      const L = j < small ? SWARM.fodder : P;
+      let k = L[Math.floor(Math.random() * L.length)]!;
+      if (isFar(k) && ++far > S.cap * SWARM.far.share) k = SWARM.fodder[Math.floor(Math.random() * SWARM.fodder.length)]!;
+      return k;
+    });
+    this.warps.push({ x, y, t: SWARM.warn, kinds, q });
+  }
+  /** Der Sprung endet: die Welle taucht auf, oder die verlorene Sonde ist wieder beim Schiff */
+  private warpIn(w: Warp): void {
+    const h = this.hero,
+      r = this.room;
+    this.flashes.push({ x: w.x, y: w.y, r: 80, i: 1.3, c: [0.5, 0.8, 1.4] });
+    this.rings.push({ x: w.x, y: w.y, r: SWARM.spread + 6, t: 0.25, life: 0.25, c: WARP_C });
+    if (w.foe) {
+      const f = w.foe;
+      if (f.dead) return;
+      this.rings.push({ x: f.x, y: f.y, r: 12, t: 0.3, life: 0.3, c: WARP_C });
+      Object.assign(f, { x: w.x, y: w.y, vx: 0, vy: 0, far: 0 });
+      f.cd = Math.max(f.cd, SWARM.rest[0]);
+      return;
+    }
+    let el = this.elites();
+    w.kinds.forEach((kind, k) => {
+      const a = (k / w.kinds.length) * 6.28 + rnd(0, 0.6),
+        d = k ? rnd(7, SWARM.spread) : 0;
+      let x = Math.max(12, Math.min(r.w - 12, w.x + Math.cos(a) * d)),
+        y = Math.max(20, Math.min(r.h - 12, w.y + Math.sin(a) * d));
+      if (this.inSolid(x, y)) [x, y] = [w.x, w.y];
+      const f = this.spawn(kind, x, y);
+      f.q = w.q;
+      f.st = f.def.ai === 'bomber' ? 'approach' : 'lurk';
+      f.a = Math.atan2(h.y - y, h.x - x);
+      // fair: nach dem Sprung feuert keine Sonde sofort
+      f.cd = rnd(SWARM.rest[0], SWARM.rest[1]);
+      if (el < SWARM.elite.live && Math.random() < this.swarm.eliteP) {
+        this.makeElite(f);
+        el++;
+      }
+      for (let j = 0; j < 4; j++) this.part(x, y, this.hz + rnd(2, f.def.ht), 40, '.', WARP_C);
+    });
+  }
+  /** Wellen des Schwarms: bis zur Grenze der Lebenden nachschicken, bis die Quote geschickt ist. Beim Wächter kommt Geleit, solange er lebt. */
+  private updateSwarm(dt: number): void {
+    const S = this.swarm,
+      h = this.hero;
+    let coming = 0;
+    for (const w of this.warps) {
+      w.t -= dt;
+      if (w.t <= 0) this.warpIn(w);
+      else coming += w.kinds.length;
+    }
+    if (this.warps.length) this.warps = this.warps.filter((w) => w.t > 0);
+    if (this.gateOpen || this.phase !== 'play') return;
+    S.age += dt;
+    // Sonden, die das Schiff verloren haben, springen hinterher
+    S.leashT -= dt;
+    if (S.leashT <= 0) {
+      S.leashT = 1;
+      for (const f of this.foes) {
+        if (f.dead || f.def.loot || f.def.ai === 'boss' || f.kind === 'pylon') continue;
+        if (Math.hypot(f.x - h.x, f.y - h.y) < SWARM.leash.far) f.far = 0;
+        else if ((f.far = (f.far ?? 0) + 1) >= SWARM.leash.lost && !this.warps.some((w) => w.foe === f)) {
+          const [x, y] = this.warpSpot(Math.random() * 6.28);
+          this.announce(x, y, 6);
+          this.warps.push({ x, y, t: SWARM.warn, kinds: [], q: false, foe: f });
+        }
+      }
+    }
+    if (S.toSend <= 0) return;
+    const alive = this.live().length + coming - (S.guard ? 1 : 0);
+    S.t -= dt;
+    // fast leer: die nächste Welle wartet nicht
+    if (!S.guard && alive < S.cap * SWARM.refill) S.t = Math.min(S.t, 0.25);
+    if (S.t > 0 || alive >= S.cap) return;
+    S.t = S.gap;
+    // Lage „Nachschub“: ein grosser Schub durch das Wurmloch, sobald die Hälfte der Quote geschickt ist
+    if (S.rush && S.toSend <= S.quota / 2) {
+      const n = Math.min(S.toSend, S.rush, Math.max(2, Math.round(S.cap * SWARM.over) - alive));
+      S.rush = 0;
+      S.toSend -= n;
+      this.sendWave(n, this.room.wave ?? PACK, true, true);
+      this.say('Nachschub durch das Wurmloch!', 2);
+      sfx.alarm();
+      return;
+    }
+    const n = Math.min(S.toSend, S.cap - alive, Math.max(1, Math.round(S.wave * (1 + SWARM.press * this.pressure()) + rnd(-1, 1))));
+    S.toSend -= n;
+    this.sendWave(n, S.guard ? PACK : this.room.anomaly === 'swarm' ? SWARM.weak : pool(this.roomIndex), !S.guard);
   }
 
   // ---------- Gegner ----------
@@ -3610,8 +3823,16 @@ export class Game {
       if (f.chill) f.chill = Math.max(0, f.chill - dt * 0.15);
       if (f.barMax && this.has(f, 'barrier') && f.hitT > 2.5) f.bar = Math.min(f.barMax, f.bar + f.barMax * 0.15 * dt);
       if (this.has(f, 'repair')) {
-        f.hp = Math.min(f.max, f.hp + f.max * 0.03 * dt);
-        for (const o of this.foes) if (!o.dead && o !== f && !o.def.loot && Math.hypot(o.x - f.x, o.y - f.y) < 50) o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
+        // unter Beschuss heilt sie sich nicht, und zwei Selbstheilende heilen einander nicht: sonst kommt im Schwarm kein Feuer mehr dagegen an
+        if (f.hitT > 2) f.hp = Math.min(f.max, f.hp + f.max * 0.03 * dt);
+        // andere: höchstens SWARM.aura beschädigte Sonden zugleich, und keine, die gerade getroffen wird
+        let n = SWARM.aura;
+        for (const o of this.foes) {
+          if (n <= 0) break;
+          if (o.dead || o === f || o.def.loot || o.hp >= o.max || o.hitT < 1 || this.has(o, 'repair') || Math.hypot(o.x - f.x, o.y - f.y) > 50) continue;
+          o.hp = Math.min(o.max, o.hp + o.max * 0.03 * dt);
+          n--;
+        }
       }
       if (this.has(f, 'cloak') && !this.visible(f) && Math.random() < dt * 3) this.parts.push({ x: f.x + rnd(-4, 4), y: f.y, z: rnd(4, f.def.ht), vx: 0, vy: 0, vz: 4, t: 0.4, ch: '.', c: [150, 150, 190], fl: true });
       if (f.def.loot) {
@@ -3775,6 +3996,7 @@ export class Game {
       this.moveFoe(f, mx, my, sp * slowK, dt, d, dx, dy);
     }
     this.director(dt);
+    this.updateSwarm(dt);
   }
 
   /** Schwerer Android stampft statt zu schlagen (ab Sektor stomp.from, jeder zweite Angriff) */
@@ -3810,7 +4032,8 @@ export class Game {
   private director(dt: number): void {
     if (this.gateOpen || this.room.boss || this.phase !== 'play') return;
     this.calmT += dt;
-    if (this.calmT < DIRECTOR.calm || this.packN >= DIRECTOR.packs || this.pressure() < DIRECTOR.packFrom || !this.live().length) return;
+    const alive = this.live().length;
+    if (this.calmT < DIRECTOR.calm || this.packN >= DIRECTOR.packs || this.pressure() < DIRECTOR.packFrom || !alive || alive >= this.swarm.cap) return;
     this.calmT = 0;
     this.packN++;
     const r = this.room,

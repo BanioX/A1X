@@ -10,18 +10,18 @@ Jedes Schiff fliegt anders, bringt sein eigenes Bordgeschütz mit, hat 3 eigene 
 
 |  | Schiff | Bewegung | Leben (Stufe 1 → 10) | Tempo (1 → 10) | Schild | Ausweichen | Preis | Bordgeschütz | Systeme |
 |---|---|---|---:|---:|---:|---|---:|---|---|
-| <img src="img/mech-android-1.png" width="56" alt=""> | [Schwinge](mechs.md#schwinge) | wendig | 50 → 86 | 58 → 66 | 3 s | alle 0,5 s | 3 Baupläne | [Impulslaser](waffen.md#impulslaser) | [Lichtbogen](waffen.md#lichtbogen), [Hartlicht-Klingen](waffen.md#hartlicht-klingen), [Satellitenschlag](waffen.md#satellitenschlag) |
-| <img src="img/mech-rover-1.png" width="56" alt=""> | [Kanonenboot](mechs.md#kanonenboot) | träge | 80 → 138 | 66 → 75 | 3 s | alle 1,1 s | 3 Baupläne | [Massetreiber](waffen.md#massetreiber) | [Sprengkapsel](waffen.md#sprengkapsel), [Druckwelle](waffen.md#druckwelle), [Ätzbombe](waffen.md#ätzbombe) |
-| <img src="img/mech-hover-1.png" width="56" alt=""> | [Träger](mechs.md#träger) | gleitet | 60 → 103 | 60 → 68 | 2,4 s | alle 0,75 s | 4 Baupläne | [Ionenrepetierer](waffen.md#ionenrepetierer) | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
-| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | rast | 46 → 79 | 68 → 77 | 2,6 s | alle 0,6 s | 4 Baupläne, nach dem Erfolg [Bosskenner](erfolge.md) | [Spulenkanone](waffen.md#spulenkanone) | [Nadelwerfer](waffen.md#nadelwerfer), [Schwerkraftsenke](waffen.md#schwerkraftsenke), [Sprengkette](waffen.md#sprengkette) |
-| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | huscht | 68 → 116 | 60 → 68 | 3 s | alle 0,7 s | 4 Baupläne, nach dem Erfolg [Spurensucher](erfolge.md) | [Plasmawerfer](waffen.md#plasmawerfer) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Ätzstachel](waffen.md#ätzstachel) |
-| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | wuchtig | 105 → 181 | 50 → 57 | 3,4 s | alle 1 s | 5 Baupläne, nach dem Erfolg [Flottille](erfolge.md) | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | [Rammsporn](waffen.md#rammsporn), [Fangharpune](waffen.md#fangharpune), [Glutkugel](waffen.md#glutkugel) |
-| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | taucht | 75 → 129 | 56 → 64 | 3 s | alle 1,3 s | 5 Baupläne, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Plasmaschneider](waffen.md#plasmaschneider) | [Bohrkopf](waffen.md#bohrkopf), [Kristalldorn](waffen.md#kristalldorn), [Subraum-Mine](waffen.md#subraum-mine) |
-| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | treibt | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Torpedowerfer](waffen.md#torpedowerfer) | [Wachsatellit](waffen.md#wachsatellit), [Belagerungsgeschütz](waffen.md#belagerungsgeschütz), [Schildwand](waffen.md#schildwand) |
-| <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | driftet | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Partikelkanone](waffen.md#partikelkanone) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
-| <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | springt | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Rotationslaser](waffen.md#rotationslaser) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
+| <img src="img/mech-android-1.png" width="56" alt=""> | [Schwinge](mechs.md#schwinge) | wendig | 60 → 103 | 58 → 66 | 3 s | alle 0,5 s | 3 Baupläne | [Impulslaser](waffen.md#impulslaser) | [Lichtbogen](waffen.md#lichtbogen), [Hartlicht-Klingen](waffen.md#hartlicht-klingen), [Satellitenschlag](waffen.md#satellitenschlag) |
+| <img src="img/mech-rover-1.png" width="56" alt=""> | [Kanonenboot](mechs.md#kanonenboot) | träge | 96 → 165 | 66 → 75 | 3 s | alle 1,1 s | 3 Baupläne | [Massetreiber](waffen.md#massetreiber) | [Sprengkapsel](waffen.md#sprengkapsel), [Druckwelle](waffen.md#druckwelle), [Ätzbombe](waffen.md#ätzbombe) |
+| <img src="img/mech-hover-1.png" width="56" alt=""> | [Träger](mechs.md#träger) | gleitet | 72 → 124 | 60 → 68 | 2,4 s | alle 0,75 s | 4 Baupläne | [Ionenrepetierer](waffen.md#ionenrepetierer) | [Magnetminen](waffen.md#magnetminen), [EMP-Puls](waffen.md#emp-puls), [Drohnenschwarm](waffen.md#drohnenschwarm) |
+| <img src="img/mech-falcon-1.png" width="56" alt=""> | [Falke](mechs.md#falke) | rast | 55 → 95 | 68 → 77 | 2,6 s | alle 0,6 s | 4 Baupläne, nach dem Erfolg [Bosskenner](erfolge.md) | [Spulenkanone](waffen.md#spulenkanone) | [Nadelwerfer](waffen.md#nadelwerfer), [Schwerkraftsenke](waffen.md#schwerkraftsenke), [Sprengkette](waffen.md#sprengkette) |
+| <img src="img/mech-weaver-1.png" width="56" alt=""> | [Weber](mechs.md#weber) | huscht | 81 → 139 | 60 → 68 | 3 s | alle 0,7 s | 4 Baupläne, nach dem Erfolg [Spurensucher](erfolge.md) | [Plasmawerfer](waffen.md#plasmawerfer) | [Fangnetz](waffen.md#fangnetz), [Brutkapseln](waffen.md#brutkapseln), [Ätzstachel](waffen.md#ätzstachel) |
+| <img src="img/mech-breaker-1.png" width="56" alt=""> | [Brecher](mechs.md#brecher) | wuchtig | 126 → 217 | 50 → 57 | 3,4 s | alle 1 s | 5 Baupläne, nach dem Erfolg [Flottille](erfolge.md) | [Schrapnellwerfer](waffen.md#schrapnellwerfer) | [Rammsporn](waffen.md#rammsporn), [Fangharpune](waffen.md#fangharpune), [Glutkugel](waffen.md#glutkugel) |
+| <img src="img/mech-driller-1.png" width="56" alt=""> | [Bohrer](mechs.md#bohrer) | taucht | 90 → 155 | 56 → 64 | 3 s | alle 1,3 s | 5 Baupläne, nach dem Erfolg [Tiefbohrung](erfolge.md) | [Plasmaschneider](waffen.md#plasmaschneider) | [Bohrkopf](waffen.md#bohrkopf), [Kristalldorn](waffen.md#kristalldorn), [Subraum-Mine](waffen.md#subraum-mine) |
+| <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | treibt | 114 → 196 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Torpedowerfer](waffen.md#torpedowerfer) | [Wachsatellit](waffen.md#wachsatellit), [Belagerungsgeschütz](waffen.md#belagerungsgeschütz), [Schildwand](waffen.md#schildwand) |
+| <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | driftet | 69 → 119 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Partikelkanone](waffen.md#partikelkanone) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
+| <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | springt | 63 → 108 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Rotationslaser](waffen.md#rotationslaser) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
 
-Das erste Schiff bekommst du geschenkt, jedes weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
+Das erste Schiff bekommst du geschenkt, jedes weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,6 gerechnet (siehe [Kampfregeln](kampf.md)).
 
 ## Schiffsstufen
 
@@ -50,7 +50,7 @@ Leichter Jäger, dreht sofort, kurze Schubstösse zum Ausweichen.
 
 | Wert |  |
 |---|---|
-| Leben | 50 auf Stufe 1, 86 auf Stufe 10 |
+| Leben | 60 auf Stufe 1, 103 auf Stufe 10 |
 | Tempo | 58 auf Stufe 1, 66 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | voll |
@@ -74,7 +74,7 @@ Schwer gepanzert, dreht träge, rammt beim Schubstoss.
 
 | Wert |  |
 |---|---|
-| Leben | 80 auf Stufe 1, 138 auf Stufe 10 |
+| Leben | 96 auf Stufe 1, 165 auf Stufe 10 |
 | Tempo | 66 auf Stufe 1, 75 auf Stufe 10 |
 | Wenden | 4,5 rad/s |
 | Haftung | voll |
@@ -98,7 +98,7 @@ Drohnenträger, gleitet lange nach.
 
 | Wert |  |
 |---|---|
-| Leben | 60 auf Stufe 1, 103 auf Stufe 10 |
+| Leben | 72 auf Stufe 1, 124 auf Stufe 10 |
 | Tempo | 60 auf Stufe 1, 68 auf Stufe 10 |
 | Wenden | 9 rad/s |
 | Haftung | 22 % (gleitet) |
@@ -122,7 +122,7 @@ Abfangjäger, sehr schnell, wenig Panzerung, Nachbrenner als Ausweichen.
 
 | Wert |  |
 |---|---|
-| Leben | 46 auf Stufe 1, 79 auf Stufe 10 |
+| Leben | 55 auf Stufe 1, 95 auf Stufe 10 |
 | Tempo | 68 auf Stufe 1, 77 auf Stufe 10 |
 | Wenden | 11 rad/s |
 | Haftung | 45 % (gleitet) |
@@ -147,7 +147,7 @@ Netzleger, säurefest, schneller Satz als Ausweichen. Besonderheiten: Säure und
 
 | Wert |  |
 |---|---|
-| Leben | 68 auf Stufe 1, 116 auf Stufe 10 |
+| Leben | 81 auf Stufe 1, 139 auf Stufe 10 |
 | Tempo | 60 auf Stufe 1, 68 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | voll |
@@ -172,7 +172,7 @@ Rammschiff, sehr schwer, nimmt 15 % weniger Schaden, Ausweichen ist ein Rammstos
 
 | Wert |  |
 |---|---|
-| Leben | 105 auf Stufe 1, 181 auf Stufe 10 |
+| Leben | 126 auf Stufe 1, 217 auf Stufe 10 |
 | Tempo | 50 auf Stufe 1, 57 auf Stufe 10 |
 | Wenden | 6 rad/s |
 | Haftung | voll |
@@ -197,7 +197,7 @@ Bergbauschiff, taucht beim Ausweichen in den Subraum, dort unverwundbar, bricht 
 
 | Wert |  |
 |---|---|
-| Leben | 75 auf Stufe 1, 129 auf Stufe 10 |
+| Leben | 90 auf Stufe 1, 155 auf Stufe 10 |
 | Tempo | 56 auf Stufe 1, 64 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | voll |
@@ -222,7 +222,7 @@ Fliegende Festung, langsam, setzt Wachsatelliten aus. Treibt sie kurz still, ver
 
 | Wert |  |
 |---|---|
-| Leben | 95 auf Stufe 1, 163 auf Stufe 10 |
+| Leben | 114 auf Stufe 1, 196 auf Stufe 10 |
 | Tempo | 48 auf Stufe 1, 54 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | voll |
@@ -247,7 +247,7 @@ Kometenschiff, kühlt mit jedem Treffer. Gefrorene nehmen mehr Schaden und zersp
 
 | Wert |  |
 |---|---|
-| Leben | 58 auf Stufe 1, 99 auf Stufe 10 |
+| Leben | 69 auf Stufe 1, 119 auf Stufe 10 |
 | Tempo | 60 auf Stufe 1, 68 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | 50 % (gleitet) |
@@ -272,7 +272,7 @@ Lichtsegler, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um.
 
 | Wert |  |
 |---|---|
-| Leben | 53 auf Stufe 1, 90 auf Stufe 10 |
+| Leben | 63 auf Stufe 1, 108 auf Stufe 10 |
 | Tempo | 62 auf Stufe 1, 70 auf Stufe 10 |
 | Wenden | sofort |
 | Haftung | 60 % (gleitet) |

@@ -3,6 +3,7 @@
 // Sektoren entstehen bei Bedarf, es gibt kein Ende. Jeder 5. Sektor gehört dem Wächter der Etappe.
 import { CORE, FOES, type FoeKind } from './foes';
 import type { Prop, RoomDef } from './rooms';
+import { SWARM, firstOf } from './swarm';
 import { C } from './terrain';
 import { THEMES, theme, type Deco, type Theme } from './themes';
 
@@ -17,8 +18,8 @@ function rng(seed: number): () => number {
   };
 }
 
-/** Gegner-Vorrat wächst mit der Tiefe */
-function pool(i: number): FoeKind[] {
+/** Gegner-Vorrat wächst mit der Tiefe: daraus mischt der Schwarm seine Wellen */
+export function pool(i: number): FoeKind[] {
   const p: FoeKind[] = ['soldier', 'soldier', 'drone', 'spider'];
   if (i > 2) p.push('turret', 'sapper');
   if (i > 4) p.push('carrier');
@@ -48,9 +49,9 @@ export const ANOM = { from: 2, p: 0.5 };
 /**
  * Feldgrösse in Zellen. Ein Handy zeigt hochkant rund 14 × 55 Zellen, quer 22 × 18: jeder Sektor ist in beiden Richtungen grösser.
  * arena: Feld eines Wächters. edge: Abstand des Treibguts zum Rand (Zellen). gap: freie Lücke zwischen zwei Stücken,
- * da passt jedes Schiff und jede Sonde durch. foes: Faktor auf die Zahl der Gegner.
+ * da passt jedes Schiff und jede Sonde durch. Wie viele Sonden kommen, steht in swarm.ts.
  */
-export const FIELD = { w: [64, 72] as [number, number], h: [76, 84] as [number, number], arena: [64, 72] as [number, number], edge: 3, gap: 16, foes: 1.6 };
+export const FIELD = { w: [64, 72] as [number, number], h: [76, 84] as [number, number], arena: [64, 72] as [number, number], edge: 3, gap: 16 };
 
 /** Asteroiden mit Beute je Sektor: Erzasteroiden (das Spiel stuft sie beim Einflug zu reichen Asteroiden und Geoden auf), Zuschlag im Erzfeld, Gasbrocken; host = Anteil, der im Treibgut steckt */
 export const LOOT = { ore: [3, 5] as [number, number], field: 6, gas: [3, 6] as [number, number], host: 0.6 };
@@ -239,31 +240,21 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
   for (const b of bits) L.scatter(b, ri(b.n[0], b.n[1]), flip, dy);
   const loose = TH.deco ?? [PIECE.rock];
   for (let k = ri(9, 14), t = 0; k > 0 && t < 200; t++) if (L.piece(pick(loose)[0], rr(0, W), rr(0, H))) k--;
-  // Sonden in Verbänden: der erste nah am Start, die anderen übers Feld verteilt
-  let n = Math.min(18, Math.round((3 + Math.floor(idx / 4) + ri(0, 2)) * FIELD.foes));
-  if (anomaly === 'swarm') n = Math.min(26, Math.round(n * 1.7));
-  const P: FoeKind[] = anomaly === 'swarm' ? ['drone', 'drone', 'spider', 'spider', 'sapper'] : pool(idx);
+  // Sonden, die schon da sind: Verbände rund um den Start, der erste voraus Richtung Wurmloch. Der Rest der Quote springt in Wellen herein (swarm.ts).
+  let n = firstOf(idx, anomaly) + ri(0, 2);
+  const P: FoeKind[] = anomaly === 'swarm' ? SWARM.weak : pool(idx);
   const mini = isMini(idx) ? miniKind(idx) : undefined;
   // Wächter-Sektor: weniger andere Gegner
   if (mini) n -= Math.floor(n * 0.4);
   const guards: RoomDef['guards'] = [];
-  const anchors: [number, number][] = [];
-  for (let left = n; left > 0; ) {
+  const ahead = Math.atan2(40 - start.y, gx - start.x);
+  for (let left = n, g = 0; left > 0; g++) {
     const size = Math.min(left, ri(3, anomaly === 'swarm' ? 7 : 5));
-    let ax = 0,
-      ay = 0;
-    if (!anchors.length) {
-      const a = Math.atan2(40 - start.y, gx - start.x) + rr(-0.5, 0.5),
-        d = rr(100, 130);
-      ax = start.x + Math.cos(a) * d;
-      ay = start.y + Math.sin(a) * d;
-    } else
-      for (let t = 0; t < 30; t++) {
-        ax = rr(48, W - 48);
-        ay = rr(56, H - 48);
-        if (Math.hypot(ax - start.x, ay - start.y) > 150 && anchors.every(([x, y]) => Math.hypot(x - ax, y - ay) > 100)) break;
-      }
-    anchors.push([ax, ay]);
+    // abwechselnd links und rechts der Flugbahn, jeder Verband etwas weiter weg
+    const a = ahead + (g ? (g % 2 ? 1 : -1) * (0.7 + 0.3 * Math.floor((g - 1) / 2)) : 0) + rr(-0.25, 0.25),
+      d = rr(82, 98) + g * 12;
+    const ax = Math.max(48, Math.min(W - 48, start.x + Math.cos(a) * d)),
+      ay = Math.max(56, Math.min(H - 48, start.y + Math.sin(a) * d));
     for (let k = 0; k < size; k++) {
       const [x, y] = spot(ax, ay, 26, 70);
       guards.push({ kind: pick(P), x, y });
@@ -315,7 +306,7 @@ function build(idx: number, seed: number, TH: Theme): RoomDef {
     guards,
     anomaly,
     plan: field,
-    wave: anomaly === 'reinforce' ? pool(idx + 4) : undefined,
+    wave: anomaly === 'reinforce' ? pool(idx + 2) : undefined,
   };
 }
 

@@ -34,7 +34,7 @@ Every normal sector is an open field in space. You start at the bottom, the worm
 
 | Field | Frequency | Makeup |
 |---|---:|---|
-| **Open Sector** | 29% | loose debris only, lots of room to fly |
+| **Open Sector** | 29% | loose debris only, plenty of space to fly |
 | **Asteroid Belt** | 29% | a band of rocks across the sector |
 | **Debris Field** | 14% | wrecks and rocks around the centre |
 | **Crystal Field** | 14% | two clusters of glowing crystals |

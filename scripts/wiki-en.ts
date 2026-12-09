@@ -328,7 +328,7 @@ export const WIKI_EN: Record<string, string> = {
   'Jeder normale Sektor ist ein offenes Feld im All. Du startest unten, das Wurmloch liegt oben. Loses Treibgut der Farbwelt kommt immer dazu.': 'Every normal sector is an open field in space. You start at the bottom, the wormhole lies at the top. Loose debris of the colour world is always added.',
   Häufigkeit: 'Frequency',
   Aufbau: 'Makeup',
-  'nur loses Treibgut, viel Platz zum Fliegen': 'loose debris only, lots of room to fly',
+  'nur loses Treibgut, viel Platz zum Fliegen': 'loose debris only, plenty of space to fly',
   'ein Band aus Felsbrocken quer durch den Sektor': 'a band of rocks across the sector',
   'Wracks und Felsen um die Mitte': 'wrecks and rocks around the centre',
   'zwei Haufen leuchtender Kristalle': 'two clusters of glowing crystals',

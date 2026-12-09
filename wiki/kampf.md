@@ -29,7 +29,7 @@ Reichweite = Grundreichweite × (0,75 + 0,25 × (Stufe − 1) / 9). Auf Stufe 1 
 
 ## Leben
 
-Leben = Grundleben des Schiffs × 0,5 (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Schiffsstufe (+8 % je Stufe), × Skill Panzerung (+10 % Leben je Punkt), × Modul Panzerplatten (+15 % Leben, sofort aufgefüllt).
+Leben = Grundleben des Schiffs × 0,6 (Spieler-Faktor) + 10 je Stufe des Relikts Presskolben, dann × Schiffsstufe (+8 % je Stufe), × Skill Panzerung (+10 % Leben je Punkt), × Modul Panzerplatten (+15 % Leben, sofort aufgefüllt).
 
 ## Schild
 

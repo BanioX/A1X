@@ -32,7 +32,7 @@ Leben im ersten Sektor, je Sektor 5 % mehr. Credits wachsen mit der Tiefe wie b
 
 | Gegner | Reparatur | Boost |
 |---|---:|---:|
-| normal | 8 % | 3 % |
+| normal | 12 % | 3 % |
 | Elite | 23 % | 10 % |
 
 Elite geben Credits ×3. Was Bosse fallen lassen, steht bei den [Bossen](gegner.md#bosse).

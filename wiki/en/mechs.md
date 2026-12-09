@@ -10,18 +10,18 @@ Every ship flies differently, comes with its own ship gun and has 3 systems of i
 
 |  | Ship | Movement | Health (tier 1 → 10) | Speed (1 → 10) | Shield | Dodge | Price | Ship gun | Systems |
 |---|---|---|---:|---:|---:|---|---:|---|---|
-| <img src="../img/mech-android-1.png" width="56" alt=""> | [Pinion](mechs.md#pinion) | agile | 50 → 86 | 58 → 66 | 3 s | every 0.5 s | 3 blueprints | [Pulse Laser](weapons.md#pulse-laser) | [Electric Arc](weapons.md#electric-arc), [Hard-Light Blades](weapons.md#hard-light-blades), [Satellite Strike](weapons.md#satellite-strike) |
-| <img src="../img/mech-rover-1.png" width="56" alt=""> | [Gunboat](mechs.md#gunboat) | sluggish | 80 → 138 | 66 → 75 | 3 s | every 1.1 s | 3 blueprints | [Mass Driver](weapons.md#mass-driver) | [Blast Capsule](weapons.md#blast-capsule), [Pressure Wave](weapons.md#pressure-wave), [Caustic Bomb](weapons.md#caustic-bomb) |
-| <img src="../img/mech-hover-1.png" width="56" alt=""> | [Carrier](mechs.md#carrier) | glides | 60 → 103 | 60 → 68 | 2.4 s | every 0.75 s | 4 blueprints | [Ion Repeater](weapons.md#ion-repeater) | [Magnet Mines](weapons.md#magnet-mines), [EMP Pulse](weapons.md#emp-pulse), [Drone Swarm](weapons.md#drone-swarm) |
-| <img src="../img/mech-falcon-1.png" width="56" alt=""> | [Falcon](mechs.md#falcon) | races | 46 → 79 | 68 → 77 | 2.6 s | every 0.6 s | 4 blueprints, after the feat [Boss Expert](feats.md) | [Coil Cannon](weapons.md#coil-cannon) | [Needle Launcher](weapons.md#needle-launcher), [Gravity Well](weapons.md#gravity-well), [Blast Chain](weapons.md#blast-chain) |
-| <img src="../img/mech-weaver-1.png" width="56" alt=""> | [Weaver](mechs.md#weaver) | darts | 68 → 116 | 60 → 68 | 3 s | every 0.7 s | 4 blueprints, after the feat [Tracker](feats.md) | [Plasma Launcher](weapons.md#plasma-launcher) | [Snare Net](weapons.md#snare-net), [Brood Pods](weapons.md#brood-pods), [Caustic Sting](weapons.md#caustic-sting) |
-| <img src="../img/mech-breaker-1.png" width="56" alt=""> | [Breaker](mechs.md#breaker) | massive | 105 → 181 | 50 → 57 | 3.4 s | every 1 s | 5 blueprints, after the feat [Flotilla](feats.md) | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | [Ram Spur](weapons.md#ram-spur), [Grapple Harpoon](weapons.md#grapple-harpoon), [Ember Ball](weapons.md#ember-ball) |
-| <img src="../img/mech-driller-1.png" width="56" alt=""> | [Driller](mechs.md#driller) | dives | 75 → 129 | 56 → 64 | 3 s | every 1.3 s | 5 blueprints, after the feat [Deep Bore](feats.md) | [Plasma Cutter](weapons.md#plasma-cutter) | [Drill Head](weapons.md#drill-head), [Crystal Thorn](weapons.md#crystal-thorn), [Subspace Mine](weapons.md#subspace-mine) |
-| <img src="../img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | drifts | 95 → 163 | 48 → 54 | 3.6 s | every 1.2 s | 5 blueprints, after the feat [Hold Position](feats.md) | [Torpedo Launcher](weapons.md#torpedo-launcher) | [Sentry Satellite](weapons.md#sentry-satellite), [Siege Gun](weapons.md#siege-gun), [Shield Wall](weapons.md#shield-wall) |
-| <img src="../img/mech-cryo-1.png" width="56" alt=""> | [Cryo](mechs.md#cryo) | drifts | 58 → 99 | 60 → 68 | 3 s | every 0.7 s | 5 blueprints, after the feat [Cold-Blooded](feats.md) | [Particle Cannon](weapons.md#particle-cannon) | [Frost Lance](weapons.md#frost-lance), [Ice Shards](weapons.md#ice-shards), [Cold Field](weapons.md#cold-field) |
-| <img src="../img/mech-prism-1.png" width="56" alt=""> | [Prism](mechs.md#prism) | jumps | 53 → 90 | 62 → 70 | 2.6 s | every 0.9 s | 5 blueprints, after the feat [Bright Spot](feats.md) | [Rotary Laser](weapons.md#rotary-laser) | [Light Beam](weapons.md#light-beam), [Mirror Disc](weapons.md#mirror-disc), [Burning Lens](weapons.md#burning-lens) |
+| <img src="../img/mech-android-1.png" width="56" alt=""> | [Pinion](mechs.md#pinion) | agile | 60 → 103 | 58 → 66 | 3 s | every 0.5 s | 3 blueprints | [Pulse Laser](weapons.md#pulse-laser) | [Electric Arc](weapons.md#electric-arc), [Hard-Light Blades](weapons.md#hard-light-blades), [Satellite Strike](weapons.md#satellite-strike) |
+| <img src="../img/mech-rover-1.png" width="56" alt=""> | [Gunboat](mechs.md#gunboat) | sluggish | 96 → 165 | 66 → 75 | 3 s | every 1.1 s | 3 blueprints | [Mass Driver](weapons.md#mass-driver) | [Blast Capsule](weapons.md#blast-capsule), [Pressure Wave](weapons.md#pressure-wave), [Caustic Bomb](weapons.md#caustic-bomb) |
+| <img src="../img/mech-hover-1.png" width="56" alt=""> | [Carrier](mechs.md#carrier) | glides | 72 → 124 | 60 → 68 | 2.4 s | every 0.75 s | 4 blueprints | [Ion Repeater](weapons.md#ion-repeater) | [Magnet Mines](weapons.md#magnet-mines), [EMP Pulse](weapons.md#emp-pulse), [Drone Swarm](weapons.md#drone-swarm) |
+| <img src="../img/mech-falcon-1.png" width="56" alt=""> | [Falcon](mechs.md#falcon) | races | 55 → 95 | 68 → 77 | 2.6 s | every 0.6 s | 4 blueprints, after the feat [Boss Expert](feats.md) | [Coil Cannon](weapons.md#coil-cannon) | [Needle Launcher](weapons.md#needle-launcher), [Gravity Well](weapons.md#gravity-well), [Blast Chain](weapons.md#blast-chain) |
+| <img src="../img/mech-weaver-1.png" width="56" alt=""> | [Weaver](mechs.md#weaver) | darts | 81 → 139 | 60 → 68 | 3 s | every 0.7 s | 4 blueprints, after the feat [Tracker](feats.md) | [Plasma Launcher](weapons.md#plasma-launcher) | [Snare Net](weapons.md#snare-net), [Brood Pods](weapons.md#brood-pods), [Caustic Sting](weapons.md#caustic-sting) |
+| <img src="../img/mech-breaker-1.png" width="56" alt=""> | [Breaker](mechs.md#breaker) | massive | 126 → 217 | 50 → 57 | 3.4 s | every 1 s | 5 blueprints, after the feat [Flotilla](feats.md) | [Shrapnel Launcher](weapons.md#shrapnel-launcher) | [Ram Spur](weapons.md#ram-spur), [Grapple Harpoon](weapons.md#grapple-harpoon), [Ember Ball](weapons.md#ember-ball) |
+| <img src="../img/mech-driller-1.png" width="56" alt=""> | [Driller](mechs.md#driller) | dives | 90 → 155 | 56 → 64 | 3 s | every 1.3 s | 5 blueprints, after the feat [Deep Bore](feats.md) | [Plasma Cutter](weapons.md#plasma-cutter) | [Drill Head](weapons.md#drill-head), [Crystal Thorn](weapons.md#crystal-thorn), [Subspace Mine](weapons.md#subspace-mine) |
+| <img src="../img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | drifts | 114 → 196 | 48 → 54 | 3.6 s | every 1.2 s | 5 blueprints, after the feat [Hold Position](feats.md) | [Torpedo Launcher](weapons.md#torpedo-launcher) | [Sentry Satellite](weapons.md#sentry-satellite), [Siege Gun](weapons.md#siege-gun), [Shield Wall](weapons.md#shield-wall) |
+| <img src="../img/mech-cryo-1.png" width="56" alt=""> | [Cryo](mechs.md#cryo) | drifts | 69 → 119 | 60 → 68 | 3 s | every 0.7 s | 5 blueprints, after the feat [Cold-Blooded](feats.md) | [Particle Cannon](weapons.md#particle-cannon) | [Frost Lance](weapons.md#frost-lance), [Ice Shards](weapons.md#ice-shards), [Cold Field](weapons.md#cold-field) |
+| <img src="../img/mech-prism-1.png" width="56" alt=""> | [Prism](mechs.md#prism) | jumps | 63 → 108 | 62 → 70 | 2.6 s | every 0.9 s | 5 blueprints, after the feat [Bright Spot](feats.md) | [Rotary Laser](weapons.md#rotary-laser) | [Light Beam](weapons.md#light-beam), [Mirror Disc](weapons.md#mirror-disc), [Burning Lens](weapons.md#burning-lens) |
 
-Your first ship is a gift, every other one costs its price. Health already includes the player factor ×0.5 (see [Combat rules](combat.md)).
+Your first ship is a gift, every other one costs its price. Health already includes the player factor ×0.6 (see [Combat rules](combat.md)).
 
 ## Ship tiers
 
@@ -50,7 +50,7 @@ Light fighter, turns instantly, short thrust bursts to dodge.
 
 | Value |  |
 |---|---|
-| Health | 50 at tier 1, 86 at tier 10 |
+| Health | 60 at tier 1, 103 at tier 10 |
 | Speed | 58 at tier 1, 66 at tier 10 |
 | Turning | instant |
 | Grip | full |
@@ -74,7 +74,7 @@ Heavily armored, slow to turn, rams with its thrust burst.
 
 | Value |  |
 |---|---|
-| Health | 80 at tier 1, 138 at tier 10 |
+| Health | 96 at tier 1, 165 at tier 10 |
 | Speed | 66 at tier 1, 75 at tier 10 |
 | Turning | 4.5 rad/s |
 | Grip | full |
@@ -98,7 +98,7 @@ Drone carrier, keeps gliding for a long time.
 
 | Value |  |
 |---|---|
-| Health | 60 at tier 1, 103 at tier 10 |
+| Health | 72 at tier 1, 124 at tier 10 |
 | Speed | 60 at tier 1, 68 at tier 10 |
 | Turning | 9 rad/s |
 | Grip | 22% (glides) |
@@ -122,7 +122,7 @@ Interceptor, very fast, light armor, afterburner as its dodge.
 
 | Value |  |
 |---|---|
-| Health | 46 at tier 1, 79 at tier 10 |
+| Health | 55 at tier 1, 95 at tier 10 |
 | Speed | 68 at tier 1, 77 at tier 10 |
 | Turning | 11 rad/s |
 | Grip | 45% (glides) |
@@ -147,7 +147,7 @@ Net layer, acid-proof, a quick leap as its dodge. Traits: acid and fire on the g
 
 | Value |  |
 |---|---|
-| Health | 68 at tier 1, 116 at tier 10 |
+| Health | 81 at tier 1, 139 at tier 10 |
 | Speed | 60 at tier 1, 68 at tier 10 |
 | Turning | instant |
 | Grip | full |
@@ -172,7 +172,7 @@ Ram ship, very heavy, takes 15% less damage, its dodge is a ram. Traits: takes 1
 
 | Value |  |
 |---|---|
-| Health | 105 at tier 1, 181 at tier 10 |
+| Health | 126 at tier 1, 217 at tier 10 |
 | Speed | 50 at tier 1, 57 at tier 10 |
 | Turning | 6 rad/s |
 | Grip | full |
@@ -197,7 +197,7 @@ Mining ship, dives into subspace when dodging, invulnerable there, bursts back o
 
 | Value |  |
 |---|---|
-| Health | 75 at tier 1, 129 at tier 10 |
+| Health | 90 at tier 1, 155 at tier 10 |
 | Speed | 56 at tier 1, 64 at tier 10 |
 | Turning | instant |
 | Grip | full |
@@ -222,7 +222,7 @@ Flying fortress, slow, deploys sentry satellites. When it drifts still for a mom
 
 | Value |  |
 |---|---|
-| Health | 95 at tier 1, 163 at tier 10 |
+| Health | 114 at tier 1, 196 at tier 10 |
 | Speed | 48 at tier 1, 54 at tier 10 |
 | Turning | instant |
 | Grip | full |
@@ -247,7 +247,7 @@ Comet ship, chills with every hit. Frozen enemies take more damage and shatter. 
 
 | Value |  |
 |---|---|
-| Health | 58 at tier 1, 99 at tier 10 |
+| Health | 69 at tier 1, 119 at tier 10 |
 | Speed | 60 at tier 1, 68 at tier 10 |
 | Turning | instant |
 | Grip | 50% (glides) |
@@ -272,7 +272,7 @@ Light sailer, a light jump instead of a dodge, mirror drones redirect beams.
 
 | Value |  |
 |---|---|
-| Health | 53 at tier 1, 90 at tier 10 |
+| Health | 63 at tier 1, 108 at tier 10 |
 | Speed | 62 at tier 1, 70 at tier 10 |
 | Turning | instant |
 | Grip | 60% (glides) |

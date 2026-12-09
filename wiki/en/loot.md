@@ -32,7 +32,7 @@ Health values apply to the first sector and rise by 5% per sector. Credits grow 
 
 | Enemy | Repair | Boost |
 |---|---:|---:|
-| Normal | 8% | 3% |
+| Normal | 12% | 3% |
 | Elite | 23% | 10% |
 
 Elites give credits ×3. What bosses drop is listed under [Bosses](enemies.md#bosses).

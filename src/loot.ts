@@ -104,7 +104,7 @@ export const CRATE_LOOT: Record<CrateKind, CrateLoot> = {
 
 /** Beute von Gegnern: Chancen je Wurf (Rest = nichts) */
 export const FOE_LOOT = {
-  normal: { repair: 0.08, boost: 0.03 },
+  normal: { repair: 0.12, boost: 0.03 },
   elite: { repair: 0.23, boost: 0.1 },
   /** Fragment-Chance von Elite, in der Lage "Elite-Trupp" höher */
   eliteFrag: 0.35,

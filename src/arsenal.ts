@@ -342,7 +342,7 @@ export const MECHS: Record<MechId, MechDef> = {
 export const BP = { duel: 1, first: 1, boss: 1, core: 3 };
 
 /** Dein Schiff: Faktor auf allen Schaden und auf Leben (klein anfangen, langsam stärker werden) */
-export const PLAYER = { dmg: 0.5, hp: 0.5 };
+export const PLAYER = { dmg: 0.5, hp: 0.6 };
 /** Systeme: die drei eigenen Waffen des Schiffs feuern von selbst. Abklingzeit = cd der Waffe mal cd, Schaden mal dmg. */
 export const SYS = { cd: 2, dmg: 0.75 };
 /** Reichweite wächst mit der Waffenstufe: Stufe 1 75 %, Stufe 10 100 % */

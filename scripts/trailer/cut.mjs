@@ -19,14 +19,15 @@ const [W, H] = fmt === 'hoch' ? [1080, 1920] : [1920, 1080];
 const EDL = [
   { scene: 'intro', from: 9.9, dur: 4 }, // Kollision im Beschleuniger auf dem Schlag bei 3,2 s
   { card: 'title', dur: 2 },
-  { scene: 'android', from: 0, dur: 5, cap: 'mech' },
+  { scene: 'android', from: 0, dur: 4, cap: 'mech' },
   { scene: 'hangar', from: 0, dur: 3, cap: 'arsenal' },
-  { scene: 'breaker', from: 0, dur: 4, cap: 'mechs' },
-  { scene: 'falcon', from: 0.5, dur: 3 },
+  { scene: 'falcon', from: 0.5, dur: 3, cap: 'mechs' },
   { scene: 'comps', from: 0, dur: 4, cap: 'comps' },
-  { scene: 'boss', from: 1, dur: 5, cap: 'boss' },
-  { scene: 'silver', from: 0, dur: 6, cap: 'secret' },
-  { scene: 'opus', from: 0, dur: 6 },
+  { scene: 'boss', from: 0, dur: 4, cap: 'boss' }, // der Boss fällt kurz vor dem Schnitt
+  { scene: 'breaker', from: 0.5, dur: 3 }, // Duell gegen einen Rivalen
+  { scene: 'guard', from: 0, dur: 3 }, // Wächter
+  { scene: 'silver', from: 0, dur: 6, cap: 'secret' }, // Steigerung ab 30 s
+  { scene: 'opus', from: 0, dur: 6 }, // Höhepunkt ab 38 s
   { card: 'end', dur: 3 },
 ];
 const total = EDL.reduce((s, e) => s + e.dur, 0);

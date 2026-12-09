@@ -42,8 +42,16 @@ const SCENES = {
     keys: (i) => ['KeyJ', ...circle(i, 64)],
     each: (i) => (i === 60 ? "g.useSpell('bolt','foe')" : i === 120 ? "g.useSpell('ice','area'); g.castSelf('heal')" : ''),
   },
-  // Opus in einem vollen Raum (in Boss- und Duellräumen gäbe es nur ein Ziel)
-  opus: { frames: 6 * FPS, prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true }, keys: (i) => ['KeyJ', ...circle(i, 70)], tap: (i) => (i === 6 ? ['KeyR'] : []) },
+  // Wächter (Raum 13) mit Kryo, auch er hält im Trailer mehr aus
+  guard: { frames: 4 * FPS, prep: { mech: 'cryo', room: 12, seed: 4808, bossHp: 6 }, keys: (i) => ['KeyJ', ...circle(i, 64)], tap: (i) => (i === 24 ? ['KeyR'] : []) },
+  // Opus in einem vollen Raum (in Boss- und Duellräumen gäbe es nur ein Ziel), Gegner rücken nach, Opus zweimal
+  opus: {
+    frames: 7 * FPS,
+    prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true },
+    keys: (i) => ['KeyJ', ...circle(i, 70)],
+    tap: (i) => (i === 6 || i === 100 ? ['KeyR'] : []),
+    each: (i) => (i === 99 ? 'g.hero.ultCD = 0' : i % 40 === 30 ? 'window.__refill(7)' : ''),
+  },
   // Hangar: langsam durch die Waffenliste scrollen
   hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },
 };
@@ -111,17 +119,19 @@ function setup(o) {
   g.startRun(o.room);
   g.phase = 'play';
   const h = g.hero;
-  if (o.foes) {
-    const kinds = [...new Set(g.foes.filter((f) => !f.def.loot && f.def.ai !== 'boss').map((f) => f.kind))];
-    for (let k = 0; k < o.foes && kinds.length; k++) {
-      const an = (k / o.foes) * Math.PI * 2,
+  const kinds = [...new Set(g.foes.filter((f) => !f.def.loot && f.def.ai !== 'boss').map((f) => f.kind))];
+  /** n Gegner im Kreis um den Mech */
+  window.__refill = (n) => {
+    for (let k = 0; k < n && kinds.length; k++) {
+      const an = (k / n) * Math.PI * 2,
         r = 70 + (k % 3) * 18;
       try {
-        g.spawn(kinds[k % kinds.length], h.x + Math.cos(an) * r, h.y + Math.sin(an) * r * 0.8);
+        g.spawn(kinds[k % kinds.length], g.hero.x + Math.cos(an) * r, g.hero.y + Math.sin(an) * r * 0.8);
       } catch {}
     }
-  }
-  if (o.bossHp) for (const f of g.foes) if (f.def.ai === 'boss') f.hp = f.max *= o.bossHp;
+  };
+  if (o.foes) window.__refill(o.foes);
+  if (o.bossHp) for (const f of g.foes) if (f.def.ai === 'boss' || (g.room.mini && f.kind === g.room.mini)) f.hp = f.max *= o.bossHp;
   if (o.spells) g.useSpell(o.spells[0][0], o.spells[0][1]);
   if (o.opus) {
     h.ultCD = 0;

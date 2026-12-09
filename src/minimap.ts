@@ -1,11 +1,11 @@
-// Minimap oben rechts: Gelände einmal je Raum vorgebacken, darüber Schleuse, Weg, Kisten, Gegner und Mech.
-// Antippen schaltet zwischen klein und gross. Lange Karten zeigen einen Ausschnitt um den Mech, der mitläuft.
+// Minimap oben rechts: Rand des Sektors und Gesteinsbrocken einmal je Sektor vorgezeichnet, darüber Sprungtor, Weg, Kisten, Sonden und Schiff.
+// Antippen schaltet zwischen klein und gross. Lange Sektoren zeigen einen Ausschnitt um das Schiff, der mitläuft.
 import type { Game } from './game';
 import { CRATE_C, SIG_C, isCrate } from './loot';
 import { EVENTS } from './events';
 import { AFFIXES } from './foes';
-import type { Terrain } from './terrain';
 
+/** Kartenpixel je 8 Welteinheiten */
 const S = 3;
 /** Höchstens so hoch wie breit (mal diesen Faktor), klein und gross; längere Karten werden zum mitlaufenden Ausschnitt */
 const TALL = { small: 1.15, big: 1.5 };
@@ -13,7 +13,6 @@ const TALL = { small: 1.15, big: 1.5 };
 export class MiniMap {
   private base = document.createElement('canvas');
   private ctx: CanvasRenderingContext2D;
-  private terr: Terrain | null = null;
   private n = 0;
   private room: unknown = null;
   private fight = false;
@@ -34,50 +33,51 @@ export class MiniMap {
     });
   }
 
-  private bake(T: Terrain, floor: [number, number, number]): void {
-    this.terr = T;
-    const w = T.cols * S,
-      h = T.rows * S;
+  /** Offenes Feld: Rand als Linie (am Sprungtor offen), ein schwaches Raster für den Massstab, Brocken und Bojen */
+  private bake(g: Game): void {
+    const r = g.room,
+      k = S / 8,
+      w = Math.max(S, Math.round(r.w * k)),
+      h = Math.max(S, Math.round(r.h * k));
     this.base.width = this.cv.width = w;
     this.base.height = this.cv.height = h;
     this.viewH = 0;
-    const g = this.base.getContext('2d')!;
-    const img = g.createImageData(w, h),
-      d = img.data;
-    const mx = Math.max(1, T.maxL);
-    for (let r = 0; r < T.rows; r++)
-      for (let c = 0; c < T.cols; c++) {
-        const n = r * T.cols + c,
-          v = T.at(n);
-        let col: [number, number, number];
-        if (T.isWall(n)) col = [16, 20, 28];
-        else if (T.isPit(n)) col = [3, 4, 6];
-        else {
-          const k = 0.32 + 0.5 * (v / mx);
-          col = [floor[0] * k, floor[1] * k, floor[2] * k];
-        }
-        for (let y = 0; y < S; y++)
-          for (let x = 0; x < S; x++) {
-            const p = ((r * S + y) * w + c * S + x) * 4;
-            // Kanten zwischen Ebenen dunkel absetzen
-            const edge = !T.isWall(n) && !T.isPit(n) && ((x === 0 && c > 0 && T.at(n - 1) !== v) || (y === 0 && r > 0 && T.at(n - T.cols) !== v));
-            const e = edge ? 0.55 : 1;
-            d[p] = col[0] * e;
-            d[p + 1] = col[1] * e;
-            d[p + 2] = col[2] * e;
-            d[p + 3] = 235;
-          }
+    const c = this.base.getContext('2d')!;
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = 'rgba(4,7,14,0.55)';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(140,180,220,0.16)';
+    for (let y = 15; y < h - 3; y += 15) for (let x = 15; x < w - 3; x += 15) c.fillRect(x, y, 1, 1);
+    for (const p of r.props) {
+      const x = Math.round(p.x * k),
+        y = Math.round(p.y * k);
+      if (p.r) {
+        const q = Math.max(1, Math.round(p.r * k * 0.8));
+        c.fillStyle = p.light ? '#6a86a8' : '#5c6472';
+        c.fillRect(x - q, y - q, q * 2, q * 2);
+        c.fillStyle = p.light ? '#9fd8ff' : '#8a93a6';
+        c.fillRect(x - q, y - q, q, q);
+      } else if (p.light) {
+        c.fillStyle = '#7fd4ff';
+        c.fillRect(x, y, 1, 1);
       }
-    g.putImageData(img, 0, 0);
+    }
+    // Rand: an der Oberkante bleibt das Sprungtor frei
+    const gx = Math.round(r.gateX * k);
+    c.fillStyle = 'rgba(95,232,255,0.6)';
+    c.fillRect(0, 0, 1, h);
+    c.fillRect(w - 1, 0, 1, h);
+    c.fillRect(0, h - 1, w, 1);
+    c.fillRect(0, 0, Math.max(0, gx - 5), 1);
+    c.fillRect(gx + 5, 0, Math.max(0, w - gx - 5), 1);
   }
 
   draw(g: Game): void {
-    const T = g.terr;
-    if (!T || !g.room) return;
-    if (T !== this.terr) this.bake(T, g.th.floorRGB);
+    if (!g.room) return;
     // Im Bosskampf klappt die Karte von selbst ein, damit Boss und Lebensbalken frei sind
     if (g.room !== this.room) {
       this.room = g.room;
+      this.bake(g);
       this.cv.classList.toggle('fold', !!g.room.boss);
       if (g.room.boss) this.cv.classList.remove('big');
       this.fight = false;
@@ -98,7 +98,7 @@ export class MiniMap {
       k = S / 8,
       W = this.base.width,
       H = this.base.height;
-    // Ausschnitt: so hoch, wie es die Grösse erlaubt, der Mech etwas unter der Mitte (der Weg führt nach oben)
+    // Ausschnitt: so hoch, wie es die Grösse erlaubt, das Schiff etwas unter der Mitte (der Weg führt nach oben)
     const vh = Math.min(H, Math.round(W * (this.cv.classList.contains('big') ? TALL.big : TALL.small)));
     const want = g.hero.y * k - vh * 0.55;
     if (vh !== this.viewH) {
@@ -121,14 +121,14 @@ export class MiniMap {
       c.fillRect(px, py, r * 2, r * 2);
     };
     const blink = Math.floor(g.time * 4) % 2 === 0;
-    // Weg zur Schleuse
+    // Weg zum Sprungtor
     if (g.gateOpen) {
       c.fillStyle = 'rgba(95,232,255,0.85)';
       g.exitPath.forEach(([x, y], i) => {
         if (i % 2 === 0) c.fillRect(Math.round(x * k) - 1, Math.round(y * k - oy) - 1, 2, 2);
       });
     }
-    // Schleuse; liegt sie ausserhalb des Ausschnitts, zeigt ein Pfeil oben die Richtung
+    // Sprungtor; liegt es ausserhalb des Ausschnitts, zeigt ein Pfeil oben die Richtung
     c.fillStyle = g.gateOpen ? (blink ? '#6aff7a' : '#2fae48') : '#ff3a30';
     const gx = Math.round(g.room.gateX * k);
     if (oy <= 0) c.fillRect(gx - 4, 0, 8, 3);
@@ -145,7 +145,7 @@ export class MiniMap {
       if (oy > 0) c.fillRect(0, 0, W, 1);
       if (oy + vh < H) c.fillRect(0, vh - 1, W, 1);
     }
-    // Beute am Boden, Waffenfunde gross in Pink
+    // Beute, Waffenfunde gross in Pink
     for (const p of g.pickups) if (p.kind === 'cr' || p.kind === 'frag' || p.kind === 'sp') dot(p.x, p.y, 1, p.kind === 'cr' ? '#ffc23a' : p.kind === 'frag' ? '#c88cff' : '#fff2a0');
     for (const p of g.pickups) if (p.kind === 'gun') dot(p.x, p.y, 2.5, '#ff5fb4', '#fff');
     // Ereignisse: Raute in ihrer Farbe
@@ -162,7 +162,7 @@ export class MiniMap {
       c.lineTo(x - 4, y);
       c.fill();
     }
-    // Kisten und Gegner
+    // Kisten und Sonden
     for (const f of g.foes) {
       if (f.dead) continue;
       // Kisten: Quadrat mit goldenem Rand, innen die Farbe des Inhalts; Tresor gross und blinkend
@@ -176,14 +176,14 @@ export class MiniMap {
         continue;
       }
       if (!g.seen(f)) continue;
-      // Gegner: immer rot (dunkler Rand), Elite mit Rand in ihrer Farbe, Boss gross
+      // Sonden: immer rot (dunkler Rand), Elite mit Rand in ihrer Farbe, Wächter gross
       if (f.def.ai === 'boss') dot(f.x, f.y, 5, '#ff3a30', '#000');
       else if (f.elite.length) {
         const a = AFFIXES[f.elite[0]!].c;
         dot(f.x, f.y, 3, '#ff2a1a', `rgb(${a[0]},${a[1]},${a[2]})`);
       } else dot(f.x, f.y, 2.5, '#ff4a3a', '#000');
     }
-    // Mech mit Blickrichtung
+    // Schiff mit Blickrichtung
     const h = g.hero;
     c.strokeStyle = '#5fe8ff';
     c.lineWidth = 1.5;

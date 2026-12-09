@@ -50,7 +50,7 @@ const SCENES = {
     prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true },
     keys: (i) => ['KeyJ', ...circle(i, 70)],
     tap: (i) => (i === 6 || i === 100 ? ['KeyR'] : []),
-    each: (i) => (i === 99 ? 'g.hero.ultCD = 0' : i % 40 === 30 ? 'window.__refill(7)' : ''),
+    each: (i) => (i === 99 ? 'g.hero.ultCD = 0' : i % 30 === 15 ? 'window.__refill(8)' : ''),
   },
   // Hangar: langsam durch die Waffenliste scrollen
   hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },

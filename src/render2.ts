@@ -1441,7 +1441,8 @@ export class PixelRenderer {
       ctx.fillRect(x - w / 2, y - 1, (w * Math.max(0, f.hp)) / f.max, 2);
     }
     ctx.font = `700 ${Math.round(9 * this.dpr)}px "JetBrains Mono", monospace`;
-    for (const l of g.labels()) {
+    // im Hangar ist die Szene nur Kulisse: keine Namensschilder
+    for (const l of g.phase === 'hangar' ? [] : g.labels()) {
       const [x, y] = P(l.x, l.y, l.z + 4);
       const w = 14 * K;
       ctx.fillStyle = 'rgba(0,0,0,0.6)';

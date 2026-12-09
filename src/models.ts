@@ -911,6 +911,52 @@ function grid(w: number, d: number, h: number, f: Voxel): Grid {
 const RIVAL_MAT: Record<number, number> = { [M.P1]: M.R1, [M.P2]: M.R2, [M.P3]: M.R3 };
 const toRival = (m: number): number => RIVAL_MAT[m] ?? m;
 
+/** Welche Materialien leuchten: sie gewinnen beim Drehen, damit Lichter und Triebwerke nicht ausfallen */
+const lit = (m: number): boolean => (MATS[m]?.em ?? 0) >= 0.8;
+/**
+ * Gitter in alle Richtungen drehen, feiner als rot(): je Zielvoxel vier Proben statt einer. Gefüllt ist es ab zwei Treffern,
+ * es gewinnt das häufigste Material, bei Gleichstand das leuchtende. So bleiben dünne Flügel, Arme und Rohre auch schräg ganz.
+ */
+function rotFine(G: Grid, tag: number): Model[] {
+  const { w, d, h, g } = G,
+    S = Math.ceil(Math.hypot(w, d)),
+    out: Model[] = [],
+    src = new Int32Array(4);
+  for (let k = 0; k < DIRS; k++) {
+    const a = (k / DIRS) * Math.PI * 2,
+      c = Math.cos(a),
+      sn = Math.sin(a);
+    const R = new Uint8Array(S * S * h);
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        // die vier Quellspalten dieser Zielspalte
+        for (let q = 0; q < 4; q++) {
+          const u = x + (q & 1 ? 0.75 : 0.25) - S / 2,
+            v = y + (q & 2 ? 0.75 : 0.25) - S / 2;
+          const lx = Math.floor(c * u + sn * v + w / 2),
+            ly = Math.floor(-sn * u + c * v + d / 2);
+          src[q] = lx < 0 || ly < 0 || lx >= w || ly >= d ? -1 : ly * w + lx;
+        }
+        for (let z = 0; z < h; z++) {
+          let best = 0,
+            bc = 0,
+            fill = 0;
+          for (let q = 0; q < 4; q++) {
+            const m = src[q]! < 0 ? 0 : g[z * d * w + src[q]!]!;
+            if (!m) continue;
+            fill++;
+            let cnt = 0;
+            for (let p = 0; p < 4; p++) if (src[p]! >= 0 && g[z * d * w + src[p]!] === m) cnt++;
+            if (cnt > bc || (cnt === bc && lit(m) && !lit(best))) (best = m), (bc = cnt);
+          }
+          if (fill >= 2) R[(z * S + y) * S + x] = best;
+        }
+      }
+    out.push(mk(S, S, h, (x, y, z) => R[(z * S + y) * S + x]!, tag));
+  }
+  return out;
+}
+
 /**
  * Die drei Triebwerksbilder eines Schiffs in allen Richtungen. Als Rivale im Rivalen-Lack und ohne Leuchtkante.
  * Schiffe sind in Endgrösse modelliert (heroes.ts) und bringen die Anbauten ihrer Ausbaustufe selbst mit:
@@ -920,8 +966,7 @@ function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2, rival = false): Mode
   const H = HERO[id];
   return [-1, 0, 1].map((fr) => {
     const v = H.vox(fr, ult, tier);
-    const G = grid(H.w, H.d, H.h, rival ? (x, y, z) => toRival(v(x, y, z)) : v);
-    return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, rival ? 255 : HERO_TAG);
+    return rotFine(grid(H.w, H.d, H.h, rival ? (x, y, z) => toRival(v(x, y, z)) : v), rival ? 255 : HERO_TAG);
   });
 }
 

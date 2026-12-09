@@ -49,78 +49,72 @@ function jet(x: number, y: number, z: number, x0: number, cy: number, cz: number
   const d = Math.hypot(y - cy, z - cz);
   if (x >= x0) {
     if (d > r) return 0;
-    if (x === x0) return d <= r - 0.9 ? M.P3 : M.CHROME;
+    if (x === x0) return d <= Math.max(0.8, r - 0.9) ? M.P3 : M.CHROME;
     return M.GUN;
   }
   const L = len + f + (hot ? 2 : 0);
   if (x < x0 - L) return 0;
-  const rp = (r - 0.2) * (1 - (x0 - x) / (L + 1));
+  // der Strahl wird nach hinten dünner, sein Kern bleibt bis zum Ende
+  const q = (x0 - x) / (L + 1),
+    rp = Math.max(0.75, (r - 0.2) * (1 - q * q));
   if (d > rp) return 0;
   return hot && d <= rp * 0.45 ? M.FLAME : M.P3;
 }
 
-/** Android: Pilot im Fluggestell, liegt flach, Kopf voran. Arme nach vorn (rechts die Armkanone), Beine gestreckt nach hinten,
- *  Tragflächen am Rückenrahmen mit zwei Düsengondeln, Schubdüsen an den Stiefeln.
- *  Verwandlung: Lichtklingen fächern aus dem Rahmen. Stufe 1: Gondeln an den Flügelspitzen. Stufe 2: Leitwerk, Vorflügel, grössere Düsen. */
+/** Android: Pilot im Fluggestell, liegt flach, Kopf voran. Helm mit Leuchtvisier, Arme nach vorn (rechts die Armkanone), Beine gestreckt
+ *  nach hinten mit Schubdüsen an den Stiefeln. Auf dem Rücken der Rahmen mit einer gepfeilten Tragfläche.
+ *  Verwandlung: Lichtklingen fächern aus dem Rahmen. Stufe 1: Gondeln an den Flügelspitzen. Stufe 2: Leitwerk, Vorflügel, längerer Rahmen. */
 function android(f: number, ult: boolean, tier: Tier): Voxel {
-  const cy = 13,
-    nr = tier === 2 ? 1.9 : 1.6;
+  const cy = 13;
+  const xl = (a: number) => 19 - (a - 3) * 0.6,
+    xt = (a: number) => 12 - (a - 3) * 0.2;
   return (x, y, z) => {
     const s = y - cy,
       a = Math.abs(s);
-    // Düsengondeln an den Tragflächen
-    const j = jet(x, a, z, 8, 7, 5, nr, 3, f, ult);
+    // Rückenrahmen: zwei Rohre, dazwischen der Holm mit Licht
+    if (a >= 1 && a <= 2 && z >= 5 && z <= 6 && x >= (tier === 2 ? 9 : 11) && x <= 16) return x === 16 ? M.CHROME : x === 13 ? M.P1 : x <= 11 ? M.DARK : M.GUN;
+    if (s === 0 && z === 5 && x >= 11 && x <= 17) return x === 17 ? M.P3 : M.GUN;
+    // Leitwerk (Stufe 2)
+    if (tier === 2 && s === 0 && z >= 6 && z <= 8 && x >= 10 + (z - 6) && x <= 14) return z === 8 ? M.P3 : M.P1;
+    // Tragfläche: Chromkante vorn, Lichter an Hinterkante und Spitze
+    if (z === 5 && a >= 3 && a <= 12 && x <= xl(a) && x >= xt(a)) {
+      if (a === 12 && !tier) return M.P3;
+      if (x > xl(a) - 1) return M.CHROME;
+      if (x < xt(a) + 1) return a === 7 || a === 8 ? M.P3 : M.P2;
+      return M.P1;
+    }
+    // Gondeln an den Flügelspitzen (Stufe 1)
+    if (tier && a >= 12 && a <= 13 && x >= 9 && x <= 15 && z >= 4 && z <= 5) return x === 15 || x === 9 ? M.P3 : z === 5 ? M.CHROME : M.P2;
+    // Stiefel mit Schubdüsen: der Hauptantrieb. Beine gestreckt nach hinten, dazwischen dunkel.
+    const j = jet(x, a, z, 4, 1.5, 3, 1.3, 3, f, ult);
     if (j) return j;
-    if (x >= 11 && x <= 16 && Math.hypot(a - 7, z - 5) <= nr) return x === 16 ? M.DARK : x === 15 ? M.CHROME : M.GUN;
-    // Stiefel mit Schubdüse, Beine gestreckt nach hinten
-    if (a >= 1 && a <= 2) {
-      if (z === 3 && x <= 3 && x >= (f < 0 ? 3 : 2)) return M.P3;
-      if (x >= 4 && x <= 6 && z >= 2 && z <= 4) return x === 4 ? (z === 3 ? M.P3 : M.CHROME) : z === 4 ? M.CHROME : M.DARK;
-      if (x >= 7 && x <= 12 && z >= 2 && z <= 3) return z === 3 ? (x >= 9 && x <= 10 ? M.P1 : M.P2) : M.GUN;
+    if (a <= 2 && x >= 7 && x <= 12 && z >= 2 && z <= 3) {
+      if (s === 0) return z === 2 ? M.DARK : 0;
+      return z === 2 ? M.GUN : x === 9 ? M.CHROME : x <= 8 ? M.P2 : M.P1;
     }
     // Hüfte und Rumpf
-    if (x >= 12 && x <= 13 && a <= 2 && z >= 2 && z <= 4) return M.GUN;
-    if (x >= 14 && x <= 18 && a <= (x >= 16 ? 3 : 2) && z >= 2 && z <= 4) return z === 2 ? M.P2 : a === 3 && z === 3 ? M.P3 : z === 3 ? M.P2 : M.P1;
+    if (x >= 12 && x <= 13 && a <= 2 && z >= 2 && z <= 4) return M.P2;
+    if (x >= 14 && x <= 18 && a <= (x >= 15 ? 3 : 2) && z >= 2 && z <= 4) return z === 2 ? M.P2 : z === 4 && s === 0 ? M.P2 : M.P1;
     // Schulterpanzer
-    if (x >= 16 && x <= 18 && a >= 4 && a <= 5 && z >= 3 && z <= 4) return z === 4 && x === 18 ? M.CHROME : M.P1;
+    if (x >= 16 && x <= 19 && a >= 4 && a <= 5 && z >= 3 && z <= 4) return z === 4 && x >= 18 ? M.CHROME : M.P1;
     // Helm: Visier vorn und oben
     if (x >= 19 && x <= 22 && a <= 1 && z >= 2 && z <= 5) {
       if (x >= 21 && z >= 4) return M.P3;
-      return z === 5 ? M.CHROME : M.STEEL;
+      return z === 5 ? M.WHITE : M.CHROME;
     }
-    if (s === 0 && x >= 19 && x <= 20 && z === 6) return M.P1;
-    // Armkanone rechts, beide Arme nach vorn gestreckt
-    if (s >= 3 && s <= 5 && x >= 21 && x <= 26 && z >= 3 && z <= 4) return x === 26 ? M.P3 : x === 24 ? M.CHROME : z === 4 ? M.P1 : M.DARK;
-    if (a >= 3 && a <= 4 && x >= 19 && x <= 23 && z >= 3 && z <= 4) return x === 23 ? M.DARK : z === 4 && x >= 20 ? M.P2 : M.GUN;
-    // Rückenrahmen
-    if (a <= 1 && x >= 11 && x <= 17 && z >= 5 && z <= 6) {
-      if (z === 6) return s === 0 ? (x === 17 ? M.P3 : M.CHROME) : M.GUN;
-      return x % 2 ? M.DARK : M.GUN;
-    }
-    // Leitwerk (Stufe 2)
-    if (tier === 2 && s === 0 && z >= 7 && z <= 8 && x >= 9 + (z - 7) && x <= 13) return z === 8 ? M.P3 : M.P1;
-    // Tragflächen
-    if (z === 5 && a >= 2 && a <= 12) {
-      const xl = 17.5 - (a - 2) * 0.45,
-        xt = 11 - (a - 2) * 0.15;
-      if (x <= xl && x >= xt) {
-        if (a === 12 && !tier) return M.P3;
-        if (x > xl - 1) return M.CHROME;
-        if (x < xt + 1) return M.P2;
-        return M.P1;
-      }
-    }
-    // Gondeln an den Flügelspitzen (Stufe 1)
-    if (tier && a >= 12 && a <= 13 && x >= 9 && x <= 15 && z >= 4 && z <= 5) return x === 15 ? M.P3 : z === 5 ? M.CHROME : M.P2;
+    // Armkanone rechts, beide Arme nach vorn gestreckt, Hals und Achseln dunkel
+    if (s >= 3 && s <= 5 && x >= 21 && x <= 26 && z >= 3 && z <= 4) return x === 26 ? M.P3 : x === 24 ? M.CHROME : z === 4 && s === 4 ? M.P1 : M.DARK;
+    if (a >= 3 && a <= 4 && x >= 19 && x <= 23 && z >= 3 && z <= 4) return x === 23 ? M.GUN : z === 4 && x <= 20 ? M.P1 : M.P2;
+    if (a === 2 && x >= 19 && x <= 21 && z === 3) return M.DARK;
     // Vorflügel an den Unterarmen (Stufe 2)
     if (tier === 2 && z === 4 && a >= 5 && a <= 8) {
-      const x1 = 21 - (a - 5) * 0.6;
+      const x1 = 22 - (a - 5) * 0.6;
       if (x <= x1 && x >= x1 - 2) return x > x1 - 1 ? M.CHROME : M.P1;
     }
     // Lichtklingen: zwei Paare fächern nach vorn und nach hinten
     if (ult && z === 5) {
-      if (seg(x, a, z, [17, 5, 5], [25, 13, 5]) < 1.1 - segT * 0.6) return M.P3;
-      if (seg(x, a, z, [11, 4, 5], [3, 12.5, 5]) < 1.1 - segT * 0.6) return M.P3;
+      if (seg(x, a, z, [18, 5, 5], [25, 13, 5]) < 1.3 - segT * 0.6) return M.P3;
+      if (seg(x, a, z, [12, 4, 5], [3, 12.5, 5]) < 1.3 - segT * 0.6) return M.P3;
     }
     return 0;
   };
@@ -298,33 +292,32 @@ function falcon(f: number, ult: boolean, tier: Tier): Voxel {
   };
 }
 
-/** Weber: organischer Netzleger. Kopf mit Augenreihe und Zangen, Brustschild, gestreifter Hinterleib mit leuchtender Spinndüse als Antrieb.
- *  Sechs Fangarme liegen waagrecht: das vordere Paar greift nach vorn, die anderen sind nach hinten gestreckt.
+/** Weber: organischer Netzleger. Kopf mit Augenreihe, Brustschild, gestreifter Hinterleib mit leuchtender Spinndüse als Antrieb.
+ *  Sechs Fangarme liegen waagrecht im Fahrtwind: das vordere Paar greift als Zange nach vorn, die anderen sind nach hinten gestreckt.
  *  Verwandlung: der Hinterleib schwillt zum Brutsack mit leuchtenden Kapseln, die Arme spreizen sich. Stufe 1: Dornenkamm. Stufe 2: viertes Armpaar, Leuchtsäcke. */
 function weaver(f: number, ult: boolean, tier: Tier): Voxel {
   const cy = 14,
-    k = ult ? 1.08 : 1;
+    k = ult ? 1.25 : 1;
   // Arme in der Ebene (x, Abstand zur Achse, z): Ansatz, Gelenk, Spitze
   const arms: [V3, V3, V3][] = [
-    [[22, 3, 4], [26, 8.5 * k, 5], [30.5, 6 * k, 3]],
-    [[20, 3.5, 4], [20, 10 * k, 5], [14, 12 * k, 3]],
-    [[17.5, 3, 4], [14, 8.5 * k, 5], [7, 11 * k, 3]],
+    [[23, 3, 4], [27.5, 7 * k, 4], [31, 3.2 * k, 3]],
+    [[20.5, 3.5, 4], [18.5, 9 * k, 5], [10.5, 10.8 * k, 4]],
+    [[17.5, 3, 4], [14.5, 7.2 * k, 5], [6, 8 * k, 4]],
   ];
-  if (tier === 2) arms.push([[15, 2.5, 4], [10.5, 6.5 * k, 6], [4, 8 * k, 4]]);
-  const ab = ult ? { x: 10.5, rx: 6.5, ry: 5.6, rz: 3.8, z: 4.2 } : { x: 11, rx: 5.5, ry: 4.4, rz: 3.2, z: 3.9 };
+  if (tier === 2) arms.push([[21.5, 3.5, 4], [22.5, 10 * k, 4], [17, 12.6 * k, 3]]);
+  const ab = ult ? { x: 10.5, rx: 6.5, ry: 5.4, rz: 3.8, z: 4.2 } : { x: 11, rx: 5.5, ry: 4.2, rz: 3.2, z: 3.9 };
   return (x, y, z) => {
     const s = y - cy,
       a = Math.abs(s);
     // Spinndüse
     const j = jet(x, a, z, 4, 0, 4, tier === 2 ? 2.4 : 1.9, 3, f, ult);
     if (j) return j;
-    // Kopf: Augenreihe, Zangen
+    // Kopf mit Augenreihe
     if (ell(x, y, z, 25, cy, 3.3, 2.8, 2.5, 2) <= 1) {
       if (x >= 26 && z === 4 && (a === 1 || a === 2)) return M.P3;
       if (x === 25 && z === 5 && s === 0) return M.P3;
       return M.DARK;
     }
-    if (seg(x, a, z, [26.5, 2, 3], [30, 1, 3]) < 0.8) return segT > 0.55 ? M.CHROME : M.GUN;
     // Brustschild
     if (ell(x, y, z, 19.5, cy, 3.6, 4.5, 3.6, 2.6) <= 1) {
       if (z >= 5 && a <= 1) return x === 19 && s === 0 ? M.P3 : M.P2;
@@ -334,7 +327,7 @@ function weaver(f: number, ult: boolean, tier: Tier): Voxel {
     const ea = ell(x, y, z, ab.x, cy, ab.z, ab.rx, ab.ry, ab.rz);
     if (ea <= 1) {
       if (ult && ea > 0.45 && hsh(x, y, z) > 0.78) return M.P3;
-      if (tier === 2 && z === 4 && a >= 3 && x % 3 === 1) return M.P3;
+      if (tier === 2 && z >= 4 && a >= 3 && x % 3 === 1) return M.P3;
       return x % 3 === 0 ? M.P2 : M.P1;
     }
     // Dornenkamm (Stufe 1)
@@ -342,72 +335,76 @@ function weaver(f: number, ult: boolean, tier: Tier): Voxel {
       const top = x <= 15 ? ab.z + ab.rz : 6.2;
       if (z > top && z <= top + (x <= 15 ? 2 : 1)) return z > top + 1 || x > 15 ? M.CHROME : M.P2;
     }
-    // Fangarme
-    if (z >= 2 && z <= 7)
+    // Fangarme: Oberarm im Lack, Gelenk aus Chrom, Unterarm dunkel mit Klaue
+    if (z >= 2 && z <= 6)
       for (const [p, q, t] of arms) {
-        if (seg(x, a, z, q, q) < 1.2) return ult ? M.P3 : M.CHROME;
-        if (seg(x, a, z, p, q) < 0.9) return M.P1;
-        if (seg(x, a, z, q, t) < 0.8) return segT > 0.82 ? (ult ? M.P3 : M.DARK) : M.GUN;
+        if (seg(x, a, z, q, q) < 1.3) return ult ? M.P3 : M.CHROME;
+        if (seg(x, a, z, p, q) < 1.1) return M.P1;
+        if (seg(x, a, z, q, t) < 1.05 - segT * 0.3) return segT > 0.8 ? (ult ? M.P3 : M.CHROME) : M.P2;
       }
     return 0;
   };
 }
 
-/** Brecher: Rammschiff. Breiter Pflug am Bug mit Chromschneide und Warnstreifen, dahinter der schwere Rumpf mit Brücke und Kühlgitter,
- *  Schulterpanzer, Triebwerksblock mit Hauptdüse und zwei Boostern.
+/** Brecher: Rammschiff. Breiter Pflug am Bug mit Chromschneide und Warnstreifen, dahinter ein schmaler, schwerer Rumpf mit Brücke und
+ *  Kühlgitter, Stützen zum Pflug, Triebwerksblock mit Hauptdüse und zwei Boostern.
  *  Verwandlung: Seitenschilde klappen aus, Dornen am Pflug, das Gitter glüht. Stufe 1: Seitenplatten. Stufe 2: Zähne auf dem Pflug, Sensorturm, grosse Hauptdüse. */
 function breaker(f: number, ult: boolean, tier: Tier): Voxel {
-  const cy = 12;
-  const xe = (a: number) => 28 - a * 0.8;
+  const cy = 13;
+  const xe = (a: number) => 29 - a * 0.72 - (a > 8 ? (a - 8) * 0.5 : 0);
   return (x, y, z) => {
     const s = y - cy,
       a = Math.abs(s);
     // Triebwerke
-    const j = jet(x, a, z, 4, 0, 4, tier === 2 ? 3.3 : 2.8, 3, f, ult) || jet(x, a, z, 4, 5, 3.5, 1.6, 2, f, ult);
+    const j = jet(x, a, z, 4, 0, 3.5, tier === 2 ? 3 : 2.5, 3, f, ult) || jet(x, a, z, 4, 5, 3.5, 1.6, 2, f, ult);
     if (j) return j;
     // Dornen am Pflug (Verwandlung)
     if (ult)
-      for (const pa of [0, 5, 9]) if (seg(x, a, z, [xe(pa), pa, 3], [xe(pa) + 3.6, pa + (pa ? 0.8 : 0), 3]) < 1.2 - segT * 0.9) return M.CHROME;
-    // Pflug: zur Mitte höher, vorn die Schneide
-    if (a <= 10.4) {
+      for (const pa of [0, 5, 10]) if (seg(x, a, z, [xe(pa), pa, 3], [xe(pa) + 3.8, pa + (pa ? 0.8 : 0), 3]) < 1.3 - segT * 0.9) return M.CHROME;
+    // Pflug: zur Mitte höher, vorn die Schneide, dahinter Warnstreifen
+    if (a <= 11) {
       const e = xe(a),
-        top = Math.round(6 - a * 0.2);
-      if (x <= e && x > e - 2.4 && z >= 1) {
+        top = a > 8 ? 3 : a > 4 ? 4 : 5;
+      if (x <= e && x > e - 3.2 && z >= 1) {
         if (z <= top) {
-          if (x > e - 0.9) return z === 1 || z === top ? M.CHROME : (y + z) % 4 < 2 ? M.HAZARD : M.DARK;
-          return z === top ? (x > e - 1.7 ? ((a | 0) % 2 ? M.HAZARD : M.DARK) : M.P2) : M.GUN;
+          if (x > e - 1) return M.CHROME;
+          if (z === top) return x > e - 2.1 ? ((a | 0) % 4 < 2 ? M.HAZARD : M.DARK) : M.P2;
+          return M.GUN;
         }
         // Zähne (Stufe 2)
-        if (tier === 2 && z === top + 1 && x > e - 1.5 && (a | 0) % 3 === 0) return M.CHROME;
+        if (tier === 2 && z === top + 1 && x > e - 2 && x <= e - 1 && (a | 0) % 3 === 0) return M.CHROME;
       }
     }
     // Brücke mit Sichtschlitz, Sensorturm (Stufe 2)
-    if (a <= 2 && z >= 7 && z <= 8 && x >= 11 && x <= (z === 8 ? 18 : 19)) {
-      if (x === 19) return M.P3;
-      return z === 8 ? (s === 0 ? M.CHROME : M.P1) : M.P2;
+    if (a <= 2 && z >= 6 && z <= 7 && x >= 11 && x <= (z === 7 ? 18 : 19)) {
+      if (x === 19 || (x === 18 && z === 7)) return M.P3;
+      return z === 7 ? (s === 0 ? M.CHROME : M.P1) : M.P2;
     }
-    if (tier === 2 && a <= 1 && x >= 12 && x <= 14 && z === 9) return s === 0 && x === 13 ? M.P3 : M.CHROME;
+    if (tier === 2 && a <= 1 && x >= 12 && x <= 14 && z === 8) return s === 0 && x === 13 ? M.P3 : M.CHROME;
     // Seitenschilde (Verwandlung)
     if (ult) {
-      if (a >= 10 && a <= 11 && x >= 9 && x <= 19 && z >= 2 && z <= 7) return z === 5 ? M.P3 : a === 11 || z === 7 ? M.CHROME : M.GUN;
-      if (a >= 7 && a < 10 && (x === 11 || x === 17) && z === 4) return M.GUN;
+      if (a >= 11 && a <= 12 && x >= 8 && x <= 18 && z >= 1 && z <= 6) return z === 4 ? M.P3 : a === 12 || z === 6 ? M.CHROME : M.GUN;
+      if (a >= 6 && a < 11 && (x === 10 || x === 16) && z === 3) return M.GUN;
     }
-    // Schulterpanzer zwischen Rumpf und Pflug
-    if (a >= 6 && a <= 8 && x >= 13 && x <= xe(a) - 2 && z >= 3 && z <= 6) return z === 6 ? (x >= xe(a) - 3 ? M.HAZARD : M.P1) : M.P2;
+    // Stützen vom Rumpf zum Pflug
+    if (a >= 5 && a <= 9 && z >= 2 && z <= 4) {
+      const m = 21 - (a - 5) * 1.3;
+      if (x >= m - 1.5 && x <= m + 1.5 && x <= xe(a) - 3) return z === 4 ? M.P1 : M.P2;
+    }
     // Seitenplatten (Stufe 1)
-    if (tier && a === 9 && x >= 12 && x <= 18 && z >= 3 && z <= 5) return z === 5 ? M.CHROME : M.P2;
+    if (tier && a >= 6 && a <= 7 && x >= 10 && x <= 16 && z >= 2 && z <= 5) return z === 5 ? M.CHROME : a === 7 ? M.P2 : M.GUN;
     // Rumpf: Kiel, Bordwand, Deck mit Kühlgitter
-    const hw = 4.5 + (24 - x) * 0.13;
-    if (x >= 9 && x <= 25 && z >= 1 && z <= 6 && a <= hw - (z <= 2 ? 1 : 0)) {
-      if (z <= 2) return M.GUN;
-      if (z === 6) {
-        if (x >= 12 && x <= 16 && a >= 3 && a <= 4) return ult ? M.FLAME : x % 2 ? M.DARK : M.P3;
+    const hw = 4.4 + (26 - x) * 0.07;
+    if (x >= 9 && x <= 26 && z >= 1 && z <= 5 && a <= hw - (z === 1 ? 1 : 0)) {
+      if (z === 1) return M.GUN;
+      if (z === 5) {
+        if (x >= 11 && x <= 17 && a >= 3 && a <= 4) return ult ? M.FLAME : x % 2 ? M.DARK : M.P3;
         return x % 4 === 0 ? M.P2 : M.P1;
       }
       return M.P2;
     }
     // Triebwerksblock
-    if (x >= 5 && x <= 9 && a <= 6 && z >= 2 && z <= 6) return z === 6 ? (x === 7 ? M.CHROME : M.DARK) : M.GUN;
+    if (x >= 5 && x <= 9 && a <= 6 && z >= 1 && z <= 5) return z === 5 ? (x === 7 ? M.CHROME : M.DARK) : M.GUN;
     return 0;
   };
 }
@@ -479,9 +476,11 @@ function bastion(f: number, ult: boolean, tier: Tier): Voxel {
     const j = jet(x, a, z, 4, 2.5, 3, 1.5, 2, f, ult) || jet(x, a, z, 4, 6.5, 3, 1.5, 2, f, ult);
     if (j) return j;
     // Hauptgeschütz
-    if (z === 6 && s === 0 && x >= 19 && x <= 28) return x === 28 ? M.P3 : M.GUN;
-    if (z === 6 && a <= 1 && x >= 26 && x <= 27) return M.CHROME;
-    if (a <= 1 && x >= 19 && x <= 21 && z >= 6 && z <= 7) return M.GUN;
+    if (a <= 1 && x >= 19 && x <= 28 && z >= 5 && z <= 6) {
+      if (x >= 27) return s === 0 && z === 6 ? M.P3 : M.CHROME;
+      if (x <= 21) return M.GUN;
+      return z === 6 ? (s === 0 ? M.STEEL : M.GUN) : s === 0 ? M.DARK : 0;
+    }
     // Mörserrohre (Verwandlung), Radar (Stufe 2), Mast
     if (ult && z >= 7 && z <= 9)
       for (const [mx, my] of [
@@ -542,16 +541,20 @@ function cryo(f: number, ult: boolean, tier: Tier): Voxel {
   const cy = 12;
   // langer Doppelkegel: vorn 11,5 lang, hinten 8
   const xp = (x: number) => (x >= 22 ? (x - 22) / 11.5 : (22 - x) / 8);
-  return (x, y, z) => {
+  return (x0, y, z) => {
     const s = y - cy,
       a = Math.abs(s);
-    // Schweif: nach hinten breiter und dünner besetzt, flackert je Bild
-    if (x <= 6) {
-      const q = 6 - x,
-        wide = (ult ? 1.6 : 0.9) + q * (ult ? 0.75 : 0.5);
-      if (a <= wide && Math.abs(z - 4) <= 0.6 + q * 0.2 && hsh(x + f * 7, y, z) < 0.92 - q * (ult ? 0.07 : 0.1)) return a < 1 || hsh(x, y + f * 3, z) > 0.6 ? M.P3 : hsh(y, x, z) > 0.5 ? M.GLASS : M.WHITE;
-      return 0;
+    // Schweif: lose Eis- und Lichtkörner, nach hinten breiter und dünner besetzt, flackert je Bild
+    if (x0 <= 8) {
+      const q = 8 - x0,
+        wide = (ult ? 1.4 : 0.7) + q * (ult ? 0.6 : 0.4);
+      if (a > wide || Math.abs(z - 4) > 0.6 + q * 0.12) return 0;
+      if (a < 1 && z === 4 && q <= (ult ? 6 : 4) + f) return M.P3;
+      if (hsh(x0 + f * 7, y, z) > 0.8 - q * (ult ? 0.06 : 0.085)) return 0;
+      return hsh(x0, y + f * 3, z) > 0.6 ? M.P3 : hsh(y, x0, z) > 0.5 ? M.GLASS : M.WHITE;
     }
+    // das Schiff sitzt zwei Voxel vor dem Schweif
+    const x = x0 - 2;
     // Düse (ohne eigenen Strahl: der Schweif übernimmt)
     const j = jet(x, a, z, 7, 0, 4, tier === 2 ? 2.5 : 2.1, 0, -1);
     if (j) return j;
@@ -562,8 +565,8 @@ function cryo(f: number, ult: boolean, tier: Tier): Voxel {
       if (seg(x, s, z, [18, 0, 8], [13, 0, 9.4]) < 1.2 - segT * 0.8) return M.WHITE;
     }
     // Hauptkristall
-    const oc = xp(x) + a / 3.8,
-      o = oc + Math.abs(z - 4.5) / 3.8;
+    const oc = xp(x) + a / 4.3,
+      o = oc + Math.abs(z - 4.5) / 4;
     if (o <= 1) {
       if (oc < (ult ? 0.5 : 0.36)) return M.P3;
       if (o > 0.8 && (z === 4 || z === 5)) return M.WHITE;
@@ -572,13 +575,13 @@ function cryo(f: number, ult: boolean, tier: Tier): Voxel {
     }
     // Eiskamm auf dem Kristall (Stufe 2)
     if (tier === 2 && s === 0 && (x === 22 || x === 25 || x === 28)) {
-      const top = 4.5 + 3.8 * (1 - xp(x));
+      const top = 4.5 + 4 * (1 - xp(x));
       if (z > top && z <= top + 1.6) return M.WHITE;
     }
     // Kragen im Lack, Splitter darauf (Stufe 1)
     const rr = Math.hypot(a, z - 4.5);
-    if (x >= 17 && x <= 19 && rr <= 4.7) return rr < 3.4 ? M.P2 : x === 18 ? M.P1 : M.CHROME;
-    if (tier && x === 18 && rr > 4.7 && rr <= 6.2 && z >= 6 && (a === 3 || a === 0)) return rr > 5.4 ? M.WHITE : M.GLASS;
+    if (x >= 17 && x <= 19 && rr <= 5) return rr < 3.6 ? M.P2 : x === 18 ? M.P1 : M.CHROME;
+    if (tier && x === 18 && rr > 5 && rr <= 6.4 && z >= 6 && (a === 3 || a === 0)) return rr > 5.4 ? M.WHITE : M.GLASS;
     // Kältetank, Triebwerksblock, Holme
     if (ell(x, y, z, 11, cy, 6.6, 2.6, 1.8, 1.5) <= 1) return x % 2 ? M.GLASS : M.CHROME;
     if (x >= 8 && x <= 12 && a <= 2.5 && z >= 2 && z <= 6) return z === 6 ? M.P1 : M.GUN;
@@ -603,7 +606,7 @@ function prism(f: number, ult: boolean, tier: Tier): Voxel {
   const cy = 15;
   const R1: [number, number] = [23, 2],
     R2: [number, number] = [9, 2],
-    T: [number, number] = [12, 14];
+    T: [number, number] = [16, 14];
   return (x, y, z) => {
     const s = y - cy,
       a = Math.abs(s);
@@ -633,14 +636,14 @@ function prism(f: number, ult: boolean, tier: Tier): Voxel {
     if (tier && Math.hypot(x - T[0], a - T[1] + 0.5, (z - 4) * 1.2) <= 1.6) return z >= 4 ? M.GLASS : M.CHROME;
     if (z === 4) {
       // Lichtsegel nach vorn (Verwandlung)
-      if (ult && tri(x, a, [25, 2], [19, 2], [27, 12])) return (x + a) % 3 === 0 ? M.GLASS : M.P3;
+      if (ult && tri(x, a, [26, 2], [22, 2], [27, 11])) return (x + a) % 3 === 0 ? M.GLASS : M.P3;
       // Hauptsegel: Holm vorn, Rippe, Lichtstreifen
       if (tri(x, a, R1, R2, T)) {
         const dl = seg(x, a, 4, [R1[0], R1[1], 4], [T[0], T[1], 4]);
         if (dl < 0.9) return segT > 0.9 ? M.P3 : M.CHROME;
         if (ult && seg(x, a, 4, [R2[0], R2[1], 4], [T[0], T[1], 4]) < 0.9) return M.P3;
         if (dl >= 2.6 && dl < 3.5) return M.P3;
-        if (seg(x, a, 4, [16, 2, 4], [T[0], T[1], 4]) < 0.6) return M.P2;
+        if (seg(x, a, 4, [15, 2, 4], [T[0], T[1], 4]) < 0.6) return M.P2;
         return M.P1;
       }
       // Leitsegel seitlich am Heck (Stufe 2)
@@ -656,9 +659,9 @@ export const HERO: Record<MechId, HeroDef> = {
   hover: { w: 33, d: 31, h: 9, vox: hover },
   falcon: { w: 34, d: 31, h: 8, vox: falcon },
   weaver: { w: 32, d: 29, h: 10, vox: weaver },
-  breaker: { w: 33, d: 25, h: 10, vox: breaker },
+  breaker: { w: 34, d: 27, h: 9, vox: breaker },
   driller: { w: 34, d: 21, h: 10, vox: driller },
   bastion: { w: 30, d: 27, h: 10, vox: bastion },
-  cryo: { w: 36, d: 25, h: 11, vox: cryo },
+  cryo: { w: 38, d: 25, h: 11, vox: cryo },
   prism: { w: 32, d: 31, h: 9, vox: prism },
 };

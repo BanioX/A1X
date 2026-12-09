@@ -144,6 +144,28 @@ Offen.
 
 **F36 Heilungs-Zeichen.** Zeichen der Heilungskugel von Silver. Entfallen am 9.12.2026: Silver wurde in der Generalrevision ausgebaut.
 
+## Runde 1g: Nach der Generalrevision
+
+Seit dem 9.12.2026 ist A1X ein Raumflug zu echten Zielen (siehe `log.md`). Der alte Überbau stammt aus dem Mech-Shooter. Was davon bleibt, entscheidest du.
+
+**F37 Name.** Ergänzt F1. Der Arbeitstitel seit der Revision ist „Milkyway Untold“. Im Code, im Titel und im Manifest steht weiter A1X.
+Empfehlung: Ich prüfe „Milkyway Untold“ und fünf Alternativen auf Marke, Domain und Steam-Suche, du wählst. Erst danach benenne ich um.
+
+**F38 Tageslauf.** Er fliegt ohne Reiseziel, ohne Ankunft und ohne Raststätte, also ohne das, worum es jetzt geht.
+Empfehlung: raus. Der Erfolg „Tagesform“ bekommt ein Ziel aus der Reise (10 Reiseziele erreicht), sein Lack bleibt erreichbar.
+
+**F39 Schwerer stellen vor dem Lauf.** Drei Systeme tun dasselbe: Härtegrade, Übertaktung und Chips.
+Empfehlung: Härtegrade bleiben. Die Übertaktung wird ein Härtegrad. Chips fallen weg, bezahlte Baupläne kommen zurück.
+
+**F40 Zwei Leitern je Schiff.** Schiffsstufe (1 bis 10, kostet Credits, zeigt Panzerteile) und Meisterschaft (1 bis 20, wächst durch Spielen).
+Empfehlung: beide bleiben. Sie zahlen aus verschiedenen Quellen, und ein Zusammenlegen müsste Credits erstatten. Im Hangar stehen sie auf einer Karte untereinander.
+
+**F41 Rivalen-Duelle.** In Sektor 8, 18, 28 wartet ein anderes Schiff zum Duell.
+Empfehlung: bleiben. Die Angriffe des Rivalen ziehe ich auf die neuen Bordgeschütze nach.
+
+**F42 Schiffsnamen.** Schwinge, Kanonenboot, Träger, Falke, Weber, Brecher, Bohrer, Bastion, Kryo, Prisma.
+Empfehlung: ja. Andere Namen sind ein Eintrag in `src/arsenal.ts`, der Spielstand hängt nicht daran.
+
 ## Runde 2 (hängt von Runde 1 ab)
 
 - Nach F1: Logo, Capsule-Grafiken, Steam-Seitentext.

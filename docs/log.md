@@ -303,3 +303,19 @@ Wunsch vom Nutzer: „ONESTRAND mit der Teilchenbeschleuniger-Grafik, darunter S
 - **Übersetzt:** 402 Wiki-Sätze und 782 Texte aus den Spieldaten, eigene englische Namen im gleichen Geist (zum Beispiel Bollwerk = Iron Wall, Eiszeit = Deep Freeze, Spielleiter = Game Master). Zwei Prüfungen (Sprache, Technik) und eine Korrektur danach. 1289 Links und alle Anker geprüft, nach den Regeln von GitHub.
 - **Namen geändert, weil sie an fremde Spiele erinnern:** Nadelwerfer hiess auf Englisch „Needler“, jetzt „Needle Launcher“; Donnerbüchse „Thunder Gun“, jetzt „Blunderbuss“; Strahlenkranz „Halo“, jetzt „Radiance“; Frostnova „frost nova“, jetzt „frost burst“. Gilt auch im Spiel auf Englisch.
 - **Nebenbei behoben:** Auf der deutschen Gegner-Seite standen einige Zahlen mit Punkt („0.7 s“, Druck „1.5“), jetzt mit Komma.
+
+## [2026-12-09] entscheidung | Generalrevision: Raumflug statt Mech-Shooter
+
+- **Wunsch:** Aus dem Mech-Shooter in Hallen wird ein Spiel im All: fliegen statt laufen, Schiffe statt Mechs, Waffen aus der Science-Fiction statt Pistole und Scharfschützengewehr, Asteroiden statt Kisten, ein Wurmloch statt eines Tors, fliegende Gegner und Bosse, die dazu passen. Das Ziel der Reise sind echte Orte.
+- **Identität:** Horden. Ein Schiff gegen Schwärme von Sonden.
+- **Waffen:** Ein Bordgeschütz auf dem Feuerknopf, drei Systeme, die von selbst feuern. Keine Munition, kein Wechsel im Lauf, keine Leiste mit neun Plätzen. Vier Familien: Licht, Plasma, Masse, Feld. Elf Bordgeschütze, je Schiff drei eigene Systeme.
+- **Schiffe:** Zehn Schiffe mit eigener Flugart (Schub und Trägheit) und eigenem Bordgeschütz ab Werft. Im Hangar lässt sich das Geschütz je Schiff tauschen. Namen: Schwinge, Kanonenboot, Träger, Falke, Weber, Brecher, Bohrer, Bastion, Kryo, Prisma.
+- **Sektoren:** Offene Felder im All ohne Boden und Wände. Treibgut gibt Deckung: Felsbrocken, Wracks, Kristalle. Fünf Feld-Arten (`FIELDS` in `src/gen.ts`).
+- **Reise:** 5 Sektoren sind eine Etappe, am Ende wartet der Wächter der Etappe. Danach die Ankunft: Weiterreisen oder Rasten. Wird das Schiff zerstört, steht es an der letzten Raststätte. Die Ziele kommen aus dem Sternenkatalog (`src/cosmos.ts`) mit echten Daten, Fakten und einem Grundsatz je Ort.
+- **Gegner:** Alle fliegen: Sonden, Drohnen, Satelliten, Fregatten. Die sechs Wächter der Etappen sind Konstrukte des Schwarms: Schmelzwerk, Muttersonde, Belagerer, Leerengreifer, Kreuzer, Kristallherz. Der Leitkern in Sektor 50 bleibt.
+- **Beute:** Erzasteroid, Reicher Asteroid, Geode. Gasbrocken zünden beim Beschuss.
+- **Welten:** Die alten Hallen-Welten gibt es nicht mehr. Jedes Reiseziel hat eine Farbwelt, die Relikte hängen am Reiseziel. Drei Erfolge, die eine Welt versprachen, geben dafür Fragmente.
+- **Entfallen:** Silver (Zauberkugeln, Mana, Ringmenü, Geschenk), Munition, Waffenklassen und Plätze, Zweitarm, Grundrisse der Hallen, Böden und Abgründe, die Kette „Waffe X auf Stufe Y“ vor dem Kauf eines Bordgeschützes.
+- **Spielstand:** Version 4 baut Silver aus, Version 5 legt ein Bordgeschütz fest, Version 6 merkt es je Schiff (`mains`, `mainOf()`). Wer ein Schiff schon besitzt, bekommt dessen Geschütz ab Werft dazu.
+- **Begriffe:** In Anzeige, Wiki und Doku Schiff, Sektor, Etappe, Asteroid, Geode, Wurmloch, Sonde. Im Code bleiben `mech`, `room`, `crate`, `vault`, `gate`, `foe`.
+- **Offen:** Der Name (Arbeitstitel „Milkyway Untold“, A1X bleibt bis zur Entscheidung im Code). Der Trailer in `media/` zeigt noch das alte Spiel. Was vom alten Überbau bleibt (Tageslauf, Chips, Übertaktung, zwei Leitern je Schiff, Rivalen), steht als F37 bis F42 in `OFFENE-FRAGEN.md`.

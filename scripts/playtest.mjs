@@ -32,7 +32,8 @@ p.on('console', (m) => {
 
 // Spielstand mit genug Credits und Waffen, damit alle Ansichten etwas zeigen
 await p.goto(url);
-await p.waitForTimeout(500);
+// Das Spiel startet nach dem ersten Bild des Intros (src/brand/start.ts), also erst nach `load`
+await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('a1x-save-v1') || '{}');
   Object.assign(s, { mechs: ['android', 'rover', 'hover', 'falcon', 'weaver', 'breaker', 'driller', 'bastion', 'cryo', 'prism'], mech: 'android', credits: 25000, frags: 40, exp: 5000 });
@@ -44,6 +45,9 @@ await p.evaluate(() => {
 // Neu laden, damit der Spielstand gilt. Der Admin-Code schaltet Silver frei.
 await p.goto('about:blank');
 await p.goto(mech === 'liquid' ? `${url}#admin=${process.env.A1X_ADMIN ?? ''}` : url);
+// Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
+await p.evaluate(() => document.getElementById('splash')?.remove());
+await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
 await p.waitForTimeout(900);
 // Titel überspringen: Start-Zeichen wegtippen, dann öffnet der erste Knopf den Hangar.
 // Der Titel nimmt Klicks erst kurz nach dem Zeichen an, der Hangar erst kurz nach dem Öffnen.

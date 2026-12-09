@@ -1,4 +1,3 @@
-import './style.css';
 import { Game, today } from './game';
 import { PICK_NAME } from './loot';
 import { Input } from './input';
@@ -83,7 +82,7 @@ import {
 import { DEMO } from './demo';
 import { demoEndShow, initTitle, titleHide, titleShow, titleSub, titleUp } from './title';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
-import { LANGS, initLang, lang, setLang, t, type Lang } from './i18n';
+import { LANGS, initLang, lang, reloadQuiet, setLang, t, type Lang } from './i18n';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
 import { MAST_PERK, MASTERY, mastReward } from './mastery';
 import { ANOMALY, bossKind, isDuel, isMini, miniKind } from './gen';
@@ -1269,7 +1268,7 @@ hBody.addEventListener('click', (e) => {
   } else if (d.reload) {
     store();
     markBack();
-    location.reload();
+    reloadQuiet();
     return;
   } else if (d.code) {
     const v = $<HTMLInputElement>('code').value;
@@ -1360,8 +1359,16 @@ function reportPerf(fps: number): void {
 }
 
 let last = performance.now();
+// Solange das Intro den Bildschirm deckt (#splash, bis es ausblendet), steht das Bild dahinter nach dem ersten Mal still:
+// das Intro bekommt die Rechenzeit
+const splash = document.getElementById('splash');
+let drawn = false;
 function loop(now: number): void {
   requestAnimationFrame(loop);
+  if (drawn && splash?.isConnected && !splash.classList.contains('out')) {
+    last = now;
+    return;
+  }
   // 30 FPS: jedes zweite Bild auslassen; hinter dem Hangar reichen 15 Bilder
   const minGap = menuUp() ? 1000 / 15 : fpsCap === 30 ? 1000 / 30 : 0;
   if (minGap && now - last < minGap - 4) return;
@@ -1372,6 +1379,7 @@ function loop(now: number): void {
   if (!paused) game.update(dt, !menuUp() ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, slot: -1, cycle: 0, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
+    drawn = true;
     if (!menuUp()) mini.draw(game);
   }
   hud();
@@ -1419,7 +1427,7 @@ async function checkUpdate(): Promise<void> {
     if (menuUp()) {
       store();
       if (!hangar.hidden && !setOnly) markBack();
-      location.reload();
+      reloadQuiet();
     }
   } catch {
     /* offline: später wieder */

@@ -50,7 +50,8 @@ const SCENES = {
     prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true },
     keys: (i) => ['KeyJ', ...circle(i, 70)],
     tap: (i) => (i === 6 || i === 100 ? ['KeyR'] : []),
-    each: (i) => (i === 99 ? 'g.hero.ultCD = 0' : i % 30 === 15 ? 'window.__refill(8)' : ''),
+    // nicht durch die Schleuse laufen, falls der Raum doch kurz leer ist
+    each: (i) => `if (g.gateOpen && g.hero.y < 30) g.hero.y = 30; ${i === 99 ? 'g.hero.ultCD = 0;' : i % 30 === 15 ? 'window.__refill(8);' : ''}`,
   },
   // Hangar: langsam durch die Waffenliste scrollen
   hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },
@@ -71,8 +72,10 @@ for (const [name, sc] of Object.entries(SCENES)) {
   // Hinweise im Spiel (Tipps, Meldungen) gehören nicht in den Trailer, der Trailer hat eigene Untertitel
   await p.addStyleTag({ content: '#msg { display: none !important; }' });
   if (!sc.fresh) {
-    // Zeichen und Titel überspringen, Spielstand mit allem auf Maximum
+    // Zeichen und Titel überspringen, Spielstand mit allem auf Maximum. Das Spiel lädt erst nach dem ersten Bild des
+    // Intros (src/brand/start.ts): warten, bis es steht.
     await p.clock.runFor(1500);
+    for (let k = 0; k < 100 && !(await p.evaluate(() => !!window.a1x?.game)); k++) await p.clock.runFor(100);
     await p.evaluate(() => {
       document.getElementById('splash')?.remove();
       // maxSave wirkt nur mit Admin (der Aufnahme-Browser hat einen eigenen, leeren Spielstand)

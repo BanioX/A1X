@@ -83,5 +83,16 @@ export function setLang(l: Lang): void {
   } catch {
     /* ohne Speicher nur für diese Sitzung */
   }
+  reloadQuiet();
+}
+
+/** Neu laden, ohne dass das ganze Intro wieder läuft (Sprachwahl, neue Version): index.html zeigt dann nur kurz das
+ *  stille Zeichen, bis das Spiel steht. Der Merker gilt nur für dieses eine Neuladen. */
+export function reloadQuiet(): void {
+  try {
+    sessionStorage.setItem('a1x-intro-skip', '1');
+  } catch {
+    /* ohne Speicher läuft das Intro eben wieder, antippen überspringt es */
+  }
   location.reload();
 }

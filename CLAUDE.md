@@ -47,6 +47,7 @@ Mobiler Mech-Shooter ohne Ende (Farm-Spiel). Gleiche Technik wie DBX: Vite, Type
 | `src/main.ts`, `src/style.css` | Anzeige, Waffenleiste, Hangar, Design-Sprache |
 | `src/title.ts` | Titelmenü vor dem Hangar (Weiter/Neues Spiel, Einstellungen, Über), Seite „Über A1X“ (Entwurf, Stellen mit `ENTWURF` markiert), Schluss-Seite der Demo; Tastatur und Gamepad |
 | `src/demo.ts` | Demo-Schalter (`DEMO` aus `VITE_DEMO`), `demoSave()` mit Android voll ausgebaut aus den Spieldaten, Ende nach `DEMO_ROOMS` |
+| `src/brand/` | Intro beim Start: Zeichen von ONESTRAND (`strand-core.js`, `strand-gl.js`, `collider.js` unverändert aus dem Marken-Repo), Ablauf in `intro.ts`. `start.ts` ist der Einstieg der Seite: erst das erste Bild des Intros, dann das Spiel (`main.ts`), beide per dynamischem Import und gleich mit der Seite vorgeladen (`vite.config.ts`). Steuerung und Text-Ersatz in `index.html` (`#splash`, macht `#game` träge, solange es steht), Merker `a1x-intro-seen`. Skripte warten auf `window.a1x` |
 | `AGENTS.md` | Regeln für Antigravity: nur neue Upgrades (Werkstatt, Module), alles Visuelle tabu |
 | `scripts/scope.mjs` | Prüft, ob ein `antigravity/*`-Branch nur in seinem Bereich arbeitet (läuft auch in der CI) |
 | `scripts/wiki.ts`, `wiki/` | Wiki aus den Spieldaten (`npm run wiki`), Bilder mit `npm run wiki:img` |

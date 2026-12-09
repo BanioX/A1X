@@ -15,6 +15,10 @@ const open = async (opts) => {
   const p = await (await b.newContext(opts)).newPage();
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(url);
+  // Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
+  await p.evaluate(() => document.getElementById('splash')?.remove());
+  // Das Spiel startet nach dem ersten Bild des Intros (src/brand/start.ts), also erst nach `load`
+  await p.waitForFunction(() => window.a1x, null, { timeout: 60000 });
   await p.waitForTimeout(800);
   // Titel überspringen: Start-Zeichen wegtippen, dann öffnet der erste Knopf den Hangar (der Titel nimmt Klicks erst kurz nach dem Zeichen an)
   await p.evaluate(() => document.getElementById('splash')?.dispatchEvent(new PointerEvent('pointerdown')));

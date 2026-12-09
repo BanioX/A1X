@@ -59,5 +59,7 @@ export function demoSave(base: Save): Save {
   }
   const spent = Object.values(s.skills).reduce((a, v) => a + v, 0) + DEMO_COMPS.length * compSum(COMP_MAX) + COMP_SLOT2.sp + Object.keys(CAL).length * DEMO_CAL;
   s.spBonus = Math.max(0, spent - DEMO_PILOT);
+  // Keine Skillpunkte und Baupläne aus Bossen, Wächtern und Duellen: ausgeben kann man sie erst im vollen Spiel
+  s.spRoom = s.spWard = s.bpBoss = s.bpDuel = DEMO_ROOMS;
   return s;
 }

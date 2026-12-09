@@ -161,7 +161,7 @@ Empfehlung: Härtegrade bleiben. Die Übertaktung wird ein Härtegrad. Chips fal
 Empfehlung: beide bleiben. Sie zahlen aus verschiedenen Quellen, und ein Zusammenlegen müsste Credits erstatten. Im Hangar stehen sie auf einer Karte untereinander.
 
 **F41 Rivalen-Duelle.** In Sektor 8, 18, 28 wartet ein anderes Schiff zum Duell.
-Empfehlung: bleiben. Die Angriffe des Rivalen ziehe ich auf die neuen Bordgeschütze nach.
+Empfehlung: bleiben. Der Rivale kämpft schon mit dem Bordgeschütz und den Systemen seines Schiffs (`src/rivals.ts`).
 
 **F42 Schiffsnamen.** Schwinge, Kanonenboot, Träger, Falke, Weber, Brecher, Bohrer, Bastion, Kryo, Prisma.
 Empfehlung: ja. Andere Namen sind ein Eintrag in `src/arsenal.ts`, der Spielstand hängt nicht daran.

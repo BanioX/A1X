@@ -23,8 +23,8 @@ const circle = (i, period = 48) => {
  * tap(i) gibt Tasten, die in Bild i einmal gedrückt werden; each läuft je Bild im Spiel (z. B. Leben auffüllen).
  */
 const SCENES = {
-  // Start: das Zeichen mit Beschleuniger, dann das Titelmenü
-  intro: { frames: 11 * FPS, fresh: true },
+  // Start: das ganze Zeichen (Band entsteht, Beschleuniger, Name, Strich, STUDIO), dann das Titelmenü
+  intro: { frames: 16 * FPS, fresh: true },
   android: {
     frames: 5 * FPS,
     prep: { mech: 'android', room: 6, seed: 4101, foes: 10 },
@@ -57,6 +57,8 @@ for (const [name, sc] of Object.entries(SCENES)) {
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.clock.install();
   await p.goto(url);
+  // Hinweise im Spiel (Tipps, Meldungen) gehören nicht in den Trailer, der Trailer hat eigene Untertitel
+  await p.addStyleTag({ content: '#msg { display: none !important; }' });
   if (!sc.fresh) {
     // Zeichen und Titel überspringen, Spielstand mit allem auf Maximum
     await p.clock.runFor(1500);

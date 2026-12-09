@@ -1,6 +1,7 @@
 // Packt dist/ in einen einzigen Cloudflare-Worker (ohne Assets-Upload).
 // Nötig, wenn der Upload über die Assets-API nicht geht, z. B. hinter einem Proxy,
-// der den Authorization-Header ersetzt. Aufruf: node scripts/cf-embed.mjs <zielordner>
+// der den Authorization-Header ersetzt. Aufruf: node scripts/cf-embed.mjs <zielordner> [quellordner] [worker-name]
+// Demo: node scripts/cf-embed.mjs .cf-demo dist-demo a1x-demo
 // Jede Datei wird als Data-Modul (ArrayBuffer) eingebunden: kein Dekodieren pro Anfrage,
 // denn der Gratis-Plan erlaubt nur 10 ms Rechenzeit je Anfrage.
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
@@ -8,6 +9,8 @@ import { join, relative, extname } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const out = process.argv[2] ?? '.cf';
+const src0 = process.argv[3] ?? 'dist';
+const name = process.argv[4] ?? 'a1x';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -27,7 +30,7 @@ const walk = (d) => {
     if (statSync(p).isDirectory()) walk(p);
     else if (TYPES[extname(n)]) {
       const i = imports.length;
-      const path = '/' + relative('dist', p).split('\\').join('/');
+      const path = '/' + relative(src0, p).split('\\').join('/');
       const fresh = path === '/index.html' || path === '/sw.js' || path.endsWith('.webmanifest');
       copyFileSync(p, join(out, 'f', `${i}.bin`));
       imports.push(`import f${i} from './f/${i}.bin';`);
@@ -40,7 +43,7 @@ const walk = (d) => {
     }
   }
 };
-walk('dist');
+walk(src0);
 const src = `${imports.join('\n')}
 const F = {
 ${table.join('\n')}
@@ -53,7 +56,7 @@ export default {
     if (p === '/log' && req.method === 'POST') {
       if (env.LOG) {
         const body = (await req.text()).slice(0, 3000);
-        const key = new Date().toISOString() + '-' + Math.random().toString(36).slice(2, 7);
+        const key = ${JSON.stringify(name === 'a1x' ? '' : name + ':')} + new Date().toISOString() + '-' + Math.random().toString(36).slice(2, 7);
         ctx.waitUntil(env.LOG.put(key, body, { expirationTtl: 604800 }));
       }
       return new Response(null, { status: 204 });
@@ -77,7 +80,7 @@ writeFileSync(
   join(out, 'wrangler.jsonc'),
   JSON.stringify(
     {
-      name: 'a1x',
+      name,
       main: 'worker.js',
       compatibility_date: '2025-09-01',
       workers_dev: true,

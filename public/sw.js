@@ -1,6 +1,6 @@
 // Offline-Cache: Seite zuerst aus dem Netz, alles andere zuerst aus dem Cache.
 // Bei jeder neuen Version die Nummer erhöhen. Der Demo-Build macht daraus a1x-demo-vN (vite.config.ts).
-const CACHE = 'a1x-v24';
+const CACHE = 'a1x-v25';
 // Nur eigene alte Caches löschen (gleicher Name ohne Nummer), damit Spiel und Demo sich nicht gegenseitig leeren
 const OWN = CACHE.replace(/\d+$/, '');
 

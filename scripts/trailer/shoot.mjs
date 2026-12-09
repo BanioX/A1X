@@ -33,7 +33,8 @@ const SCENES = {
   },
   breaker: { frames: 4 * FPS, prep: { mech: 'breaker', room: 7, seed: 4202, foes: 8 }, keys: (i) => ['KeyJ', ...circle(i, 60)], tap: (i) => (i === 40 ? ['KeyR'] : []) },
   falcon: { frames: 4 * FPS, prep: { mech: 'falcon', room: 11, seed: 4303, foes: 8 }, keys: (i) => ['KeyJ', ...circle(i, 40)] },
-  boss: { frames: 6 * FPS, prep: { mech: 'bastion', room: 4, seed: 4404, boss: true }, keys: (i) => ['KeyJ', ...circle(i, 72)], tap: (i) => (i === 50 ? ['KeyR'] : []) },
+  // Der voll ausgebaute Mech zerlegt den Boss sonst in gut einer Sekunde: im Trailer hält er achtmal so viel aus
+  boss: { frames: 6 * FPS, prep: { mech: 'bastion', room: 4, seed: 4404, bossHp: 8 }, keys: (i) => ['KeyJ', ...circle(i, 72)], tap: (i) => (i === 50 ? ['KeyR'] : []) },
   comps: { frames: 4 * FPS, prep: { mech: 'prism', room: 8, seed: 4505, foes: 9, comps: true }, keys: (i) => ['KeyJ', ...circle(i, 56)], tap: (i) => (i === 20 ? ['KeyF'] : []) },
   silver: {
     frames: 6 * FPS,
@@ -41,8 +42,10 @@ const SCENES = {
     keys: (i) => ['KeyJ', ...circle(i, 64)],
     each: (i) => (i === 60 ? "g.useSpell('bolt','foe')" : i === 120 ? "g.useSpell('ice','area'); g.castSelf('heal')" : ''),
   },
-  opus: { frames: 6 * FPS, prep: { mech: 'liquid', room: 9, seed: 4707, foes: 14, opus: true }, keys: (i) => ['KeyJ', ...circle(i, 70)], tap: (i) => (i === 6 ? ['KeyR'] : []) },
-  hangar: { frames: 3 * FPS, hangar: 'wpn' },
+  // Opus in einem vollen Raum (in Boss- und Duellräumen gäbe es nur ein Ziel)
+  opus: { frames: 6 * FPS, prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true }, keys: (i) => ['KeyJ', ...circle(i, 70)], tap: (i) => (i === 6 ? ['KeyR'] : []) },
+  // Hangar: langsam durch die Waffenliste scrollen
+  hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },
 };
 
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -118,6 +121,7 @@ function setup(o) {
       } catch {}
     }
   }
+  if (o.bossHp) for (const f of g.foes) if (f.def.ai === 'boss') f.hp = f.max *= o.bossHp;
   if (o.spells) g.useSpell(o.spells[0][0], o.spells[0][1]);
   if (o.opus) {
     h.ultCD = 0;

@@ -189,8 +189,8 @@ const LOOK: Record<string, Look> = {
     bands: ['#8a6a50', '#c9a070', '#e8d4b0', '#b07848', '#efe0c0', '#d8b080', '#a86c40', '#ead8b4', '#c08a58', '#e4cca0', '#b89068', '#8e7458'],
     mark: ['#c2502e', 0.28, -0.36, 0.17, 1.9],
   },
-  io: { size: 0.85, dark: ['#d47f24', 0.42, 2], lite: ['#f8f2cc', 0.24, 3], spots: ['#33241a', 10, 0.07], rough: 0.3 },
-  europa: { size: 0.82, lines: ['#9c6044', 16], lite: ['#f6f1e6', 0.38, 2], rough: 0.25 },
+  io: { size: 0.85, craters: [0, 0], dark: ['#d47f24', 0.42, 2], lite: ['#f8f2cc', 0.24, 3], spots: ['#33241a', 10, 0.07], rough: 0.3 },
+  europa: { size: 0.82, craters: [3, 0.07], lines: ['#9c6044', 16], lite: ['#f6f1e6', 0.38, 2], rough: 0.25 },
   ganymed: { size: 0.95, dark: ['#6a5e50', 0.5, 1.8], lines: ['#dcd0bc', 8], craters: [10, 0.1], spots: ['#f0e9dc', 3, 0.06] },
   kallisto: { size: 0.92, craters: [20, 0.1], spots: ['#d8cdb8', 26, 0.035], rough: 0.5 },
   saturn: {
@@ -204,10 +204,10 @@ const LOOK: Record<string, Look> = {
   enceladus: { size: 0.72, lines: ['#86bfe6', 6], craters: [5, 0.09], rough: 0.2, haze: ['#cfe8ff', 0.05] },
   mimas: { size: 0.68, craters: [18, 0.11], basin: [-0.3, -0.05, 0.33], rough: 0.4 },
   iapetus: { size: 0.8, half: '#33291f', craters: [14, 0.13], rough: 0.4 },
-  uranus: { size: 1.05, axis: [-74, 17], bands: ['#a8e4e6', '#9fe0e4', '#b6ecee', '#9fe0e4', '#92d6dc'], ring: [1.92, 2.04, '#c8dce0', 0.5], haze: ['#c8f4f4', 0.05] },
+  uranus: { size: 1.05, axis: [-74, 17], bands: ['#a8e4e6', '#9fe0e4', '#b6ecee', '#9fe0e4', '#92d6dc'], ring: [1.92, 2.04, '#c8dce0', 0.3], haze: ['#c8f4f4', 0.05] },
   miranda: { size: 0.66, lumpy: 0.1, lines: ['#74787c', 10], dark: ['#8a8e92', 0.4, 2.4], craters: [8, 0.1] },
   neptun: { size: 1.02, axis: [24, 8], bands: ['#3450c0', '#4666e0', '#5878ea', '#4060d8', '#4c6ee4', '#3854c8'], mark: ['#1c2c84', -0.2, -0.3, 0.14, 1.7], clouds: 0.22, haze: ['#88a8ff', 0.05] },
-  triton: { caps: ['#f2dcd4', 0, 0.5], dark: ['#978688', 0.36, 3], spots: ['#463838', 8, 0.035], rough: 0.3 },
+  triton: { craters: [4, 0.07], caps: ['#f2dcd4', 0, 0.5], dark: ['#978688', 0.36, 3], spots: ['#463838', 8, 0.035], rough: 0.3 },
   pluto: { dark: ['#5c3a2c', 0.34, 1.4], mark: ['#f4e8d6', 0.12, -0.12, 0.44, 1], caps: ['#e8dccc', 0.13, 0], craters: [6, 0.08], rough: 0.3 },
   charon: { size: 0.7, caps: ['#6c3e36', 0.2, 0], craters: [12, 0.1], lines: ['#7c7876', 3], rough: 0.4 },
   arrokoth: { size: 0.6, lobe: 0.74, lumpy: 0.12, squash: 0.84, craters: [3, 0.2], rough: 0.3 },
@@ -823,7 +823,7 @@ function cloud(P: Pad, cx: number, cy: number, R: number, b: Body, L: Look, th: 
       const wx = fbm2(u * 1.6 + 3, v * 1.6, seed + 1, 3) - 0.5,
         wy = fbm2(u * 1.6, v * 1.6 + 7, seed + 2, 3) - 0.5,
         fall = Math.pow(Math.max(0, 1 - d2 / (ext * ext)), 1.6);
-      let den = Math.max(0, fbm2(u * 2.1 + wx * 1.9, v * 2.1 + wy * 1.9, seed, 4) * 1.7 - 0.42) * fall,
+      let den = Math.max(0, fbm2(u * 2.1 + wx * 1.9, v * 2.1 + wy * 1.9, seed, 4) * (L.fibre ? 1.7 : 1.95) - 0.42) * fall,
         hot = den;
       if (L.fibre) {
         // Fasern: schmale Grate im Rauschen, innen ein gleichmässiger Schein
@@ -835,12 +835,14 @@ function cloud(P: Pad, cx: number, cy: number, R: number, b: Body, L: Look, th: 
       } else {
         // Staubbahnen schneiden dunkle Buchten hinein
         den *= 1 - 0.75 * sstep(fbm2(u * 1.4 + 11, v * 1.4 + 5, seed + 9, 3), 0.54, 0.66);
+        // heller Kern: dort heizen die jungen Sterne das Gas auf
+        den *= 1 + 0.45 * Math.exp(-d2 * 5);
         hot = den;
       }
       if (den <= 0.004) continue;
       const m = clamp(hot * 1.4, 0, 1),
-        k = Math.min(1, hot) * 0.7,
-        wh = Math.max(0, hot - 0.62) * 150;
+        k = Math.min(1, hot) * (L.fibre ? 0.7 : 0.8),
+        wh = Math.min(70, Math.max(0, hot - 0.62) * 150);
       P.add(x, y, (c2[0] + (c[0] - c2[0]) * m) * k + wh, (c2[1] + (c[1] - c2[1]) * m) * k + wh, (c2[2] + (c[2] - c2[2]) * m) * k + wh, den * 0.8);
     }
   // junge Sterne im Kern oder der Sternrest in der Mitte
@@ -1079,12 +1081,18 @@ function build(body: Body | undefined, step: number, th: Theme, cols: number, ro
   P.f.set(nebula(th, w, h));
   let rim: RGB = [th.light[0] * 80, th.light[1] * 80, th.light[2] * 80];
   if (body) {
-    const L: Look = { ...KIND[body.kind], ...LOOK[body.id] },
+    const own = LOOK[body.id],
+      L: Look = { ...KIND[body.kind], ...own },
       t = Math.min(4, step) / 4,
       R = base * GROW[step]! * (L.size ?? 1),
       cx = pad + cols * AT.x,
       cy = pad + rows * (AT.y0 + (AT.y1 - AT.y0) * (step === HANGAR_STEP ? 0.8 : t)),
       c = hex(body.c);
+    // Wolkendecken und Meere: die Krater und Flecken der Art gelten hier nicht
+    if ((L.bands || L.terra) && !own?.craters) {
+      L.craters = undefined;
+      L.rough = own?.rough;
+    }
     const far = (): void => star(P, pad + cols * 0.2, pad + rows * 0.36, 1.1, [255, 244, 214], { spikes: 1.4, glow: 0.8 });
     switch (body.kind) {
       case 'stern':
@@ -1113,9 +1121,9 @@ function build(body: Body | undefined, step: number, th: Theme, cols: number, ro
       default:
         world(P, cx, cy, R, body, L);
     }
-    const own = body.kind === 'stern' || body.kind === 'exo' || body.kind === 'haufen' || body.kind === 'loch' || body.kind === 'nebel';
+    const shines = body.kind === 'stern' || body.kind === 'exo' || body.kind === 'haufen' || body.kind === 'loch' || body.kind === 'nebel';
     // leuchtet das Ziel selbst, färbt es die Kanten stärker; sonst mischt sich das Licht der Farbwelt dazu
-    rim = own ? [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62] : [c[0] * 0.24 + th.light[0] * 48, c[1] * 0.24 + th.light[1] * 48, c[2] * 0.24 + th.light[2] * 48];
+    rim = shines ? [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62] : [c[0] * 0.24 + th.light[0] * 48, c[1] * 0.24 + th.light[1] * 48, c[2] * 0.24 + th.light[2] * 48];
   }
   // Farben stufen und rastern, dann als 32-Bit-Werte packen (Bytefolge R, G, B, A)
   const pix = new Uint32Array(w * h),

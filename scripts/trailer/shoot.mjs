@@ -33,8 +33,7 @@ const SCENES = {
   },
   breaker: { frames: 4 * FPS, prep: { mech: 'breaker', room: 7, seed: 4202, foes: 8 }, keys: (i) => ['KeyJ', ...circle(i, 60)], tap: (i) => (i === 40 ? ['KeyR'] : []) },
   falcon: { frames: 4 * FPS, prep: { mech: 'falcon', room: 11, seed: 4303, foes: 8 }, keys: (i) => ['KeyJ', ...circle(i, 40)] },
-  // Der voll ausgebaute Mech zerlegt den Boss sonst in gut einer Sekunde: im Trailer hält er achtmal so viel aus
-  boss: { frames: 6 * FPS, prep: { mech: 'bastion', room: 4, seed: 4404, bossHp: 8 }, keys: (i) => ['KeyJ', ...circle(i, 72)], tap: (i) => (i === 50 ? ['KeyR'] : []) },
+  boss: { frames: 6 * FPS, prep: { mech: 'bastion', room: 4, seed: 4404 }, keys: (i) => ['KeyJ', ...circle(i, 72)], tap: (i) => (i === 50 ? ['KeyR'] : []) },
   comps: { frames: 4 * FPS, prep: { mech: 'prism', room: 8, seed: 4505, foes: 9, comps: true }, keys: (i) => ['KeyJ', ...circle(i, 56)], tap: (i) => (i === 20 ? ['KeyF'] : []) },
   silver: {
     frames: 6 * FPS,
@@ -42,8 +41,8 @@ const SCENES = {
     keys: (i) => ['KeyJ', ...circle(i, 64)],
     each: (i) => (i === 60 ? "g.useSpell('bolt','foe')" : i === 120 ? "g.useSpell('ice','area'); g.castSelf('heal')" : ''),
   },
-  // Wächter (Raum 13) mit Kryo, auch er hält im Trailer mehr aus
-  guard: { frames: 4 * FPS, prep: { mech: 'cryo', room: 12, seed: 4808, bossHp: 6 }, keys: (i) => ['KeyJ', ...circle(i, 64)], tap: (i) => (i === 24 ? ['KeyR'] : []) },
+  // Wächter (Raum 13) mit Kryo
+  guard: { frames: 4 * FPS, prep: { mech: 'cryo', room: 12, seed: 4808 }, keys: (i) => ['KeyJ', ...circle(i, 64)], tap: (i) => (i === 24 ? ['KeyR'] : []) },
   // Opus in einem vollen Raum (in Boss- und Duellräumen gäbe es nur ein Ziel), Gegner rücken nach, Opus zweimal
   opus: {
     frames: 7 * FPS,
@@ -51,7 +50,7 @@ const SCENES = {
     keys: (i) => ['KeyJ', ...circle(i, 70)],
     tap: (i) => (i === 6 || i === 100 ? ['KeyR'] : []),
     // nicht durch die Schleuse laufen, falls der Raum doch kurz leer ist
-    each: (i) => `if (g.gateOpen && g.hero.y < 30) g.hero.y = 30; ${i === 99 ? 'g.hero.ultCD = 0;' : i % 30 === 15 ? 'window.__refill(8);' : ''}`,
+    each: (i) => `if (g.gateOpen && g.hero.y < 30) g.hero.y = 30; ${i === 99 ? 'g.hero.ultCD = 0;' : i % 45 === 20 ? 'window.__refill(6);' : ''}`,
   },
   // Hangar: langsam durch die Waffenliste scrollen
   hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },
@@ -67,7 +66,10 @@ for (const [name, sc] of Object.entries(SCENES)) {
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
-  await p.clock.install();
+  // Uhr anhalten: Sie läuft nur mit runFor weiter. Ohne pauseAt liefe sie zwischen zwei Bildschirmfotos in Echtzeit
+  // weiter, und das Spiel wäre im Video um ein Vielfaches zu schnell.
+  await p.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
   await p.goto(url);
   // Hinweise im Spiel (Tipps, Meldungen) gehören nicht in den Trailer, der Trailer hat eigene Untertitel
   await p.addStyleTag({ content: '#msg { display: none !important; }' });

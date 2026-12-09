@@ -43,12 +43,6 @@ export const BLESS: Record<Bless, { name: string; info: string }> = {
   gun: { name: 'Fundsegen', info: 'zwei Waffenfunde' },
 };
 export const BLESS_IDS = Object.keys(BLESS) as Bless[];
-/** Silver hat keine Waffen: Waffensegen und Fundsegen wirken bei ihm auf Mana */
-const CASTER_BLESS: Partial<Record<Bless, { name: string; info: string }>> = {
-  stars: { name: 'Kugelsegen', info: 'Mana voll und mehr Höchstmana in diesem Lauf' },
-  gun: { name: 'Manasegen', info: 'zwei Manakristalle' },
-};
-export const blessOf = (b: Bless, caster: boolean): { name: string; info: string } => (caster && CASTER_BLESS[b]) || BLESS[b];
 
 /** Waren der Händler-Drohne: Grundpreis in Credits (steigt mit der Tiefe) */
 export type Ware = 'star' | 'repair' | 'core' | 'gun' | 'frag';
@@ -60,7 +54,4 @@ export const WARES: Record<Ware, { name: string; price: number }> = {
   frag: { name: 'Fragment', price: 900 },
 };
 export const WARE_IDS = Object.keys(WARES) as Ware[];
-/** Silver: Waffenkern und Waffenfund heissen bei ihm anders und bringen Mana */
-const CASTER_WARE: Partial<Record<Ware, string>> = { star: 'Manakern', gun: 'Manakristalle' };
-export const wareName = (w: Ware, caster: boolean): string => (caster && CASTER_WARE[w]) || WARES[w].name;
 export const warePrice = (w: Ware, room: number): number => Math.round((WARES[w].price * (1 + EVENT.trader.rise * room)) / 10) * 10;

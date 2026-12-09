@@ -8,7 +8,6 @@ import { HEAT, HEAT_IDS, heatPts, type HeatId } from './heat';
 import { MAST_PERK, MASTERY, mastOf, mastReward, type MastReward } from './mastery';
 import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
-import { ORB_FIND, ORB_IDS, ORB_START, ORBS, type OrbId } from './orbs';
 import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
 import { DEMO, demoSave } from './demo';
 
@@ -50,7 +49,7 @@ export interface Save {
   title: string;
   /** gewählte Lackierung */
   paint: string;
-  /** Admin: Sonder-Mech und Testwerkzeuge */
+  /** Admin: Testwerkzeuge */
   admin: boolean;
   /** Tageslauf: Datum und bester Raum */
   daily: { d: string; best: number };
@@ -88,15 +87,9 @@ export interface Save {
   /** Chips: gebaut und gewählt (leer = keiner) */
   chips: ChipId[];
   chip: ChipId | '';
-  /** Silver: gefundene Zauberkugeln und ihre Stufe (fehlt = nicht gefunden) */
-  orbs: Partial<Record<OrbId, number>>;
-  /** Silver: gewählte Wirkstufe je Kugel (fehlt = höchste gefundene) */
-  orbSel: Partial<Record<OrbId, number>>;
-  /** Stand der Kugel-Regeln: 2 = Silver beginnt mit einer Kugel, 3 = Silver ohne Waffen und ohne Pfütze */
-  orbV: number;
 }
 
-export const SAVE_V = 3;
+export const SAVE_V = 4;
 
 // Die Demo hat einen eigenen Schlüssel: ein Spielstand aus dem vollen Spiel auf derselben Seite bleibt unberührt
 const KEY = DEMO ? 'a1x-demo-v1' : 'a1x-save-v1';
@@ -120,7 +113,7 @@ function fresh(): Save {
     up: {},
     oc: 0,
     ocMax: 0,
-    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0, falls: 0, parries: 0, horde: 0, villains: 0, jackpots: 0, reacts: 0, transmute: 0 },
+    stats: { kills: 0, elites: 0, crates: 0, vaults: 0, bosses: 0, runs: 0, best: 0, ocBoss: 0, mechs: 0, perfect: 0, packs: 0, press: 0, combo: 0, ults: 0, daily: 0, noShield: 0, noHit: 0, core: 0, events: 0, curses: 0, heat: 0, evos: 0, mast: 0, mast5: 0, relics: 0, wmax: 0, augs: 0, mlvl: 0, worlds: 0, collect: 0, falls: 0, parries: 0, horde: 0, villains: 0, jackpots: 0 },
     quests: [],
     mbest: {},
     title: '',
@@ -146,18 +139,18 @@ function fresh(): Save {
     cal: {},
     chips: [],
     chip: '',
-    orbs: Object.fromEntries(ORB_START.map((id) => [id, 1])),
-    orbSel: {},
-    orbV: 3,
   };
 }
 
-/** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
+/** Alter Stand beim Laden: dazu Felder, die es nicht mehr gibt (Kombinator, Pfütze und Kugeln von Silver) */
+type Old = Partial<Save> & { combo?: unknown; pool?: Record<string, unknown>; orbs?: unknown; orbSel?: unknown; orbV?: number };
 /** Silvers alte Waffen (auch unter ihren früheren Namen) mit Kaufpreis, und die alte Pfütze: Basispreis und höchste Stufe */
 const SILVER_W: Record<string, number> = { staff: 4000, sbolt: 6500, chain: 9000, lblade: 4000, spears: 6500, flood: 9000 };
 const POOL_OLD = { dur: [500, 6], rad: [800, 3], spike: [600, 5] } as const;
-/** Silver wird Mensch: Waffen und Pfütze fallen weg, alles Bezahlte kommt zurück (Credits; Augmente als Fragmente) */
-function silverRefund(o: Partial<Save> & { pool?: Record<string, unknown> }): void {
+/** Erfolge, die nur Silver erreichen konnte */
+const SILVER_FEATS = ['react100', 'react1000', 'gold100'];
+/** Stände vor den Kugel-Regeln 3: Silvers Waffen und Pfütze kommen zurück (Credits; Augmente als Fragmente) */
+function silverRefund(o: Old): void {
   let cr = 0,
     fr = 0;
   const wlvl = (o.wlvl ?? {}) as Record<string, number>,
@@ -178,25 +171,33 @@ function silverRefund(o: Partial<Save> & { pool?: Record<string, unknown> }): vo
   o.credits = (o.credits ?? 0) + cr;
   o.frags = (o.frags ?? 0) + fr;
 }
+/** Silver (Mech `liquid`) ist ausgebaut: der Mech geht, bezahlte Mech-Stufen kommen als Credits zurück, Kugeln und Zähler fallen weg. Belohnungen aus seinen Erfolgen bleiben. */
+function silverOut(o: Old): void {
+  if ((o.orbV ?? 0) < 3) silverRefund(o);
+  const mechs = ((o.mechs ?? []) as string[]).filter((m) => m !== 'liquid') as MechId[];
+  o.mechs = mechs;
+  // war Silver gewählt: der erste eigene Mech, sonst wie ein neuer Stand (ein Mech wird kostenlos gewählt)
+  if ((o.mech as string) === 'liquid') o.mech = mechs[0] ?? 'android';
+  const L = Math.min(MECH_LVL.max, Math.floor(Number((o.mlvl as Record<string, number> | undefined)?.liquid) || 1));
+  for (let l = 1; l < L; l++) o.credits = (o.credits ?? 0) + MECH_LVL.price(l);
+  for (const m of [o.mlvl, o.mxp, o.mbest, o.stats] as (Record<string, number> | undefined)[])
+    if (m) for (const k of ['liquid', 'reacts', 'transmute']) delete m[k];
+  delete o.orbs;
+  delete o.orbSel;
+  delete o.orbV;
+  o.quests = (o.quests ?? []).filter((id) => !SILVER_FEATS.includes(id));
+  if (o.title === 'm:liquid' || SILVER_FEATS.includes(o.title ?? '')) o.title = '';
+  if (o.paint === 'meister-liquid') o.paint = 'werk';
+}
 /** Kombinator-Stufen aus Stand 2: Preise wie damals, kommen als Credits zurück */
 const comboRefund = (l: number): number => {
   let c = 0;
   for (let k = 0; k < l; k++) c += Math.round(900 * Math.pow(2.3, k));
   return c;
 };
-function migrate(o: Partial<Save> & { combo?: unknown; pool?: Record<string, unknown> }): Save {
+/** Älteren Stand übernehmen: fehlende Felder aus fresh(), verschachtelte Felder einzeln */
+function migrate(o: Old): Save {
   const f = fresh();
-  // Kugel-Regeln 2: Silver beginnt mit einer Kugel. Wer nur die geschenkten Startkugeln hat (Stand v19 und v20), beginnt neu mit Feuer; Gefundenes bleibt.
-  if ((o.orbV ?? 0) < 2) {
-    const own = Object.entries(o.orbs ?? {}).filter(([, l]) => (l ?? 0) > 0);
-    if (own.every(([id, l]) => l === 1 && ['fire', 'ice', 'bolt', 'heal', 'spirit'].includes(id))) o.orbs = {};
-    o.orbV = 2;
-  }
-  // Kugel-Regeln 3: Silver ist ein Mensch ohne Waffen und ohne Pfütze; Bezahltes wird einmal erstattet
-  if ((o.orbV ?? 0) < 3) {
-    silverRefund(o);
-    o.orbV = 3;
-  }
   // Stand 2 -> 3: Waffenklassen, keine Kopplung mehr. Pistole ist frei, Kombinator wird erstattet.
   if ((o.v ?? 0) < 3) {
     o.wlvl = { ...o.wlvl, pistol: Math.max(1, o.wlvl?.pistol ?? 0) };
@@ -208,6 +209,8 @@ function migrate(o: Partial<Save> & { combo?: unknown; pool?: Record<string, unk
     o.up = up;
     delete o.combo;
   }
+  // Stand 3 -> 4: Silver ist ausgebaut
+  if ((o.v ?? 0) < 4) silverOut(o);
   // Skillpunkte je Boss (neu): schon besiegte Bosse zählen einmalig nach
   if (o.spRoom === undefined) {
     o.spBonus = (o.spBonus ?? 0) + Math.floor((o.bossBest ?? 0) / 5) * BOSS_SP;
@@ -238,9 +241,6 @@ function migrate(o: Partial<Save> & { combo?: unknown; pool?: Record<string, unk
     cal: { ...o.cal },
     chips: (o.chips ?? []).filter((id) => id in CHIPS),
     chip: o.chip && o.chip in CHIPS && o.chips?.includes(o.chip) ? o.chip : '',
-    // Stand v19: die Heilkugel hiess „Geist“ (spirit)
-    orbs: { ...f.orbs, ...Object.fromEntries(Object.entries(o.orbs ?? {}).map(([id, l]) => [id === 'spirit' ? 'heal' : id, l] as const).filter(([id, l]) => id in ORBS && typeof l === 'number' && l > 0).map(([id, l]) => [id, Math.min(ORBS[id as OrbId].max, l as number)])) },
-    orbSel: Object.fromEntries(Object.entries(o.orbSel ?? {}).filter(([id, l]) => id in ORBS && typeof l === 'number' && l >= 1).map(([id, l]) => [id, Math.floor(l as number)])),
     v: SAVE_V,
   };
 }
@@ -272,7 +272,7 @@ export function demoAmmo(): void {
   store();
 }
 
-/** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Mechs voll ausgebaut, alle Waffen, alle Kugeln. Ohne Admin passiert nichts. */
+/** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Mechs voll ausgebaut, alle Waffen. Ohne Admin passiert nichts. */
 export function maxSave(): boolean {
   if (DEMO || !save.admin) return false;
   const s = demoSave(fresh()),
@@ -289,7 +289,6 @@ export function maxSave(): boolean {
       s.aug[w] = 1;
       if (WEAPONS[w].pack) s.ammo[w] = WEAPONS[w].pack * 10;
     }
-  s.orbs = Object.fromEntries(ORB_IDS.map((o) => [o, ORBS[o].max]));
   Object.assign(save, s);
   store();
   return true;
@@ -448,8 +447,7 @@ export function equipped(c: ClassId): WeaponId {
   return e && C.list.includes(e) && wl(e) > 0 ? e : (C.list.find((w) => wl(w) > 0) ?? C.list[0]!);
 }
 /** Die 9 Slots eines Mechs: 6 Klassen, dann seine 3 eigenen Waffen */
-/** Waffen eines Mechs im Lauf: Klassenwaffen und eigene; Silver hat keine */
-export const slotsOf = (m: MechId): WeaponId[] => (MECHS[m].caster ? [] : [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq]);
+export const slotsOf = (m: MechId): WeaponId[] => [...CLASSES.map((c) => equipped(c.id)), ...MECHS[m].uniq];
 /** Waffe in ihrer Klasse ausrüsten */
 export function equip(id: WeaponId): boolean {
   const c = classOf(id);
@@ -484,17 +482,7 @@ export function canUpgrade(id: WeaponId): boolean {
 /** ein noch nicht gekauftes Augment ist bezahlbar */
 export const canAug = (id: WeaponId): boolean => wl(id) >= MAX_LVL && (save.augOwn[id] ?? 0) !== 3 && save.frags >= AUG_COST;
 export const canSkill = (id: SkillId): boolean => spFree() >= 1 && save.skills[id] < SKILLS[id].max;
-export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && !MECHS[id].gift && mechOpen(id) && save.bp >= mechPrice(id);
-/** Geschenk an alle (Silver): nach so vielen besiegten Bossen im Hangar auszupacken. Nicht in der Demo. */
-export const GIFT_BOSSES = 1;
-export const giftReady = (id: MechId): boolean => !DEMO && !!MECHS[id].gift && !save.mechs.includes(id) && (save.admin || bossesBeaten() >= GIFT_BOSSES);
-/** Geschenk auspacken: gehört dann dir, wie ein gebauter Mech */
-export function giftOpen(id: MechId): boolean {
-  if (!giftReady(id)) return false;
-  save.mechs.push(id);
-  store();
-  return true;
-}
+export const canBuyMech = (id: MechId): boolean => !save.mechs.includes(id) && mechOpen(id) && save.bp >= mechPrice(id);
 export function canMechLvl(m: MechId): boolean {
   const l = ml(m);
   return save.mechs.includes(m) && l < MECH_LVL.max && save.credits >= MECH_LVL.price(l);
@@ -510,7 +498,7 @@ export function buyable(): { wpn: boolean; mech: boolean; shop: boolean; skill: 
   return {
     run: CHIP_IDS.some(canChip),
     wpn: shownWeapons().some((id) => canBuyWeapon(id) || canUpgrade(id) || canAug(id)),
-    mech: (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m) || giftReady(m)),
+    mech: (Object.keys(MECHS) as MechId[]).some((m) => canBuyMech(m) || canMechLvl(m)),
     shop: (Object.keys(UPGRADES) as UpId[]).some(canBuyUp),
     skill: (Object.keys(SKILLS) as SkillId[]).some(canSkill) || COMP_IDS.some(canComp) || canComp2() || canCal(),
   };
@@ -567,7 +555,6 @@ export function buyMech(id: MechId): boolean {
     store();
     return true;
   }
-  if (MECHS[id].gift) return false;
   if (!mechOpen(id)) return false;
   // erster Mech ist geschenkt, sonst Baupläne
   const price = mechPrice(id);
@@ -624,19 +611,16 @@ export function bossBeaten(): void {
 }
 
 // ---------- Erfolge, Sammlung, Lackierungen ----------
-/** Mechs ohne das Geschenk: Silver ist kein Mech und zählt nicht zur Sammlung und zu den Mech-Erfolgen */
-const mechList = (): MechId[] => (Object.keys(MECHS) as MechId[]).filter((m) => !MECHS[m].gift);
-const giftW = new Set<WeaponId>((Object.keys(MECHS) as MechId[]).filter((m) => MECHS[m].gift).flatMap((m) => MECHS[m].uniq));
-const wpnList = (): WeaponId[] => BASE_IDS.filter((w) => !giftW.has(w));
+const mechList = (): MechId[] => Object.keys(MECHS) as MechId[];
 const bits = (n: number): number => (n & 1) + ((n >> 1) & 1);
 
 export function statOf(id: StatId): number {
-  if (id === 'mechs') return save.mechs.filter((m) => !MECHS[m].gift).length;
+  if (id === 'mechs') return save.mechs.length;
   if (id === 'best') return Math.max(save.stats.best, save.best);
   if (id === 'relics') return Object.values(save.relics).reduce((a, b) => a + Math.min(RELIC_MAX, b), 0);
   if (id === 'worlds') return Object.values(save.relics).filter((b) => b > 0).length;
-  if (id === 'wmax') return wpnList().filter((w) => wl(w) >= MAX_LVL).length;
-  if (id === 'augs') return wpnList().reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0);
+  if (id === 'wmax') return BASE_IDS.filter((w) => wl(w) >= MAX_LVL).length;
+  if (id === 'augs') return BASE_IDS.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0);
   if (id === 'mlvl') return Math.max(1, ...save.mechs.map((m) => ml(m)));
   if (id === 'collect') return Math.floor(collection().pct * 100);
   if (id === 'evos') return save.evos.length;
@@ -647,10 +631,8 @@ export function statOf(id: StatId): number {
 export const featProgress = (f: Feat): number => (f.mech ? (save.mbest[f.mech] ?? 0) : statOf(f.stat!));
 export const featDone = (f: Feat): boolean => featProgress(f) >= f.need;
 export const featGot = (id: string): boolean => save.quests.includes(id);
-/** Erfolge, die das Spiel zeigt: die Demo ohne die von Silver (dort nicht erreichbar) */
-export const FEATS_SHOWN: Feat[] = DEMO ? FEATS.filter((f) => !f.silver) : FEATS;
 /** Erfolge, die erreicht, aber noch nicht abgeholt sind */
-export const featOpen = (): Feat[] => FEATS_SHOWN.filter((f) => featDone(f) && !featGot(f.id));
+export const featOpen = (): Feat[] => FEATS.filter((f) => featDone(f) && !featGot(f.id));
 /** Freigeschaltet über einen Erfolg (erreicht reicht, Abholen nicht nötig). Ohne Erfolg: immer frei. */
 const open = (f: Feat | undefined): boolean => save.admin || !f || featDone(f);
 export const mechOpen = (id: MechId): boolean => save.mechs.includes(id) || open(featFor('mech', id));
@@ -696,12 +678,12 @@ export function setTitle(feat: string): boolean {
 }
 /** Sammlung: Anteil je Bereich, das grosse Ziel ist 100 % */
 export function collection(): { parts: { name: string; have: number; all: number }[]; pct: number } {
-  const W = wpnList(),
+  const W = BASE_IDS,
     M = mechList(),
     P = PAINTS.filter((p) => !('product' in p.from)),
     R = THEMES.filter((t) => t.relic);
   const parts = [
-    { name: 'Erfolge', have: FEATS_SHOWN.filter((f) => featGot(f.id)).length, all: FEATS_SHOWN.length },
+    { name: 'Erfolge', have: FEATS.filter((f) => featGot(f.id)).length, all: FEATS.length },
     { name: 'Mechs', have: M.filter((m) => save.mechs.includes(m)).length, all: M.length },
     { name: 'Waffen', have: W.filter((w) => wl(w) > 0).length, all: W.length },
     { name: 'Augmente', have: W.reduce((a, w) => a + bits(save.augOwn[w] ?? 0), 0), all: W.length * 2 },
@@ -757,48 +739,15 @@ export async function adminUnlock(code: string): Promise<boolean> {
     return false;
   }
   save.admin = true;
-  if (!save.mechs.includes('liquid')) save.mechs.push('liquid');
   store();
   return true;
 }
 const ADMIN_HASH = 'cdca328d755f078502b8a00e4de6b686bcad9328163145515212666cbd335118';
 /** Admin-Werkzeug: alles freischalten und füllen */
-// ---------- Silver: Zauberkugeln ----------
-export const orbLv = (id: OrbId): number => save.orbs[id] ?? 0;
-/** Stufe, auf der eine Kugel gewirkt wird: die gewählte, höchstens die gefundene */
-export const spellLv = (id: OrbId): number => Math.max(1, Math.min(orbLv(id), save.orbSel[id] ?? orbLv(id)));
-/** Wirkstufe wählen; die höchste Stufe wird nicht gespeichert, damit neue Stufen gleich gelten */
-export function spellLvSet(id: OrbId, L: number): void {
-  if (!orbLv(id)) return;
-  L = Math.max(1, Math.min(orbLv(id), Math.round(L)));
-  if (L >= orbLv(id)) delete save.orbSel[id];
-  else save.orbSel[id] = L;
-  store();
-}
-export const orbsAll = (): boolean => ORB_IDS.every((id) => orbLv(id) > 0);
-/** Nächster Fund: zuerst neue Kugeln in fester Reihenfolge, dann Stufen (zufällig), Licht zuletzt. null = alles voll */
-export function orbFind(): { id: OrbId; L: number } | null {
-  let id: OrbId | undefined = ORB_FIND.find((o) => !orbLv(o));
-  if (!id) {
-    const up = ORB_IDS.filter((o) => o !== 'light' && orbLv(o) < ORBS[o].max);
-    if (up.length) id = up[Math.floor(Math.random() * up.length)];
-    else if (!orbLv('light')) id = 'light';
-  }
-  if (!id) return null;
-  save.orbs[id] = orbLv(id) + 1;
-  store();
-  return { id, L: orbLv(id) };
-}
-export function orbFill(): void {
-  for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
-  store();
-}
-
 export function adminFill(): void {
   save.credits += 50000;
   save.frags += 60;
   for (const m of Object.keys(MECHS) as MechId[]) if (!save.mechs.includes(m)) save.mechs.push(m);
-  for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
   for (const w of BASE_IDS) {
     save.wlvl[w] = Math.max(save.wlvl[w] ?? 0, 1);
     if (WEAPONS[w].pack) save.ammo[w] = Math.max(save.ammo[w] ?? 0, WEAPONS[w].pack * 5);
@@ -807,7 +756,7 @@ export function adminFill(): void {
 }
 
 /** Admin-Werkzeuge zum Testen: Stufen und Währungen direkt geben */
-export type AdminGive = 'pilot' | 'pilot10' | 'sp' | 'bp' | 'skills' | 'mlvl' | 'mast' | 'wpn' | 'boss' | 'orb' | 'orbs';
+export type AdminGive = 'pilot' | 'pilot10' | 'sp' | 'bp' | 'skills' | 'mlvl' | 'mast' | 'wpn' | 'boss';
 export function adminGive(k: AdminGive): void {
   if (!save.admin) return;
   const m = save.mech;
@@ -831,8 +780,6 @@ export function adminGive(k: AdminGive): void {
   } else if (k === 'wpn') {
     for (const w of [...BASE_IDS, ...MECHS[m].uniq]) save.wlvl[w] = MAX_LVL;
   } else if (k === 'boss') save.bossBest += 5;
-  else if (k === 'orb') orbFind();
-  else if (k === 'orbs') for (const id of ORB_IDS) save.orbs[id] = ORBS[id].max;
   store();
 }
 

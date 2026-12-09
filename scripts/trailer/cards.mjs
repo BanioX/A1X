@@ -18,7 +18,6 @@ export const CAPS = {
   mechs: 'Zehn Mechs, jeder mit eigenen Waffen.',
   comps: 'Begleiter an deiner Seite.',
   boss: 'Bosse, Wächter und Rivalen.',
-  gift: 'Und ein Geschenk: Silver, der Zauberer.',
 };
 
 const BASE = `

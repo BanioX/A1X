@@ -75,7 +75,7 @@ Das Logo muss auf der kleinen Capsule lesbar sein. Keine Wertungen und keine Rab
 - [ ] Achievements (aus `src/feats.ts`)
 - [ ] Englisch vollständig: `node scripts/i18n.mjs --strict` läuft durch, dann `AUTO_LANG = true` in `src/i18n.ts`
 - [ ] Englisches Wiki vollständig: `npm run wiki -- --strict` läuft durch
-- [ ] Admin-Werkzeuge im Release-Build ausgebaut (siehe `OFFENE-FRAGEN.md` F7). Silver ist ein Geschenk an alle und bleibt drin.
+- [ ] Admin-Werkzeuge im Release-Build ausgebaut (siehe `OFFENE-FRAGEN.md` F7)
 - [ ] Musik und Sound selbst gemacht oder mit klarer Lizenz
 - [ ] Store-Seite: Text, Tags, Capsules, Screenshots, Trailer (optional)
 - [ ] Demo, Next Fest

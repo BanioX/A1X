@@ -7,13 +7,9 @@ import { C, type Terrain } from './terrain';
 import { AFFIXES } from './foes';
 import { SIG_C } from './loot';
 import { MECHS, RARE, WEAPONS, rareOf } from './arsenal';
-import { EVENT, EVENTS, wareName } from './events';
-import { orbLv, save } from './meta';
-import { OPUS, ORB_IDS, ORBS, type OrbId } from './orbs';
-import { orbSprite, orbWarm } from './orbart';
+import { EVENT, EVENTS, WARES } from './events';
+import { save } from './meta';
 
-/** Silver: warmes Licht (Leuchtkante, Bannkreis) */
-const WARM_RIM: RGB = [255, 200, 130];
 
 export class PixelRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -299,12 +295,11 @@ export class PixelRenderer {
     const solid = (n: number) => px[n * 4 + 2]! >= 200 && px[n * 4 + 3]! > 200;
     // Figuren (B 255, eigener Mech B 230) bekommen auch gegen Gelände (B 200) einen Umriss
     const obj = (n: number) => px[n * 4 + 2]! >= HERO_TAG && px[n * 4 + 3]! > 200;
-    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe, bei Silver warmes Licht von oben
-    const sv = g.silver(),
-      RIM = sv ? WARM_RIM : MATS[M.P3]!.c,
+    // Leuchtkante des eigenen Mechs in seiner Lack-Leuchtfarbe
+    const RIM = MATS[M.P3]!.c,
       fo = g.th.fog,
       gl = g.th.glow;
-    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende. Silvers Bannkreis färbt nur die Kante warm.
+    // Schild: blaue Ummantelung über dem eigenen Mech, flackert kurz vor dem Ende
     const hs = g.hero.shield,
       coat = hs > 0 && g.phase === 'play' && !(hs < 0.6 && Math.floor(g.time * 16) % 2),
       cw = 0.85 + 0.15 * Math.sin(g.time * 9);
@@ -348,17 +343,7 @@ export class PixelRenderer {
               }
             }
             if (coat && bt === HERO_TAG) {
-              if (sv) {
-                if (edge) {
-                  r = 255 * cw;
-                  gg = 206 * cw;
-                  b = 130 * cw;
-                } else {
-                  r = r * 0.8 + 36;
-                  gg = gg * 0.8 + 24;
-                  b = b * 0.8 + 6;
-                }
-              } else if (edge) {
+              if (edge) {
                 r = 150 * cw;
                 gg = 232 * cw;
                 b = 255;
@@ -548,8 +533,6 @@ export class PixelRenderer {
   private effects(g: Game, S: number): void {
     const ctx = this.ctx,
       K = this.k * S;
-    // Silver: Kugel-Sprites für diesen Massstab vorab bauen (einmal je Massstab, nicht mitten im Opus)
-    if (g.silver()) orbWarm(K);
     const P = (x: number, y: number, z: number): [number, number] => {
       const [a, b] = this.proj(x, y, z + g.gz(x, y));
       return [a * S, b * S];
@@ -560,13 +543,6 @@ export class PixelRenderer {
       return [a * S, b * S];
     };
     const col = (c: RGB, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
-    /** Zeichen einer Kugel mittig auf x,y in Grösse px; false, solange es noch lädt */
-    const sprite = (id: OrbId, px: number, x: number, y: number): boolean => {
-      const im = orbSprite(id, px);
-      if (!im) return false;
-      ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2));
-      return true;
-    };
     const lw = 2 * this.dpr;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -583,17 +559,6 @@ export class PixelRenderer {
     for (const z of g.zones) {
       const [x, y] = P(z.x, z.y, 0);
       const al = Math.min(1, z.t) * (0.18 + 0.06 * Math.sin(g.time * 6 + z.x));
-      if (z.band) {
-        // Flammenkreis: breites, flackerndes Band statt Fläche
-        ell(x, y, z.r);
-        ctx.strokeStyle = col(z.c, al * 1.6);
-        ctx.lineWidth = z.band * 2 * K;
-        ctx.stroke();
-        ctx.strokeStyle = col([255, 210, 120], al * 2.6);
-        ctx.lineWidth = lw * 0.8;
-        ctx.stroke();
-        continue;
-      }
       ctx.fillStyle = col(z.c, al);
       ell(x, y, z.r);
       ctx.fill();
@@ -627,22 +592,6 @@ export class PixelRenderer {
           ell(x + Math.cos(a) * rr * K, y + Math.sin(a) * rr * K * Q, z.r * (0.45 + 0.08 * Math.sin(g.time * 2 + n)));
           ctx.fill();
         }
-      } else if (z.kind === 'heal') {
-        // Heilquelle: vier Kreuze kreisen langsam
-        ctx.strokeStyle = col(z.c, za * 0.8);
-        ctx.lineWidth = lw * 0.6;
-        ctx.beginPath();
-        for (let n = 0; n < 4; n++) {
-          const a = g.time * 0.8 + (n * Math.PI) / 2,
-            cx = x + Math.cos(a) * z.r * 0.55 * K,
-            cy = y + Math.sin(a) * z.r * 0.55 * K * Q,
-            d = 1.6 * K;
-          ctx.moveTo(cx - d, cy);
-          ctx.lineTo(cx + d, cy);
-          ctx.moveTo(cx, cy - d);
-          ctx.lineTo(cx, cy + d);
-        }
-        ctx.stroke();
       } else if (z.kind === 'web' || z.kind === 'eweb') {
         // Fangnetz: acht Speichen, zwei Ringe
         ctx.strokeStyle = col(z.c, za * 0.55);
@@ -685,68 +634,6 @@ export class PixelRenderer {
       ell(x, y, 11);
       ctx.stroke();
       ctx.setLineDash([]);
-    }
-    // Silver im Opus: Kreis des Werks am Boden. Zwei Ringe, Dreieck und Viereck drehen gegeneinander, eine Skala
-    // dazwischen, die gefundenen Kugeln aussen. Der helle Bogen zeigt, wie weit das Werk ist, die Farbe seine Stufe.
-    if (g.opus() && g.phase === 'play') {
-      const h = g.hero,
-        c = OPUS.stages[g.werkStage()]!.c,
-        q = g.werk / OPUS.need,
-        t = g.time,
-        R1 = 34,
-        R2 = 24;
-      const [x, y] = P(h.x, h.y, 0.5);
-      const sp = (a: number, r: number): [number, number] => [x + Math.cos(a) * r * K, y + Math.sin(a) * r * K * Q];
-      ctx.lineWidth = lw * 0.7;
-      ctx.strokeStyle = col(c, 0.5);
-      ell(x, y, R1);
-      ctx.stroke();
-      ell(x, y, R2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x, y, (R1 + 3) * K, (R1 + 3) * K * Q, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q);
-      ctx.strokeStyle = col(c, 0.25);
-      ctx.lineWidth = lw * 3.2;
-      ctx.stroke();
-      ctx.strokeStyle = col(c, 0.95);
-      ctx.lineWidth = lw * 1.2;
-      ctx.stroke();
-      ctx.lineWidth = lw * 0.6;
-      ctx.strokeStyle = col(c, 0.42);
-      for (const [n, dir] of [
-        [3, 1],
-        [4, -1],
-      ] as const) {
-        ctx.beginPath();
-        for (let k = 0; k <= n; k++) {
-          const [px, py] = sp(t * 0.6 * dir + (k / n) * Math.PI * 2, R2);
-          if (k) ctx.lineTo(px, py);
-          else ctx.moveTo(px, py);
-        }
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      for (let k = 0; k < 24; k++) {
-        const a = -t * 0.3 + (k / 24) * Math.PI * 2,
-          [ax, ay] = sp(a, R2 + 2),
-          [bx, by] = sp(a, R2 + (k % 3 ? 5 : 8));
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-      }
-      ctx.stroke();
-      // nur gefundene Kugeln, gleichmässig verteilt
-      let n = 0,
-        k = 0;
-      for (const o of ORB_IDS) if (orbLv(o)) n++;
-      for (const o of ORB_IDS) {
-        if (!orbLv(o)) continue;
-        const [px, py] = sp(t * 0.8 + (k++ / n) * Math.PI * 2, R1);
-        if (sprite(o, 2.7 * K, px, py)) continue;
-        ctx.fillStyle = col(ORBS[o].c, 0.95);
-        ctx.beginPath();
-        ctx.arc(px, py, 1.1 * K, 0, 7);
-        ctx.fill();
-      }
     }
     // Warnungen: Kreis oder Linie, wird dichter bis zum Einschlag
     for (const w of g.tele) {
@@ -857,7 +744,7 @@ export class PixelRenderer {
             ctx.fillRect(x - 6 * K, y - 6 * K * Q, 12 * K * Math.min(1, p.q / EVENT.hold), 12 * K * Q);
           }
           if (!p.sold) {
-            tag(wareName(p.ware, g.silver()), x, y - 9 * K * Q, col(c));
+            tag(WARES[p.ware].name, x, y - 9 * K * Q, col(c));
             tag(`${p.price} ¢`, x, y + 3 * K * Q, save.credits >= p.price ? '#ffffff' : '#ff6a5a');
           }
         }
@@ -1070,33 +957,8 @@ export class PixelRenderer {
         ctx.stroke();
       }
     }
-    // Schild um den Mech; Silver: Bannkreis, ein warmer Runenkreis am Boden, die Runen drehen langsam
-    if (h.shield > 0 && g.phase === 'play' && g.silver()) {
-      const [x, y] = PA(h.x, h.y, g.hz + 0.5);
-      const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
-      const ring = (r: number) => {
-        ctx.beginPath();
-        ctx.ellipse(x, y, r * K, r * K * Q, 0, 0, 7);
-      };
-      glow(WARM_RIM, 10);
-      ctx.fillStyle = col(WARM_RIM, 0.08 * fl);
-      ring(15);
-      ctx.fill();
-      ctx.lineWidth = lw * 0.8;
-      ctx.strokeStyle = col(WARM_RIM, 0.75 * fl);
-      ctx.stroke();
-      ring(11);
-      ctx.stroke();
-      ctx.beginPath();
-      for (let k = 0; k < 12; k++) {
-        const a = g.time * 0.8 + (k / 12) * Math.PI * 2,
-          r1 = k % 3 ? 13.2 : 14.4;
-        ctx.moveTo(x + Math.cos(a) * 11.8 * K, y + Math.sin(a) * 11.8 * K * Q);
-        ctx.lineTo(x + Math.cos(a) * r1 * K, y + Math.sin(a) * r1 * K * Q);
-      }
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    } else if (h.shield > 0 && g.phase === 'play') {
+    // Schild um den Mech
+    if (h.shield > 0 && g.phase === 'play') {
       const [x, y] = PA(h.x, h.y, g.hz + 9);
       const fl = h.shield < 0.6 && Math.floor(g.time * 16) % 2 ? 0.3 : 1;
       ctx.strokeStyle = `rgba(120,220,255,${0.45 * fl})`;
@@ -1120,23 +982,6 @@ export class PixelRenderer {
       ctx.moveTo(x - Math.cos(a) * 2.5 * K, y - Math.sin(a) * 2.5 * K * 0.6);
       ctx.lineTo(x + Math.cos(a) * 2.5 * K, y + Math.sin(a) * 2.5 * K * 0.6);
       ctx.stroke();
-    }
-    ctx.shadowBlur = 0;
-    // Silver: Zauberkugeln kreisen um den Mech, als Zeichen ihrer Kugel (Glanzkugel, solange das Bild lädt)
-    const orbs = g.orbPos();
-    for (const [ox, oy, oz, c, id] of orbs) {
-      const [x, y] = PA(ox, oy, oz),
-        r = 1.5 * K;
-      if (sprite(id, (orbs.length > 1 ? 3.3 : 4.3) * K, x, y)) continue;
-      glow(c, 10);
-      const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r);
-      gr.addColorStop(0, '#ffffff');
-      gr.addColorStop(0.35, `rgb(${c[0]},${c[1]},${c[2]})`);
-      gr.addColorStop(1, `rgba(${c[0] >> 1},${c[1] >> 1},${c[2] >> 1},0.9)`);
-      ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, 7);
-      ctx.fill();
     }
     ctx.shadowBlur = 0;
     // Kryo: gefrorene Gegner in einer Eishülle, Kälte als Bogen darunter
@@ -1196,19 +1041,6 @@ export class PixelRenderer {
         ctx.moveTo(px, py);
         ctx.lineTo(qx, qy);
       }
-      ctx.stroke();
-    }
-    // Silver: Markierung einer Kugel über dem Gegner, blinkt kurz vor dem Ablaufen
-    for (const f of g.foes) {
-      if (f.dead || !f.mark || !((f.markT ?? 0) > 0) || ((f.markT ?? 0) < 0.8 && Math.floor(g.time * 10) % 2)) continue;
-      const [x, y] = P(f.x, f.y, f.def.top + 7 + (f.def.float ?? 0));
-      if (sprite(f.mark, 3 * K, x, y)) continue;
-      ctx.fillStyle = col(ORBS[f.mark].c, 0.95);
-      ctx.strokeStyle = 'rgba(8,10,16,0.85)';
-      ctx.lineWidth = lw * 0.5;
-      ctx.beginPath();
-      ctx.arc(x, y, 1.1 * K, 0, 7);
-      ctx.fill();
       ctx.stroke();
     }
     // Barrieren der Elite
@@ -1295,84 +1127,7 @@ export class PixelRenderer {
         if (kd === 'e' || kd === 'needle') tips.push(x, y);
       } else if (kd === 'rocket' || kd === 'erocket') add(RB, kd === 'erocket' ? 0xff7a50 : 0xffd27a).push(x - sz * 0.9, y - sz * 0.9, sz * 1.8, sz * 1.8);
       else if (kd === 'drone') add(RB, ck).push(x - sz, y - sz * 0.5, sz * 2, sz);
-      else if (kd === 'orb' && p.spell) {
-        // Silver: jede Kugel hat ihre Form. Feuer mit Flammenschweif, Eis als Kristall-Lanze, Erde als drehender
-        // Brocken, Säure als wabernder Tropfen
-        const [bx, by] = PA(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.z),
-          a = Math.atan2(y - by, x - bx),
-          r = (p.sz ?? 1.5) * 0.75 * K,
-          ca = Math.cos(a),
-          sa = Math.sin(a);
-        if (p.spell === 'ice') {
-          glow(ORBS.ice.c, 10);
-          ctx.fillStyle = 'rgba(232,240,250,0.94)';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = lw * 0.5;
-          ctx.beginPath();
-          ctx.moveTo(x + ca * r * 2.6, y + sa * r * 2.6);
-          ctx.lineTo(x - sa * r * 0.7, y + ca * r * 0.7);
-          ctx.lineTo(x - ca * r * 1.8, y - sa * r * 1.8);
-          ctx.lineTo(x + sa * r * 0.7, y - ca * r * 0.7);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = col(ORBS.ice.c, 0.55);
-          for (let n = 1; n <= 2; n++) ctx.fillRect(x - ca * r * (2 + n * 1.3) - lw * 0.4, y - sa * r * (2 + n * 1.3) - lw * 0.4, lw * 0.8, lw * 0.8);
-        } else if (p.spell === 'earth') {
-          const sp = g.time * 9 + p.x * 0.1;
-          ctx.fillStyle = '#8a6a44';
-          ctx.strokeStyle = '#3e2c1a';
-          ctx.lineWidth = lw * 0.6;
-          ctx.beginPath();
-          for (let n = 0; n < 6; n++) {
-            const b = sp + (n / 6) * Math.PI * 2,
-              rr = r * 1.25 * (n % 2 ? 0.82 : 1);
-            if (n) ctx.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr);
-            else ctx.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(230,190,130,0.7)';
-          ctx.fillRect(x - r * 0.5, y - r * 0.6, r * 0.6, r * 0.35);
-        } else if (p.spell === 'acid') {
-          glow(ORBS.acid.c, 10);
-          const w = 1 + 0.15 * Math.sin(g.time * 18 + p.x);
-          ctx.fillStyle = 'rgba(130,232,80,0.92)';
-          ctx.beginPath();
-          ctx.ellipse(x, y, r * 1.1 * w, (r * 1.1) / w, a, 0, 7);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = col(ORBS.acid.c, 0.75);
-          for (let n = 1; n <= 3; n++) {
-            ctx.beginPath();
-            ctx.arc(x - ca * r * (1 + n * 0.9), y - sa * r * (1 + n * 0.9) + n * lw * 0.5, r * (0.45 - n * 0.1), 0, 7);
-            ctx.fill();
-          }
-          ctx.fillStyle = 'rgba(240,255,220,0.9)';
-          ctx.fillRect(x - r * 0.4, y - r * 0.5, lw * 0.7, lw * 0.7);
-        } else {
-          // Feuer (auch die kleinen aus dem Zerplatzen)
-          glow(ORBS.fire.c, 14);
-          for (let n = 3; n >= 1; n--) {
-            const d = r * (0.8 + n * 0.75) + Math.sin(g.time * 24 + n + p.x) * K * 0.3;
-            ctx.fillStyle = `rgba(255,${150 - n * 30},40,${0.55 - n * 0.12})`;
-            ctx.beginPath();
-            ctx.arc(x - ca * d, y - sa * d, r * (1 - n * 0.2), 0, 7);
-            ctx.fill();
-          }
-          const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r * 1.15);
-          gr.addColorStop(0, '#fff6d0');
-          gr.addColorStop(0.45, '#ffb050');
-          gr.addColorStop(1, 'rgba(220,60,20,0.85)');
-          ctx.fillStyle = gr;
-          ctx.beginPath();
-          ctx.arc(x, y, r * 1.15, 0, 7);
-          ctx.fill();
-        }
-        ctx.shadowBlur = 0;
-      } else if (kd === 'crawl' || kd === 'anchor' || kd === 'meteor') {
+      else if (kd === 'crawl' || kd === 'anchor' || kd === 'meteor') {
         if (p.kind === 'crawl') {
           // Spinnling: dunkler Körper, sechs zappelnde Beine, Auge in Waffenfarbe
           const a = Math.atan2(p.vy, p.vx),

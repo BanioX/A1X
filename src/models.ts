@@ -69,24 +69,6 @@ export const M = {
   R1: 42,
   R2: 43,
   R3: 44,
-  /** Silver (Mensch): Haut und Wangenschatten (beide fast unbeleuchtet, damit das Gesicht hell bleibt), Augenglimmen,
-   *  Gewand und Faltenschatten, Haar, Haarschatten, Bart, Schulterumhang, Vorderbahn, Silberborte, Gürtel,
-   *  Stickerei (Rune aus), Rune an (Opus), Stiefel */
-  SKIN: 45,
-  SKIN2: 46,
-  EYE: 47,
-  ROBE: 48,
-  ROBE2: 49,
-  HAIR: 50,
-  HAIR2: 51,
-  BEARD: 52,
-  MANT: 53,
-  INNER: 54,
-  TRIM: 55,
-  BELT: 56,
-  EMB: 57,
-  RUNE: 58,
-  BOOT: 59,
   FLOOR: 30,
   CLIFF: 31,
   WALLTOP: 32,
@@ -133,21 +115,6 @@ def(M.BONE, '#a6bad2', 0.08);
 def(M.R1, '#7a1c26');
 def(M.R2, '#24262e');
 def(M.R3, '#ff3448', 1);
-def(M.SKIN, '#ecc8a8', 0.02);
-def(M.SKIN2, '#c49a7c', 0.02);
-def(M.EYE, '#9c7428', 0.2);
-def(M.ROBE, '#2b3366');
-def(M.ROBE2, '#1c2247');
-def(M.HAIR, '#fffcf4');
-def(M.HAIR2, '#c4c8d0');
-def(M.BEARD, '#d8dde6');
-def(M.MANT, '#3a2460');
-def(M.INNER, '#4e2a78');
-def(M.TRIM, '#c6cedb');
-def(M.BELT, '#3f2c22');
-def(M.EMB, '#5a66a6');
-def(M.RUNE, '#ffe7a4', 1);
-def(M.BOOT, '#2a2220');
 def(M.FLOOR, '#7c8088');
 def(M.CLIFF, '#4c5058');
 def(M.WALLTOP, '#3a3e48');
@@ -1042,7 +1009,7 @@ function heroSet(id: MechId, ult: boolean, tier: 0 | 1 | 2, rival = false): Mode
   const sets = (H.fly ? [0] : [-1, 0, 1]).map((s) => {
     const v = H.vox(s, ult);
     const pl = H.plate ? M[H.plate] : M.P2;
-    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), H.bare ? 0 : tier, rival ? toRival(pl) : pl);
+    const G = plate(resample(w, d, h, ult ? (x, y, z) => v(x - H.ox, y - H.oy, z) : v, H.slim ?? SLIM), tier, rival ? toRival(pl) : pl);
     return rot(G.w, G.d, G.h, (x, y, z) => G.g[(z * G.d + y) * G.w + x]!, rival ? 255 : HERO_TAG);
   });
   return H.fly ? [sets[0]!, sets[0]!, sets[0]!] : sets;

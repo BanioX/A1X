@@ -8,7 +8,6 @@ import { ANOM, ANOMALY, BOSSES, BOSS_TIP, MINIS, MINI_TIP, PLANS } from '../src/
 import { BOSS_SP, COMPS, COMP_COST, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd } from '../src/companions';
 import { icon } from '../src/icons';
 import { CHIPS, CHIP_IDS } from '../src/chips';
-import { MANA, MODES, MODE_NAME, OPUS, ORB_FIND, ORB_IDS, ORB_START, ORBS, REACT_T, REACTS, orbCost } from '../src/orbs';
 import { RIVAL } from '../src/rivals';
 import { CRATES, CRATE_LOOT, FOE_LOOT, PICK_INFO, PICK_NAME, bossFrags, crateOdds, type Drop, type PickKind } from '../src/loot';
 import { MODS, MOD_IDS, MOD_W, RARITY, type ModDef } from '../src/mods';
@@ -44,8 +43,6 @@ const tx = (de: string, vars?: Record<string, string | number>): string => {
 };
 /** Platzhalter-Wert: Kommazahlen im Format der Sprache (0,7 / 0.7), ganze Zahlen und Texte unverändert */
 const val = (v: string | number | undefined): string => (typeof v === 'number' && !Number.isInteger(v) ? trim(n(v, 3)) : String(v ?? ''));
-/** Begriff aus der Anzeige (Knopf, Menü): Englisch zuerst aus src/lang/en.ts, auch wenn das Wiki denselben Text anders übersetzt */
-const ui = (de: string): string => (LANG === 'en' && EN[de] !== undefined ? EN[de] : tx(de));
 /**
  * Derselbe deutsche Text mit anderem Englisch je Stelle: Schlüssel „Ort|Text“ (z. B. 'Mech|Stufe' → „Tier“, sonst „Level“).
  * Deutsch zeigt nur den Text nach dem Strich. Fehlt der Schlüssel in scripts/wiki-en.ts, wird er gemerkt und das Englisch von „Text“ genommen.
@@ -154,7 +151,7 @@ const placeOf = (id: WeaponId): { slot: number; group: string; order: number } =
   if (k) return { slot: k.slot, group: `${tx(k.c.name)}, ${tx(k.base ? 'Startwaffe' : 'Variante')}`, order: k.slot * 10 + k.c.list.indexOf(id) };
   const m = ownerOf(id)!;
   const pos = m.uniq.indexOf(id);
-  return { slot: 7 + pos, group: `${tx(m.name)}${m.gift ? ` (${tx('Geschenk')})` : ''}`, order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
+  return { slot: 7 + pos, group: tx(m.name), order: 100 + M_IDS.indexOf(m.id) * 10 + pos };
 };
 const dmgAt = (id: WeaponId, L: number): number => WEAPONS[id].dmg * PLAYER.dmg * lvlMul(L);
 const rate = (id: WeaponId): number => FIRE_PACE / WEAPONS[id].cd;
@@ -240,13 +237,10 @@ function mechs(): string {
     if (m.hover) t.push(tx('schwebt über Abgründe'));
     if (m.acidProof) t.push(tx('Säure und Brand am Boden schaden nicht'));
     if (m.armor) t.push(tx('nimmt {p} weniger Schaden', { p: pct(1 - m.armor) }));
-    if (m.caster) t.push(tx('ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana'), tx('Bannkreis statt Schild'));
-    if (m.gift) t.push(tx('Geschenk an alle: nach dem ersten Boss im Hangar auspacken'));
     return t;
   };
   /** Preis in Bauplänen, dazu der Erfolg, der den Mech baubar macht */
   const price = (m: MechDef): string => {
-    if (m.gift) return tx('Geschenk nach dem ersten Boss');
     const f = featFor('mech', m.id);
     return f ? tx('{n} Baupläne, nach dem Erfolg {feat}', { n: m.bp, feat: featLink(f.name) }) : tx('{n} Baupläne', { n: m.bp });
   };
@@ -260,10 +254,10 @@ function mechs(): string {
         tx(m.move),
         `${r1(hpAt(m, 1))} → ${r1(hpAt(m, MECH_LVL.max))}`,
         `${r1(spAt(m, 1))} → ${r1(spAt(m, MECH_LVL.max))}`,
-        m.caster ? tx('Bannkreis {s}', { s: sek(m.shield) }) : sek(m.shield),
+        sek(m.shield),
         tx('alle {s}', { s: sek(m.dashCD) }),
         price(m),
-        m.caster ? tx('keine (Zauberkugeln)') : m.uniq.map((w) => wLink(w)).join(', '),
+        m.uniq.map((w) => wLink(w)).join(', '),
       ]),
       [3, 4, 5, 7],
     ),
@@ -296,53 +290,18 @@ function mechs(): string {
           [tx('Tempo'), tx('{a} auf Stufe 1, {b} auf Stufe {max}', { a: r1(spAt(m, 1)), b: r1(spAt(m, MECH_LVL.max)), max: MECH_LVL.max })],
           [tx('Wenden'), m.turn === Infinity ? tx('sofort') : `${r1(m.turn)} rad/s`],
           [tx('Haftung'), m.grip >= 1 ? tx('voll') : tx('{p} (gleitet)', { p: pct(m.grip) })],
-          [tx(m.caster ? 'Bannkreis' : 'Schild'), sek(m.shield)],
+          [tx('Schild'), sek(m.shield)],
           [tx('Ausweichen'), tx('{t} lang, alle {cd}', { t: sek(m.dash), cd: sek(m.dashCD) })],
-          [tx('Preis'), m.gift ? tx('kostenlos, Geschenk nach dem ersten Boss') : tx('{n} Baupläne', { n: m.bp })],
+          [tx('Preis'), tx('{n} Baupläne', { n: m.bp })],
           ...(f ? [[tx('Freischalten'), tx('Erfolg {feat}: {info}', { feat: featLink(f.name), info: tx(f.info) })]] : []),
         ],
       ),
     );
-    if (m.caster) body.push(tx('**Keine Waffen:** {name} trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.', { name }));
-    else body.push(`**${tx('Eigene Waffen')}:** ${m.uniq.map((w, k) => `${tx('Slot {n}', { n: 7 + k })} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
+    body.push(`**${tx('Eigene Waffen')}:** ${m.uniq.map((w, k) => `${tx('Slot {n}', { n: 7 + k })} ${wIcon(w, 16)} ${wLink(w)}`).join(' · ')}`);
     const ult = { name: tx(m.ult.name), info: tx(m.ult.info), dur: sek(m.ult.dur), cd: sek(m.ult.cd) };
-    body.push(
-      m.caster
-        ? tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, siehe unten.', ult)
-        : tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, Dauerattacke alle {tick}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln]({url}).', { ...ult, tick: sek(m.ult.tick), url: to('kampf', tx('Verwandlung')) }),
-    );
-    if (m.caster) {
-      const orb = (o: keyof typeof ORBS): string => tx(ORBS[o].name);
-      const mode = { foe: ui(MODE_NAME.foe), self: ui(MODE_NAME.self), area: ui(MODE_NAME.area) };
-      body.push(
-        tx(
-          '**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: {max} plus {lvl} je Mech-Stufe, lädt {regen} je Sekunde nach, {kill} je Abschuss, {pick} je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen {foe}, auf dich {self}, auf die {area} rundum. {foe} und {area} liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die {self}-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um {cost}. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.',
-          { max: MANA.max, lvl: MANA.lvl, regen: MANA.regen, kill: MANA.kill, pick: MANA.pick, ...mode, cost: pct(MANA.lvCost) },
-        ),
-        tx('**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um {bless}, ein Manakern bei der Händler-Drohne um {core}, zusammen bis {max} über dem Grundwert. Munitionsfunde sind Manakristalle.', { bless: MANA.bless, core: MANA.core, max: MANA.coreMax }),
-        tx('Am Anfang hat Silver {start}. Bosse, Wächter und Rivalen bringen der Reihe nach {find}, danach Stufen. {light} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.', { start: ORB_START.map(orb).join(', '), find: ORB_FIND.map(orb).join(', '), light: orb('light') }),
-        table(
-          [tx('Kugel'), tx('Stufen'), ...MODES.map((md) => tx('{mode} (Mana auf Stufe 1)', { mode: mode[md] }))],
-          ORB_IDS.map((o) => [`**${orb(o)}**`, String(ORBS[o].max), ...MODES.map((md) => `${tx(ORBS[o][md])} (${orbCost(o, md, 1)})`)]),
-        ),
-        tx('**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.'),
-        table(
-          [tx('Kugel'), tx('Wirkweise'), tx('Stufe {n}', { n: 2 }), tx('Stufe {n}', { n: 3 })],
-          ORB_IDS.flatMap((o) => (ORBS[o].up ? MODES.map((md) => [`**${orb(o)}**`, mode[md], tx(ORBS[o].up![md][0]), tx(ORBS[o].up![md][1])]) : [])),
-        ),
-        tx('**Reaktionen:** Ein Zauber markiert sein Ziel {t} lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. {time}, {heal} und {light} reagieren mit jeder Kugel.', { t: sek(REACT_T), time: orb('time'), heal: orb('heal'), light: orb('light') }),
-        table(
-          H('Reaktion', 'Kugeln', 'Wirkung'),
-          REACTS.map((r) => [`**${tx(r.name)}**`, `${orb(r.a)} + ${r.b === '*' ? tx('jede') : orb(r.b)}`, tx(r.info)]),
-        ),
-        tx(
-          '**{name}:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle {cd} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um {cast}, jede Reaktion um {react}, jeder Abschuss um {kill} (bis {need}), in drei Stufen: {stages}. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von {r} mit je {dmg} Schaden. Wer daran stirbt oder danach unter {gold} Leben hat, wird zu Silber und gibt {cr} Credits. Bosse und Rivalen verlieren {boss} ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.',
-          { name: tx(OPUS.name), cd: sek(OPUS.cd), cast: OPUS.cast, react: OPUS.react, kill: OPUS.kill, need: OPUS.need, stages: OPUS.stages.map((s) => tx(s.name)).join(', '), r: OPUS.r, dmg: OPUS.dmg, gold: pct(OPUS.gold), cr: x(OPUS.cr), boss: pct(OPUS.boss) },
-        ),
-      );
-    }
+    body.push(tx('**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, Dauerattacke alle {tick}. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln]({url}).', { ...ult, tick: sek(m.ult.tick), url: to('kampf', tx('Verwandlung')) }));
   }
-  return page('mechs', tx('Mechs'), tx('Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.'), body);
+  return page('mechs', tx('Mechs'), tx('Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.'), body);
 }
 
 // ---------- Waffen ----------
@@ -526,7 +485,7 @@ function pilot(): string {
     rows.push({ pilot: u.pilot, bosses: u.bosses, what: `${wIcon(id, 16)} ${wLink(id)}`, need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', ') || '–', price: cr(WEAPONS[id].price) });
   }
   UNIQ_UNLOCK.forEach((u, k) => {
-    const prices = [...new Set(M_IDS.filter((m) => !MECHS[m].gift).map((m) => WEAPONS[MECHS[m].uniq[k]].price))];
+    const prices = [...new Set(M_IDS.map((m) => WEAPONS[MECHS[m].uniq[k]].price))];
     rows.push({ pilot: u.pilot, bosses: u.bosses, what: tx('eigene Waffe Slot {slot} (je Mech)', { slot: 7 + k }), need: u.need.map(([r, l]) => `${refName(r)} ${l}`).join(', '), price: prices.map(cr).join(' / ') });
   });
   rows.sort((a, b) => a.pilot - b.pilot || a.bosses - b.bosses);
@@ -934,7 +893,7 @@ function feats(): string {
   const body = [
     tx('{n} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.', { n: FEATS.length }),
     `## ${tx('Sammlung')}`,
-    tx('Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.'),
+    tx('Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen.'),
   ];
   for (const g of Object.keys(GROUPS) as FeatGroup[]) {
     body.push(`## ${tx(GROUPS[g])}`);

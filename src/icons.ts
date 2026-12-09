@@ -57,8 +57,6 @@ const P: Record<string, string> = {
   relic: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l3.5 5-3.5 5-3.5-5z"/>',
   shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
   dash: '<path d="M3 8h9M2 12h11M3 16h9M14 6l6 6-6 6"/>',
-  // Bannkreis: Silvers Schild, ein Kreis mit Zeichen
-  ward: '<circle cx="12" cy="12" r="9.5"/><path d="M12 4.5l6.5 11.2h-13z"/><circle cx="12" cy="12.3" r="1.8"/>',
   credit: '<path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/>',
   frag: '<path d="M12 2l7 10-7 10-7-10z"/><path d="M5 12h14M12 2v20" stroke-width="1"/>',
   // Bauplan: Blatt mit Eselsohr und Linien
@@ -68,7 +66,6 @@ const P: Record<string, string> = {
   // Chip mit Beinchen
   chip: '<rect x="7" y="7" width="10" height="10"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  gift: '<rect x="4" y="10" width="16" height="11"/><path d="M3 7h18v3H3zM12 7v14"/><path d="M12 7C10 3.5 6.5 3.5 6.5 5.5S10 7 12 7c2 0 5.5 0.5 5.5-1.5S14 3.5 12 7" stroke-width="1.4"/>',
   ok: '<path d="M4 12.5l5 5L20 6"/>',
   play: '<path d="M7 4l12 8-12 8z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

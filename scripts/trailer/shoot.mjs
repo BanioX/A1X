@@ -35,23 +35,8 @@ const SCENES = {
   falcon: { frames: 4 * FPS, prep: { mech: 'falcon', room: 11, seed: 4303, foes: 8 }, keys: (i) => ['KeyJ', ...circle(i, 40)] },
   boss: { frames: 6 * FPS, prep: { mech: 'bastion', room: 4, seed: 4404 }, keys: (i) => ['KeyJ', ...circle(i, 72)], tap: (i) => (i === 50 ? ['KeyR'] : []) },
   comps: { frames: 4 * FPS, prep: { mech: 'prism', room: 8, seed: 4505, foes: 9, comps: true }, keys: (i) => ['KeyJ', ...circle(i, 56)], tap: (i) => (i === 20 ? ['KeyF'] : []) },
-  silver: {
-    frames: 6 * FPS,
-    prep: { mech: 'liquid', room: 8, seed: 4606, foes: 10, spells: [['fire', 'area'], ['bolt', 'foe'], ['ice', 'area']] },
-    keys: (i) => ['KeyJ', ...circle(i, 64)],
-    each: (i) => (i === 60 ? "g.useSpell('bolt','foe')" : i === 120 ? "g.useSpell('ice','area'); g.castSelf('heal')" : ''),
-  },
   // Wächter (Raum 13) mit Kryo
   guard: { frames: 4 * FPS, prep: { mech: 'cryo', room: 12, seed: 4808 }, keys: (i) => ['KeyJ', ...circle(i, 64)], tap: (i) => (i === 24 ? ['KeyR'] : []) },
-  // Opus in einem vollen Raum (in Boss- und Duellräumen gäbe es nur ein Ziel), Gegner rücken nach, Opus zweimal
-  opus: {
-    frames: 7 * FPS,
-    prep: { mech: 'liquid', room: 10, seed: 4707, foes: 16, opus: true },
-    keys: (i) => ['KeyJ', ...circle(i, 70)],
-    tap: (i) => (i === 6 || i === 100 ? ['KeyR'] : []),
-    // nicht durch die Schleuse laufen, falls der Raum doch kurz leer ist
-    each: (i) => `if (g.gateOpen && g.hero.y < 30) g.hero.y = 30; ${i === 99 ? 'g.hero.ultCD = 0;' : i % 45 === 20 ? 'window.__refill(6);' : ''}`,
-  },
   // Hangar: langsam durch die Waffenliste scrollen
   hangar: { frames: 3 * FPS, hangar: 'wpn', each: (i) => `document.getElementById('hBody').scrollTop = ${Math.round(i * 3.2)}` },
 };
@@ -111,7 +96,7 @@ for (const [name, sc] of Object.entries(SCENES)) {
 }
 await b.close();
 
-/** im Spiel: Mech wählen, Raum betreten, Gegner dazu, Silver vorbereiten */
+/** im Spiel: Mech wählen, Raum betreten, Gegner dazu */
 function setup(o) {
   const a = window.a1x,
     g = a.game,
@@ -137,11 +122,6 @@ function setup(o) {
   };
   if (o.foes) window.__refill(o.foes);
   if (o.bossHp) for (const f of g.foes) if (f.def.ai === 'boss' || (g.room.mini && f.kind === g.room.mini)) f.hp = f.max *= o.bossHp;
-  if (o.spells) g.useSpell(o.spells[0][0], o.spells[0][1]);
-  if (o.opus) {
-    h.ultCD = 0;
-    g.werk = 0;
-  }
   if (o.comps) h.ultCD = 0;
 }
 function openHangar(tab) {

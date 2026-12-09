@@ -57,7 +57,6 @@ Die Farbe zeigt, wie weit eine Waffe ist: im Hangar am Rahmen der Karte, in der 
 | [Bastion](mechs.md#bastion) | <img src="img/w-turret.svg" width="16" height="16" alt=""> [Wachturm](waffen.md#wachturm) | <img src="img/w-mortar.svg" width="16" height="16" alt=""> [Mörser](waffen.md#mörser) | <img src="img/w-wall.svg" width="16" height="16" alt=""> [Schutzwall](waffen.md#schutzwall) |
 | [Kryo](mechs.md#kryo) | <img src="img/w-frost.svg" width="16" height="16" alt=""> [Frostlanze](waffen.md#frostlanze) | <img src="img/w-shard.svg" width="16" height="16" alt=""> [Eissplitter](waffen.md#eissplitter) | <img src="img/w-cold.svg" width="16" height="16" alt=""> [Kältefeld](waffen.md#kältefeld) |
 | [Prisma](mechs.md#prisma) | <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) | <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) | <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas) |
-| [Silver](mechs.md#silver) |
 
 ## Alle Waffen
 

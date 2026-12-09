@@ -35,12 +35,10 @@ export const PAINTS: Paint[] = [
   { id: 'fluch', name: 'Fluchglut', a: '#3a1018', b: '#16060a', glow: '#ff2a50', from: { feat: 'curse30' } },
   { id: 'schmelz', name: 'Schmelzfluss', a: '#5a2a6a', b: '#24102a', glow: '#ff5fb4', from: { feat: 'evo18' } },
   // Meisterlack: je Mech ab Meisterschaft 5
-  ...(Object.keys(MAST_PAINT) as MechId[])
-    .filter((m) => !MECHS[m].gift)
-    .map((m): Paint => {
-      const [a, b, glow] = MAST_PAINT[m];
-      return { id: `meister-${m}`, name: `${MECHS[m].name}: Meisterlack`, a, b, glow, from: { mastery: m } };
-    }),
+  ...(Object.keys(MAST_PAINT) as MechId[]).map((m): Paint => {
+    const [a, b, glow] = MAST_PAINT[m];
+    return { id: `meister-${m}`, name: `${MECHS[m].name}: Meisterlack`, a, b, glow, from: { mastery: m } };
+  }),
   { id: 'chrom', name: 'Chromjäger', a: '#c8d0dc', b: '#5a6270', glow: '#ff3a30', from: { product: 'a1x.supporter' } },
   { id: 'tarn', name: 'Wüstentarn', a: '#a8945a', b: '#5a5030', glow: '#e8ff60', from: { product: 'a1x.supporter' } },
 ];

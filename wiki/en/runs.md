@@ -55,7 +55,7 @@ Selectable before a run once the matching feat is reached. Every heat point give
 | **Scarce Repairs** | −40% repair from pickups and after bosses | 2 | 1 | Feat [Depth 25](feats.md) |
 | **Early Disruptions** | Stomps, webs, poison and boss stuns from room 1 | 1 | 2 | Feat [Stress Test](feats.md) |
 | **High Pressure** | Pressure starts at 1 and never drops below 0.5 | 1 | 2 | Feat [Hardened](feats.md) |
-| **No Cover** | no shield (Silver: no Ward) | 1 | 3 | Feat [No Cover](feats.md) |
+| **No Cover** | no shield | 1 | 3 | Feat [No Cover](feats.md) |
 
 ## Chips
 
@@ -121,7 +121,7 @@ Every mech collects its own mastery XP, levels 1 to 20: 1 per kill, 4 per elite,
 | 12 | 5,564 | 1 fragment |
 | 13 | 6,395 | 1,950 Cr |
 | 14 | 7,269 | 1 fragment |
-| 15 | 8,184 | Signature weapons (slots 7 to 9) start every run with 1 star (Silver: with a mana core), 4 fragments |
+| 15 | 8,184 | Signature weapons (slots 7 to 9) start every run with 1 star, 4 fragments |
 | 16 | 9,140 | 1 fragment |
 | 17 | 10,134 | 2,550 Cr |
 | 18 | 11,166 | 1 fragment |

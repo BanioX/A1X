@@ -55,7 +55,7 @@ Vor dem Lauf wählbar, sobald der passende Erfolg erreicht ist. Jeder Härte-Pun
 | **Knappe Reparatur** | −40 % Reparatur aus Fundstücken und nach Bossen | 2 | 1 | Erfolg [Tiefe 25](erfolge.md) |
 | **Frühe Störungen** | Stampfer, Netze, Gift und Boss-Betäubung ab Raum 1 | 1 | 2 | Erfolg [Härtetest](erfolge.md) |
 | **Hoher Druck** | Druck startet bei 1 und fällt nie unter 0,5 | 1 | 2 | Erfolg [Gestählt](erfolge.md) |
-| **Ohne Deckung** | kein Schild (Silver: kein Bannkreis) | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
+| **Ohne Deckung** | kein Schild | 1 | 3 | Erfolg [Ohne Deckung](erfolge.md) |
 
 ## Chips
 
@@ -121,7 +121,7 @@ Jeder Mech sammelt eigene Meister-Erfahrung, Stufe 1 bis 20: 1 je Abschuss, 4 je
 | 12 | 5 564 | 1 Fragment |
 | 13 | 6 395 | 1 950 Cr |
 | 14 | 7 269 | 1 Fragment |
-| 15 | 8 184 | Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern (Silver: mit einem Manakern), 4 Fragmente |
+| 15 | 8 184 | Eigene Waffen (Slot 7 bis 9) starten jeden Lauf mit 1 Stern, 4 Fragmente |
 | 16 | 9 140 | 1 Fragment |
 | 17 | 10 134 | 2 550 Cr |
 | 18 | 11 166 | 1 Fragment |

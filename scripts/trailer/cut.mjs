@@ -1,5 +1,5 @@
 // Trailer schneiden: Szenenbilder aus shoot.mjs, Tafeln aus cards.mjs und Musik aus music.mjs zu einem MP4 (H.264, AAC).
-// Der Schnitt folgt dem Aufbau der Musik (siehe music.mjs): Schlag bei 3,2 s, Titel bei 4 s, Steigerung ab 30 s, Höhepunkt bei 38 s, Schluss bei 42 s.
+// Der Schnitt folgt dem Aufbau der Musik (siehe music.mjs): Schlag bei 3,2 s, Titel bei 4 s. Er endet nach 33 s, vor der Steigerung der Musik ab 30 s kommt nur noch die Schlusstafel.
 // Aufruf: node scripts/trailer/cut.mjs <bilderordner> <tafelordner> <musik.wav> <ziel.mp4> <quer|hoch>
 //   bilderordner: wie bei shoot.mjs (darin <format>/<szene>/0000.jpg ...), tafelordner: Ausgabe von cards.mjs für dieses Format
 import { execFileSync } from 'node:child_process';
@@ -15,7 +15,7 @@ if (!out) {
 const FPS = 30;
 const [W, H] = fmt === 'hoch' ? [1080, 1920] : [1920, 1080];
 
-/** Schnittliste: Szene ab Sekunde from, Dauer dur, optional Untertitel (cap-<name>.png aus cards.mjs). Summe 45 s. */
+/** Schnittliste: Szene ab Sekunde from, Dauer dur, optional Untertitel (cap-<name>.png aus cards.mjs). Summe 33 s. */
 const EDL = [
   { scene: 'intro', from: 9.75, dur: 4 }, // Kollision im Beschleuniger (Blitz ab 12,87 s der Aufnahme) auf dem Schlag bei 3,2 s
   { card: 'title', dur: 2 },
@@ -26,8 +26,6 @@ const EDL = [
   { scene: 'boss', from: 0, dur: 4, cap: 'boss' }, // der Boss fällt kurz vor dem Schnitt
   { scene: 'breaker', from: 0.5, dur: 3 }, // Duell gegen einen Rivalen
   { scene: 'guard', from: 1, dur: 3 }, // Wächter mit Eiszeit
-  { scene: 'silver', from: 0, dur: 6, cap: 'gift' }, // Steigerung ab 30 s
-  { scene: 'opus', from: 0, dur: 6 }, // Höhepunkt ab 38 s
   { card: 'end', dur: 3 },
 ];
 const total = EDL.reduce((s, e) => s + e.dur, 0);

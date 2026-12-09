@@ -4,7 +4,7 @@
 
 [Start](README.md) · **Mechs** · [Waffen](waffen.md) · [Werkstatt](werkstatt.md) · [Module](module.md) · [Pilot](pilot.md) · [Gegner](gegner.md) · [Beute](beute.md) · [Welten](welten.md) · [Läufe](laeufe.md) · [Erfolge](erfolge.md) · [Kampfregeln](kampf.md) · [English](en/mechs.md)
 
-Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.
+Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.
 
 ## Vergleich
 
@@ -20,7 +20,6 @@ Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigen
 | <img src="img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | stapft | 95 → 163 | 48 → 54 | 3,6 s | alle 1,2 s | 5 Baupläne, nach dem Erfolg [Stellung halten](erfolge.md) | [Wachturm](waffen.md#wachturm), [Mörser](waffen.md#mörser), [Schutzwall](waffen.md#schutzwall) |
 | <img src="img/mech-cryo-1.png" width="56" alt=""> | [Kryo](mechs.md#kryo) | schlittert | 58 → 99 | 60 → 68 | 3 s | alle 0,7 s | 5 Baupläne, nach dem Erfolg [Kaltblütig](erfolge.md) | [Frostlanze](waffen.md#frostlanze), [Eissplitter](waffen.md#eissplitter), [Kältefeld](waffen.md#kältefeld) |
 | <img src="img/mech-prism-1.png" width="56" alt=""> | [Prisma](mechs.md#prisma) | gleitet | 53 → 90 | 62 → 70 | 2,6 s | alle 0,9 s | 5 Baupläne, nach dem Erfolg [Lichtblick](erfolge.md) | [Lichtstrahl](waffen.md#lichtstrahl), [Spiegelscheibe](waffen.md#spiegelscheibe), [Brennglas](waffen.md#brennglas) |
-| <img src="img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | schreitet | 65 → 112 | 62 → 70 | Bannkreis 2,6 s | alle 0,55 s | Geschenk nach dem ersten Boss | keine (Zauberkugeln) |
 
 Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor ×0,5 gerechnet (siehe [Kampfregeln](kampf.md)).
 
@@ -267,87 +266,3 @@ Schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenk
 **Eigene Waffen:** Slot 7 <img src="img/w-beam.svg" width="16" height="16" alt=""> [Lichtstrahl](waffen.md#lichtstrahl) · Slot 8 <img src="img/w-mirror.svg" width="16" height="16" alt=""> [Spiegelscheibe](waffen.md#spiegelscheibe) · Slot 9 <img src="img/w-lens.svg" width="16" height="16" alt=""> [Brennglas](waffen.md#brennglas)
 
 **Verwandlung Lichtkrone:** Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit. Dauer 5 s, danach 35 s Abklingzeit, Dauerattacke alle 0,35 s. Dazu feuert die zuvor gewählte Waffe mit, siehe [Kampfregeln](kampf.md#verwandlung).
-
-## Silver
-
-| Stufe 1 | Stufe 4 | Stufe 8 | Verwandlung: Opus |
-|---|---|---|---|
-| <img src="img/mech-liquid-1.png" width="150" alt=""> | <img src="img/mech-liquid-4.png" width="150" alt=""> | <img src="img/mech-liquid-8.png" width="150" alt=""> | <img src="img/mech-liquid-u.png" width="150" alt=""> |
-
-Ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen. Besonderheiten: ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana, Bannkreis statt Schild, Geschenk an alle: nach dem ersten Boss im Hangar auspacken.
-
-| Wert |  |
-|---|---|
-| Leben | 65 auf Stufe 1, 112 auf Stufe 10 |
-| Tempo | 62 auf Stufe 1, 70 auf Stufe 10 |
-| Wenden | sofort |
-| Haftung | voll |
-| Bannkreis | 2,6 s |
-| Ausweichen | 0,2 s lang, alle 0,55 s |
-| Preis | kostenlos, Geschenk nach dem ersten Boss |
-
-**Keine Waffen:** Silver trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.
-
-**Verwandlung Opus:** alle gefundenen Kugeln kreisen, Zaubern kostet nichts, das Werk füllt sich zum Grossen Werk. Dauer 5 s, danach 34 s Abklingzeit, siehe unten.
-
-**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: 100 plus 6 je Mech-Stufe, lädt 7 je Sekunde nach, 2 je Abschuss, 30 je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen Gegner, auf dich Selbst, auf die Fläche rundum. Gegner und Fläche liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die Selbst-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um 25 %. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.
-
-**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um 20, ein Manakern bei der Händler-Drohne um 10, zusammen bis 60 über dem Grundwert. Munitionsfunde sind Manakristalle.
-
-Am Anfang hat Silver Feuer. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht kommt zuletzt, wenn alle anderen auf Stufe 3 sind.
-
-| Kugel | Stufen | Gegner (Mana auf Stufe 1) | Selbst (Mana auf Stufe 1) | Fläche (Mana auf Stufe 1) |
-|---|---|---|---|---|
-| **Feuer** | 3 | Feuerball: explodiert beim Aufschlag und lässt Glut liegen (10) | Flammenmantel: verbrennt alles, was dir zu nahe kommt (18) | Feuerring: Explosion rundum (24) |
-| **Eis** | 3 | Frostlanze: friert das Ziel ein, ab Stufe 2 durchbohrend (10) | Eispanzer: weniger Schaden, Angreifer erstarren (16) | Frostnova: friert alle rundum ein (24) |
-| **Heilung** | 3 | Lebensraub: der Schaden heilt dich (12) | Heilen: stellt Leben her, mehr je Stufe (22) | Heilwelle: heilt dich und trifft alle rundum (26) |
-| **Blitz** | 3 | Kettenblitz: springt von Ziel zu Ziel (12) | Ladung: Blitze schlagen in Gegner in deiner Nähe (18) | Gewitter: Blitze schlagen rundum ein (26) |
-| **Erde** | 3 | Felsbrocken: schwerer Wurf, betäubt rundum (12) | Steinhaut: fängt Schaden ab, bis sie bricht (16) | Beben: Felsdornen brechen rundum auf (24) |
-| **Säure** | 3 | Säurekugel: ätzt, das Ziel nimmt mehr Schaden (10) | Reinigung: löst Lähmung, Gift und Netz, kurz immun (12) | Säureregen: ätzende Fläche rundum (22) |
-| **Zeit** | 3 | Zeitfalle: das Ziel erstarrt (12) | Hast: schneller fahren, feuern und zaubern (18) | Zeitlupe: Gegner und ihre Schüsse rundum werden langsam (26) |
-| **Licht** | 1 | Lichtlanze: durchbohrt alles in einer Linie, löst Barrieren auf (35) | Strahlenkranz: kurz unverwundbar, heilt, blendet Gegner rundum (45) | Lichtflut: trifft alle Gegner im Raum, löscht feindliche Schüsse (70) |
-
-**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.
-
-| Kugel | Wirkweise | Stufe 2 | Stufe 3 |
-|---|---|---|---|
-| **Feuer** | Gegner | grössere Glut, die länger brennt | zerplatzt in drei kleine Feuerbälle |
-| **Feuer** | Selbst | wer dich trifft, fängt Feuer | endet mit einer Explosion |
-| **Feuer** | Fläche | ein zweiter, weiterer Ring folgt | ein Flammenkreis bleibt stehen |
-| **Eis** | Gegner | durchbohrt ein Ziel mehr | zieht eine Eisspur, durchbohrt zwei |
-| **Eis** | Selbst | Angreifer frieren sofort ein | zerspringt am Ende zur Frostnova |
-| **Eis** | Fläche | friert länger und weiter | ein Eisfeld bleibt liegen |
-| **Heilung** | Gegner | heilt mehr | springt auf zwei weitere Gegner |
-| **Heilung** | Selbst | heilt danach noch vier Sekunden nach | löst alle Lähmungen, kurz unverwundbar |
-| **Heilung** | Fläche | stösst Gegner kräftig zurück | eine Heilquelle bleibt am Boden |
-| **Blitz** | Gegner | springt einmal mehr | jeder Sprung lähmt länger |
-| **Blitz** | Selbst | schlägt schneller zu | Ausweichen entlädt einen Blitzring |
-| **Blitz** | Fläche | mehr Einschläge | jeder Einschlag springt weiter |
-| **Erde** | Gegner | grösserer Brocken, betäubt länger | rollt durch drei Gegner |
-| **Erde** | Selbst | Angreifer prallen an Dornen ab | bricht als Felsdornen rundum |
-| **Erde** | Fläche | Brocken fallen auf die nächsten Gegner | ein Nachbeben folgt |
-| **Säure** | Gegner | spritzt auf Gegner daneben | zerfrisst Barrieren |
-| **Säure** | Selbst | frisst feindliche Schüsse in deiner Nähe | Säurehaut: wer dich trifft, verätzt |
-| **Säure** | Fläche | wandert mit dir | wer im Regen steht, nimmt mehr Schaden |
-| **Zeit** | Gegner | erfasst auch Gegner daneben | Zeitschuld: Schaden in der Falle kommt am Ende nochmals |
-| **Zeit** | Selbst | Mana lädt doppelt so schnell | Schild und Ausweichen laden doppelt so schnell |
-| **Zeit** | Fläche | feindliche Schüsse stehen fast still | feindliche Schüsse kehren um |
-
-**Reaktionen:** Ein Zauber markiert sein Ziel 4 s lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. Zeit, Heilung und Licht reagieren mit jeder Kugel.
-
-| Reaktion | Kugeln | Wirkung |
-|---|---|---|
-| **Dampfstoss** | Feuer + Eis | heisser Dampf verbrüht und betäubt rundum |
-| **Entzündung** | Feuer + Säure | die Säure fängt Feuer und explodiert |
-| **Magma** | Feuer + Erde | eine glühende Lache bleibt liegen |
-| **Plasma** | Feuer + Blitz | eine Plasmakugel platzt und lähmt |
-| **Zersplittern** | Blitz + Eis | das Ziel nimmt anderthalbfachen Schaden, Eissplitter fliegen |
-| **Leiter** | Blitz + Säure | der Strom fliesst in alle Gegner rundum |
-| **Magnetsog** | Blitz + Erde | zieht Gegner rundum zum Ziel |
-| **Permafrost** | Erde + Eis | friert alles rundum ein |
-| **Erosion** | Säure + Erde | Barriere weg, das Ziel nimmt lange mehr Schaden |
-| **Echo** | Zeit + jede | der Treffer wiederholt sich |
-| **Lebensfunke** | Heilung + jede | heilt dich und gibt Mana |
-| **Läuterung** | Licht + jede | doppelter Schaden, Barriere weg |
-
-**Opus:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um 2, jede Reaktion um 4, jeder Abschuss um 3 (bis 100), in drei Stufen: Nigredo, Albedo, Rubedo. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von 220 mit je 16 Schaden. Wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber und gibt ×2 Credits. Bosse und Rivalen verlieren 5 % ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.

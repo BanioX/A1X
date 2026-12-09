@@ -56,7 +56,7 @@ Am Anfang wählt man einen Mech. Die anderen baut man mit Bauplänen (aus Siegen
 | **Kryo** | schlittert | Kälte friert Gegner ein, Eingefrorene nehmen mehr Schaden und zerspringen; Frostlanze, Eissplitter, Kältefeld | wenig Leben, rutscht | Eiszeit: Kältewellen und Eissplitter rundum |
 | **Prisma** | gleitet | Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um; Lichtstrahl, Spiegelscheibe, Brennglas | wenig Leben | Lichtkrone: Strahlen auf die nächsten 3 Gegner, Spiegel lenken mit |
 
-Falke, Weber, Brecher, Bohrer, Bastion, Kryo und Prisma werden über Erfolge kaufbar. Dazu kommt ein Mech nur für den Admin, siehe Abschnitt 12. Weitere Ideen stehen in `docs/ROADMAP.md`.
+Falke, Weber, Brecher, Bohrer, Bastion, Kryo und Prisma werden über Erfolge kaufbar. Weitere Ideen stehen in `docs/ROADMAP.md`.
 
 ## 4. Waffen: 6 Klassen und 3 eigene Waffen
 
@@ -107,7 +107,6 @@ Ein Lauf bis Raum 10 bringt etwa 3 000 Credits (Stand vor dieser Änderung gemes
 | Falke | Nadelwerfer (Nadeln zünden nach 0,8 s) | Windhose (saugt an) | Bombenteppich (Linie bis zum Ziel) |
 | Weber | Fangnetz (fesselt) | Brutkapseln (Spinnlinge platzen) | Giftstachel (durchschlägt, vergiftet) |
 | Brecher | Rammhammer (wirft zurück) | Kettenanker (reisst heran) | Glutkugel (rollt durch alles) |
-| Silver | keine Waffen, nur die acht Zauberkugeln (siehe 12) | | |
 
 Auch diese haben Basis, Erweitert und je 2 Augmente (siehe `src/arsenal.ts`).
 
@@ -211,6 +210,7 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 - **Handy:** links ziehen = fahren, Feuerknopf halten = feuern (zielt selbst), halten und ziehen = zielen, Schild-Knopf, Ausweich-Knopf, Begleiter-Knopf (über der Verwandlung, Ring in der Farbe des Begleiters). Leiste oben: Waffe 1–9. Minimap antippen = gross.
 - **Tastatur:** WASD, Maus zielt und feuert, 1–9 Waffe wählen, Q/E oder Mausrad wechseln, Leertaste Schild, Shift ausweichen, R Verwandlung, F oder C Begleiter, Escape oder P Pause.
 - **Gamepad** (Standard-Belegung): linker Stick fahren, rechter Stick zielen, RT/LT feuern, A ausweichen, B Schild, X Begleiter, LB/RB und Steuerkreuz links/rechts wechseln die Waffe. Im Hangar geht das Gamepad noch nicht (Pflicht für das Steam Deck, siehe `docs/RELEASE.md`).
+- **Geheimcode** (Einstellungen oder `#admin=CODE`): schaltet die Admin-Werkzeuge frei. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
 
 ## 10. Räume und Wegfindung
 
@@ -245,50 +245,30 @@ Alle Werte stehen als Konstanten in `src/arsenal.ts` (`PLAYER`, `TWIN`, `FIRE_PA
 | **Leitkern** | `src/game.ts` (`corePhase`) | End-Boss in Raum 50 (danach alle 50 Räume): vier Phasen mit Angriffen aller Bosse, Störimpuls bei jedem Wechsel. Danach geht der Einsatz endlos weiter. |
 | **Lackierungen** | `src/paints.ts` | Farbschemata für alle Mechs, reine Optik |
 
-## 12. Silver, der Zauberer (Geschenk an alle)
-
-Hiess früher „Quecksilber“ und war ein Flüssigmetall-Mech. Seit Dezember 2026 ist Silver ein Mensch: ein alter Zauberer mit langem silberweissem Haar und Bart, dunkelviolettem Gewand, Schulterumhang und Goldgürtel, ohne Stab. Kein Mech, kein Flüssigmetall, kein Chrom. Der Name ist ein Easter Egg für das Lieblingsspiel des Entwicklers (siehe `docs/OFFENE-FRAGEN.md` F33), nur das Wort und die Mechanik der Zauberkugeln sind übernommen. Vom Vorbild-Cover nur der allgemeine Typ, nichts Bestimmtes daraus. Modell: `silver()` in `src/heroes.ts`, eigene Materialien (Haut, Haar, Bart, Gewand, Borte, Gürtel, Rune) in `src/models.ts`. Im Opus hebt er die Hände, die Rune am Saum leuchtet.
-
-- **Keine Waffen, keine Munition:** Silver kämpft nur mit den acht Kugeln und Mana (`MECHS.liquid.caster`). Alte Spielstände bekommen die Credits für Silberstab, Silberbolzen, Zugkette und Pfütze zurück (`migrate()`, `orbV` 3). Waffenfunde, Waffenkerne und Waffensegen werden bei ihm zu Mana: Manakristalle, Manakern (+10 Höchstmana in diesem Lauf, höchstens +60), Kugelsegen (`wareName`, `blessOf`).
-- **Zauberkugeln** (`src/orbs.ts`): Feuer, Eis, Heilung, Blitz, Erde, Säure, Zeit (je 3 Stufen) und Licht (1 Stufe). Jede wirkt auf einen Gegner, auf dich selbst oder auf die Fläche rundum. Mana lädt nach und steigt je Abschuss, Munitionsfunde geben Mana.
-- **Ringmenü:** runder Knopf oben links (Rechner: V oder rechte Maustaste). Aussen die acht Kugeln, darunter Gegner und Fläche für den Feuerknopf, Selbst als Infokarte. Solange es offen ist, läuft die Zeit fast nicht.
-- **Zauberbuch** (`src/selfbar.ts`): Die Selbst-Zauber liegen auf eigenen Knöpfen in einer Tafel über Schild und Ausweichen (quer links daneben), einer je gefundene Kugel, zwei Reihen zu vier. Jeder Knopf zeigt Kosten, Restzeit als Bogen und wird grau bei zu wenig Mana. Eine Platte hinter Schild und Ausweichen macht daraus eine Abwehr-Gruppe. Am Rechner 1 bis 8. Ein Druck während der Wartezeit wird kurz gemerkt. Reinigung und Heilen mit Reinigung gehen auch betäubt.
-- **Wirkstufe:** sitzt neben dem Ring-Knopf, wo die anderen Mechs ihre Waffen haben: 1, 2, 3 mit den Manakosten je Stufe, nicht gefundene Stufen mit Schloss. Auch im Ringmenü (Zeile „Wirkstufe“) und am Rechner mit X. Jede gefundene Stufe bleibt wählbar, weil die Manakosten mit der Stufe steigen (+25 % je Stufe). Gespeichert je Kugel in `save.orbSel` (fehlt = höchste Stufe). Selbst-Zauber merken sich die Stufe, auf der sie gewirkt wurden (`magic.lv`), Flächen und Markierungen auch; Reaktionen wachsen mit den Stufen beider Treffer. Im Opus wirkt immer die volle Stufe.
-- **Bannkreis** statt Schild: gleiche Werte wie der Schild, aber als warmer Runenkreis am Boden; nur die Kante der Figur leuchtet warm, das Gesicht bleibt lesbar. Die Leuchtkante von oben ist bei Silver immer warm statt in der Lackfarbe.
-- **Kugeln finden:** Feuer am Anfang. Bosse, Wächter und Rivalen bringen der Reihe nach Eis, Heilung, Blitz, Erde, Säure, Zeit, danach Stufen. Licht zuletzt.
-- **Stufen:** Stufe 2 und 3 bringen je Wirkweise eine neue Wendung, zum Beispiel zerplatzt der Feuerball auf Stufe 3 in drei kleine, die Zeitlupe dreht feindliche Schüsse um, die Zeitfalle hat eine Zeitschuld. Texte in `ORBS[...].up`, Werte in `SPELL`.
-- **Zeichen und Farben** (`src/orbart.ts`): Jede Kugel hat ein eigenes Zeichen, Farben nach dem Farbblatt des Nutzers: Feuer (Flamme, orange), Eis (Eiswürfel, silberweiss), Heilung (Kreuz mit Funken, rot), Blitz (blau), Erde (Felsbrocken mit Lavakrone, braun), Säure (Tropfen, grün), Zeit (Sanduhr, kupfer mit rotem Sand), Licht (Strahlenstern, weiss). Die Zeichen sind selbst gezeichnet, nichts aus dem Vorbild übernommen. Offen: Heilungs-Zeichen (F36).
-- **Reaktionen** (`REACTS`, `RV`): Ein Zauber markiert sein Ziel 4 s mit seiner Kugel (Punkt über dem Gegner). Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion: Dampfstoss, Entzündung, Magma, Plasma, Zersplittern, Leiter, Magnetsog, Permafrost, Erosion. Zeit (Echo), Heilung (Lebensfunke) und Licht (Läuterung) reagieren mit jeder Kugel. Zählt in `stats.reacts`.
-- **Opus** (`OPUS`): Mit allen acht Kugeln wird die Verwandlung dazu. Die gefundenen Kugeln kreisen, ein Kreis liegt am Boden, Zaubern kostet nichts, alle 0,12 s ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst. Jeder Zauber, jede Reaktion und jeder Abschuss füllt das Werk (Leiste statt Mana) in drei Stufen: Nigredo, Albedo, Rubedo. Voll wird es zum Grossen Werk: jede gefundene Kugel trifft rundum, wer daran stirbt oder danach unter 35 % Leben hat, wird zu Silber (doppelte Credits, `stats.transmute`), Bosse verlieren 5 %. Mit allen acht Kugeln wirkt es voll. Der Name ist ein Wunsch des Nutzers, lateinisch für „Werk“.
-- **Meisterschaft 15:** jeder Lauf startet mit einem Manakern (statt eines Sterns auf eigenen Waffen). Meisterlack in Gewand-Violett und Gold.
-- **Geschenk an alle** (`MECHS.liquid.gift`): kostenlos, nicht kaufbar, nicht mit Bauplänen. Im Hangar unter Mechs liegt von Anfang an ein verpacktes Geschenk („Besiege den ersten Boss (Raum 5), dann packst du ihn hier aus“). Fällt der erste Boss, sagt das Spiel „Ein Geschenk wartet im Hangar“, im Hangar erscheint unter Einsatz und Mechs die Karte „Ein Geschenk für dich“ mit „Auspacken“ (gelber Punkt). Danach trägt Silver das Label GESCHENK. Logik: `giftReady()`, `giftOpen()`, `GIFT_BOSSES` in `src/meta.ts`. Alte Spielstände mit einem Boss bekommen das Geschenk sofort angeboten. Nicht in der Demo.
-- Silver zählt nicht als Mech: nicht in der Sammlung, nicht für Mech-Erfolge, tritt nicht als Rivale an. Seine eigenen Erfolge (`silver: true` in `src/feats.ts`) fehlen in der Demo.
-- Der Geheimcode (Einstellungen oder `#admin=CODE`) schaltet nur noch die Admin-Werkzeuge frei und packt das Geschenk sofort aus. Im Code steht nur der SHA-256-Hash (`ADMIN_HASH` in `src/meta.ts`), der Code selbst steht nirgends im Repo.
-
-## 13. Bezahlen (vorbereitet, nicht aktiv)
+## 12. Bezahlen (vorbereitet, nicht aktiv)
 
 Siehe `docs/MONETARISIERUNG.md`. Kurz: Produktkatalog in `src/store.ts`, Plattform-Schicht in `src/platform.ts`, Besitz nie im Spielstand, nichts Kaufbares macht stärker.
 
-## 14. Design-Sprache „Industrie-Cockpit“
+## 13. Design-Sprache „Industrie-Cockpit“
 
 - Eine Akzentfarbe (Cyan). Datenfarben sind fest: Credits gelb, Fragmente violett, Gefahr rot. Seltene Module tragen Cyan, epische Gold.
 - Abgeschrägte Ecken (clip-path), Orbitron in Grossbuchstaben für Titel, Monospace für alle Zahlen.
 - SVG-Icons aus `src/icons.ts`, keine Emojis. Leben als Segmentleiste.
 - Nur `transform` und `opacity` animieren, `100dvh`, `prefers-reduced-motion` beachten.
 
-## 14b. Sprache und Updates
+## 13b. Sprache und Updates
 
 - Deutsch und Englisch in den Einstellungen (`src/i18n.ts`). Englisch ist zum Release vollständig, bis dahin startet das Spiel auf Deutsch.
 - Wie neue Versionen entstehen und den Spielstand erhalten: `docs/UPDATES.md`.
 
-## 14c. Start, Titel, Demo, Trailer
+## 13c. Start, Titel, Demo, Trailer
 
 - **Intro** (`src/brand/`): das lebende Zeichen von ONESTRAND in voller Länge, gut 16 s (Band, Beschleuniger, Name, Strich, STUDIO). Beim ersten Start ohne Überspringen, danach antippbar. Lädt das Spiel selbst neu, steht nur kurz das stille Zeichen.
 - **Titel** (`src/title.ts`): A1X, „Artificial 1ntelligence X“, Weiter oder Neues Spiel, Einstellungen, Über. Tastatur und Gamepad. Die Seite „Über A1X“ ist ein Entwurf; ein Abschnitt über den Entwickler kommt erst mit eigenen Worten.
 - **Demo** (`npm run build:demo`, `src/demo.ts`): Android voll ausgebaut, bis Raum 10, eigener Spielstand, eigener Cloudflare-Worker `a1x-demo`.
-- **Trailer** (`scripts/trailer/`, Ergebnis in `media/trailer/`): 45 s in 16:9 und 9:16, Szenen aus dem echten Spiel, Musik im Code erzeugt.
+- **Trailer** (`scripts/trailer/`, Ergebnis in `media/trailer/`): 45 s in 16:9 und 9:16, Szenen aus dem echten Spiel, Musik im Code erzeugt. Das fertige Video zeigt noch den ausgebauten Zauberer Silver; die Skripte schneiden ohne ihn 33 s, ein neuer Schluss steht aus.
 
-## 15. Nächste Schritte
+## 14. Nächste Schritte
 
 1. Entscheidungen aus `docs/OFFENE-FRAGEN.md`.
 2. Gamepad-Navigation im Hangar, UI-Skalierung für 1280×800.

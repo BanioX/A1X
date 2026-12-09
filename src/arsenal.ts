@@ -4,7 +4,7 @@
 // Es feuert immer nur eine Waffe. Zwei zugleich nur in der Verwandlung oder mit dem späten Zweitarm.
 // Jede Waffe hat drei Formen: Basis (Stufe 1-4), Erweitert (ab Stufe 5), Augmentiert (Stufe 10 + Augment).
 
-export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'driller' | 'bastion' | 'cryo' | 'prism' | 'liquid';
+export type MechId = 'android' | 'rover' | 'hover' | 'falcon' | 'weaver' | 'breaker' | 'driller' | 'bastion' | 'cryo' | 'prism';
 
 export type WeaponId = BaseWeaponId | EvoId;
 export type BaseWeaponId =
@@ -239,13 +239,8 @@ export interface MechDef {
   hover: boolean;
   /** Preis in Bauplänen (der erste Mech ist frei) */
   bp: number;
-  /** eigene Waffen auf Slot 7, 8, 9 (Silver hat keine) */
+  /** eigene Waffen auf Slot 7, 8, 9 */
   uniq: WeaponId[];
-  /** kämpft nur mit Zauberkugeln: keine Waffen, keine Munition (Silver) */
-  caster?: boolean;
-  /** Geschenk an alle: wird nicht gebaut, sondern nach dem ersten Boss im Hangar ausgepackt (Silver). Zählt nicht als Mech
-   *  (Sammlung, Mech-Erfolge), tritt nicht als Rivale an. */
-  gift?: boolean;
   /** erlittener Schaden mal diesen Faktor */
   armor?: number;
   /** Säure und Brand am Boden schaden nicht */
@@ -319,10 +314,6 @@ export const MECHS: Record<MechId, MechDef> = {
   prism: {
     id: 'prism', name: 'Prisma', info: 'schwebt knapp über dem Boden, Lichtsprung statt Ausweichen, Spiegeldrohnen lenken Strahlen um', move: 'gleitet', hp: 105, speed: 62, turn: Infinity, grip: 0.6, dashCD: 0.9, dash: 0.12, shield: 2.6, hover: false, bp: 5, uniq: ['beam', 'mirror', 'lens'],
     ult: { name: 'Lichtkrone', info: 'Strahlen schiessen von selbst auf die nächsten 3 Gegner, Spiegel lenken mit', dur: 5, cd: 35, tick: 0.35 },
-  },
-  liquid: {
-    id: 'liquid', name: 'Silver', info: 'ein Mensch, kein Mech: Zauberer mit acht Kugeln statt Waffen, Mana statt Munition. Der Ring wählt Kugel und Wirkweise, die Selbst-Zauber liegen auf eigenen Knöpfen.', move: 'schreitet', hp: 130, speed: 62, turn: Infinity, grip: 1, dashCD: 0.55, dash: 0.2, shield: 2.6, hover: false, bp: 0, uniq: [], caster: true, gift: true,
-    ult: { name: 'Opus', info: 'alle gefundenen Kugeln kreisen, Zaubern kostet nichts, das Werk füllt sich zum Grossen Werk', dur: 5, cd: 34, tick: 0.5 },
   },
 };
 

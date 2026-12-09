@@ -28,13 +28,11 @@ const ABOUT: { h: string; p: string[] }[] = [
     p: ['A1X steht für Artificial 1ntelligence X. Die Eins an der Stelle des I ist kein Tippfehler, sondern Absicht.'],
   },
   {
-    // ENTWURF: wie das Spiel entstand (die Demo nennt Silver nicht)
+    // ENTWURF: wie das Spiel entstand
     h: 'Wie A1X entstand',
     p: [
       'Am Anfang stand die Technik: Figuren aus vielen übereinander gestapelten Pixel-Schichten, die sich drehen lassen wie kleine Modelle.',
-      DEMO
-        ? 'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.'
-        : 'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle, kleine Begleiter-Bots und der Zauberer Silver.',
+      'Daraus wuchs Raum für Raum ein Mech-Shooter ohne Ende: Mechs mit eigenen Waffen, Bosse und Wächter, Rivalen-Duelle und kleine Begleiter-Bots.',
       'Gebaut wird A1X mit KI als Arbeitspartner. Es läuft im Browser, auf dem Handy wie am Computer, und du brauchst dafür kein Konto.',
     ],
   },

@@ -4,7 +4,7 @@
 
 [Home](README.md) · **Mechs** · [Weapons](weapons.md) · [Workshop](workshop.md) · [Modules](modules.md) · [Pilot](pilot.md) · [Enemies](enemies.md) · [Loot](loot.md) · [Worlds](worlds.md) · [Runs](runs.md) · [Feats](feats.md) · [Combat rules](combat.md) · [Deutsch](../mechs.md)
 
-Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6. The exception is Silver: a human without weapons who fights with magic orbs.
+Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6.
 
 ## Comparison
 
@@ -20,7 +20,6 @@ Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its
 | <img src="../img/mech-bastion-1.png" width="56" alt=""> | [Bastion](mechs.md#bastion) | trudges | 95 → 163 | 48 → 54 | 3.6 s | every 1.2 s | 5 blueprints, after the feat [Hold Position](feats.md) | [Watchtower](weapons.md#watchtower), [Mortar](weapons.md#mortar), [Bulwark](weapons.md#bulwark) |
 | <img src="../img/mech-cryo-1.png" width="56" alt=""> | [Cryo](mechs.md#cryo) | slides | 58 → 99 | 60 → 68 | 3 s | every 0.7 s | 5 blueprints, after the feat [Cold-Blooded](feats.md) | [Frost Lance](weapons.md#frost-lance), [Ice Shards](weapons.md#ice-shards), [Cold Field](weapons.md#cold-field) |
 | <img src="../img/mech-prism-1.png" width="56" alt=""> | [Prism](mechs.md#prism) | glides | 53 → 90 | 62 → 70 | 2.6 s | every 0.9 s | 5 blueprints, after the feat [Bright Spot](feats.md) | [Light Beam](weapons.md#light-beam), [Mirror Disc](weapons.md#mirror-disc), [Burning Lens](weapons.md#burning-lens) |
-| <img src="../img/mech-liquid-1.png" width="56" alt=""> | [Silver](mechs.md#silver) | strides | 65 → 112 | 62 → 70 | Ward 2.6 s | every 0.55 s | gift after the first boss | none (magic orbs) |
 
 Your first mech is a gift, every other one costs its price. Health already includes the player factor ×0.5 (see [Combat rules](combat.md)).
 
@@ -267,87 +266,3 @@ Floats just above the ground, light jump instead of dodge, mirror drones redirec
 **Signature weapons:** Slot 7 <img src="../img/w-beam.svg" width="16" height="16" alt=""> [Light Beam](weapons.md#light-beam) · Slot 8 <img src="../img/w-mirror.svg" width="16" height="16" alt=""> [Mirror Disc](weapons.md#mirror-disc) · Slot 9 <img src="../img/w-lens.svg" width="16" height="16" alt=""> [Burning Lens](weapons.md#burning-lens)
 
 **Light Crown (Transform):** Beams fire on their own at the nearest 3 enemies, mirrors redirect them too. Lasts 5 s, then 35 s cooldown, continuous attack every 0.35 s. The previously selected weapon keeps firing as well, see [Combat rules](combat.md#transform).
-
-## Silver
-
-| Tier 1 | Tier 4 | Tier 8 | Transform: Opus |
-|---|---|---|---|
-| <img src="../img/mech-liquid-1.png" width="150" alt=""> | <img src="../img/mech-liquid-4.png" width="150" alt=""> | <img src="../img/mech-liquid-8.png" width="150" alt=""> | <img src="../img/mech-liquid-u.png" width="150" alt=""> |
-
-A human, not a mech: a sorcerer with eight orbs instead of weapons, mana instead of ammo. The ring picks orb and mode, the self spells sit on their own buttons. Traits: a human, not a mech: no weapons and no ammo, only magic orbs and mana, Ward instead of shield, a gift to everyone: unwrap it in the hangar after the first boss.
-
-| Value |  |
-|---|---|
-| Health | 65 at tier 1, 112 at tier 10 |
-| Speed | 62 at tier 1, 70 at tier 10 |
-| Turning | instant |
-| Grip | full |
-| Ward | 2.6 s |
-| Dodge | lasts 0.2 s, every 0.55 s |
-| Price | free, gift after the first boss |
-
-**No weapons:** Silver carries no weapons and needs no ammo. The Ward works like a shield, with the same duration and rules.
-
-**Opus (Transform):** every orb found circles around, spells cost nothing, the Work fills up to the Great Work. Lasts 5 s, then 34 s cooldown, see below.
-
-**Magic orbs:** Silver casts with mana instead of ammo. Mana: 100 plus 6 per mech tier, recharges 7 per second, 2 per kill, 30 per mana crystal. Every orb works in three ways: Enemy on a single enemy, Self on yourself, Area on the area around you. Enemy and Area sit on the fire button and are chosen in the ring menu (phone: round button at the top left, computer: V or right mouse button; while it is open, 1 to 8 pick the orb). The Self spells have their own buttons next to the shield, one per orb found. Costs rise by 25% per level. Every level you have found stays selectable (level bar where other mechs have their weapons, ring menu, computer 1 to 3 or X): lower levels cost less mana.
-
-**Mana instead of weapon loot:** Where other mechs find stars and weapons, Silver gets mana. A star or the Orb Blessing at the Power Shrine raises max mana by 20, a mana core from the Trader Drone by 10, up to 60 above the base value in total. Ammo finds are mana crystals.
-
-Silver starts with Fire. Bosses, wardens and rivals bring Ice, Healing, Lightning, Earth, Acid, Time in that order, then levels. Light comes last, once all the others are at level 3.
-
-| Orb | Levels | Enemy (mana at level 1) | Self (mana at level 1) | Area (mana at level 1) |
-|---|---|---|---|---|
-| **Fire** | 3 | Fireball: explodes on impact and leaves embers (10) | Flame cloak: burns anything that gets too close (18) | Fire ring: explosion all around (24) |
-| **Ice** | 3 | Frost lance: freezes the target, pierces from level 2 (10) | Ice armor: less damage, attackers freeze (16) | Frost burst: freezes everything around you (24) |
-| **Healing** | 3 | Life drain: the damage heals you (12) | Heal: restores health, more per level (22) | Healing wave: heals you and hits everything around (26) |
-| **Lightning** | 3 | Chain lightning: jumps from target to target (12) | Charge: lightning strikes enemies near you (18) | Thunderstorm: lightning strikes all around (26) |
-| **Earth** | 3 | Boulder: heavy throw, stuns around the impact (12) | Stone skin: absorbs damage until it breaks (16) | Quake: rock spikes burst up all around (24) |
-| **Acid** | 3 | Acid orb: corrodes, the target takes more damage (10) | Cleanse: removes stun, poison and webs, brief immunity (12) | Acid rain: corrosive area around you (22) |
-| **Time** | 3 | Time trap: the target freezes in place (12) | Haste: move, fire and cast faster (18) | Slow time: enemies and their shots around you slow down (26) |
-| **Light** | 1 | Light lance: pierces everything in a line, dissolves barriers (35) | Radiance: briefly invulnerable, heals, blinds nearby enemies (45) | Light flood: hits every enemy in the room, erases enemy shots (70) |
-
-**Levels:** Every level adds a new twist to each mode.
-
-| Orb | Mode | Level 2 | Level 3 |
-|---|---|---|---|
-| **Fire** | Enemy | bigger embers that burn longer | bursts into three small fireballs |
-| **Fire** | Self | whoever hits you catches fire | ends with an explosion |
-| **Fire** | Area | a second, wider ring follows | a circle of flames stays behind |
-| **Ice** | Enemy | pierces one more target | leaves an ice trail, pierces two |
-| **Ice** | Self | attackers freeze at once | shatters into a frost burst at the end |
-| **Ice** | Area | freezes longer and wider | an ice field stays behind |
-| **Healing** | Enemy | heals more | jumps to two more enemies |
-| **Healing** | Self | keeps healing for four more seconds | clears all stuns, briefly invulnerable |
-| **Healing** | Area | pushes enemies back hard | a healing spring stays on the ground |
-| **Lightning** | Enemy | jumps once more | every jump stuns longer |
-| **Lightning** | Self | strikes faster | dodging releases a ring of lightning |
-| **Lightning** | Area | more strikes | every strike jumps on |
-| **Earth** | Enemy | bigger boulder, stuns longer | rolls through three enemies |
-| **Earth** | Self | attackers bounce off thorns | breaks into rock spikes all around |
-| **Earth** | Area | boulders fall on the nearest enemies | an aftershock follows |
-| **Acid** | Enemy | splashes onto enemies next to it | eats through barriers |
-| **Acid** | Self | eats enemy shots near you | acid skin: whoever hits you gets burned |
-| **Acid** | Area | moves with you | enemies in the rain take more damage |
-| **Time** | Enemy | also catches enemies next to it | time debt: damage taken in the trap strikes again at the end |
-| **Time** | Self | mana recharges twice as fast | shield and dodge recharge twice as fast |
-| **Time** | Area | enemy shots almost stand still | enemy shots turn back |
-
-**Reactions:** A spell marks its target with its orb for 4 s. If a different orb hits the same target, it sets off a reaction. Time, Healing and Light react with any orb.
-
-| Reaction | Orbs | Effect |
-|---|---|---|
-| **Steam Burst** | Fire + Ice | hot steam scalds and stuns all around |
-| **Ignition** | Fire + Acid | the acid catches fire and explodes |
-| **Magma** | Fire + Earth | a glowing pool stays behind |
-| **Plasma** | Fire + Lightning | a plasma ball bursts and stuns |
-| **Shatter** | Lightning + Ice | the target takes one and a half times the damage, ice shards fly |
-| **Conductor** | Lightning + Acid | the current flows into every enemy around |
-| **Magnet Pull** | Lightning + Earth | pulls nearby enemies to the target |
-| **Permafrost** | Earth + Ice | freezes everything around |
-| **Erosion** | Acid + Earth | barrier gone, the target takes more damage for a long time |
-| **Echo** | Time + any | the hit repeats |
-| **Life Spark** | Healing + any | heals you and gives mana |
-| **Purge** | Light + any | double damage, barrier gone |
-
-**Opus:** Silver's Transform: every orb found circles around him, spells cost nothing, one spell every 0.12 s, the orbs take turns and also strike the nearest enemy on their own. Every spell fills the Work by 2, every reaction by 4, every kill by 3 (up to 100), in three stages: Nigredo, Albedo, Rubedo. When full, it completes as the **Great Work**: every orb found strikes each enemy within 220 in turn, for 16 damage each. Any enemy that dies from it or is left below 35% health turns to silver and gives ×2 credits. Bosses and rivals lose 5% of their health. Both limits apply with all eight orbs, with fewer orbs proportionally (4 of 8 orbs: half). Then the Work starts over.

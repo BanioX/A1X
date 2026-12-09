@@ -67,9 +67,6 @@ export const WIKI_EN: Record<string, string> = {
   '{n} Baupläne': '{n} blueprints',
   schwebt: 'hovers',
   '{n} Baupläne, nach dem Erfolg {feat}': '{n} blueprints, after the feat {feat}',
-  'Bannkreis {s}': 'Ward {s}',
-  'Geschenk nach dem ersten Boss': 'gift after the first boss',
-  'keine (Zauberkugeln)': 'none (magic orbs)',
   'Den ersten Mech bekommst du geschenkt, jeder weitere kostet den Preis. Leben ist schon mit dem Spieler-Faktor {k} gerechnet (siehe [Kampfregeln]({url})).': 'Your first mech is a gift, every other one costs its price. Health already includes the player factor {k} (see [Combat rules]({url})).',
   'Mech-Stufen': 'Mech tiers',
   'Jeder Mech hat eigene Stufen 1 bis {max}. Jede Stufe gibt {hp} Leben und {speed} Tempo. Ab Stufe 4 trägt der Mech erste Panzerteile, ab Stufe 8 die volle Panzerung.': 'Every mech has its own tiers 1 to {max}. Each tier gives {hp} health and {speed} speed. From tier 4 the mech wears its first armor parts, from tier 8 full armor.',
@@ -98,27 +95,11 @@ export const WIKI_EN: Record<string, string> = {
   'Erfolg {feat}: {info}': 'Feat {feat}: {info}',
   'Säure und Brand am Boden schaden nicht': 'acid and fire on the ground do no harm',
   'nimmt {p} weniger Schaden': 'takes {p} less damage',
-  'ein Mensch, kein Mech: keine Waffen und keine Munition, nur Zauberkugeln und Mana': 'a human, not a mech: no weapons and no ammo, only magic orbs and mana',
-  'Bannkreis statt Schild': 'Ward instead of shield',
-  'Geschenk an alle: nach dem ersten Boss im Hangar auspacken': 'a gift to everyone: unwrap it in the hangar after the first boss',
-  'kostenlos, Geschenk nach dem ersten Boss': 'free, gift after the first boss',
-  '**Keine Waffen:** {name} trägt keine Waffen und braucht keine Munition. Der Bannkreis wirkt wie ein Schild, gleiche Dauer und Regeln.': '**No weapons:** {name} carries no weapons and needs no ammo. The Ward works like a shield, with the same duration and rules.',
-  '**Verwandlung {name}:** {info}. Dauer {dur}, danach {cd} Abklingzeit, siehe unten.': '**{name} (Transform):** {info}. Lasts {dur}, then {cd} cooldown, see below.',
-  '**Zauberkugeln:** Silver zaubert mit Mana statt mit Munition. Mana: {max} plus {lvl} je Mech-Stufe, lädt {regen} je Sekunde nach, {kill} je Abschuss, {pick} je Manakristall. Jede Kugel wirkt auf drei Arten: auf einen {foe}, auf dich {self}, auf die {area} rundum. {foe} und {area} liegen auf dem Feuerknopf, gewählt im Ringmenü (Handy: runder Knopf oben links, Rechner: V oder rechte Maustaste, offen wählen 1 bis 8 die Kugel). Die {self}-Zauber haben eigene Knöpfe beim Schild, einen je gefundene Kugel. Kosten steigen je Stufe um {cost}. Jede gefundene Stufe bleibt wählbar (Stufen-Leiste, wo sonst die Waffen sind, Ringmenü, Rechner 1 bis 3 oder X): tiefere Stufen kosten weniger Mana.': '**Magic orbs:** Silver casts with mana instead of ammo. Mana: {max} plus {lvl} per mech tier, recharges {regen} per second, {kill} per kill, {pick} per mana crystal. Every orb works in three ways: {foe} on a single enemy, {self} on yourself, {area} on the area around you. {foe} and {area} sit on the fire button and are chosen in the ring menu (phone: round button at the top left, computer: V or right mouse button; while it is open, 1 to 8 pick the orb). The {self} spells have their own buttons next to the shield, one per orb found. Costs rise by {cost} per level. Every level you have found stays selectable (level bar where other mechs have their weapons, ring menu, computer 1 to 3 or X): lower levels cost less mana.',
-  '**Mana statt Waffen-Beute:** Wo andere Mechs Sterne und Waffen finden, bekommt Silver Mana. Ein Stern oder der Kugelsegen am Kraftschrein heben das Höchstmana um {bless}, ein Manakern bei der Händler-Drohne um {core}, zusammen bis {max} über dem Grundwert. Munitionsfunde sind Manakristalle.': '**Mana instead of weapon loot:** Where other mechs find stars and weapons, Silver gets mana. A star or the Orb Blessing at the Power Shrine raises max mana by {bless}, a mana core from the Trader Drone by {core}, up to {max} above the base value in total. Ammo finds are mana crystals.',
-  'Am Anfang hat Silver {start}. Bosse, Wächter und Rivalen bringen der Reihe nach {find}, danach Stufen. {light} kommt zuletzt, wenn alle anderen auf Stufe 3 sind.': 'Silver starts with {start}. Bosses, wardens and rivals bring {find} in that order, then levels. {light} comes last, once all the others are at level 3.',
-  Kugel: 'Orb',
+  Stufe: 'Level',
   Stufen: 'Levels',
-  '{mode} (Mana auf Stufe 1)': '{mode} (mana at level 1)',
-  '**Stufen:** Jede Stufe bringt eine neue Wendung je Wirkweise.': '**Levels:** Every level adds a new twist to each mode.',
-  Wirkweise: 'Mode',
-  '**Reaktionen:** Ein Zauber markiert sein Ziel {t} lang mit seiner Kugel. Trifft eine andere Kugel dasselbe Ziel, entsteht eine Reaktion. {time}, {heal} und {light} reagieren mit jeder Kugel.': '**Reactions:** A spell marks its target with its orb for {t}. If a different orb hits the same target, it sets off a reaction. {time}, {heal} and {light} react with any orb.',
-  Reaktion: 'Reaction',
-  Kugeln: 'Orbs',
+  frei: 'free',
+  'Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs.': 'Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6.',
   Wirkung: 'Effect',
-  jede: 'any',
-  '**{name}:** Die Verwandlung von Silver: alle gefundenen Kugeln kreisen um ihn, Zaubern kostet nichts, alle {cd} ein Zauber, die Kugeln wechseln sich ab und wirken auch von selbst auf den nächsten Gegner. Jeder Zauber füllt das Werk um {cast}, jede Reaktion um {react}, jeder Abschuss um {kill} (bis {need}), in drei Stufen: {stages}. Voll vollendet es sich zum **Grossen Werk**: jede gefundene Kugel trifft nacheinander jeden Gegner im Umkreis von {r} mit je {dmg} Schaden. Wer daran stirbt oder danach unter {gold} Leben hat, wird zu Silber und gibt {cr} Credits. Bosse und Rivalen verlieren {boss} ihres Lebens. Beide Grenzen gelten mit allen acht Kugeln, mit weniger Kugeln anteilig (4 von 8 Kugeln: die Hälfte). Danach beginnt das Werk von vorn.': '**{name}:** Silver\'s Transform: every orb found circles around him, spells cost nothing, one spell every {cd}, the orbs take turns and also strike the nearest enemy on their own. Every spell fills the Work by {cast}, every reaction by {react}, every kill by {kill} (up to {need}), in three stages: {stages}. When full, it completes as the **Great Work**: every orb found strikes each enemy within {r} in turn, for {dmg} damage each. Any enemy that dies from it or is left below {gold} health turns to silver and gives {cr} credits. Bosses and rivals lose {boss} of their health. Both limits apply with all eight orbs, with fewer orbs proportionally (4 of 8 orbs: half). Then the Work starts over.',
-  'Jeder Mech bewegt sich anders, hat 3 eigene Waffen (Slot 7, 8, 9) und eine eigene Verwandlung. Die Waffen auf Slot 1 bis 6 teilen sich alle Mechs. Ausnahme ist Silver: ein Mensch ohne Waffen, der mit Zauberkugeln kämpft.': 'Every mech moves differently and has 3 signature weapons (slots 7, 8, 9) and its own Transform. All mechs share the weapons in slots 1 to 6. The exception is Silver: a human without weapons who fights with magic orbs.',
 
   // ---------- Waffen ----------
   'So funktionieren Waffen': 'How weapons work',
@@ -393,7 +374,7 @@ export const WIKI_EN: Record<string, string> = {
   // ---------- Erfolge ----------
   '{n} Erfolge über viele Einsätze. Nichts läuft ab, nichts kostet Geld. Ein Erfolg, der etwas freischaltet (Mech, Welt, Modul), wirkt schon, sobald er erreicht ist. Credits, Fragmente, Lackierung und Titel gibt es beim Abholen im Hangar.': '{n} feats across many deployments. Nothing expires, nothing costs money. A feat that unlocks something (mech, world, module) takes effect as soon as it is reached. Credits, fragments, paints and titles are handed out when you claim the feat in the hangar.',
   Sammlung: 'Collection',
-  'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen. Das Geschenk (Silver) zählt nicht mit.': 'The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, fusions and relic levels. The gift (Silver) does not count.',
+  'Das grosse Ziel: 100 %. Die Sammlung ist der Durchschnitt aus sieben Bereichen: Erfolge, Mechs, Waffen, Augmente, Lackierungen, Verschmelzungen und Relikt-Stufen.': 'The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, fusions and relic levels.',
   Erfolg: 'Feat',
   Ziel: 'Goal',
   'Lackierung {name}': '{name} paint',
@@ -431,15 +412,14 @@ export const WIKI_EN: Record<string, string> = {
   // ---------- Einzahl, die die Daten heute nicht brauchen (plural()) ----------
   'ab {n} Boss-Sieg': 'from {n} boss win',
 
-  // ---------- Spielbegriffe, die im Wiki anders heissen als in der Anzeige ----------
-  // Seitentitel und Überschriften: „Enemies“. Die Wirkweise von Silver bleibt „Enemy“ wie im Ringmenü (ui() in scripts/wiki.ts).
+  // ---------- Seitentitel und Überschriften ----------
   Gegner: 'Enemies',
 
   // ---------- Derselbe deutsche Text, je Stelle anders auf Englisch (txc() in scripts/wiki.ts, Deutsch zeigt den Teil nach dem Strich) ----------
   // Spaltenkopf über einzelnen Einträgen: Einzahl wie Boss, Waffe, Modul
   'Spalte|Gegner': 'Enemy',
   'Spalte|Wächter': 'Warden',
-  // Mech-Stufen heissen „tier“, Waffen-, Piloten- und Kugelstufen „level“
+  // Mech-Stufen heissen „tier“, Waffen- und Pilotenstufen „level“
   'Mech|Stufe': 'Tier',
   'Mech|Stufe {n}': 'Tier {n}',
 
@@ -459,6 +439,4 @@ export const WIKI_EN: Record<string, string> = {
   '60 % mehr Elite-Gegner, also mehr Fragmente und Funde': '60% more elite enemies, so more fragments and finds',
   'Gegner treffen 15 % härter': 'Enemies hit 15% harder',
   'Kisten geben 40 % weniger Credits': 'Crates give 40% fewer credits',
-  // „Ward“ ist der Name von Silvers Schild (Bannkreis), gross wie überall im Wiki
-  'kein Schild (Silver: kein Bannkreis)': 'no shield (Silver: no Ward)',
 };

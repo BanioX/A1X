@@ -104,9 +104,9 @@ export function rivalLoadout(m: MechId, idx: number): WeaponId[] {
   return [...MECHS[m].uniq, c];
 }
 
-/** Welcher Mech antritt: zuerst die, die du noch nicht hast, der Reihe nach; nie dein eigener, nie der Admin-Mech */
+/** Welcher Mech antritt: zuerst die, die du noch nicht hast, der Reihe nach; nie dein eigener */
 export function rivalPick(idx: number, own: MechId, owned: MechId[]): MechId {
-  const all = (Object.keys(MECHS) as MechId[]).filter((m) => m !== own && !MECHS[m].gift);
+  const all = (Object.keys(MECHS) as MechId[]).filter((m) => m !== own);
   const fresh = all.filter((m) => !owned.includes(m));
   const list = fresh.length ? fresh : all;
   return list[Math.floor(idx / 10) % list.length]!;

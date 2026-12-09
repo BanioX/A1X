@@ -57,7 +57,6 @@ The color shows how far along a weapon is: in the hangar on the card frame, in t
 | [Bastion](mechs.md#bastion) | <img src="../img/w-turret.svg" width="16" height="16" alt=""> [Watchtower](weapons.md#watchtower) | <img src="../img/w-mortar.svg" width="16" height="16" alt=""> [Mortar](weapons.md#mortar) | <img src="../img/w-wall.svg" width="16" height="16" alt=""> [Bulwark](weapons.md#bulwark) |
 | [Cryo](mechs.md#cryo) | <img src="../img/w-frost.svg" width="16" height="16" alt=""> [Frost Lance](weapons.md#frost-lance) | <img src="../img/w-shard.svg" width="16" height="16" alt=""> [Ice Shards](weapons.md#ice-shards) | <img src="../img/w-cold.svg" width="16" height="16" alt=""> [Cold Field](weapons.md#cold-field) |
 | [Prism](mechs.md#prism) | <img src="../img/w-beam.svg" width="16" height="16" alt=""> [Light Beam](weapons.md#light-beam) | <img src="../img/w-mirror.svg" width="16" height="16" alt=""> [Mirror Disc](weapons.md#mirror-disc) | <img src="../img/w-lens.svg" width="16" height="16" alt=""> [Burning Lens](weapons.md#burning-lens) |
-| [Silver](mechs.md#silver) |
 
 ## All weapons
 

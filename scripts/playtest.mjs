@@ -42,7 +42,7 @@ await p.evaluate(() => {
   s.mlvl = { android: 4, rover: 8 };
   localStorage.setItem('a1x-save-v1', JSON.stringify(s));
 });
-// Neu laden, damit der Spielstand gilt. Silver (Geschenk) wird unten direkt ausgepackt.
+// Neu laden, damit der Spielstand gilt
 await p.goto('about:blank');
 await p.goto(url);
 // Intro überspringen: es deckt das Spiel, und solange es steht, zeichnet das Spiel nicht
@@ -58,7 +58,6 @@ await p.evaluate(() => document.getElementById('tGo')?.click());
 await p.waitForTimeout(400);
 await p.evaluate((m) => {
   const a = window.a1x;
-  if (m === 'liquid' && !a.save.mechs.includes('liquid')) a.save.mechs.push('liquid');
   a.save.mech = m;
   for (const w of ['grenade', 'shock', 'acid', 'mines', 'emp', 'swarm', 'needle', 'gust', 'carpet', 'net', 'brood', 'venom', 'hammer', 'anchor', 'meteor']) {
     a.save.wlvl[w] = 5;
@@ -115,29 +114,6 @@ await p.evaluate(() => {
 });
 await p.waitForTimeout(1500);
 await shot(p, 'exit');
-
-if (mech === 'liquid') {
-  // Silver: Bannkreis (Schild), dann ein Selbst-Zauber und eine Flächen-Kugel
-  await p.evaluate(() => {
-    const g = window.a1x.game;
-    g.enterRoom(g.roomIndex + 1);
-  });
-  await p.waitForTimeout(300);
-  await p.keyboard.down('Space');
-  await p.waitForTimeout(80);
-  await p.keyboard.up('Space');
-  await p.waitForTimeout(500);
-  await shot(p, 'ward');
-  await p.evaluate(() => {
-    const g = window.a1x.game;
-    g.castSelf('heal');
-    g.useSpell('fire', 'area');
-  });
-  await p.keyboard.down('KeyJ');
-  await p.waitForTimeout(600);
-  await p.keyboard.up('KeyJ');
-  await shot(p, 'spells');
-}
 
 console.log(`fps ${fps}, unter Last ${fpsUlt}`);
 console.log(errs.length ? errs.join('\n') : 'keine Fehler');

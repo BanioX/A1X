@@ -6,11 +6,11 @@
 
 Goals with unlocks, the collection and all paints.
 
-84 feats across many deployments. Nothing expires, nothing costs money. A feat that unlocks something (mech, world, module) takes effect as soon as it is reached. Credits, fragments, paints and titles are handed out when you claim the feat in the hangar.
+81 feats across many deployments. Nothing expires, nothing costs money. A feat that unlocks something (mech, world, module) takes effect as soon as it is reached. Credits, fragments, paints and titles are handed out when you claim the feat in the hangar.
 
 ## Collection
 
-The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, fusions and relic levels. The gift (Silver) does not count.
+The big goal: 100%. The collection is the average of seven areas: feats, mechs, weapons, augments, paints, fusions and relic levels.
 
 ## Combat
 
@@ -29,9 +29,6 @@ The big goal: 100%. The collection is the average of seven areas: feats, mechs, 
 | **Firestorm** | Reach a kill combo of 150 | Flying Sparks paint |
 | **Shifter** | Transform 25 times | 1,500 Cr |
 | **Perpetual Charge** | Transform 200 times | Title “Shifter” |
-| **Alchemist** | Trigger 100 reactions with Silver (two orbs on the same enemy) | 2,500 Cr |
-| **Elemental Lore** | Trigger 1,000 reactions with Silver | Title “Alchemist”, 6 fragments |
-| **Great Work** | Turn 100 enemies to silver with the Opus | Title “Master of the Work”, 8 fragments |
 | **Pack Breaker** | Survive 10 packs | **Cooling Jacket module** |
 | **Horde Breaker** | Survive 50 packs | Pack Leader paint |
 | **Curse Breaker** | Break 5 curses (trigger a Curse Altar and clear the room) | 4 fragments |

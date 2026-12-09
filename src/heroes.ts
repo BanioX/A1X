@@ -1,4 +1,4 @@
-// Spieler-Mechs als Voxel: grösser und feiner als die Gegner, mit Chrom, Panzerfugen und Leuchtlack (Silver als Mensch).
+// Spieler-Mechs als Voxel: grösser und feiner als die Gegner, mit Chrom, Panzerfugen und Leuchtlack.
 // Jede Funktion baut Grundform und Verwandlung (ult). Achsen: x nach vorn (Waffe), y seitlich, z hoch.
 // Die Verwandlung darf über den Rahmen hinausragen: ox/oy geben den Zusatzrand je Seite an.
 import type { MechId } from './arsenal';
@@ -21,8 +21,6 @@ export interface HeroDef {
   slim?: [number, number, number];
   /** Material der Panzerteile ab Mech-Stufe 4 (Name aus M, wegen der gegenseitigen Importe), sonst der Lack */
   plate?: keyof typeof M;
-  /** keine Panzerteile auf den Mech-Stufen (Silver ist ein Mensch) */
-  bare?: boolean;
   vox: (step: number, ult: boolean) => Voxel;
 }
 
@@ -188,135 +186,6 @@ function hover(_s: number, ult: boolean): Voxel {
       }
       const rr = Math.hypot(x - cx, y - cy);
       if (z === 10 && Math.abs(rr - 10) < 0.55 && Math.sin(Math.atan2(y - cy, x - cx) * 12) > 0) return M.GLASS;
-    }
-    return 0;
-  };
-}
-
-/** Silver: ein Mensch, kein Mech. Strenger alter Zauberer mit langem silberweissem Haar über Schultern und Rücken,
- *  hoher Stirn, heller Haut, kurzem Bart und tief liegenden, golden glimmenden Augen. Gewand in Mitternachtsblau mit
- *  offener Vorderbahn, kurzem Schulterumhang, Gürtel mit Schnalle, weiten Ärmeln mit Silberborte, Stickerei am Saum.
- *  Hände frei, kein Stab. Gebaut in Endgrösse (slim 1), y-Mitte 5.
- *  Opus: Arme seitlich hoch, das Haar weht nach hinten, Augen und Stickerei leuchten als Runen. */
-function silver(s: number, ult: boolean): Voxel {
-  const cy = 5;
-  const rune = ult ? M.RUNE : M.EMB;
-  // Schulter, Ellbogen, Ende des Ärmels; im Opus seitlich ausgebreitet und erhoben
-  const arms: [V3, V3, V3][] = ult
-    ? [
-        [[5.8, 1.6, 18.6], [6.2, 0, 20.2], [6.6, -1.1, 22.4]],
-        [[5.8, 8.4, 18.6], [6.2, 10, 20.2], [6.6, 11.1, 22.4]],
-      ]
-    : [
-        [[5.8, 1.5, 18.5], [6.4, 1, 15.2], [8.4, 2, 13.4]],
-        [[5.8, 8.5, 18.5], [6.4, 9, 15.2], [8.4, 8, 13.4]],
-      ];
-  const feet = [6 + s * 1.3, 6 - s * 1.3];
-  // Rock: Ellipse je Höhe, unten weiter, schwingt im Schritt
-  const skirt = (x: number, y: number, z: number) => {
-    const t = (z - 1) / 10,
-      fl = ult && z < 5 ? 0.6 : 0;
-    const cx = 6 + (z < 6 ? (s * 0.25 * (6 - z)) / 5 : 0);
-    return ((x - cx) / (3.4 - t + fl)) ** 2 + ((y - cy) / (4.5 - 1.2 * t + fl)) ** 2 <= 1;
-  };
-  const torso = (x: number, y: number, z: number) => ((x - 6) / 2.3) ** 2 + ((y - cy) / (z >= 18 ? 3.4 : 3.1)) ** 2 <= 1;
-  const mantle = (x: number, y: number, z: number) => ((x - 5.8) / (z >= 20 ? 2.6 : 3)) ** 2 + ((y - cy) / (z >= 20 ? 3.6 : 4.5)) ** 2 <= 1;
-  // im Opus schwebt er eine Schicht über dem Boden
-  const lift = ult ? 1 : 0;
-  return (x, y, z0) => {
-    const z = z0 - lift,
-      dy = y - cy,
-      ay = Math.abs(dy);
-    // Stiefel unter dem Saum, im Schritt vor und zurück
-    if (z <= 0) {
-      for (let k = 0; k < 2; k++) {
-        const fx = feet[k]!,
-          y0 = k ? 6.5 : 3.5;
-        if (z === 0 && Math.abs(y - y0) <= 0.5 && x >= fx - 1.5 && x <= fx + 3.2 - lift) return M.BOOT;
-      }
-      return 0;
-    }
-    // Gesicht: hohe Stirn, buschige Brauen, Augen, Nase, Wangen, Schnurrbart
-    if (x === 8 && ay <= 1 && z >= 22 && z <= 26) {
-      if (z === 24 && ay === 1) return ult ? M.RUNE : M.EYE;
-      if (z === 25 && ay === 1) return M.HAIR2;
-      if (z === 22) return M.BEARD;
-      return M.SKIN;
-    }
-    if (x === 9 && ay === 0 && (z === 23 || z === 24)) return M.SKIN;
-    // eingefallene Wangen und Schläfen etwas dunkler: hageres Gesicht
-    if (x === 7 && ay === 2 && z >= 22 && z <= 25) return M.SKIN2;
-    // kurzer Bart unter dem Kinn
-    if (x >= 7 && x <= 8 && ay <= 1 && z >= 20 && z <= 21) return M.BEARD;
-    // Haar: flacher Scheitel, Strähnen hinter den Wangen bis auf die Schultern, Hinterkopf; im Opus heben sie sich
-    if (z >= 26 && z <= 27 && ell(x, y, z, 5.6, cy, 25.6, 3, 2.8, 2.3) <= 1) return M.HAIR;
-    const low = ult ? 22 : 19;
-    if (z <= 26 && ((ay === 3 && x >= 4 && x <= (z >= 25 ? 7 : 6) && z >= low + 2) || (ay <= 2 && x >= 3 && x <= 4 && z >= low) || (ay <= 2 && x >= 3 && x <= 7 && z >= 25)))
-      return ay === 3 && (x + z) % 3 === 0 ? M.HAIR2 : M.HAIR;
-    if (z >= 20 && ell(x, y, z, 6.2, cy, 23.8, 2.6, 2.4, 3.2) <= 1) return M.SKIN;
-    // langes Haar über den Rücken, unten ungleich lang; im Opus weht es nach hinten
-    if (ult) {
-      for (const o of [-1, 0, 1])
-        if (seg(x, y, z, [3.4, cy + o * 1.5, 23], [-0.6 + Math.abs(o), cy + o * 3, 21 + o * 1.5]) < 0.75 + (1 - segT) * 0.3) return segT > 0.6 ? M.HAIR2 : M.HAIR;
-    } else {
-      const hb = z >= 16 ? 2 : 3,
-        wide = z >= 18 ? 2 : 1;
-      if (x >= hb && x <= hb + 1 && z <= 22 && z >= 13 + ((y * 5) % 3) && ay <= wide) return (y + z) % 4 ? M.HAIR : M.HAIR2;
-    }
-    // Schulterumhang, vorn offen, Borte an der Öffnung, Stickerei am unteren Rand
-    if (z >= 16 && z <= 20 && mantle(x, y, z)) {
-      const front = !mantle(x + 1, y, z);
-      if (!(front && ay <= 1)) {
-        if (z === 16) return ult && (x + y) % 2 ? M.RUNE : M.TRIM;
-        if (z === 17 && front && ay === 3) return rune;
-        return M.MANT;
-      }
-    }
-    // Arme: Ärmel weit, Borte am Saum, Hände bloss
-    for (let k = 0; k < 2; k++) {
-      const [sh, el, ha] = arms[k]!;
-      const sd = k ? 1 : -1;
-      if (ult) {
-        if (ell(x, y, z, ha[0] + 0.3, ha[1] + sd * 0.5, ha[2] + 0.7, 1, 0.9, 1.1) <= 1) return M.SKIN;
-        if (seg(x, y, z, sh, el) < 1.25) return M.ROBE;
-        const d = seg(x, y, z, el, ha);
-        // der weite Ärmel hängt unter dem Arm herab
-        if (segT < 1 && (d < 1.1 + segT * 0.6 || (z < el[2] && z > ha[2] - 4 + segT && Math.abs(x - el[0] - segT * 0.6) < 1 && d < 3.2)))
-          return segT > 0.82 ? M.TRIM : segT > 0.5 && segT < 0.66 ? rune : M.ROBE;
-      } else {
-        // Hände vor dem Körper, offen zum Zaubern
-        if (ell(x, y, z, ha[0] + 1, ha[1] - sd * 0.3, ha[2] - 0.6, 0.9, 0.8, 1) <= 1) return M.SKIN;
-        if (seg(x, y, z, sh, el) < 1.25) return M.ROBE;
-        const d = seg(x, y, z, el, ha);
-        if (segT < 1 && d < 1.1 + segT * 0.6) return segT > 0.82 ? M.TRIM : M.ROBE;
-      }
-    }
-    // Hals
-    if (z >= 19 && z <= 20 && x >= 5 && x <= 7 && ay <= 1) return M.SKIN;
-    // Oberkörper: Vorderbahn mit Borte
-    if (z >= 13 && z <= 19 && torso(x, y, z)) {
-      const front = !torso(x + 1, y, z);
-      if (front && ay === 0) return M.INNER;
-      if (front && ay === 1) return M.TRIM;
-      return M.ROBE;
-    }
-    // Gürtel mit Schnalle
-    if (z === 12 && ((x - 6) / 2.4) ** 2 + (dy / 3.2) ** 2 <= 1) {
-      if (ay === 0 && !(((x + 1 - 6) / 2.4) ** 2 + (dy / 3.2) ** 2 <= 1)) return M.GOLD;
-      return M.BELT;
-    }
-    // Rock: Saum mit Borte, Öffnung vorn wird nach unten weiter, Stickerei an Seiten und Rücken
-    if (z >= 1 && z <= 11 && skirt(x, y, z)) {
-      const front = !skirt(x + 1, y, z),
-        back = !skirt(x - 1, y, z);
-      if (z === 1) return M.TRIM;
-      const op = z <= 7 ? 1 : 0;
-      if (front && ay <= op) return M.INNER;
-      if (front && ay === op + 1) return M.TRIM;
-      if (z === 2 && (x + y) % 2 === 0) return rune;
-      if ((z === 4 || z === 7) && ay === 3 && front) return rune;
-      if (back && ((ay === 0 && (z === 8 || z === 6)) || (ay === 1 && z === 7))) return rune;
-      return (y + 1) % 3 === 0 && !front ? M.ROBE2 : M.ROBE;
     }
     return 0;
   };
@@ -707,7 +576,6 @@ export const HERO: Record<MechId, HeroDef> = {
   android: { w: 15, d: 13, h: 30, ox: 0, oy: 3, uh: 30, vox: android },
   rover: { w: 21, d: 15, h: 16, ox: 0, oy: 0, uh: 16, vox: rover },
   hover: { w: 18, d: 15, h: 16, ox: 3, oy: 4, uh: 16, fly: true, slim: [0.8, 0.8, 0.86], vox: hover },
-  liquid: { w: 13, d: 11, h: 28, ox: 1, oy: 2, uh: 29, bare: true, slim: [1, 1, 1], vox: silver },
   falcon: { w: 22, d: 23, h: 10, ox: 2, oy: 3, uh: 10, fly: true, vox: falcon },
   weaver: { w: 22, d: 22, h: 13, ox: 0, oy: 0, uh: 15, vox: weaver },
   breaker: { w: 20, d: 19, h: 25, ox: 0, oy: 0, uh: 28, slim: [0.85, 0.64, 0.86], vox: breaker },

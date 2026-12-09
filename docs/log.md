@@ -244,3 +244,19 @@ Wunsch vom Nutzer: „Silver hat keine anderen Waffen, nur die 8 Kugeln. Er hat 
 - **Anzeige:** zwei Entwürfe verglichen (Fächer um den Feuerknopf, Zauberbuch beim Schild). Gewählt das Zauberbuch, weil es Selbst-Zauber, Schild und Ausweichen zu einer Abwehr-Gruppe macht und jede Kugel einen festen Platz hat. Übernommen aus dem anderen Entwurf: Tasten 1 bis 8, gemerkter Druck während der Wartezeit. Die Wirkstufe sitzt neben dem Ring-Knopf, wo die anderen Mechs die Waffenleiste haben.
 - **Bannkreis:** Schild als warmer Runenkreis am Boden, warmes Kantenlicht statt Lackfarbe.
 - **Kleinigkeiten:** Reinigung und Heilen mit Reinigung gehen auch betäubt. Opus-Kreis zeigt nur gefundene Kugeln. Meisterschaft 15 gibt bei Silver einen Manakern zum Laufstart (sein Stern-Gegenstück). Erde-Zeichen mit Lavakrone, nichts mehr abgeschnitten.
+
+## [2026-12-08] entscheidung | Titelmenü und Demo
+
+- **Name:** A1X bleibt der Name und steht für „Artificial 1ntelligence X“.
+- **Titelmenü vor dem Hangar:** grosses A1X, die Zeile mit dem Namen, ONESTRAND Studio. Knöpfe: Weiter (mit Fortschritt) oder Neues Spiel (ohne), Einstellungen, Über. Kein Knopf löscht den Spielstand. „Danke fürs Spielen.“ steht nur auf der Seite „Über“ und am Ende der Demo. Im Hangar führt das Haus-Symbol zurück zum Titel.
+- **Demo:** Android voll ausgebaut (alle Waffen auf der höchsten Stufe, Werkstatt, Skills, Kalibrierung, Pilot 30, zwei Begleiter), bis Raum 10. Danach die Schluss-Seite „Demo geschafft“ mit Nochmal und Zur Startseite. Kein Silver, kein Geheimcode, Kaufen aus, andere Mechs sichtbar mit „Im vollen Spiel“.
+- **Demo-Spielstand:** eigener Schlüssel `a1x-demo-v1`, bei jedem Aufruf frisch. Grund: Die Demo soll für alle gleich beginnen, und Fortschritt gibt es dort ohnehin keinen zu behalten. Der Spielstand des vollen Spiels bleibt unberührt.
+- **Hosting:** eigener Cloudflare-Worker `a1x-demo` für den Demo-Link, getrennt vom vollen Spiel.
+
+## [2026-12-08] umsetzung | Titelmenü und Demo-Build
+
+- `src/title.ts`: Titel, Seite „Über A1X“ (Texte als Entwurf, im Code mit `ENTWURF` markiert), Schluss-Seite der Demo. Bedienung mit Tippen, Pfeiltasten und Enter/Leertaste, Gamepad mit Stick oder Steuerkreuz und A (B zurück). Der Hintergrund (treibende Pixel, 30 Bilder je Sekunde) läuft nur, solange der Titel sichtbar ist; das Spiel dahinter läuft wie hinter dem Hangar mit 15 Bildern.
+- Einstellungen vom Titel aus: der Hangar zeigt nur die Einstellungen, „Zurück“ führt zum Titel. Neuladen aus dem Hangar (Sprache, neue Version) landet wieder im Hangar.
+- `npm run build:demo` baut mit `VITE_DEMO=1` nach `dist-demo/`. Der Build setzt Seitentitel und Manifest auf „A1X Demo“ und den Cache-Namen des Service Workers auf `a1x-demo-vN`. Der Service Worker räumt nur noch eigene Caches auf, so stören sich Spiel und Demo nicht.
+- Im normalen Build bleibt vom Demo-Code nichts übrig (geprüft: kein Demo-Schlüssel, keine Demo-Texte im Bundle). Englische Texte nur für die Demo stehen deshalb getrennt in `EN_DEMO`.
+- `scripts/playtest.mjs` und `scripts/wiki-img.mjs` klicken zuerst den Titel weg.

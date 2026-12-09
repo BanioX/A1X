@@ -10,6 +10,7 @@ import { OC_MAX, UPGRADES, upPrice, type UpId } from './workshop';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
 import { ORB_FIND, ORB_IDS, ORB_START, ORBS, type OrbId } from './orbs';
 import { BOSS_SP, COMP_IDS, COMP_MAX, COMP_SLOT2, compCost, compSum, type CompId } from './companions';
+import { DEMO, demoSave } from './demo';
 
 export interface Save {
   credits: number;
@@ -97,7 +98,8 @@ export interface Save {
 
 export const SAVE_V = 3;
 
-const KEY = 'a1x-save-v1';
+// Die Demo hat einen eigenen Schlüssel: ein Spielstand aus dem vollen Spiel auf derselben Seite bleibt unberührt
+const KEY = DEMO ? 'a1x-demo-v1' : 'a1x-save-v1';
 
 function fresh(): Save {
   return {
@@ -244,6 +246,8 @@ function migrate(o: Partial<Save> & { combo?: unknown; pool?: Record<string, unk
 }
 
 export const save: Save = (() => {
+  // Demo: jeder Aufruf beginnt mit dem vollen Demo-Stand
+  if (DEMO) return demoSave(fresh());
   try {
     const s = localStorage.getItem(KEY);
     return s ? migrate(JSON.parse(s) as Partial<Save>) : fresh();
@@ -251,6 +255,45 @@ export const save: Save = (() => {
     return fresh();
   }
 })();
+
+/** Schon gespielt: ein Mech gewählt, ein Lauf, EXP, Credits oder Baupläne. Der Titel zeigt dann „Weiter“ statt „Neues Spiel“. */
+export const hasProgress = (): boolean => save.mechs.length > 0 || save.stats.runs > 0 || save.exp > 0 || save.credits > 0 || save.bp > 0;
+
+/** Demo: alles zurück auf den vollen Demo-Stand (Nochmal nach dem Demo-Ende) */
+export function demoReset(): void {
+  if (!DEMO) return;
+  Object.assign(save, demoSave(fresh()));
+  store();
+}
+/** Demo: Munition vor jedem Einsatz wieder voll */
+export function demoAmmo(): void {
+  if (!DEMO) return;
+  save.ammo = demoSave(fresh()).ammo;
+  store();
+}
+
+/** Nur für Aufnahmen (Trailer) und Tests, nur mit Admin: alle Mechs voll ausgebaut, alle Waffen, alle Kugeln. Ohne Admin passiert nichts. */
+export function maxSave(): boolean {
+  if (DEMO || !save.admin) return false;
+  const s = demoSave(fresh()),
+    mechs = Object.keys(MECHS) as MechId[];
+  s.admin = true;
+  s.mech = save.mech;
+  s.mechs = mechs;
+  s.mlvl = Object.fromEntries(mechs.map((m) => [m, MECH_LVL.max]));
+  s.mxp = Object.fromEntries(mechs.map((m) => [m, MASTERY.need(MASTERY.max)]));
+  for (const m of mechs)
+    for (const w of MECHS[m].uniq) {
+      s.wlvl[w] = MAX_LVL;
+      s.augOwn[w] = 3;
+      s.aug[w] = 1;
+      if (WEAPONS[w].pack) s.ammo[w] = WEAPONS[w].pack * 10;
+    }
+  s.orbs = Object.fromEntries(ORB_IDS.map((o) => [o, ORBS[o].max]));
+  Object.assign(save, s);
+  store();
+  return true;
+}
 
 export function store(): void {
   try {
@@ -693,6 +736,7 @@ export function addMxp(m: MechId, n: number): { lvl: number; r: MastReward }[] {
 // ---------- Admin ----------
 /** Prüft den Admin-Code (nur ein Hash steht im Code). Echte Rechte kommen später über das Konto. */
 export async function adminUnlock(code: string): Promise<boolean> {
+  if (DEMO) return false;
   try {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.trim().toUpperCase()));
     const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -786,6 +830,7 @@ export function exportSave(): string {
   return 'A1X' + btoa(unescape(encodeURIComponent(j)));
 }
 export function importSave(code: string): boolean {
+  if (DEMO) return false;
   try {
     const t = code.trim();
     if (!t.startsWith('A1X')) return false;

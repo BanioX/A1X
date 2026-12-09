@@ -64,7 +64,9 @@ for (const [name, sc] of Object.entries(SCENES)) {
     await p.clock.runFor(1500);
     await p.evaluate(() => {
       document.getElementById('splash')?.remove();
-      window.a1x.maxSave?.();
+      // maxSave wirkt nur mit Admin (der Aufnahme-Browser hat einen eigenen, leeren Spielstand)
+      window.a1x.save.admin = true;
+      window.a1x.maxSave();
     });
     await p.clock.runFor(300);
     if (sc.prep) await p.evaluate(setup, sc.prep);
@@ -124,6 +126,7 @@ function setup(o) {
   if (o.comps) h.ultCD = 0;
 }
 function openHangar(tab) {
+  document.getElementById('title')?.setAttribute('hidden', '');
   document.getElementById('hangar').hidden = false;
   document.getElementById('game').classList.add('hangar');
   document.querySelector(`#tabs button[data-tab="${tab}"]`)?.click();

@@ -7,14 +7,15 @@ import { CHIPS } from './chips';
 import { FOES } from './foes';
 import { MODS } from './mods';
 import { THEMES } from './themes';
-import { EN } from './lang/en';
+import { EN, EN_DEMO } from './lang/en';
+import { DEMO } from './demo';
 
 export type Lang = 'de' | 'en';
 export const LANGS: { id: Lang; name: string }[] = [
   { id: 'de', name: 'Deutsch' },
   { id: 'en', name: 'English' },
 ];
-const DICT: Record<Lang, Record<string, string>> = { de: {}, en: EN };
+const DICT: Record<Lang, Record<string, string>> = { de: {}, en: DEMO ? { ...EN, ...EN_DEMO } : EN };
 const KEY = 'a1x-lang';
 /** Erst wenn Englisch vollständig ist (Release), folgt die erste Wahl der Gerätesprache. Bis dahin Deutsch, ausser man wählt selbst. */
 export const AUTO_LANG = false;

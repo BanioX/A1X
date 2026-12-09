@@ -52,6 +52,7 @@ import {
   skillUp,
   spFree,
   store,
+  maxSave,
   upgrade,
   upl,
   wipe,
@@ -75,7 +76,11 @@ import {
   buyChip,
   canChip,
   setChip,
+  demoAmmo,
+  demoReset,
 } from './meta';
+import { DEMO } from './demo';
+import { demoEndShow, initTitle, titleHide, titleShow, titleUp } from './title';
 import { CHIPS, CHIP_IDS, type ChipId } from './chips';
 import { LANGS, initLang, lang, setLang, t, type Lang } from './i18n';
 import { COMPS, COMP_IDS, COMP_MAX, COMP_SLOT2, compCd, compCost, type CompId } from './companions';
@@ -155,7 +160,7 @@ document.querySelectorAll<HTMLElement>('[data-ic]').forEach((el) => (el.innerHTM
 let paused = false;
 const menu = $('menu');
 function pause(on: boolean): void {
-  if (on && (game.phase !== 'play' || !hangar.hidden)) return;
+  if (on && (game.phase !== 'play' || !hangar.hidden || titleUp())) return;
   paused = on;
   menu.hidden = !on;
   if (on) menu.querySelector<HTMLElement>('#menuInfo')!.textContent = `Raum ${game.roomIndex + 1} · ${game.room?.name ?? ''}`;
@@ -495,7 +500,10 @@ function hud(): void {
   set('msg', game.msg.text);
   $('msg').classList.toggle('on', game.msg.t > 0);
   $('dead').classList.toggle('on', game.phase === 'dead');
-  if (game.phase === 'debrief' && hangar.hidden) openHangar(true);
+  if (game.phase === 'debrief' && hangar.hidden && !titleUp()) {
+    if (DEMO && game.demoDone) demoEnd();
+    else openHangar(true);
+  }
 }
 
 // ---------- Hangar ----------
@@ -509,6 +517,7 @@ let testRoom = 0;
 let daily = false;
 
 function openHangar(after: boolean): void {
+  titleHide();
   if (after) {
     lastRun = { ...game.run, mods: { ...game.run.mods } };
     tab = 'run';
@@ -522,8 +531,15 @@ function openHangar(after: boolean): void {
 }
 function startRun(): void {
   if (!save.mechs.length) return;
+  // Demo: immer ab Raum 1, kein Tageslauf, Munition wieder voll
+  if (DEMO) {
+    startAt = testRoom = 0;
+    daily = false;
+    demoAmmo();
+  }
   initAudio();
   input.reset();
+  titleHide();
   hangar.hidden = true;
   $('game').classList.remove('hangar');
   game.startRun(testRoom > 0 ? testRoom - 1 : startAt, daily);
@@ -552,6 +568,72 @@ $('bSet').addEventListener('click', () => {
   sfx.click();
   renderHangar();
 });
+
+// ---------- Titel ----------
+/** Einstellungen vom Titel aus: der Hangar zeigt nur die Einstellungen, Zurück führt zum Titel */
+let setOnly = false;
+/** Titel zeigen: Spielanzeige aus, Hangar zu */
+function toTitle(): void {
+  setOnly = false;
+  hangar.classList.remove('setonly');
+  hangar.hidden = true;
+  if (tab === 'set') tab = 'run';
+  $('game').classList.add('hangar');
+  input.reset();
+  titleShow();
+}
+function openSettings(): void {
+  titleHide();
+  setOnly = true;
+  tab = 'set';
+  hangar.classList.add('setonly');
+  hangar.hidden = false;
+  $('game').classList.add('hangar');
+  renderHangar();
+  hBody.scrollTop = 0;
+}
+$('bHome').addEventListener('click', () => {
+  sfx.click();
+  toTitle();
+});
+$('hBack').addEventListener('click', () => {
+  sfx.click();
+  toTitle();
+});
+/** Demo geschafft: Schluss-Seite statt Hangar, dahinter ein ruhiger Raum */
+function demoEnd(): void {
+  const r = game.run;
+  lastRun = { ...r, mods: { ...r.mods } };
+  input.reset();
+  game.preview();
+  $('game').classList.add('hangar');
+  sfx.chime();
+  demoEndShow({ rooms: r.rooms, kills: r.kills, cr: fmt(r.cr) });
+}
+initTitle({
+  play: () => {
+    sfx.click();
+    openHangar(false);
+  },
+  settings: () => {
+    sfx.click();
+    openSettings();
+  },
+  again: () => {
+    demoReset();
+    applyPaint(save.paint);
+    startRun();
+  },
+});
+/** Neuladen aus dem Hangar (Sprache, neue Version): danach gleich wieder in den Hangar statt auf den Titel */
+const BACK = 'a1x-back';
+function markBack(): void {
+  try {
+    sessionStorage.setItem(BACK, 'hangar');
+  } catch {
+    /* ohne Speicher: dann eben der Titel */
+  }
+}
 let codeMsg = '';
 async function tryAdmin(code: string): Promise<void> {
   const ok = await adminUnlock(code);
@@ -560,7 +642,7 @@ async function tryAdmin(code: string): Promise<void> {
   else sfx.click();
   renderHangar();
 }
-const hashAdmin = /admin=([^&]+)/.exec(location.hash);
+const hashAdmin = DEMO ? null : /admin=([^&]+)/.exec(location.hash);
 if (hashAdmin) {
   void tryAdmin(decodeURIComponent(hashAdmin[1]!));
   history.replaceState(null, '', location.pathname + location.search);
@@ -572,7 +654,7 @@ function renderHangar(): void {
   set('hFr', `${save.frags}${FR}`, 'html');
   set('hBp', `${save.bp}${BPI}`, 'html');
   // Gelber Punkt: dort gibt es gerade etwas abzuholen oder zu kaufen
-  const dot: Record<string, boolean> = { ...buyable(), quest: featOpen().length > 0 };
+  const dot: Record<string, boolean> = { ...(DEMO ? {} : buyable()), quest: featOpen().length > 0 };
   const tl = titleNow();
   set('hLv', `${tl ? `${tl} · ` : ''}${t('Pilot')} ${p.lvl}${dot.skill ? ` · ${spFree()} SP` : ''}`);
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => {
@@ -585,7 +667,30 @@ function renderHangar(): void {
   $('go').textContent = t(daily ? 'TAGESLAUF STARTEN' : 'EINSATZ STARTEN');
   const html = { run: runTab, mech: mechTab, wpn: wpnTab, shop: shopTab, skill: skillTab, quest: questTab, set: setTab }[tab]();
   hBody.innerHTML = html;
+  if (DEMO) demoLock();
   markBuy();
+}
+
+/** Knopf, der Credits, Fragmente, Baupläne oder Skillpunkte ausgibt */
+function spends(b: HTMLButtonElement): boolean {
+  const d = b.dataset;
+  if (d.aug) {
+    const [id, k] = d.aug.split(':');
+    return !((save.augOwn[id as WeaponId] ?? 0) & Number(k));
+  }
+  if (d.mech) return !save.mechs.includes(d.mech as MechId);
+  return !!(d.buy || d.up || d.ammo || d.mlvl || d.shop || d.skill || d.cal || d.chipbuy || d.comp || d.comp2);
+}
+/** Demo: Kaufen ist aus, solche Knöpfe zeigen nur einen Hinweis. Volle Pilot-Skills bleiben, wie sie sind. */
+function demoLock(): void {
+  hBody.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+    if (!spends(b)) return;
+    const sk = b.dataset.skill as SkillId | undefined;
+    if (sk && save.skills[sk] >= SKILLS[sk].max) return;
+    b.disabled = true;
+    b.classList.add('demo');
+    b.innerHTML = `${icon('lock')} ${t('Im vollen Spiel')}`;
+  });
 }
 
 /** Kauf-Knöpfe, die gerade gehen, gelb; ihre Karte bekommt eine gelbe Eckmarke. Wählen, Ausrüsten und Einsetzen bleiben blau. */
@@ -624,6 +729,7 @@ function runTab(): string {
       'debrief',
     );
   }
+  if (DEMO) return h + demoCard();
   // Startpunkte: Raum 1 und der Anfang jedes Abschnitts, dessen Boss besiegt ist
   const starts: number[] = [0];
   for (let b = 5; b <= save.bossBest; b += 5) starts.push(b);
@@ -654,6 +760,16 @@ function runTab(): string {
     h =
       card('Neue Version', `<div class="row"><span>Eine neue Version ist bereit.</span><button data-reload="1">Laden</button></div>`) + h;
   return h;
+}
+
+/** Demo: was drin ist, was erst das volle Spiel hat, wie der Spielstand funktioniert */
+function demoCard(): string {
+  return card(
+    `${icon('play')} ${t('Demo')}`,
+    `<p>${t('Android mit voller Ausrüstung: alle Waffen auf der höchsten Stufe, Werkstatt und Pilot voll, zwei Begleiter. Die Demo geht bis Raum 10, dort wartet der zweite Boss.')}</p>
+    <p class="dim">${t('Im vollen Spiel: weitere Mechs und Startpunkte, Übertaktung, Härtegrade, Chips und der Tageslauf.')}</p>
+    <p class="dim">${t('Die Demo beginnt bei jedem Aufruf neu. Ein Spielstand aus dem vollen Spiel bleibt unberührt.')}</p>`,
+  );
 }
 
 /** Chips: eine Regel für den ganzen Lauf, gebaut mit Bauplänen */
@@ -714,19 +830,19 @@ function setTab(): string {
     <p class="dim">30 FPS spart Akku und hält das Handy kühler. Wird das Spiel zu langsam, macht es die Pixel automatisch etwas gröber.</p>
     <div class="chips"><button data-joy="fix" class="${joyFixed ? 'on' : ''}">Joystick fest</button><button data-joy="free" class="${joyFixed ? '' : 'on'}">Joystick unter dem Daumen</button></div>`,
   );
-  h += card(
+  if (!DEMO) h += card(
     `${icon('lock')} Geheimcode`,
     `<p class="dim">${save.admin ? `Freigeschaltet: ${MECHS.liquid.name} und Admin-Werkzeuge.` : 'Manche Dinge gibt es nur mit einem Code.'}</p>
     <div class="row code"><input id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Geheimcode"><button data-code="1">Freischalten</button></div>
     ${codeMsg ? `<p class="${save.admin ? 'ok' : 'bad'}">${codeMsg}</p>` : ''}`,
   );
-  h += card(
+  if (!DEMO) h += card(
     'Spielstand',
     `<p class="dim">Als Code sichern und auf einem anderen Gerät laden.</p>
     <div class="row"><button data-save="export">Code kopieren</button><button data-save="import">Code laden</button></div>
     <button class="ghost small" id="wipe">Spielstand löschen</button>`,
   );
-  h += card(
+  if (!DEMO) h += card(
     'Test',
     `<label class="test">Direkt in Raum <select id="testRoom"><option value="0">aus</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i + 1}" ${testRoom === i + 1 ? 'selected' : ''}>${i + 1}${(i + 1) % 5 === 0 ? ` · ${FOES[bossKind(i)].name}` : isMini(i) ? ` · Wächter ${FOES[miniKind(i)].name}` : isDuel(i) ? ' · Duell' : ''}</option>`).join('')}</select></label>
     ${save.admin ? '<button data-admin="fill">Admin: alles füllen</button>' : ''}`,
@@ -780,7 +896,9 @@ function mastBlock(id: MechId): string {
 
 function mechTab(): string {
   const first = !save.mechs.length;
-  let h = first
+  let h = DEMO
+    ? card(`${icon('mech')} ${t('Demo')}`, `<p class="dim">${t('In der Demo fährst du Android, voll ausgebaut. Die anderen Mechs gibt es im vollen Spiel.')}</p>`)
+    : first
     ? card('Wähle deinen ersten Mech', '<p class="dim">Kostenlos. Die anderen baust du mit Bauplänen.</p>')
     : card(
         `${icon('bp')} ${t('Baupläne')}: ${save.bp}`,
@@ -791,6 +909,7 @@ function mechTab(): string {
     const m = MECHS[id],
       own = save.mechs.includes(id),
       cur = save.mech === id && own;
+    if (DEMO && m.admin) continue;
     if (m.admin && !save.admin) {
       if (!first) h += card(`${icon('lock')} Unikat`, '<p class="dim">Ein Mech, den es nur mit einem Geheimcode gibt. Eingeben in den Einstellungen (Knopf oben rechts).</p>', 'mech locked');
       continue;
@@ -801,7 +920,9 @@ function mechTab(): string {
       ? '<button disabled>Im Einsatz</button>'
       : own
         ? `<button data-mech="${id}">Wählen</button>`
-        : !mechOpen(id) && gate
+        : DEMO
+          ? `<p class="gate">${icon('lock')} ${t('Im vollen Spiel')}</p>`
+          : !mechOpen(id) && gate
           ? `<p class="gate">${icon('lock')} Erfolg „${gate.name}“: ${gate.info} (${Math.min(gate.need, featProgress(gate))} / ${gate.need})</p>`
           : first
             ? `<button data-mech="${id}">Diesen nehmen</button>`
@@ -1056,7 +1177,7 @@ function questTab(): string {
 
 hBody.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
-  if (!b || b.disabled) return;
+  if (!b || b.disabled || (DEMO && spends(b))) return;
   const d = b.dataset;
   let ok = true;
   if (d.start) {
@@ -1121,10 +1242,13 @@ hBody.addEventListener('click', (e) => {
     }
   } else if (d.lang) {
     store();
+    // vom Titel aus geöffnet: nach dem Neuladen wieder der Titel, sonst der Hangar
+    if (!setOnly && d.lang !== lang) markBack();
     setLang(d.lang as Lang);
     return;
   } else if (d.reload) {
     store();
+    markBack();
     location.reload();
     return;
   } else if (d.code) {
@@ -1152,7 +1276,7 @@ hBody.addEventListener('click', (e) => {
     wipe();
     applyPaint(save.paint);
     lastRun = null;
-    tab = 'mech';
+    tab = setOnly ? 'set' : 'mech';
   }
   if (ok) sfx.chime();
   else sfx.click();
@@ -1168,7 +1292,21 @@ hBody.addEventListener('change', (e) => {
   }
 });
 
-openHangar(false);
+// Start: der Titel; nach einem Neuladen aus dem Hangar gleich wieder der Hangar
+let backTo = '';
+try {
+  backTo = sessionStorage.getItem(BACK) ?? '';
+  sessionStorage.removeItem(BACK);
+} catch {
+  /* ohne Speicher */
+}
+if (backTo === 'hangar') openHangar(false);
+else {
+  game.preview();
+  toTitle();
+}
+/** Ein Menü liegt über dem Spiel: Hangar, Titel oder Demo-Ende */
+const menuUp = (): boolean => !hangar.hidden || titleUp();
 
 // ---------- Debug: FPS, ein Tipp auf das Feld oben rechts ----------
 const dbg = $('dbg');
@@ -1181,7 +1319,7 @@ let frames = 0,
 
 // Langsames Gerät (unter 75 % der Ziel-Bildrate): Auflösung stufenweise senken (2 → 1,75 → 1,5 → 1,25)
 function adapt(fps: number): void {
-  if (!hangar.hidden) return;
+  if (menuUp()) return;
   slow = fps < fpsCap * 0.75 ? slow + 1 : 0;
   if (slow >= 2 && renderer.scale > 1.3) {
     renderer.setScale(renderer.scale - 0.25);
@@ -1205,21 +1343,21 @@ let last = performance.now();
 function loop(now: number): void {
   requestAnimationFrame(loop);
   // 30 FPS: jedes zweite Bild auslassen; hinter dem Hangar reichen 15 Bilder
-  const minGap = !hangar.hidden ? 1000 / 15 : fpsCap === 30 ? 1000 / 30 : 0;
+  const minGap = menuUp() ? 1000 / 15 : fpsCap === 30 ? 1000 / 30 : 0;
   if (minGap && now - last < minGap - 4) return;
   const real = (now - last) / 1000;
   const dt = Math.min(0.05, real);
   last = now;
   const inp = input.poll((x, y) => renderer.toWorld(x, y, game.hz));
-  if (!paused) game.update(dt, hangar.hidden ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, slot: -1, cycle: 0, mx: 0, my: 0 });
+  if (!paused) game.update(dt, !menuUp() ? inp : { ...inp, fire: false, shield: false, dash: false, ult: false, comp: false, slot: -1, cycle: 0, mx: 0, my: 0 });
   if (game.room) {
     renderer.draw(game);
-    if (hangar.hidden) mini.draw(game);
+    if (!menuUp()) mini.draw(game);
   }
   hud();
   frames++;
   fpsT += real;
-  if (hangar.hidden) playT += real;
+  if (!menuUp()) playT += real;
   if (fpsT >= 1) {
     const fps = Math.round(frames / fpsT);
     adapt(fps);
@@ -1258,8 +1396,9 @@ async function checkUpdate(): Promise<void> {
     const js = /assets\/(index-[\w-]+\.js)/.exec(html)?.[1];
     if (!js || js === myJs) return;
     updateReady = true;
-    if (!hangar.hidden) {
+    if (menuUp()) {
       store();
+      if (!hangar.hidden && !setOnly) markBack();
       location.reload();
     }
   } catch {
@@ -1270,4 +1409,4 @@ document.addEventListener('visibilitychange', () => void checkUpdate());
 setInterval(() => void checkUpdate(), 120000);
 
 // Testen im Browser: window.a1x
-(window as unknown as { a1x: unknown }).a1x = { game, save, renderer };
+(window as unknown as { a1x: unknown }).a1x = { game, save, renderer, maxSave };

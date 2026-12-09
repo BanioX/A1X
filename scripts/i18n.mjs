@@ -12,7 +12,8 @@ import { CHIPS } from './src/chips';
 import { FOES } from './src/foes';
 import { MODS } from './src/mods';
 import { THEMES } from './src/themes';
-import { EN } from './src/lang/en';
+import { EN as BASE, EN_DEMO } from './src/lang/en';
+const EN = { ...BASE, ...EN_DEMO };
 const pick = (list, keys) => [...list].flatMap((o) => keys.map((k) => o[k]).filter((v) => typeof v === 'string'));
 export const DATA = [
   ...pick(Object.values(MECHS), ['name']),

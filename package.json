@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
     "preview": "vite preview --host",
     "deploy:cf": "npm run build && node scripts/cf-embed.mjs .cf && cd .cf && npx -y wrangler@4 deploy",
     "wiki": "node scripts/wiki.mjs",

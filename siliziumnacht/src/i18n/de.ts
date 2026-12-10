@@ -224,5 +224,5 @@ export const de: Record<string, string> = {
   'run.again': 'Nochmal',
   'run.chars': 'Figur wechseln',
   'run.menu': 'Hauptmenü',
-  'run.misc': 'Kombos & Explosionen',
+  'run.misc': 'Kombos',
 };

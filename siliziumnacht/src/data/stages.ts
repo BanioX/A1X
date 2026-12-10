@@ -17,9 +17,9 @@ export const STAGES: StageDef[] = [
     waves: [
       seg(0, 1, 1.0, 1.6, 40, 1.0, 0, [['spam', 10], ['bug', 4]]),
       seg(1, 3, 1.6, 2.6, 80, 1.1, 0.002, [['spam', 8], ['bug', 6], ['drone', 4]]),
-      seg(3, 5, 2.6, 3.4, 120, 1.4, 0.003, [['spam', 5], ['drone', 6], ['cookie', 3], ['printer', 2]]),
-      seg(5, 7, 3.4, 4.2, 160, 1.8, 0.004, [['drone', 5], ['cookie', 4], ['printer', 3], ['popup', 3], ['battery', 3]]),
-      seg(7, 10, 4.2, 5.0, 200, 2.4, 0.005, [['bug', 6], ['cable', 2], ['popup', 3], ['battery', 4], ['patch', 1], ['miner', 1]]),
+      seg(3, 5, 2.4, 3.2, 120, 1.25, 0.003, [['spam', 5], ['drone', 6], ['cookie', 3], ['printer', 2]]),
+      seg(5, 7, 3.2, 4.0, 160, 1.55, 0.004, [['drone', 5], ['cookie', 4], ['printer', 3], ['popup', 3], ['battery', 3]]),
+      seg(7, 10, 4.0, 4.8, 200, 2.1, 0.005, [['bug', 6], ['cable', 2], ['popup', 3], ['battery', 4], ['patch', 1], ['miner', 1]]),
       seg(10, 13, 4.6, 5.8, 240, 3.2, 0.006, [['drone', 6], ['cable', 3], ['proxy', 2], ['printer', 3], ['miner', 2]]),
       seg(13, 16, 5.8, 6.8, 300, 4.2, 0.007, [['spam', 6], ['captcha', 3], ['proxy', 3], ['battery', 4], ['patch', 2], ['trojan', 1]]),
       seg(16, 20, 6.8, 7.8, 360, 5.6, 0.008, [['bug', 8], ['cable', 3], ['loader', 1], ['popup', 4], ['trojan', 2], ['patch', 2]]),

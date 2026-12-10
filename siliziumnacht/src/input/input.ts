@@ -46,6 +46,8 @@ class Input {
     document.body.classList.add('input-' + d);
   }
   onNav(fn: (e: NavEvent) => void): () => void { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter((x) => x !== fn); }; }
+  /** Zählt Tastendrücke: ein Druck darf nicht zwei Dinge tun (Pause öffnen und gleich wieder schließen) */
+  seq = 0;
   private emit(e: NavEvent): void { for (const l of [...this.listeners]) l(e); }
   /** Nächste Taste für die Belegung abfangen */
   captureKey(fn: (code: string) => void): void { this.capture = fn; }
@@ -57,6 +59,7 @@ class Input {
     const code = e.code;
     if (isDown) this.down.add(code); else this.down.delete(code);
     if (!isDown || e.repeat && !this.isNavKey(code)) return;
+    this.seq++;
     const k = this.keys;
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag === 'INPUT' && (e.target as HTMLInputElement).type === 'range' && (code === 'ArrowLeft' || code === 'ArrowRight')) return;
@@ -126,7 +129,7 @@ class Input {
       const map: [number, NavEvent][] = [[0, 'confirm'], [1, 'back'], [9, 'pause'], [2, 'alt1'], [3, 'alt2'], [8, 'debug'], [4, 'alt3'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];
       for (const [i, ev] of map) {
         const pressed = b(i);
-        if (pressed && !this.padPrev[i]) { this.setDevice('pad'); this.emit(ev); }
+        if (pressed && !this.padPrev[i]) { this.setDevice('pad'); this.seq++; this.emit(ev); }
         this.padPrev[i] = pressed;
       }
       // Stick als Menü-Navigation mit Wiederholung

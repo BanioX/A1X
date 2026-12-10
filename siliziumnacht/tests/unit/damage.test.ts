@@ -12,9 +12,9 @@ describe('Schadensformel', () => {
 });
 
 describe('Werte', () => {
-  it('Bit ohne Shop hat Grundwerte', () => {
+  it('Bit ohne Shop: Grundwerte plus Figurenwerte', () => {
     const s = computeStats(CHAR_BY_ID.bit, 1, [], {});
-    expect(s.maxHp).toBe(BASE_STATS.maxHp);
+    expect(s.maxHp).toBe(BASE_STATS.maxHp + (CHAR_BY_ID.bit.stats.maxHp ?? 0));
     expect(s.might).toBeCloseTo(1);
   });
   it('Passive und Shop wirken', () => {

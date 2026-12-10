@@ -2,7 +2,7 @@
 export const en: Record<string, string> = {
   'game.title': 'Silicon Night',
   'game.tagline': 'Survive the compute night until the reboot.',
-  'menu.play': 'Play', 'menu.shop': 'Shop', 'menu.codex': 'Codex', 'menu.achievements': 'Achievements', 'menu.settings': 'Settings',
+  'menu.play': 'Play', 'menu.shop': 'Shop', 'menu.codex': 'Codex', 'menu.achievements': 'Trophies', 'menu.settings': 'Settings',
   'menu.credits': 'Credits', 'menu.back': 'Back', 'menu.start': 'Start', 'menu.continue': 'Continue', 'menu.quit': 'Abandon run',
   'menu.resume': 'Resume', 'menu.chooseChar': 'Choose your program', 'menu.chooseStage': 'Choose the sector', 'menu.hard': 'Hard mode',
   'menu.hardLocked': 'Hard mode: clear this sector first', 'menu.locked': 'Locked', 'menu.buy': 'Buy for {n}', 'menu.owned': 'Owned',
@@ -206,5 +206,5 @@ export const en: Record<string, string> = {
   'run.again': 'Again',
   'run.chars': 'Change program',
   'run.menu': 'Main menu',
-  'run.misc': 'Combos & explosions',
+  'run.misc': 'Combos',
 };

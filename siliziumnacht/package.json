@@ -91,6 +91,7 @@
     },
     "portable": {
       "artifactName": "${productName}-${version}-win-portable.exe"
-    }
+    },
+    "publish": null
   }
 }

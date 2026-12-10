@@ -8,6 +8,7 @@ import { weaponIcon } from './describe';
 import { STAT_ORDER, fmtStat } from './statfmt';
 import { RELIC_BY_ID } from '../../data/relics';
 import { t } from '../../i18n';
+import { input } from '../../input/input';
 
 export function openPause(app: App, _host: unknown, w: World, resume: () => void, quit: () => void): void {
   const st = w.stats;
@@ -43,7 +44,8 @@ export function openPause(app: App, _host: unknown, w: World, resume: () => void
       h('div.row.center',
         h('button.btn.primary.big', { 'data-autofocus': true, onclick: doResume }, icon('icon_ui_play', 2), t('menu.resume')),
         h('button.btn', { onclick: doQuit }, t('menu.quit')))));
-  const scope: NavScope = { root: el, onBack: doResume, onNav: (e) => { if (e === 'pause') { doResume(); return true; } return false; } };
+  const openSeq = input.seq; // derselbe Tastendruck, der die Pause öffnet, schließt sie nicht
+  const scope: NavScope = { root: el, onBack: () => { if (input.seq !== openSeq) doResume(); }, onNav: (e) => { if (e === 'pause') { if (input.seq !== openSeq) doResume(); return true; } return false; } };
   app.ui.appendChild(el);
   nav.push(scope);
 }

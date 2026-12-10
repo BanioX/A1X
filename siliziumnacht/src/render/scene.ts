@@ -2,6 +2,7 @@
  * Die eine Phaser-Szene: führt den Lauf in festen Schritten (1/60 s), verbindet Eingabe, Welt, Darstellung und Lauf-Oberfläche.
  * Unterbrechungen (Level-up, Truhe, Pause, Ende) halten die Simulation an.
  */
+import { nav } from '../ui/nav';
 import Phaser from 'phaser';
 import type { App, RunHost } from '../app';
 import { World, type RunConfig } from '../core/world';
@@ -36,6 +37,7 @@ export class RunScene extends Phaser.Scene implements RunHost {
   view!: View;
   hud!: Hud;
   private acc = 0;
+  private navSeq = -1;
   /** offene Unterbrechung (Level-up, Truhe, Pause, Ergebnis) */
   blocked: string | null = null;
   private debug!: Debug;
@@ -76,7 +78,7 @@ export class RunScene extends Phaser.Scene implements RunHost {
     input.onNav((e) => {
       if (!this.w) return;
       if (e === 'debug') this.debug.toggle();
-      if (e === 'pause' && !this.blocked && !this.w.over) this.pause();
+      if (e === 'pause' && input.seq !== this.navSeq && !this.blocked && !this.w.over) this.pause();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.w && !this.blocked && !this.w.over) this.pause(); });
     window.addEventListener('blur', () => { if (this.w && !this.blocked && !this.w.over && input.device !== 'touch') this.pause(); });
@@ -125,6 +127,9 @@ export class RunScene extends Phaser.Scene implements RunHost {
   leave(to: 'title' | 'chars' | 'again'): void {
     this.hud.hide();
     this.tut?.destroy(); this.tut = null;
+    // offene Lauf-Fenster (Level-up, Truhe, Pause, Ergebnis) gehören zum Lauf und gehen mit
+    document.querySelectorAll('#ui > .overlay').forEach((el) => el.remove());
+    nav.clear();
     this.w = null; this.blocked = null;
     this.cameras.main.setVisible(false);
     input.touchEnabled = false; input.hideStick();
@@ -138,11 +143,12 @@ export class RunScene extends Phaser.Scene implements RunHost {
     const w = this.w;
     if (!w || this.blocked) return;
     this.block('pause');
+    this.navSeq = input.seq;
     audio.setPaused(true);
     openPause(this.app, this, w, () => { audio.setPaused(false); this.unblock(); }, () => this.finish(true));
   }
   block(kind: string): void { this.blocked = kind; input.touchEnabled = false; input.hideStick(); this.hud.setBlocked(true); }
-  unblock(): void { this.blocked = null; input.touchEnabled = true; this.acc = 0; this.hud.setBlocked(false); }
+  unblock(): void { this.navSeq = input.seq; this.blocked = null; input.touchEnabled = true; this.acc = 0; this.hud.setBlocked(false); }
 
   private onEvent(ty: number, a: number, b: number): void {
     const w = this.w; if (!w) return;
@@ -173,6 +179,7 @@ export class RunScene extends Phaser.Scene implements RunHost {
           if (this.stress) stressFill(w);
           if (this.bot) { botSteer(w, { skill: 1 }); botChoose(w, { skill: 1 }); }
           w.update(STEP);
+          if (this.stress) { w.pendingLevels = 0; w.pendingChest = 0; }
           this.acc -= STEP; steps++;
           if (w.pendingLevels > 0 || w.pendingChest > 0 || w.over) break;
         }

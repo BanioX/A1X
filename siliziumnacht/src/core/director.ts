@@ -6,7 +6,7 @@ import type { World } from './world';
 import { spawnEnemy } from './enemies';
 import { spawnBoss } from './boss';
 import { ENEMY_INDEX, ENEMY_BY_ID } from '../data/enemies';
-import { BOSS_TIMES } from '../data/stages';
+import { BOSS_TIMES, DIRECTOR } from '../data/stages';
 import type { WaveSeg } from './types';
 
 export function currentSeg(w: World): WaveSeg {
@@ -31,13 +31,13 @@ export function updateDirector(w: World, dt: number): void {
     if (!w.bossSpawned[i] && w.time >= BOSS_TIMES[i]) { w.bossSpawned[i] = true; spawnBoss(w, w.stage.bosses[i]); }
   }
   const seg = currentSeg(w);
-  const hp = hpAt(w, seg);
+  const hp = hpAt(w, seg) * DIRECTOR.hp(w.time);
   const t = Math.min(1, Math.max(0, (w.time / 60 - seg.from) / (seg.to - seg.from)));
-  let rate = (seg.rate[0] + (seg.rate[1] - seg.rate[0]) * t) * w.hard.rate;
+  let rate = (seg.rate[0] + (seg.rate[1] - seg.rate[0]) * t) * w.hard.rate * DIRECTOR.rate(w.time);
   if (w.bossActive()) rate *= 0.55;
   if (w.freezeT > 0) rate = 0;
   w.spawnAcc += rate * dt;
-  const max = seg.max;
+  const max = Math.min(DIRECTOR.cap, Math.round(seg.max * DIRECTOR.max));
   let normal = w.eCount - w.pillarCount - w.bosses.length;
   while (w.spawnAcc >= 1) {
     w.spawnAcc -= 1;

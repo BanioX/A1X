@@ -148,7 +148,7 @@ function fire(w: World, inst: WeaponInst): number {
         const i = spawn(w, inst, M.BEAM, px, py, 0, 0, st.duration, 6 * st.area, def.sprite);
         if (i < 0) continue;
         const dir = k % 2 ? -1 : 1;
-        w.pA[i] = faceA + (k % 2 ? Math.PI : 0) - dir * 0.9; w.pB[i] = (dir * 1.8) / Math.max(0.5, st.duration); w.pC[i] = st.extra * st.area; w.pEvery[i] = 0.25;
+        w.pA[i] = aimA + (k % 2 ? Math.PI : 0) - dir * 0.9; w.pB[i] = (dir * 1.8) / Math.max(0.5, st.duration); w.pC[i] = st.extra * st.area; w.pEvery[i] = 0.25;
       }
       return st.duration;
     }
@@ -232,7 +232,7 @@ function fire(w: World, inst: WeaponInst): number {
       for (let k = 0; k < st.amount; k++) {
         const i = spawn(w, inst, M.SLASH, px, py, 0, 0, st.duration, st.extra * st.area, def.sprite);
         if (i < 0) continue;
-        w.pA[i] = faceA + dirs[k % 4]; w.pEvery[i] = 0.3; w.pScale[i] = st.area; w.pRot[i] = w.pA[i];
+        w.pA[i] = aimA + dirs[k % 4]; w.pEvery[i] = 0.3; w.pScale[i] = st.area; w.pRot[i] = w.pA[i];
         if (def.special) w.pFlag[i] |= F_EXEC;
       }
       return 0;

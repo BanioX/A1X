@@ -98,4 +98,14 @@ export const STAGE_BY_ID: Record<string, StageDef> = Object.fromEntries(STAGES.m
 export const HARD = { hp: 1.7, dmg: 1.5, speed: 1.1, rate: 1.3, gold: 1.6, xp: 1.0 };
 /** Spielzeit bis zum Endboss in Sekunden */
 export const RUN_LENGTH = 30 * 60;
+/**
+ * Stellschrauben des Direktors für alle Stages (Balance-Simulation: scripts/sim.ts, Ergebnis in docs/BALANCE.md).
+ * rate/hp wachsen mit der Laufzeit t (Sekunden); max skaliert die Obergrenze gleichzeitiger Gegner der Abschnitte.
+ */
+export const DIRECTOR = {
+  rate: (t: number): number => 1 + (t / 1800) * 1.2,
+  hp: (t: number): number => 1 + (t / 1800) * 0.4,
+  max: 1.5,
+  cap: 640,
+};
 export const BOSS_TIMES = [10 * 60, 20 * 60, 30 * 60];

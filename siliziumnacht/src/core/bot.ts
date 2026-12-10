@@ -26,6 +26,12 @@ export function botSteer(w: World, o: BotOpts): void {
     sc[d] = d === DIRS ? -0.3 : 0;
   }
   const look = 110 + 90 * o.skill;
+  // Mit Aura (Nahbereich) näher an Gegner heran, sonst Abstand halten
+  let comfort = 70;
+  for (const inst of w.weapons) {
+    if (inst.def.behavior === 'aura') comfort = Math.min(comfort, Math.max(26, 70 - inst.st.extra * inst.st.area * 0.75));
+    if (inst.def.behavior === 'slash' && w.weapons.length <= 2) comfort = Math.min(comfort, Math.max(30, inst.st.extra * inst.st.area * 0.7));
+  }
   const n = w.grid.query(px, py, look);
   for (let k = 0; k < n; k++) {
     const e = w.grid.out[k];
@@ -33,7 +39,7 @@ export function botSteer(w: World, o: BotOpts): void {
     const big = w.eType[e] >= 1000 ? 4 : w.eElite[e] ? 2 : 1, r = w.eR[e] + 9;
     for (let d = 0; d <= DIRS; d++) {
       const dx = cx[d] - w.eX[e], dy = cy[d] - w.eY[e], dd = Math.sqrt(dx * dx + dy * dy);
-      const m = 70 + r - dd; if (m > 0) sc[d] -= big * (dd < r + 4 ? 60 : (m * m) / 160);
+      const m = comfort + r - dd; if (m > 0) sc[d] -= big * (dd < r + 4 ? 60 : (m * m) / 160);
     }
   }
   if (o.skill > 0.3) {

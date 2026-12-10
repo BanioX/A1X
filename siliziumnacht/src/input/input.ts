@@ -49,6 +49,7 @@ class Input {
   private emit(e: NavEvent): void { for (const l of [...this.listeners]) l(e); }
   /** Nächste Taste für die Belegung abfangen */
   captureKey(fn: (code: string) => void): void { this.capture = fn; }
+  cancelCapture(): void { this.capture = null; }
 
   private onKey(e: KeyboardEvent, isDown: boolean): void {
     if (isDown && this.capture) { e.preventDefault(); const c = this.capture; this.capture = null; c(e.code); return; }

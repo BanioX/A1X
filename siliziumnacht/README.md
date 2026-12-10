@@ -8,6 +8,11 @@ Alles darin ist selbst gemacht: Pixelgrafik aus Code, Musik und Geräusche per S
 - **Steuerung:** Tastatur, Gamepad und Touch (dynamischer Joystick). Das Spiel erkennt das Gerät selbst, und jedes Menü funktioniert mit allen drei.
 - **Sprachen:** Deutsch (Standard) und Englisch, nach Gerätesprache gewählt und in den Einstellungen umschaltbar.
 
+## Spielen
+
+- **Im Browser:** https://claude.ai/artifact/4cLisBbUvoRh2VdkWie34h (Artifact, zunächst nur für den Besitzer sichtbar, über „Teilen“ freigebbar). In dieser eingebetteten Ansicht gibt es keinen Offline-Modus und keinen Datei-Download. Der Spielstand-Export kopiert deshalb zusätzlich in die Zwischenablage. Wer das Spiel als installierbare PWA mit Offline-Modus will, legt `dist/` auf einen eigenen https-Webspace.
+- **Desktop:** `release/` nach `npm run dist:linux` bzw. `npm run dist:win`.
+
 ## Inhalt
 
 | | Anzahl |
@@ -134,7 +139,7 @@ Der Stresstest (`tests/e2e/stress.spec.ts`) prüft:
 - dass nichts abstürzt
 - dass der Speicher nicht wächst
 
-Er läuft in einem Software-Renderer ohne Grafikkarte. Dort kommen nur etwa 12 Bilder pro Sekunde zustande, und die Rechenzeit von rund 9,5 ms pro Bild umfasst bis zu 5 Aufhol-Schritte. Die echte Bildrate misst man im Spiel mit F3 auf dem Zielgerät.
+Er läuft in einem Software-Renderer ohne Grafikkarte. Dort kommen nur etwa 12 Bilder pro Sekunde zustande, und die Rechenzeit von 7 bis 10 ms pro Bild umfasst bis zu 5 Aufhol-Schritte. Die echte Bildrate misst man im Spiel mit F3 auf dem Zielgerät.
 
 ### Balance
 

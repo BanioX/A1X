@@ -30,13 +30,17 @@ export function writeSave(s: SaveData): void {
 }
 
 /** Spielstand als Datei herunterladen */
-export function exportSave(s: SaveData): void {
-  const blob = new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' });
+export function exportSave(s: SaveData): Promise<boolean> {
+  const json = JSON.stringify(s, null, 1);
+  // Zusätzlich in die Zwischenablage: Manche eingebetteten Ansichten blockieren Downloads
+  const copied = navigator.clipboard?.writeText(json).then(() => true, () => false) ?? Promise.resolve(false);
+  const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `siliziumnacht-spielstand-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return copied;
 }
 /** Datei wählen und als Spielstand lesen (migriert) */
 export function importSave(): Promise<SaveData | null> {

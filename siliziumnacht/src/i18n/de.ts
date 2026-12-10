@@ -195,7 +195,7 @@ export const de: Record<string, string> = {
   // ---------- Einstellungen ----------
   'set.audio': 'Ton', 'set.music': 'Musik', 'set.sfx': 'Effekte', 'set.display': 'Anzeige', 'set.shake': 'Bildschirmwackeln', 'set.dmgNumbers': 'Schadenszahlen',
   'set.reduceFlash': 'Blitzeffekte reduzieren', 'set.colorblind': 'Farbenblind-Palette', 'set.uiScale': 'Oberflächen-Größe', 'set.lang': 'Sprache', 'set.langAuto': 'Automatisch',
-  'set.controls': 'Steuerung', 'set.rebind': 'Taste drücken …', 'set.resetKeys': 'Tasten zurücksetzen', 'set.data': 'Spielstand', 'set.export': 'Exportieren', 'set.import': 'Importieren',
+  'set.controls': 'Steuerung', 'set.rebind': 'Taste drücken …', 'set.resetKeys': 'Tasten zurücksetzen', 'set.data': 'Spielstand', 'set.export': 'Exportieren', 'set.copied': 'Spielstand gespeichert und in die Zwischenablage kopiert.', 'set.import': 'Importieren',
   'set.importOk': 'Spielstand geladen.', 'set.importFail': 'Datei ungültig.', 'set.reset': 'Spielstand löschen', 'set.resetConfirm': 'Wirklich alles löschen? Das lässt sich nicht rückgängig machen.',
   'set.fps': 'Debug-Anzeige (F3)', 'set.fullscreen': 'Vollbild', 'set.on': 'An', 'set.off': 'Aus', 'set.tutorial': 'Tutorial wiederholen',
   'key.up': 'Hoch', 'key.down': 'Runter', 'key.left': 'Links', 'key.right': 'Rechts', 'key.pause': 'Pause', 'key.confirm': 'Bestätigen', 'key.debug': 'Debug',

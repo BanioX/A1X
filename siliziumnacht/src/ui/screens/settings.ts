@@ -149,7 +149,7 @@ registerScreen('settings', (app, arg) => {
   // ---------- Spielstand ----------
   const dataSec = section(t('set.data'), 'icon_ui_codex',
     h('div.se-btns',
-      h('button.btn', { onclick: () => exportSave(app.save) }, t('set.export')),
+      h('button.btn', { onclick: async () => { if (await exportSave(app.save)) toast(t('set.copied'), 'icon_ui_codex'); } }, t('set.export')),
       h('button.btn', {
         onclick: async () => {
           const s = await importSave();
